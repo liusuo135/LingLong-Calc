@@ -241,8 +241,7 @@ function market() {
         '</div><div class="bar"><small class="spacer">' +
         (state.checked
           ? "最近同步 " + new Date(state.checked).toLocaleString()
-          : state.feed ? "目录尚未同步" : bundled.length
-            ? "离线版 · 可直接安装" : "尚未连接市场") +
+          : state.feed ? "目录尚未同步" : "尚未连接市场") +
         "</small>" +
         (state.feed ? btn("refresh", "检查更新", "", "soft")
           : btn("settings", "设置市场", "", "soft")) +
@@ -282,10 +281,11 @@ function listing() {
           : tab === "updates"
             ? "当前目录暂无更新"
             : tab === "browse" ? (state.checked ? "市场暂无插件" :
-              "设置市场地址，或从本地安装 .llcalc 插件。") : "还没有安装插件") +
+              "连接市场获取插件目录，或从本地安装 .llcalc 文件。") : "还没有安装插件") +
         "</p>" +
         (tab === "browse" && !items.length ?
-          ((!state.feed && siteFeed() ? btn("siteFeed", "连接本站市场", "", "primary") : "") +
+          ((!state.feed ? btn("officialFeed", "连接 GitHub 市场", "", "primary") : "") +
+           (!state.feed && siteFeed() ? btn("siteFeed", "连接本站市场", "", "primary") : "") +
            btn("tab", "本地安装", "", "soft", "import")) : "") +
         (tab === "local"
           ? btn("tab", "浏览插件市场", "", "primary", "browse")
@@ -418,7 +418,7 @@ function detail(id) {
 function settings(note = "") {
   pop(
     "设置",
-    "<p>LingLong Calc · v0.1.2<br>小小计算器，计算万物。</p><h3>外观</h3>" +
+    "<p>LingLong Calc · v0.1.3<br>小小计算器，计算万物。</p><h3>外观</h3>" +
       themeControls() + "<h3>插件市场</h3><small>" +
       esc(note || "填写可信的 HTTPS 目录地址，保存后立即同步。留空关闭联网市场。") +
       '</small><input id="feed" aria-label="市场地址" placeholder="https://…/index.json" value="' +

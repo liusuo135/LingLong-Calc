@@ -184,13 +184,18 @@ async function dispatch(a, id) {
     case "all":
       await applySelection(updates().filter(x => a === "all" || x.id === id), true);
       break;
-    case "siteFeed":
-      if (!state.feed && siteFeed()) {
-        state.feed = siteFeed();
-        await save();
+    case "officialFeed":
+    case "siteFeed": {
+      const url = a === "officialFeed" ? officialFeed : siteFeed();
+      if (!state.feed && url && !checking && !transferring) {
+        state.feed = url;
         await refresh();
+        if (!state.checked && state.feed === url) state.feed = "";
+        await save();
+        if (route === "market") market();
       }
       break;
+    }
     case "refresh":
       await refresh();
       break;
@@ -229,7 +234,7 @@ async function dispatch(a, id) {
     case "export":
       try {
         const entry = p || lookup(id);
-        download(id + ".llcalc", p || await resolvePackage(entry, originOf(entry)));
+        download(id + ".llcalc", p || await resolvePackage(entry, state.feed));
       } catch (err) {
         toast("导出失败 · " + err.message);
       }

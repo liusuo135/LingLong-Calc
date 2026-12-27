@@ -127,10 +127,7 @@ function install(p, source) {
 let cachedItems, catalogMap;
 function marketMap() {
   if (cachedItems === state.cache) return catalogMap;
-  const map = new Map(bundled.map((p) => [p.id, p]));
-  for (const p of state.cache)
-    if (!map.has(p.id) || compare(p.version, map.get(p.id).version) > 0)
-      map.set(p.id, p);
+  const map = new Map(state.cache.map(p => [p.id, p]));
   cachedItems = state.cache;
   catalogMap = map;
   return map;
@@ -138,14 +135,11 @@ function marketMap() {
 function catalog() {
   return Array.from(marketMap().values());
 }
-function originOf(p) {
-  return bundled.includes(p) ? "builtin" : state.feed;
-}
 function newer(p) {
   const old = installed(p.id);
   return (
     old && p.api === 1 &&
-    state.sources[p.id] === originOf(p) &&
+    state.sources[p.id] === state.feed &&
     compare(p.version, old.version) > 0
   );
 }
@@ -178,7 +172,7 @@ async function fetchBytes(url, limit) {
 }
 const decodeJSON = data => JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data));
 async function resolvePackage(entry, source) {
-  if (!entry.sha256) return validate(entry); // Offline build or legacy directory.
+  if (!entry.sha256) return validate(entry); // Legacy directory with complete packages.
   const url = new URL("./packages/" + entry.id + ".llcalc", source);
   const data = await fetchBytes(url, entry.size);
   must(data.length === entry.size, "大小不符");
@@ -200,9 +194,9 @@ async function transfer(items, update, automatic = false) {
   let count = 0;
   try {
     for (const item of items) {
-      const before = installed(item.id), source = originOf(item);
+      const before = installed(item.id), source = state.feed;
       const eligible = () => item.api === 1 && installed(item.id) === before &&
-        (source === "builtin" || (source === state.feed && state.cache.includes(item))) &&
+        source && source === state.feed && state.cache.includes(item) &&
         (update ? newer(item) && !pref(item.id).locked &&
           (!automatic || (pref(item.id).auto ?? state.auto)) : !before);
       if (!eligible()) continue;
@@ -234,6 +228,7 @@ async function applySelection(items, update = false) {
   } else finish(msg);
 }
 let checking = false;
+const officialFeed = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/main/dist/index.json";
 function siteFeed() {
   if (location.protocol === "https:" ||
       (location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)))

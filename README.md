@@ -5,12 +5,9 @@ Small Calculator. Calculate Everything.
 
 本地优先 · 单文件 HTML · 按需安装插件
 
-## 试用 v0.1.2 开发预览
+## v0.1.3 标准版
 
-| 版本 | 适合场景 |
-|---|---|
-| [离线版](dist/LingLong-Calc-Offline.html) | 下载原文件双击打开，插件市场可断网安装百分比、勾股定理和广告分析 |
-| [标准版](dist/LingLong-Calc.html) | 不打包插件，支持本地导入、在线索引和按需下载，可独立更新市场 |
+下载 [LingLong-Calc.html](dist/LingLong-Calc.html) 原始文件，双击打开。主程序不含插件。点击「插件中心 → 连接 GitHub 市场」读取公开目录，选择需要的插件安装。GitHub 市场依赖仓库公开可读及网络可达，也可手动导入 [插件包](dist/packages)。安装后可断网使用。
 
 首次打开首页不联网。基础计算器支持鼠标、数字键、回车、退格和 Esc。Ctrl / ⌘ + K 搜索插件。升级旧版前请备份，保留原文件路径可继续使用已有的浏览器数据。
 
@@ -21,7 +18,7 @@ Small Calculator. Calculate Everything.
 - **便携版**从设置导出含插件的新 HTML，不读写 IndexedDB，不携带历史记录和市场地址。更改后请再次导出。分享前检查插件内容及授权。
 - **磁盘备份**可导出 JSON、单独的 .llcalc 或通过支持文件夹授权的浏览器批量读写。文件夹为手动导入导出，不会自动同步。导入文件在本地处理。
 - **市场**在设置中填写可信 HTTPS 索引地址，保存后同步。新版目录只含元数据。安装或更新时才下载对应包，校验大小、SHA-256、清单与插件算例。自动安装默认关闭。已安装卡片可直接打开，有同源新版时出现更新按钮。点 ⋯ 管理、回退、锁定、禁用和卸载。旧版整包目录仍可使用，内置和手工导入的插件不会自动转为在线来源。
-- **部署**目前没有公共市场。把标准版、同目录的 index.json 和 packages/ 一起放到可信 HTTPS 静态站点，打开插件市场点击「连接本站市场」。独立文件访问远程源时，索引和插件包都需允许跨域读取。请勿在 HTML 中嵌入私有仓库密钥。校验值来自索引，不能证明作者身份。
+- **部署**也可自建市场。把标准版、同目录的 index.json 和 packages/ 一起放到可信 HTTPS 静态站点，打开插件市场点击「连接本站市场」。独立文件访问远程源时，索引和插件包都需允许跨域读取。请勿在 HTML 中嵌入私有仓库密钥。校验值来自索引，不能证明作者身份。
 
 ## 开发
 
@@ -30,8 +27,6 @@ Node.js 22+，无需运行时依赖。模块化源码位于 src，工具按固�
 ```sh
 node --test tests/*.mjs
 node tools/build.mjs
-node tools/build.mjs --offline
-node tools/build.mjs --preview
 # 在本机访问 http://127.0.0.1:8080/LingLong-Calc.html
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
@@ -40,7 +35,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 ## 许可
 
-项目自身代码按 [GPL-3.0-only](LICENSE) 提供。其他分发需求可另行洽谈 [商业授权](COMMERCIAL.md)。请保留 [来源与授权记录](THIRD-PARTY-NOTICES.md)。项目尚未公开发行。
+项目自身代码按 [GPL-3.0-only](LICENSE) 提供。其他分发需求可另行洽谈 [商业授权](COMMERCIAL.md)。请保留 [来源与授权记录](THIRD-PARTY-NOTICES.md)。
 
 Designed by 玲珑工坊
 

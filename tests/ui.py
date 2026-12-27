@@ -5,14 +5,23 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-url = (Path(__file__).resolve().parents[1] / 'dist/LingLong-Calc-Offline.html').as_uri()
+url = (Path(__file__).resolve().parents[1] / 'dist/LingLong-Calc.html').as_uri()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page(viewport=dict(width=1280, height=820), color_scheme="dark")
     page.set_default_timeout(2500)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.context.set_offline(True)
+    market = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/main/dist/"
+    dist = Path(__file__).resolve().parents[1] / 'dist'
+    fetched = []
+
+    def fixture(route):
+        name = route.request.url.removeprefix(market)
+        assert name in ("index.json", "packages/pythagoras.llcalc")
+        fetched.append(name)
+        route.fulfill(body=(dist / name).read_bytes(), headers={"Access-Control-Allow-Origin": "*"})
+    page.route(market + "**", fixture)
     el = page.locator
     click = page.click
     def theme(mode):
@@ -32,6 +41,10 @@ with sync_playwright() as pw:
     theme("light")
     click('[data-do=close]')
     click('.nav[data-do=market]')
+    assert not fetched
+    click('[data-do=officialFeed]')
+    expect(el('article')).to_have_count(3)
+    assert fetched == ["index.json"]
     click('[data-id="数学"]')
     expect(el('article')).to_have_count(2)
     el('article input').first.check()
@@ -46,6 +59,9 @@ with sync_playwright() as pw:
     click('[data-id=grid]')
     click('[data-do=install][data-id=pythagoras]')
     click('article [data-do=open]')
+    assert fetched == ["index.json", "packages/pythagoras.llcalc"]
+    page.unroute(market + "**")
+    page.context.set_offline(True)
     a,b,c = [el('[data-edge='+i+']') for i in 'abc']
     a.fill('3')
     page.fill('[data-field=b]', '4')
@@ -116,4 +132,4 @@ with sync_playwright() as pw:
         expect(el('.edge-c .measure')).to_have_text('= 5')
     assert not errors, errors
     browser.close()
-    print('Offline UI checks passed')
+    print('Standard UI checks passed')

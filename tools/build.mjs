@@ -13,8 +13,7 @@ const plugins = fs
     if (file !== p.id + ".llcalc") throw Error("文件名须匹配 ID");
     return p;
   });
-const preview = process.argv.includes("--preview");
-const offline = process.argv.includes("--offline");
+if (process.argv.length > 2) throw Error("仅构建标准版，请运行 node tools/build.mjs");
 fs.mkdirSync("dist/packages", { recursive: true });
 const index = { format: 2, items: plugins.map(p => {
   const data = JSON.stringify(p);
@@ -33,17 +32,12 @@ const app =
   JSON.stringify(shell).replaceAll("<", "\\u003c") +
   ";\nconst licenseText=" +
   JSON.stringify(read("LICENSE")) +
-  ";const bundled=" +
-  JSON.stringify(preview || offline ? plugins : []).replaceAll("<", "\\u003c") +
   ";\n" +
   ["calculator", "engine", "format", "storage", "ui", "market", "plugin", "main"]
     .map((f) => read("src/" + f + ".mjs").replace(/^export /gm, ""))
     .join("\n;\n");
 const html = shell.replace("/*APP*/", () => app);
-fs.writeFileSync(
-  preview ? "dist/Preview.html" : offline ? "dist/LingLong-Calc-Offline.html" : "dist/LingLong-Calc.html",
-  html,
-);
+fs.writeFileSync("dist/LingLong-Calc.html", html);
 console.log(
   plugins.length + " plugins OK, HTML " + Buffer.byteLength(html) + " bytes",
 );

@@ -1,6 +1,5 @@
 node_modules/
 .DS_Store
-dist/Preview.html
 dist/sizes.html
 dist/update.json
 
