@@ -124,12 +124,19 @@ function install(p, source) {
   state.installed[p.id] = p;
   state.sources[p.id] = source;
 }
-function catalog() {
+let cachedItems, catalogMap;
+function marketMap() {
+  if (cachedItems === state.cache) return catalogMap;
   const map = new Map(bundled.map((p) => [p.id, p]));
   for (const p of state.cache)
     if (!map.has(p.id) || compare(p.version, map.get(p.id).version) > 0)
       map.set(p.id, p);
-  return Array.from(map.values());
+  cachedItems = state.cache;
+  catalogMap = map;
+  return map;
+}
+function catalog() {
+  return Array.from(marketMap().values());
 }
 function originOf(p) {
   return bundled.includes(p) ? "builtin" : state.feed;
@@ -137,7 +144,7 @@ function originOf(p) {
 function newer(p) {
   const old = installed(p.id);
   return (
-    old &&
+    old && p.api === 1 &&
     state.sources[p.id] === originOf(p) &&
     compare(p.version, old.version) > 0
   );
@@ -145,57 +152,115 @@ function newer(p) {
 function updates() {
   return catalog().filter(newer);
 }
-function applyUpdates(items) {
-  const list = items.filter((p) => newer(p) && !pref(p.id).locked);
-  for (const p of list) install(p, originOf(p));
-  save();
-  return list.length;
+async function fetchBytes(url, limit) {
+  const res = await fetch(url, {
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(12000),
+  });
+  must(res.ok && res.body, "无法访问市场");
+  const reader = res.body.getReader();
+  const chunks = [];
+  let n = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > limit) {
+      await reader.cancel();
+      throw Error("文件过大");
+    }
+    chunks.push(value);
+  }
+  return new Uint8Array(await new Blob(chunks).arrayBuffer());
+}
+const decodeJSON = data => JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data));
+async function resolvePackage(entry, source) {
+  if (!entry.sha256) return validate(entry); // Offline build or legacy directory.
+  const url = new URL("./packages/" + entry.id + ".llcalc", source);
+  const data = await fetchBytes(url, entry.size);
+  must(data.length === entry.size, "大小不符");
+  must(globalThis.crypto?.subtle, "请在 HTTPS 或本机环境安装");
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  const hex = [...new Uint8Array(hash)].map(n => n.toString(16).padStart(2, "0")).join("");
+  must(hex === entry.sha256, "文件校验失败");
+  const p = validate(decodeJSON(data));
+  const actual = indexEntry(p, data.length, hex);
+  must(Object.keys(actual).every(k => JSON.stringify(actual[k]) ===
+    JSON.stringify(entry[k])), "目录和插件不一致");
+  return p;
+}
+let transferring = false;
+async function transfer(items, update, automatic = false) {
+  if (transferring) return;
+  transferring = true;
+  const failed = [];
+  let count = 0;
+  try {
+    for (const item of items) {
+      const before = installed(item.id), source = originOf(item);
+      const eligible = () => item.api === 1 && installed(item.id) === before &&
+        (source === "builtin" || (source === state.feed && state.cache.includes(item))) &&
+        (update ? newer(item) && !pref(item.id).locked &&
+          (!automatic || (pref(item.id).auto ?? state.auto)) : !before);
+      if (!eligible()) continue;
+      try {
+        if (item.sha256 && !automatic) toast("正在下载 " + item.name);
+        const pkg = await resolvePackage(item, source);
+        if (!eligible()) continue;
+        install(pkg, source);
+        count++;
+      } catch (err) {
+        failed.push(item.name + " · " + err.message);
+      }
+    }
+    if (count) await save();
+    return { count, failed };
+  } finally {
+    transferring = false;
+  }
+}
+async function applySelection(items, update = false) {
+  const result = await transfer(items.filter(Boolean), update);
+  if (!result) return toast("正在处理其他插件，请稍候");
+  const msg = (update ? "已更新 " : "已安装 ") + result.count + " 项";
+  if (result.failed.length) {
+    sidebar();
+    if (route === "market") listing();
+    pop("部分插件未完成", "<p>" + msg + "</p><p>" +
+      result.failed.map(esc).join("<br>") + "</p><p>请检查网络或重新同步目录后重试。</p>");
+  } else finish(msg);
 }
 let checking = false;
+function siteFeed() {
+  if (location.protocol === "https:" ||
+      (location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)))
+    return new URL("./index.json", location.href).href;
+  return "";
+}
 async function refresh(silent = false) {
-  if (checking) return;
+  if (checking || transferring) return;
   if (!state.feed) {
-    if (!silent) settings("请先设置可信市场地址。当前使用内置样板。");
+    if (!silent) settings("请输入可信市场地址，或通过本地安装导入 .llcalc 文件。");
     return;
   }
   checking = true;
   const url = state.feed;
+  if (!silent) toast("正在同步目录…");
   try {
-    const res = await fetch(url, {
-      credentials: "omit",
-      cache: "no-store",
-      redirect: "error",
-      referrerPolicy: "no-referrer",
-      signal: AbortSignal.timeout(12000),
-    });
-    must(res.ok && res.body, "无法访问市场");
-    const reader = res.body.getReader(),
-      decoder = new TextDecoder();
-    let raw = "",
-      n = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      n += value.length;
-      if (n > 4000000) {
-        await reader.cancel();
-        throw Error("目录过大");
-      }
-      raw += decoder.decode(value, { stream: true });
-    }
-    const list = packages(JSON.parse(raw + decoder.decode()));
+    const data = decodeJSON(await fetchBytes(url, 4000000));
+    const list = Array.isArray(data) ? packages(data) : validateIndex(data);
     must(url === state.feed, "市场地址已更改");
     state.cache = list;
     state.checked = Date.now();
-    const count = applyUpdates(
-      updates().filter((p) => pref(p.id).auto ?? state.auto),
-    );
-    if (!silent || count)
-      toast(
-        count
-          ? "自动更新 " + count + " 项"
-          : "可更新 " + updates().length + " 项",
-      );
+    await save();
+    const result = await transfer(updates(), true, true);
+    if (result?.failed.length) toast("部分更新失败，请前往可更新页面重试");
+    else if (!silent || result?.count)
+      toast(result?.count ? "自动更新 " + result.count + " 项" :
+        "目录已同步 · 可更新 " + updates().length + " 项");
     sidebar();
     if (route === "market") market();
   } catch {

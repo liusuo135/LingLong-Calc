@@ -827,11 +827,49 @@ dialog .modes button::after {
 a {
   color: var(--green);
 }
+
+.results > div { min-width: 0; overflow-wrap: anywhere }
+.results details { color: var(--sub); font-size: 13px; margin-top: 4px }
+.measure { display: none }
+.edge.derived:not(:focus-within) .measure {
+  display: inline;
+  white-space: nowrap;
+  font-size: clamp(12px, 4.4cqw, 16px);
+}
+.edge.derived:not(:focus-within) input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: text;
+}
+#drawing { container-type: inline-size }
+.edge { min-height: 44px }
+.edge.long:not(:focus-within) {
+  flex-wrap: wrap;
+  padding: 2px 4px;
+  line-height: 1.2;
+}
+.edge.long:not(:focus-within) .measure {
+  order: 1;
+  flex-basis: 100%;
+  font-size: min(4.1cqw, 14px);
+  text-align: center;
+}
+@container (max-width: 290px) {
+  .edge { padding: 0 4px; font-size: 13px }
+  .edge.derived:not(:focus-within) small { display: none }
+}
+.tree-item, article .row { flex-wrap: wrap }
+.tree-item button[data-do=detail]:not(.icon) { flex: 1 1 120px; justify-content: start }
+.tree-item .spacer { display: none }
+[data-do=detail].icon svg { stroke-width: 3 }
+.locked { color: var(--sub) }
+.empty button { margin: 4px }
 </style></head>
 <body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
 <dialog></dialog><div role="status" id="toast"></div>
-<script type="application/json" id="portable">null</script><script type="module">const shell="\u003c!doctype html>\u003chtml lang=\"zh-CN\">\u003chead>\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src data:; base-uri 'none'; form-action 'none'\">\n\u003ctitle>玲珑计算器 · LingLong Calc\u003c/title>\n\u003cstyle>* {\n  box-sizing: border-box;\n}\n:root {\n  --bg: #f6f7f9;\n  --side: #fff;\n  --card: #fff;\n  --text: #1a222b;\n  --sub: #6b7482;\n  --border: #e5e8ec;\n  --muted: #edf0f3;\n  --green: #08794c;\n  --mint: #dff6e9;\n  --accent: #13b870;\n  --shadow: #1327390d;\n  color-scheme: light;\n}\n:root[data-theme=\"dark\"] {\n  --bg: #141719;\n  --side: #191d20;\n  --card: #24292d;\n  --text: #f3f5f6;\n  --sub: #acb6bc;\n  --border: #333a40;\n  --muted: #30363b;\n  --green: #64e4aa;\n  --mint: #183e31;\n  --accent: #129960;\n  --shadow: #0002;\n  color-scheme: dark;\n}\nbody,\nbutton,\ninput,\nselect {\n  font:\n    15px/1.5 -apple-system,\n    BlinkMacSystemFont,\n    \"Segoe UI\",\n    \"PingFang SC\",\n    sans-serif;\n  color: var(--text);\n  font-variant-numeric: tabular-nums;\n}\nbody {\n  margin: 0;\n  background: var(--bg);\n}\nbutton,\ninput,\nselect {\n  border: 0;\n  border-radius: 10px;\n  padding: 0;\n  background: transparent;\n}\nbutton,\nsummary,\nlabel:has(input[type=\"checkbox\"]) {\n  cursor: pointer;\n}\nbutton {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 9px;\n  transition:\n    background 0.15s,\n    filter 0.15s;\n}\nbutton:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\nbutton:hover:not(:disabled) {\n  background: var(--muted);\n}\nbutton:active:not(:disabled) {\n  transform: scale(0.98);\n}\n:focus-visible {\n  outline: 2px solid var(--accent);\n  outline-offset: 2px;\n}\nsvg {\n  width: 20px;\n  height: 20px;\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.75;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\nh2,\nh3,\np {\n  margin: 0;\n}\nh2 {\n  font-size: 20px;\n}\nh3 {\n  font-size: 16px;\n}\np,\nsmall,\n.label {\n  color: var(--sub);\n  line-height: 1.7;\n  overflow-wrap: anywhere;\n}\nsmall,\n.label {\n  font-size: 13px;\n}\n#shell {\n  height: 100vh;\n  height: 100dvh;\n  display: flex;\n  overflow: hidden;\n}\naside {\n  display: flex;\n  flex-direction: column;\n  flex: none;\n  width: 250px;\n  background: var(--side);\n  border-right: 1px solid var(--border);\n  padding: 0 16px 18px;\n  overflow: auto;\n}\n.brand {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  font-size: 19px;\n  font-weight: 680;\n  letter-spacing: -0.55px;\n  padding: 24px 10px 26px;\n}\n.logo {\n  display: grid;\n  grid-template-columns: repeat(3, 7.5px);\n  gap: 3px;\n}\n.logo i {\n  height: 7.5px;\n  border-radius: 2px;\n  background: var(--text);\n}\n.logo i:nth-child(5) {\n  background: #22c55e;\n}\n.search,\n.nav {\n  width: 100%;\n  height: 43px;\n  flex: none;\n  justify-content: flex-start;\n  padding: 0 13px;\n  gap: 13px;\n  font-size: 14px;\n  font-weight: 500;\n  margin: 2px 0;\n}\n.search {\n  background: var(--bg);\n  color: var(--sub);\n  margin: 0 0 18px;\n  height: 40px;\n  gap: 9px;\n  font-weight: 400;\n}\n.search svg {\n  width: 17px;\n}\nkbd {\n  margin-left: auto;\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: 5px;\n  font: 12px/20px inherit;\n  padding: 0 4px;\n  font-size: 11px;\n}\n.nav svg,\n.icon {\n  color: var(--sub);\n}\n.on,\n.nav.on:hover,\n.on svg {\n  color: var(--green);\n  background: var(--mint);\n  font-weight: 600;\n}\n.label,\n.foot {\n  border-top: 1px solid var(--border);\n  margin-top: 19px;\n  padding-top: 13px;\n}\n.label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-left: 13px;\n  margin-bottom: 5px;\n}\n.label .icon {\n  width: 32px;\n  height: 32px;\n}\n.label svg {\n  width: 17px;\n}\n.installed {\n  flex: 1;\n  min-height: 65px;\n}\n.installed small {\n  display: block;\n  padding: 4px 13px;\n  color: var(--sub);\n}\n.installed .nav {\n  height: auto;\n  min-height: 38px;\n  padding: 6px 8px;\n  gap: 7px;\n  text-align: left;\n  overflow-wrap: anywhere;\n}\n.installed svg {\n  width: 17px;\n}\nmain {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n}\nheader {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  height: 76px;\n  padding: 0 28px;\n  flex: none;\n}\nheader b {\n  font-size: 16px;\n  font-weight: 600;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.spacer {\n  flex: 1;\n}\n.icon {\n  height: 38px;\n  width: 38px;\n  flex: none;\n}\n.icon.on {\n  color: var(--green);\n}\n#page {\n  flex: 1;\n  overflow: auto;\n}\n.home {\n  display: flex;\n  padding: 0 28px clamp(18px, 6vh, 76px);\n}\n.pad {\n  margin: auto;\n  width: min(100%, 620px, 78vh);\n  display: flex;\n  flex-direction: column;\n  height: min(100%, 720px);\n  min-height: 430px;\n}\n.display {\n  flex: none;\n  text-align: right;\n  letter-spacing: -0.02em;\n  padding: 0 10px;\n}\n#expression {\n  color: var(--sub);\n  font-size: clamp(16px, 2.6vh, 24px);\n  height: 1.6em;\n}\noutput {\n  display: block;\n  font:\n    500 clamp(50px, 10vh, 100px)/1.18 -apple-system,\n    BlinkMacSystemFont,\n    \"Segoe UI\",\n    sans-serif;\n  letter-spacing: -0.045em;\n  white-space: nowrap;\n  overflow: hidden;\n  padding-right: 3px;\n}\n.edit {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin: clamp(4px, 1.6vh, 20px) 0 clamp(10px, 2vh, 24px);\n  border-top: 1px solid var(--border);\n  padding-top: 6px;\n}\n.edit svg {\n  width: 21px;\n  height: 21px;\n}\n.keys {\n  display: grid;\n  gap: clamp(9px, 1.65vh, 16px);\n  grid-template: repeat(5, 1fr) / repeat(4, 1fr);\n  flex: 1;\n}\n.keys button {\n  font-size: clamp(22px, 3.6vh, 36px);\n  font-weight: 480;\n  letter-spacing: -0.025em;\n  border-radius: clamp(14px, 2.4vh, 24px);\n  background: var(--card);\n  box-shadow:\n    0 2px 3px var(--shadow),\n    0 0 0 1px var(--shadow);\n  touch-action: manipulation;\n  user-select: none;\n}\n.keys .aux {\n  background: var(--muted);\n  font-size: clamp(20px, 3.1vh, 30px);\n}\n.keys .op,\n.keys .equal {\n  background: var(--mint);\n  color: var(--green);\n  font-size: clamp(27px, 4.2vh, 42px);\n}\n.keys .equal,\n.primary,\n.primary:hover:not(:disabled) {\n  background: var(--accent);\n  color: white;\n  font-weight: 600;\n}\n.keys button:hover:not(:disabled) {\n  background-color: var(--card);\n  filter: brightness(0.95);\n}\n.keys .op:hover:not(:disabled) {\n  background: var(--mint);\n}\n.keys .equal:hover:not(:disabled) {\n  background: var(--accent);\n}\n#shade {\n  display: none;\n}\n@media (min-width: 761px) {\n  .fold aside {\n    display: none;\n  }\n}\n.wrap {\n  max-width: 1060px;\n  margin: auto;\n  padding: 10px 32px 50px;\n}\n.row,\n.bar,\n.line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.row {\n  justify-content: space-between;\n}\n.bar {\n  flex-wrap: wrap;\n  margin-bottom: 18px;\n}\n.bar input {\n  flex: 1;\n  min-width: 130px;\n}\n.line {\n  padding: 12px 0;\n  border-bottom: 1px solid var(--border);\n  overflow-wrap: anywhere;\n}\n.line > :nth-child(2) {\n  min-width: 0;\n}\n.line:last-child {\n  border: 0;\n}\n.primary,\n.soft,\n.tab,\nselect {\n  padding: 9px 14px;\n  font-size: 14px;\n  white-space: nowrap;\n}\n.primary {\n  background: #087f51;\n}\n.soft,\nselect {\n  background: var(--muted);\n}\n.primary:hover:not(:disabled) {\n  background: #086c48;\n}\n.tab {\n  border-bottom: 2px solid transparent;\n  border-radius: 0;\n  color: var(--sub);\n}\n.tab.active {\n  color: var(--green);\n  border-color: var(--accent);\n  font-weight: 600;\n}\n.box,\ndialog {\n  background: var(--card);\n  border: 1px solid var(--border);\n  padding: 22px;\n  border-radius: 18px;\n  overflow-wrap: anywhere;\n  color: var(--text);\n}\n.grid,\n.results {\n  display: grid;\n  gap: 16px;\n  grid-template-columns: repeat(auto-fill, minmax(min(242px, 100%), 1fr));\n}\n.grid article {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n.grid article p {\n  font-size: 14px;\n  flex: 1;\n}\n.tile {\n  display: grid;\n  place-items: center;\n  width: 60px;\n  height: 60px;\n  border-radius: 17px;\n  background: var(--mint);\n  color: var(--green);\n  flex: none;\n}\n.tile.triangle {\n  background: #e2edff;\n  color: #326ac6;\n}\n.tile.chart {\n  background: #f2eaff;\n  color: #8351ce;\n}\n.tile svg {\n  width: 55%;\n  height: 55%;\n}\n.line .tile {\n  width: 38px;\n  height: 38px;\n  border-radius: 11px;\n}\ndialog {\n  width: min(480px, 92vw);\n  max-height: 85dvh;\n  padding: 22px;\n  box-shadow: 0 15px 55px #0002;\n}\ndialog::backdrop,\n#shade {\n  background: #07152355;\n}\ndialog > .row:first-child {\n  margin-bottom: 16px;\n}\ndialog p,\ndialog h3,\n.box p {\n  margin: 12px 0;\n}\ninput:not([type=\"checkbox\"]),\nselect {\n  border: 1px solid var(--border);\n  background: var(--card);\n  border-radius: 10px;\n  padding: 11px;\n  min-width: 0;\n  max-width: 100%;\n}\ninput:not([type=\"checkbox\"]) {\n  width: 100%;\n}\ninput[type=\"checkbox\"] {\n  width: 17px;\n  height: 17px;\n  accent-color: var(--green);\n  vertical-align: middle;\n  cursor: pointer;\n  flex: none;\n}\nsummary {\n  padding: 9px 5px;\n  font-size: 14px;\n  color: var(--sub);\n}\ndetails > div {\n  margin-left: 12px;\n  padding-left: 8px;\n  border-left: 1px solid var(--border);\n}\n.empty {\n  text-align: center;\n  padding: 10vh 12px;\n}\n.empty > svg {\n  width: 42px;\n  height: 42px;\n  color: var(--green);\n}\n.empty p {\n  margin: 12px 0 22px;\n}\n#toast:not(:empty) {\n  position: fixed;\n  bottom: 26px;\n  left: 50%;\n  transform: translateX(-50%);\n  background: var(--text);\n  color: var(--bg);\n  padding: 10px 18px;\n  border-radius: 12px;\n  z-index: 9;\n  max-width: 95vw;\n}\n.batch {\n  position: sticky;\n  bottom: 0;\n  background: var(--card);\n  padding: 12px;\n  border-radius: 12px;\n  box-shadow: 0 0 16px var(--shadow);\n  margin-top: 20px;\n  flex-wrap: wrap;\n}\n.fields {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));\n  gap: 16px;\n}\n.fields label {\n  display: block;\n  font-size: 14px;\n}\n.fields input {\n  margin-top: 6px;\n  font-size: 18px;\n  background: var(--bg);\n}\n.results {\n  margin: 18px 0;\n  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));\n}\n.results strong {\n  display: block;\n  color: var(--green);\n  font-size: 24px;\n}\n#issue {\n  color: #d4493c;\n  margin-top: 12px;\n}\n.geo {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 22px;\n}\n.geo .fields {\n  grid-template-columns: 1fr;\n}\n.modes {\n  display: inline-flex;\n  background: var(--muted);\n  border-radius: 12px;\n  padding: 3px;\n}\n.modes button[aria-pressed=true] {\n  background: var(--card);\n  color: var(--green);\n  box-shadow: 0 1px 4px var(--shadow);\n}\ndialog .modes button {\n  width: auto;\n  padding: 0 10px;\n  gap: 5px;\n}\ndialog .modes button::after {\n  content: attr(aria-label);\n  font-size: 13px;\n}\n#categories:not(:empty) {\n  margin-bottom: 18px;\n  padding: 8px 12px;\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: 14px;\n}\n.category-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  padding: 5px 0;\n}\n.category-row + .category-row {\n  border-top: 1px solid var(--border);\n}\n.category-row button {\n  font-size: 14px;\n  padding: 8px 12px;\n  overflow-wrap: anywhere;\n  min-width: 0;\n}\n.category-row [aria-pressed=true] {\n  color: var(--green);\n  background: var(--mint);\n  font-weight: 600;\n}\n.category-row small { color: inherit; opacity: .78 }\n.geo, .geo .fields { min-width: 0 }\n.geo { grid-template-columns: repeat(2, minmax(0, 1fr)) }\n#drawing {\n  position: relative;\n  align-self: center;\n  justify-self: center;\n  width: min(100%, 365px);\n  aspect-ratio: 330 / 250;\n}\n#drawing svg {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  stroke: var(--green);\n  stroke-width: 2.2;\n}\n#drawing g { cursor: pointer }\n#drawing g.hot { stroke: var(--accent); stroke-width: 5 }\n#drawing g.derived { stroke-dasharray: 6 4 }\n#drawing .leader { stroke-width: 1.25; stroke-dasharray: 2 3 }\n.edge {\n  position: absolute;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  width: 32%;\n  padding: 0 6px;\n  border: 1px solid var(--border);\n  border-radius: 11px;\n  background: var(--card);\n  box-shadow: 0 2px 8px var(--shadow);\n  color: var(--green);\n  font-weight: 600;\n}\n.edge-a { left: 0; top: 45%; transform: translateY(-50%) }\n.edge-b { left: 48%; bottom: 0 }\n.edge-c { right: 7%; top: 2% }\n.edge small { font-weight: 400; font-size: 11px; flex: none }\n.edge input[type=number] {\n  appearance: textfield;\n  padding: 0 2px;\n  text-align: center;\n  height: 42px;\n  font-size: 16px;\n  border: none;\n  outline: none;\n  background: transparent;\n}\n.edge input::-webkit-inner-spin-button { appearance: none }\n.edge.derived { background: var(--mint); border-style: dashed }\n.edge.derived input::placeholder { color: var(--green); opacity: 1 }\n.edge:focus-within, .edge.linked, .fields .linked input {\n  outline: 2px solid var(--accent);\n}\n#drawing.conflict svg { stroke: #d4493c }\n.conflict .edge { border-color: #d4493c }\n@media (min-width: 761px) and (max-width: 1000px) {\n  .geo { grid-template-columns: 1fr }\n}\n@media (max-width: 760px) {\n  aside {\n    position: fixed;\n    inset: 0 auto 0 0;\n    z-index: 4;\n    display: none;\n    width: min(290px, 85vw);\n  }\n  .open aside {\n    display: flex;\n  }\n  .open #shade {\n    display: block;\n    position: fixed;\n    inset: 0;\n    border-radius: 0;\n    z-index: 3;\n  }\n  header {\n    height: 60px;\n    padding: 0 12px;\n    gap: 4px;\n  }\n  .home {\n    padding: 0 15px max(20px, env(safe-area-inset-bottom));\n  }\n  .pad {\n    height: min(100%, 154vw);\n    width: min(100%, 520px);\n  }\n  .keys {\n    gap: 11px;\n  }\n  .keys button {\n    border-radius: 18px;\n  }\n  .wrap {\n    padding: 12px 15px 32px;\n  }\n  .box {\n    padding: 16px;\n  }\n  .bar {\n    gap: 6px;\n  }\n  .tab,\n  .soft,\n  .primary,\n  select {\n    padding: 9px 10px;\n    font-size: 13px;\n  }\n  .geo {\n    grid-template-columns: 1fr;\n  }\n  .modes .icon { width: 32px }\n  header .icon { width: 32px }\n  dialog .modes button { width: auto; padding: 0 6px }\n  .category-row button { padding: 8px; font-size: 13px }\n  .line {\n    gap: 6px;\n    font-size: 14px;\n  }\n  kbd {\n    display: none;\n  }\n}\n@media (max-height: 580px) {\n  .pad {\n    min-height: 335px;\n  }\n  .keys {\n    gap: 6px;\n  }\n  .edit {\n    margin: 0;\n    padding: 0;\n  }\n  header {\n    height: 44px;\n  }\n  output {\n    font-size: 40px;\n  }\n}\n\n@media (max-width: 760px) {\n  .bar #filter {\n    flex-basis: 100%;\n    font-size: 16px;\n  }\n  .box details > div {\n    margin-left: 4px;\n    padding-left: 6px;\n  }\n  .line button:not(.soft):not(.primary) {\n    overflow-wrap: anywhere;\n    text-align: left;\n  }\n  .geo {\n    gap: 8px;\n  }\n  .geo .fields {\n    gap: 10px;\n  }\n}\n@media (min-width: 761px) {\n  .bar #filter {\n    min-width: 190px;\n  }\n}\na {\n  color: var(--green);\n}\n\u003c/style>\u003c/head>\n\u003cbody>\u003cdiv id=\"shell\">\u003caside>\u003c/aside>\u003cbutton id=\"shade\" data-do=\"toggle\" aria-label=\"收起导航\">\u003c/button>\u003cmain>\u003cheader>\u003c/header>\u003csection id=\"page\">\u003c/section>\u003c/main>\u003c/div>\n\u003cdialog>\u003c/dialog>\u003cdiv role=\"status\" id=\"toast\">\u003c/div>\n\u003cscript type=\"application/json\" id=\"portable\">null\u003c/script>\u003cscript type=\"module\">/*APP*/\u003c/script>\u003c/body>\u003c/html>\n";
-const licenseText="                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n\n Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>\n Everyone is permitted to copy and distribute verbatim copies\n of this license document, but changing it is not allowed.\n\n                            Preamble\n\n  The GNU General Public License is a free, copyleft license for\nsoftware and other kinds of works.\n\n  The licenses for most software and other practical works are designed\nto take away your freedom to share and change the works.  By contrast,\nthe GNU General Public License is intended to guarantee your freedom to\nshare and change all versions of a program--to make sure it remains free\nsoftware for all its users.  We, the Free Software Foundation, use the\nGNU General Public License for most of our software; it applies also to\nany other work released this way by its authors.  You can apply it to\nyour programs, too.\n\n  When we speak of free software, we are referring to freedom, not\nprice.  Our General Public Licenses are designed to make sure that you\nhave the freedom to distribute copies of free software (and charge for\nthem if you wish), that you receive source code or can get it if you\nwant it, that you can change the software or use pieces of it in new\nfree programs, and that you know you can do these things.\n\n  To protect your rights, we need to prevent others from denying you\nthese rights or asking you to surrender the rights.  Therefore, you have\ncertain responsibilities if you distribute copies of the software, or if\nyou modify it: responsibilities to respect the freedom of others.\n\n  For example, if you distribute copies of such a program, whether\ngratis or for a fee, you must pass on to the recipients the same\nfreedoms that you received.  You must make sure that they, too, receive\nor can get the source code.  And you must show them these terms so they\nknow their rights.\n\n  Developers that use the GNU GPL protect your rights with two steps:\n(1) assert copyright on the software, and (2) offer you this License\ngiving you legal permission to copy, distribute and/or modify it.\n\n  For the developers' and authors' protection, the GPL clearly explains\nthat there is no warranty for this free software.  For both users' and\nauthors' sake, the GPL requires that modified versions be marked as\nchanged, so that their problems will not be attributed erroneously to\nauthors of previous versions.\n\n  Some devices are designed to deny users access to install or run\nmodified versions of the software inside them, although the manufacturer\ncan do so.  This is fundamentally incompatible with the aim of\nprotecting users' freedom to change the software.  The systematic\npattern of such abuse occurs in the area of products for individuals to\nuse, which is precisely where it is most unacceptable.  Therefore, we\nhave designed this version of the GPL to prohibit the practice for those\nproducts.  If such problems arise substantially in other domains, we\nstand ready to extend this provision to those domains in future versions\nof the GPL, as needed to protect the freedom of users.\n\n  Finally, every program is threatened constantly by software patents.\nStates should not allow patents to restrict development and use of\nsoftware on general-purpose computers, but in those that do, we wish to\navoid the special danger that patents applied to a free program could\nmake it effectively proprietary.  To prevent this, the GPL assures that\npatents cannot be used to render the program non-free.\n\n  The precise terms and conditions for copying, distribution and\nmodification follow.\n\n                       TERMS AND CONDITIONS\n\n  0. Definitions.\n\n  \"This License\" refers to version 3 of the GNU General Public License.\n\n  \"Copyright\" also means copyright-like laws that apply to other kinds of\nworks, such as semiconductor masks.\n\n  \"The Program\" refers to any copyrightable work licensed under this\nLicense.  Each licensee is addressed as \"you\".  \"Licensees\" and\n\"recipients\" may be individuals or organizations.\n\n  To \"modify\" a work means to copy from or adapt all or part of the work\nin a fashion requiring copyright permission, other than the making of an\nexact copy.  The resulting work is called a \"modified version\" of the\nearlier work or a work \"based on\" the earlier work.\n\n  A \"covered work\" means either the unmodified Program or a work based\non the Program.\n\n  To \"propagate\" a work means to do anything with it that, without\npermission, would make you directly or secondarily liable for\ninfringement under applicable copyright law, except executing it on a\ncomputer or modifying a private copy.  Propagation includes copying,\ndistribution (with or without modification), making available to the\npublic, and in some countries other activities as well.\n\n  To \"convey\" a work means any kind of propagation that enables other\nparties to make or receive copies.  Mere interaction with a user through\na computer network, with no transfer of a copy, is not conveying.\n\n  An interactive user interface displays \"Appropriate Legal Notices\"\nto the extent that it includes a convenient and prominently visible\nfeature that (1) displays an appropriate copyright notice, and (2)\ntells the user that there is no warranty for the work (except to the\nextent that warranties are provided), that licensees may convey the\nwork under this License, and how to view a copy of this License.  If\nthe interface presents a list of user commands or options, such as a\nmenu, a prominent item in the list meets this criterion.\n\n  1. Source Code.\n\n  The \"source code\" for a work means the preferred form of the work\nfor making modifications to it.  \"Object code\" means any non-source\nform of a work.\n\n  A \"Standard Interface\" means an interface that either is an official\nstandard defined by a recognized standards body, or, in the case of\ninterfaces specified for a particular programming language, one that\nis widely used among developers working in that language.\n\n  The \"System Libraries\" of an executable work include anything, other\nthan the work as a whole, that (a) is included in the normal form of\npackaging a Major Component, but which is not part of that Major\nComponent, and (b) serves only to enable use of the work with that\nMajor Component, or to implement a Standard Interface for which an\nimplementation is available to the public in source code form.  A\n\"Major Component\", in this context, means a major essential component\n(kernel, window system, and so on) of the specific operating system\n(if any) on which the executable work runs, or a compiler used to\nproduce the work, or an object code interpreter used to run it.\n\n  The \"Corresponding Source\" for a work in object code form means all\nthe source code needed to generate, install, and (for an executable\nwork) run the object code and to modify the work, including scripts to\ncontrol those activities.  However, it does not include the work's\nSystem Libraries, or general-purpose tools or generally available free\nprograms which are used unmodified in performing those activities but\nwhich are not part of the work.  For example, Corresponding Source\nincludes interface definition files associated with source files for\nthe work, and the source code for shared libraries and dynamically\nlinked subprograms that the work is specifically designed to require,\nsuch as by intimate data communication or control flow between those\nsubprograms and other parts of the work.\n\n  The Corresponding Source need not include anything that users\ncan regenerate automatically from other parts of the Corresponding\nSource.\n\n  The Corresponding Source for a work in source code form is that\nsame work.\n\n  2. Basic Permissions.\n\n  All rights granted under this License are granted for the term of\ncopyright on the Program, and are irrevocable provided the stated\nconditions are met.  This License explicitly affirms your unlimited\npermission to run the unmodified Program.  The output from running a\ncovered work is covered by this License only if the output, given its\ncontent, constitutes a covered work.  This License acknowledges your\nrights of fair use or other equivalent, as provided by copyright law.\n\n  You may make, run and propagate covered works that you do not\nconvey, without conditions so long as your license otherwise remains\nin force.  You may convey covered works to others for the sole purpose\nof having them make modifications exclusively for you, or provide you\nwith facilities for running those works, provided that you comply with\nthe terms of this License in conveying all material for which you do\nnot control copyright.  Those thus making or running the covered works\nfor you must do so exclusively on your behalf, under your direction\nand control, on terms that prohibit them from making any copies of\nyour copyrighted material outside their relationship with you.\n\n  Conveying under any other circumstances is permitted solely under\nthe conditions stated below.  Sublicensing is not allowed; section 10\nmakes it unnecessary.\n\n  3. Protecting Users' Legal Rights From Anti-Circumvention Law.\n\n  No covered work shall be deemed part of an effective technological\nmeasure under any applicable law fulfilling obligations under article\n11 of the WIPO copyright treaty adopted on 20 December 1996, or\nsimilar laws prohibiting or restricting circumvention of such\nmeasures.\n\n  When you convey a covered work, you waive any legal power to forbid\ncircumvention of technological measures to the extent such circumvention\nis effected by exercising rights under this License with respect to\nthe covered work, and you disclaim any intention to limit operation or\nmodification of the work as a means of enforcing, against the work's\nusers, your or third parties' legal rights to forbid circumvention of\ntechnological measures.\n\n  4. Conveying Verbatim Copies.\n\n  You may convey verbatim copies of the Program's source code as you\nreceive it, in any medium, provided that you conspicuously and\nappropriately publish on each copy an appropriate copyright notice;\nkeep intact all notices stating that this License and any\nnon-permissive terms added in accord with section 7 apply to the code;\nkeep intact all notices of the absence of any warranty; and give all\nrecipients a copy of this License along with the Program.\n\n  You may charge any price or no price for each copy that you convey,\nand you may offer support or warranty protection for a fee.\n\n  5. Conveying Modified Source Versions.\n\n  You may convey a work based on the Program, or the modifications to\nproduce it from the Program, in the form of source code under the\nterms of section 4, provided that you also meet all of these conditions:\n\n    a) The work must carry prominent notices stating that you modified\n    it, and giving a relevant date.\n\n    b) The work must carry prominent notices stating that it is\n    released under this License and any conditions added under section\n    7.  This requirement modifies the requirement in section 4 to\n    \"keep intact all notices\".\n\n    c) You must license the entire work, as a whole, under this\n    License to anyone who comes into possession of a copy.  This\n    License will therefore apply, along with any applicable section 7\n    additional terms, to the whole of the work, and all its parts,\n    regardless of how they are packaged.  This License gives no\n    permission to license the work in any other way, but it does not\n    invalidate such permission if you have separately received it.\n\n    d) If the work has interactive user interfaces, each must display\n    Appropriate Legal Notices; however, if the Program has interactive\n    interfaces that do not display Appropriate Legal Notices, your\n    work need not make them do so.\n\n  A compilation of a covered work with other separate and independent\nworks, which are not by their nature extensions of the covered work,\nand which are not combined with it such as to form a larger program,\nin or on a volume of a storage or distribution medium, is called an\n\"aggregate\" if the compilation and its resulting copyright are not\nused to limit the access or legal rights of the compilation's users\nbeyond what the individual works permit.  Inclusion of a covered work\nin an aggregate does not cause this License to apply to the other\nparts of the aggregate.\n\n  6. Conveying Non-Source Forms.\n\n  You may convey a covered work in object code form under the terms\nof sections 4 and 5, provided that you also convey the\nmachine-readable Corresponding Source under the terms of this License,\nin one of these ways:\n\n    a) Convey the object code in, or embodied in, a physical product\n    (including a physical distribution medium), accompanied by the\n    Corresponding Source fixed on a durable physical medium\n    customarily used for software interchange.\n\n    b) Convey the object code in, or embodied in, a physical product\n    (including a physical distribution medium), accompanied by a\n    written offer, valid for at least three years and valid for as\n    long as you offer spare parts or customer support for that product\n    model, to give anyone who possesses the object code either (1) a\n    copy of the Corresponding Source for all the software in the\n    product that is covered by this License, on a durable physical\n    medium customarily used for software interchange, for a price no\n    more than your reasonable cost of physically performing this\n    conveying of source, or (2) access to copy the\n    Corresponding Source from a network server at no charge.\n\n    c) Convey individual copies of the object code with a copy of the\n    written offer to provide the Corresponding Source.  This\n    alternative is allowed only occasionally and noncommercially, and\n    only if you received the object code with such an offer, in accord\n    with subsection 6b.\n\n    d) Convey the object code by offering access from a designated\n    place (gratis or for a charge), and offer equivalent access to the\n    Corresponding Source in the same way through the same place at no\n    further charge.  You need not require recipients to copy the\n    Corresponding Source along with the object code.  If the place to\n    copy the object code is a network server, the Corresponding Source\n    may be on a different server (operated by you or a third party)\n    that supports equivalent copying facilities, provided you maintain\n    clear directions next to the object code saying where to find the\n    Corresponding Source.  Regardless of what server hosts the\n    Corresponding Source, you remain obligated to ensure that it is\n    available for as long as needed to satisfy these requirements.\n\n    e) Convey the object code using peer-to-peer transmission, provided\n    you inform other peers where the object code and Corresponding\n    Source of the work are being offered to the general public at no\n    charge under subsection 6d.\n\n  A separable portion of the object code, whose source code is excluded\nfrom the Corresponding Source as a System Library, need not be\nincluded in conveying the object code work.\n\n  A \"User Product\" is either (1) a \"consumer product\", which means any\ntangible personal property which is normally used for personal, family,\nor household purposes, or (2) anything designed or sold for incorporation\ninto a dwelling.  In determining whether a product is a consumer product,\ndoubtful cases shall be resolved in favor of coverage.  For a particular\nproduct received by a particular user, \"normally used\" refers to a\ntypical or common use of that class of product, regardless of the status\nof the particular user or of the way in which the particular user\nactually uses, or expects or is expected to use, the product.  A product\nis a consumer product regardless of whether the product has substantial\ncommercial, industrial or non-consumer uses, unless such uses represent\nthe only significant mode of use of the product.\n\n  \"Installation Information\" for a User Product means any methods,\nprocedures, authorization keys, or other information required to install\nand execute modified versions of a covered work in that User Product from\na modified version of its Corresponding Source.  The information must\nsuffice to ensure that the continued functioning of the modified object\ncode is in no case prevented or interfered with solely because\nmodification has been made.\n\n  If you convey an object code work under this section in, or with, or\nspecifically for use in, a User Product, and the conveying occurs as\npart of a transaction in which the right of possession and use of the\nUser Product is transferred to the recipient in perpetuity or for a\nfixed term (regardless of how the transaction is characterized), the\nCorresponding Source conveyed under this section must be accompanied\nby the Installation Information.  But this requirement does not apply\nif neither you nor any third party retains the ability to install\nmodified object code on the User Product (for example, the work has\nbeen installed in ROM).\n\n  The requirement to provide Installation Information does not include a\nrequirement to continue to provide support service, warranty, or updates\nfor a work that has been modified or installed by the recipient, or for\nthe User Product in which it has been modified or installed.  Access to a\nnetwork may be denied when the modification itself materially and\nadversely affects the operation of the network or violates the rules and\nprotocols for communication across the network.\n\n  Corresponding Source conveyed, and Installation Information provided,\nin accord with this section must be in a format that is publicly\ndocumented (and with an implementation available to the public in\nsource code form), and must require no special password or key for\nunpacking, reading or copying.\n\n  7. Additional Terms.\n\n  \"Additional permissions\" are terms that supplement the terms of this\nLicense by making exceptions from one or more of its conditions.\nAdditional permissions that are applicable to the entire Program shall\nbe treated as though they were included in this License, to the extent\nthat they are valid under applicable law.  If additional permissions\napply only to part of the Program, that part may be used separately\nunder those permissions, but the entire Program remains governed by\nthis License without regard to the additional permissions.\n\n  When you convey a copy of a covered work, you may at your option\nremove any additional permissions from that copy, or from any part of\nit.  (Additional permissions may be written to require their own\nremoval in certain cases when you modify the work.)  You may place\nadditional permissions on material, added by you to a covered work,\nfor which you have or can give appropriate copyright permission.\n\n  Notwithstanding any other provision of this License, for material you\nadd to a covered work, you may (if authorized by the copyright holders of\nthat material) supplement the terms of this License with terms:\n\n    a) Disclaiming warranty or limiting liability differently from the\n    terms of sections 15 and 16 of this License; or\n\n    b) Requiring preservation of specified reasonable legal notices or\n    author attributions in that material or in the Appropriate Legal\n    Notices displayed by works containing it; or\n\n    c) Prohibiting misrepresentation of the origin of that material, or\n    requiring that modified versions of such material be marked in\n    reasonable ways as different from the original version; or\n\n    d) Limiting the use for publicity purposes of names of licensors or\n    authors of the material; or\n\n    e) Declining to grant rights under trademark law for use of some\n    trade names, trademarks, or service marks; or\n\n    f) Requiring indemnification of licensors and authors of that\n    material by anyone who conveys the material (or modified versions of\n    it) with contractual assumptions of liability to the recipient, for\n    any liability that these contractual assumptions directly impose on\n    those licensors and authors.\n\n  All other non-permissive additional terms are considered \"further\nrestrictions\" within the meaning of section 10.  If the Program as you\nreceived it, or any part of it, contains a notice stating that it is\ngoverned by this License along with a term that is a further\nrestriction, you may remove that term.  If a license document contains\na further restriction but permits relicensing or conveying under this\nLicense, you may add to a covered work material governed by the terms\nof that license document, provided that the further restriction does\nnot survive such relicensing or conveying.\n\n  If you add terms to a covered work in accord with this section, you\nmust place, in the relevant source files, a statement of the\nadditional terms that apply to those files, or a notice indicating\nwhere to find the applicable terms.\n\n  Additional terms, permissive or non-permissive, may be stated in the\nform of a separately written license, or stated as exceptions;\nthe above requirements apply either way.\n\n  8. Termination.\n\n  You may not propagate or modify a covered work except as expressly\nprovided under this License.  Any attempt otherwise to propagate or\nmodify it is void, and will automatically terminate your rights under\nthis License (including any patent licenses granted under the third\nparagraph of section 11).\n\n  However, if you cease all violation of this License, then your\nlicense from a particular copyright holder is reinstated (a)\nprovisionally, unless and until the copyright holder explicitly and\nfinally terminates your license, and (b) permanently, if the copyright\nholder fails to notify you of the violation by some reasonable means\nprior to 60 days after the cessation.\n\n  Moreover, your license from a particular copyright holder is\nreinstated permanently if the copyright holder notifies you of the\nviolation by some reasonable means, this is the first time you have\nreceived notice of violation of this License (for any work) from that\ncopyright holder, and you cure the violation prior to 30 days after\nyour receipt of the notice.\n\n  Termination of your rights under this section does not terminate the\nlicenses of parties who have received copies or rights from you under\nthis License.  If your rights have been terminated and not permanently\nreinstated, you do not qualify to receive new licenses for the same\nmaterial under section 10.\n\n  9. Acceptance Not Required for Having Copies.\n\n  You are not required to accept this License in order to receive or\nrun a copy of the Program.  Ancillary propagation of a covered work\noccurring solely as a consequence of using peer-to-peer transmission\nto receive a copy likewise does not require acceptance.  However,\nnothing other than this License grants you permission to propagate or\nmodify any covered work.  These actions infringe copyright if you do\nnot accept this License.  Therefore, by modifying or propagating a\ncovered work, you indicate your acceptance of this License to do so.\n\n  10. Automatic Licensing of Downstream Recipients.\n\n  Each time you convey a covered work, the recipient automatically\nreceives a license from the original licensors, to run, modify and\npropagate that work, subject to this License.  You are not responsible\nfor enforcing compliance by third parties with this License.\n\n  An \"entity transaction\" is a transaction transferring control of an\norganization, or substantially all assets of one, or subdividing an\norganization, or merging organizations.  If propagation of a covered\nwork results from an entity transaction, each party to that\ntransaction who receives a copy of the work also receives whatever\nlicenses to the work the party's predecessor in interest had or could\ngive under the previous paragraph, plus a right to possession of the\nCorresponding Source of the work from the predecessor in interest, if\nthe predecessor has it or can get it with reasonable efforts.\n\n  You may not impose any further restrictions on the exercise of the\nrights granted or affirmed under this License.  For example, you may\nnot impose a license fee, royalty, or other charge for exercise of\nrights granted under this License, and you may not initiate litigation\n(including a cross-claim or counterclaim in a lawsuit) alleging that\nany patent claim is infringed by making, using, selling, offering for\nsale, or importing the Program or any portion of it.\n\n  11. Patents.\n\n  A \"contributor\" is a copyright holder who authorizes use under this\nLicense of the Program or a work on which the Program is based.  The\nwork thus licensed is called the contributor's \"contributor version\".\n\n  A contributor's \"essential patent claims\" are all patent claims\nowned or controlled by the contributor, whether already acquired or\nhereafter acquired, that would be infringed by some manner, permitted\nby this License, of making, using, or selling its contributor version,\nbut do not include claims that would be infringed only as a\nconsequence of further modification of the contributor version.  For\npurposes of this definition, \"control\" includes the right to grant\npatent sublicenses in a manner consistent with the requirements of\nthis License.\n\n  Each contributor grants you a non-exclusive, worldwide, royalty-free\npatent license under the contributor's essential patent claims, to\nmake, use, sell, offer for sale, import and otherwise run, modify and\npropagate the contents of its contributor version.\n\n  In the following three paragraphs, a \"patent license\" is any express\nagreement or commitment, however denominated, not to enforce a patent\n(such as an express permission to practice a patent or covenant not to\nsue for patent infringement).  To \"grant\" such a patent license to a\nparty means to make such an agreement or commitment not to enforce a\npatent against the party.\n\n  If you convey a covered work, knowingly relying on a patent license,\nand the Corresponding Source of the work is not available for anyone\nto copy, free of charge and under the terms of this License, through a\npublicly available network server or other readily accessible means,\nthen you must either (1) cause the Corresponding Source to be so\navailable, or (2) arrange to deprive yourself of the benefit of the\npatent license for this particular work, or (3) arrange, in a manner\nconsistent with the requirements of this License, to extend the patent\nlicense to downstream recipients.  \"Knowingly relying\" means you have\nactual knowledge that, but for the patent license, your conveying the\ncovered work in a country, or your recipient's use of the covered work\nin a country, would infringe one or more identifiable patents in that\ncountry that you have reason to believe are valid.\n\n  If, pursuant to or in connection with a single transaction or\narrangement, you convey, or propagate by procuring conveyance of, a\ncovered work, and grant a patent license to some of the parties\nreceiving the covered work authorizing them to use, propagate, modify\nor convey a specific copy of the covered work, then the patent license\nyou grant is automatically extended to all recipients of the covered\nwork and works based on it.\n\n  A patent license is \"discriminatory\" if it does not include within\nthe scope of its coverage, prohibits the exercise of, or is\nconditioned on the non-exercise of one or more of the rights that are\nspecifically granted under this License.  You may not convey a covered\nwork if you are a party to an arrangement with a third party that is\nin the business of distributing software, under which you make payment\nto the third party based on the extent of your activity of conveying\nthe work, and under which the third party grants, to any of the\nparties who would receive the covered work from you, a discriminatory\npatent license (a) in connection with copies of the covered work\nconveyed by you (or copies made from those copies), or (b) primarily\nfor and in connection with specific products or compilations that\ncontain the covered work, unless you entered into that arrangement,\nor that patent license was granted, prior to 28 March 2007.\n\n  Nothing in this License shall be construed as excluding or limiting\nany implied license or other defenses to infringement that may\notherwise be available to you under applicable patent law.\n\n  12. No Surrender of Others' Freedom.\n\n  If conditions are imposed on you (whether by court order, agreement or\notherwise) that contradict the conditions of this License, they do not\nexcuse you from the conditions of this License.  If you cannot convey a\ncovered work so as to satisfy simultaneously your obligations under this\nLicense and any other pertinent obligations, then as a consequence you may\nnot convey it at all.  For example, if you agree to terms that obligate you\nto collect a royalty for further conveying from those to whom you convey\nthe Program, the only way you could satisfy both those terms and this\nLicense would be to refrain entirely from conveying the Program.\n\n  13. Use with the GNU Affero General Public License.\n\n  Notwithstanding any other provision of this License, you have\npermission to link or combine any covered work with a work licensed\nunder version 3 of the GNU Affero General Public License into a single\ncombined work, and to convey the resulting work.  The terms of this\nLicense will continue to apply to the part which is the covered work,\nbut the special requirements of the GNU Affero General Public License,\nsection 13, concerning interaction through a network will apply to the\ncombination as such.\n\n  14. Revised Versions of this License.\n\n  The Free Software Foundation may publish revised and/or new versions of\nthe GNU General Public License from time to time.  Such new versions will\nbe similar in spirit to the present version, but may differ in detail to\naddress new problems or concerns.\n\n  Each version is given a distinguishing version number.  If the\nProgram specifies that a certain numbered version of the GNU General\nPublic License \"or any later version\" applies to it, you have the\noption of following the terms and conditions either of that numbered\nversion or of any later version published by the Free Software\nFoundation.  If the Program does not specify a version number of the\nGNU General Public License, you may choose any version ever published\nby the Free Software Foundation.\n\n  If the Program specifies that a proxy can decide which future\nversions of the GNU General Public License can be used, that proxy's\npublic statement of acceptance of a version permanently authorizes you\nto choose that version for the Program.\n\n  Later license versions may give you additional or different\npermissions.  However, no additional obligations are imposed on any\nauthor or copyright holder as a result of your choosing to follow a\nlater version.\n\n  15. Disclaimer of Warranty.\n\n  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY\nAPPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT\nHOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM \"AS IS\" WITHOUT WARRANTY\nOF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,\nTHE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR\nPURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM\nIS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF\nALL NECESSARY SERVICING, REPAIR OR CORRECTION.\n\n  16. Limitation of Liability.\n\n  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING\nWILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS\nTHE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY\nGENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE\nUSE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF\nDATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD\nPARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),\nEVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF\nSUCH DAMAGES.\n\n  17. Interpretation of Sections 15 and 16.\n\n  If the disclaimer of warranty and limitation of liability provided\nabove cannot be given local legal effect according to their terms,\nreviewing courts shall apply local law that most closely approximates\nan absolute waiver of all civil liability in connection with the\nProgram, unless a warranty or assumption of liability accompanies a\ncopy of the Program in return for a fee.\n\n                     END OF TERMS AND CONDITIONS\n\n            How to Apply These Terms to Your New Programs\n\n  If you develop a new program, and you want it to be of the greatest\npossible use to the public, the best way to achieve this is to make it\nfree software which everyone can redistribute and change under these terms.\n\n  To do so, attach the following notices to the program.  It is safest\nto attach them to the start of each source file to most effectively\nstate the exclusion of warranty; and each file should have at least\nthe \"copyright\" line and a pointer to where the full notice is found.\n\n    <one line to give the program's name and a brief idea of what it does.>\n    Copyright (C) <year>  <name of author>\n\n    This program is free software: you can redistribute it and/or modify\n    it under the terms of the GNU General Public License as published by\n    the Free Software Foundation, either version 3 of the License, or\n    (at your option) any later version.\n\n    This program is distributed in the hope that it will be useful,\n    but WITHOUT ANY WARRANTY; without even the implied warranty of\n    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n    GNU General Public License for more details.\n\n    You should have received a copy of the GNU General Public License\n    along with this program.  If not, see <https://www.gnu.org/licenses/>.\n\nAlso add information on how to contact you by electronic and paper mail.\n\n  If the program does terminal interaction, make it output a short\nnotice like this when it starts in an interactive mode:\n\n    <program>  Copyright (C) <year>  <name of author>\n    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.\n    This is free software, and you are welcome to redistribute it\n    under certain conditions; type `show c' for details.\n\nThe hypothetical commands `show w' and `show c' should show the appropriate\nparts of the General Public License.  Of course, your program's commands\nmight be different; for a GUI interface, you would use an \"about box\".\n\n  You should also get your employer (if you work as a programmer) or school,\nif any, to sign a \"copyright disclaimer\" for the program, if necessary.\nFor more information on this, and how to apply and follow the GNU GPL, see\n<https://www.gnu.org/licenses/>.\n\n  The GNU General Public License does not permit incorporating your program\ninto proprietary programs.  If your program is a subroutine library, you\nmay consider it more useful to permit linking proprietary applications with\nthe library.  If this is what you want to do, use the GNU Lesser General\nPublic License instead of this License.  But first, please read\n<https://www.gnu.org/licenses/why-not-lgpl.html>.\n";const bundled=[{"api":1,"id":"percent","version":"1.0.0","name":"百分比计算","author":"玲珑工坊","paths":["数学/基础数学"],"icon":"percent","tags":["占比","比例"],"description":"部分 ÷ 总量 × 100%，两项使用相同单位。","inputs":[{"id":"part","label":"部分","unit":"","min":0},{"id":"total","label":"总量","unit":"","min":0}],"outputs":[{"id":"ratio","label":"所占比例","unit":"%","expr":["/","part","total"]}],"tests":[{"in":{"part":25,"total":100},"out":{"ratio":0.25}},{"in":{"part":0,"total":1},"out":{"ratio":0}},{"in":{"part":1,"total":0},"error":true}],"changes":"首个版本","license":"GPL-3.0-only"},{"api":1,"id":"pythagoras","version":"1.0.0","name":"勾股定理","author":"玲珑工坊","paths":["数学/几何学/平面几何"],"icon":"triangle","tags":["直角三角形","斜边","反求"],"description":"填写任意两条边，留空的一边会自动推算。三边都填写时校验 a² + b² = c²。","inputs":[{"id":"a","label":"直角边 a","unit":"cm","expr":["sqrt",["-",["*","c","c"],["*","b","b"]]],"min":1e-10},{"id":"b","label":"直角边 b","unit":"cm","expr":["sqrt",["-",["*","c","c"],["*","a","a"]]],"min":1e-10},{"id":"c","label":"斜边 c","unit":"cm","expr":["sqrt",["+",["*","a","a"],["*","b","b"]]],"min":1e-10}],"outputs":[{"id":"area","label":"三角形面积","unit":"cm²","expr":["/",["*","a","b"],2]}],"tests":[{"in":{"a":3,"b":4},"out":{"c":5,"area":6}},{"in":{"b":4,"c":5},"out":{"a":3}},{"in":{"a":3,"c":5},"out":{"b":4}},{"in":{"a":3,"b":4,"c":6},"error":true},{"in":{"a":0,"b":4},"error":true}],"changes":"首个版本","diagram":"triangle","license":"GPL-3.0-only"},{"api":1,"id":"amazon-ads","version":"1.0.0","name":"广告分析","author":"玲珑工坊","paths":["商业/跨境电商/亚马逊"],"icon":"chart","tags":["ACOS","TACOS","ROAS","ROI","亚马逊广告"],"description":"使用同一周期和币种。贡献利润 = 归因销售额 × 广告前贡献率 − 广告费。ROI 按归因贡献利润估算，不代表增量收益。","inputs":[{"id":"cost","label":"广告花费","unit":"USD","min":0},{"id":"sales","label":"广告销售额","unit":"USD","min":0},{"id":"total","label":"总销售额","unit":"USD","min":0},{"id":"margin","label":"广告前贡献率","unit":"%","min":0,"max":100}],"outputs":[{"id":"acos","label":"ACOS","unit":"%","expr":["/","cost","sales"]},{"id":"roas","label":"ROAS","unit":"倍","expr":["/","sales","cost"]},{"id":"tacos","label":"TACOS","unit":"%","expr":["/","cost","total"]},{"id":"profit","label":"归因贡献利润","unit":"USD","expr":["-",["*","sales","margin"],"cost"]},{"id":"roi","label":"广告 ROI","unit":"%","expr":["/","profit","cost"]},{"id":"limit","label":"保本 ACOS","unit":"%","expr":"margin"}],"tests":[{"in":{"cost":100,"sales":500,"total":2000,"margin":30},"out":{"acos":0.2,"roas":5,"tacos":0.05,"profit":50,"roi":0.5}},{"in":{"cost":20,"sales":100},"out":{"roas":5}},{"in":{"cost":0,"sales":100},"error":true}],"changes":"首个版本","license":"GPL-3.0-only"}];
+<script type="application/json" id="portable">null</script><script type="module">const shell="\u003c!doctype html>\u003chtml lang=\"zh-CN\">\u003chead>\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src data:; base-uri 'none'; form-action 'none'\">\n\u003ctitle>玲珑计算器 · LingLong Calc\u003c/title>\n\u003cstyle>* {\n  box-sizing: border-box;\n}\n:root {\n  --bg: #f6f7f9;\n  --side: #fff;\n  --card: #fff;\n  --text: #1a222b;\n  --sub: #6b7482;\n  --border: #e5e8ec;\n  --muted: #edf0f3;\n  --green: #08794c;\n  --mint: #dff6e9;\n  --accent: #13b870;\n  --shadow: #1327390d;\n  color-scheme: light;\n}\n:root[data-theme=\"dark\"] {\n  --bg: #141719;\n  --side: #191d20;\n  --card: #24292d;\n  --text: #f3f5f6;\n  --sub: #acb6bc;\n  --border: #333a40;\n  --muted: #30363b;\n  --green: #64e4aa;\n  --mint: #183e31;\n  --accent: #129960;\n  --shadow: #0002;\n  color-scheme: dark;\n}\nbody,\nbutton,\ninput,\nselect {\n  font:\n    15px/1.5 -apple-system,\n    BlinkMacSystemFont,\n    \"Segoe UI\",\n    \"PingFang SC\",\n    sans-serif;\n  color: var(--text);\n  font-variant-numeric: tabular-nums;\n}\nbody {\n  margin: 0;\n  background: var(--bg);\n}\nbutton,\ninput,\nselect {\n  border: 0;\n  border-radius: 10px;\n  padding: 0;\n  background: transparent;\n}\nbutton,\nsummary,\nlabel:has(input[type=\"checkbox\"]) {\n  cursor: pointer;\n}\nbutton {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 9px;\n  transition:\n    background 0.15s,\n    filter 0.15s;\n}\nbutton:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\nbutton:hover:not(:disabled) {\n  background: var(--muted);\n}\nbutton:active:not(:disabled) {\n  transform: scale(0.98);\n}\n:focus-visible {\n  outline: 2px solid var(--accent);\n  outline-offset: 2px;\n}\nsvg {\n  width: 20px;\n  height: 20px;\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.75;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\nh2,\nh3,\np {\n  margin: 0;\n}\nh2 {\n  font-size: 20px;\n}\nh3 {\n  font-size: 16px;\n}\np,\nsmall,\n.label {\n  color: var(--sub);\n  line-height: 1.7;\n  overflow-wrap: anywhere;\n}\nsmall,\n.label {\n  font-size: 13px;\n}\n#shell {\n  height: 100vh;\n  height: 100dvh;\n  display: flex;\n  overflow: hidden;\n}\naside {\n  display: flex;\n  flex-direction: column;\n  flex: none;\n  width: 250px;\n  background: var(--side);\n  border-right: 1px solid var(--border);\n  padding: 0 16px 18px;\n  overflow: auto;\n}\n.brand {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  font-size: 19px;\n  font-weight: 680;\n  letter-spacing: -0.55px;\n  padding: 24px 10px 26px;\n}\n.logo {\n  display: grid;\n  grid-template-columns: repeat(3, 7.5px);\n  gap: 3px;\n}\n.logo i {\n  height: 7.5px;\n  border-radius: 2px;\n  background: var(--text);\n}\n.logo i:nth-child(5) {\n  background: #22c55e;\n}\n.search,\n.nav {\n  width: 100%;\n  height: 43px;\n  flex: none;\n  justify-content: flex-start;\n  padding: 0 13px;\n  gap: 13px;\n  font-size: 14px;\n  font-weight: 500;\n  margin: 2px 0;\n}\n.search {\n  background: var(--bg);\n  color: var(--sub);\n  margin: 0 0 18px;\n  height: 40px;\n  gap: 9px;\n  font-weight: 400;\n}\n.search svg {\n  width: 17px;\n}\nkbd {\n  margin-left: auto;\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: 5px;\n  font: 12px/20px inherit;\n  padding: 0 4px;\n  font-size: 11px;\n}\n.nav svg,\n.icon {\n  color: var(--sub);\n}\n.on,\n.nav.on:hover,\n.on svg {\n  color: var(--green);\n  background: var(--mint);\n  font-weight: 600;\n}\n.label,\n.foot {\n  border-top: 1px solid var(--border);\n  margin-top: 19px;\n  padding-top: 13px;\n}\n.label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-left: 13px;\n  margin-bottom: 5px;\n}\n.label .icon {\n  width: 32px;\n  height: 32px;\n}\n.label svg {\n  width: 17px;\n}\n.installed {\n  flex: 1;\n  min-height: 65px;\n}\n.installed small {\n  display: block;\n  padding: 4px 13px;\n  color: var(--sub);\n}\n.installed .nav {\n  height: auto;\n  min-height: 38px;\n  padding: 6px 8px;\n  gap: 7px;\n  text-align: left;\n  overflow-wrap: anywhere;\n}\n.installed svg {\n  width: 17px;\n}\nmain {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n}\nheader {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  height: 76px;\n  padding: 0 28px;\n  flex: none;\n}\nheader b {\n  font-size: 16px;\n  font-weight: 600;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.spacer {\n  flex: 1;\n}\n.icon {\n  height: 38px;\n  width: 38px;\n  flex: none;\n}\n.icon.on {\n  color: var(--green);\n}\n#page {\n  flex: 1;\n  overflow: auto;\n}\n.home {\n  display: flex;\n  padding: 0 28px clamp(18px, 6vh, 76px);\n}\n.pad {\n  margin: auto;\n  width: min(100%, 620px, 78vh);\n  display: flex;\n  flex-direction: column;\n  height: min(100%, 720px);\n  min-height: 430px;\n}\n.display {\n  flex: none;\n  text-align: right;\n  letter-spacing: -0.02em;\n  padding: 0 10px;\n}\n#expression {\n  color: var(--sub);\n  font-size: clamp(16px, 2.6vh, 24px);\n  height: 1.6em;\n}\noutput {\n  display: block;\n  font:\n    500 clamp(50px, 10vh, 100px)/1.18 -apple-system,\n    BlinkMacSystemFont,\n    \"Segoe UI\",\n    sans-serif;\n  letter-spacing: -0.045em;\n  white-space: nowrap;\n  overflow: hidden;\n  padding-right: 3px;\n}\n.edit {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin: clamp(4px, 1.6vh, 20px) 0 clamp(10px, 2vh, 24px);\n  border-top: 1px solid var(--border);\n  padding-top: 6px;\n}\n.edit svg {\n  width: 21px;\n  height: 21px;\n}\n.keys {\n  display: grid;\n  gap: clamp(9px, 1.65vh, 16px);\n  grid-template: repeat(5, 1fr) / repeat(4, 1fr);\n  flex: 1;\n}\n.keys button {\n  font-size: clamp(22px, 3.6vh, 36px);\n  font-weight: 480;\n  letter-spacing: -0.025em;\n  border-radius: clamp(14px, 2.4vh, 24px);\n  background: var(--card);\n  box-shadow:\n    0 2px 3px var(--shadow),\n    0 0 0 1px var(--shadow);\n  touch-action: manipulation;\n  user-select: none;\n}\n.keys .aux {\n  background: var(--muted);\n  font-size: clamp(20px, 3.1vh, 30px);\n}\n.keys .op,\n.keys .equal {\n  background: var(--mint);\n  color: var(--green);\n  font-size: clamp(27px, 4.2vh, 42px);\n}\n.keys .equal,\n.primary,\n.primary:hover:not(:disabled) {\n  background: var(--accent);\n  color: white;\n  font-weight: 600;\n}\n.keys button:hover:not(:disabled) {\n  background-color: var(--card);\n  filter: brightness(0.95);\n}\n.keys .op:hover:not(:disabled) {\n  background: var(--mint);\n}\n.keys .equal:hover:not(:disabled) {\n  background: var(--accent);\n}\n#shade {\n  display: none;\n}\n@media (min-width: 761px) {\n  .fold aside {\n    display: none;\n  }\n}\n.wrap {\n  max-width: 1060px;\n  margin: auto;\n  padding: 10px 32px 50px;\n}\n.row,\n.bar,\n.line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.row {\n  justify-content: space-between;\n}\n.bar {\n  flex-wrap: wrap;\n  margin-bottom: 18px;\n}\n.bar input {\n  flex: 1;\n  min-width: 130px;\n}\n.line {\n  padding: 12px 0;\n  border-bottom: 1px solid var(--border);\n  overflow-wrap: anywhere;\n}\n.line > :nth-child(2) {\n  min-width: 0;\n}\n.line:last-child {\n  border: 0;\n}\n.primary,\n.soft,\n.tab,\nselect {\n  padding: 9px 14px;\n  font-size: 14px;\n  white-space: nowrap;\n}\n.primary {\n  background: #087f51;\n}\n.soft,\nselect {\n  background: var(--muted);\n}\n.primary:hover:not(:disabled) {\n  background: #086c48;\n}\n.tab {\n  border-bottom: 2px solid transparent;\n  border-radius: 0;\n  color: var(--sub);\n}\n.tab.active {\n  color: var(--green);\n  border-color: var(--accent);\n  font-weight: 600;\n}\n.box,\ndialog {\n  background: var(--card);\n  border: 1px solid var(--border);\n  padding: 22px;\n  border-radius: 18px;\n  overflow-wrap: anywhere;\n  color: var(--text);\n}\n.grid,\n.results {\n  display: grid;\n  gap: 16px;\n  grid-template-columns: repeat(auto-fill, minmax(min(242px, 100%), 1fr));\n}\n.grid article {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n.grid article p {\n  font-size: 14px;\n  flex: 1;\n}\n.tile {\n  display: grid;\n  place-items: center;\n  width: 60px;\n  height: 60px;\n  border-radius: 17px;\n  background: var(--mint);\n  color: var(--green);\n  flex: none;\n}\n.tile.triangle {\n  background: #e2edff;\n  color: #326ac6;\n}\n.tile.chart {\n  background: #f2eaff;\n  color: #8351ce;\n}\n.tile svg {\n  width: 55%;\n  height: 55%;\n}\n.line .tile {\n  width: 38px;\n  height: 38px;\n  border-radius: 11px;\n}\ndialog {\n  width: min(480px, 92vw);\n  max-height: 85dvh;\n  padding: 22px;\n  box-shadow: 0 15px 55px #0002;\n}\ndialog::backdrop,\n#shade {\n  background: #07152355;\n}\ndialog > .row:first-child {\n  margin-bottom: 16px;\n}\ndialog p,\ndialog h3,\n.box p {\n  margin: 12px 0;\n}\ninput:not([type=\"checkbox\"]),\nselect {\n  border: 1px solid var(--border);\n  background: var(--card);\n  border-radius: 10px;\n  padding: 11px;\n  min-width: 0;\n  max-width: 100%;\n}\ninput:not([type=\"checkbox\"]) {\n  width: 100%;\n}\ninput[type=\"checkbox\"] {\n  width: 17px;\n  height: 17px;\n  accent-color: var(--green);\n  vertical-align: middle;\n  cursor: pointer;\n  flex: none;\n}\nsummary {\n  padding: 9px 5px;\n  font-size: 14px;\n  color: var(--sub);\n}\ndetails > div {\n  margin-left: 12px;\n  padding-left: 8px;\n  border-left: 1px solid var(--border);\n}\n.empty {\n  text-align: center;\n  padding: 10vh 12px;\n}\n.empty > svg {\n  width: 42px;\n  height: 42px;\n  color: var(--green);\n}\n.empty p {\n  margin: 12px 0 22px;\n}\n#toast:not(:empty) {\n  position: fixed;\n  bottom: 26px;\n  left: 50%;\n  transform: translateX(-50%);\n  background: var(--text);\n  color: var(--bg);\n  padding: 10px 18px;\n  border-radius: 12px;\n  z-index: 9;\n  max-width: 95vw;\n}\n.batch {\n  position: sticky;\n  bottom: 0;\n  background: var(--card);\n  padding: 12px;\n  border-radius: 12px;\n  box-shadow: 0 0 16px var(--shadow);\n  margin-top: 20px;\n  flex-wrap: wrap;\n}\n.fields {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));\n  gap: 16px;\n}\n.fields label {\n  display: block;\n  font-size: 14px;\n}\n.fields input {\n  margin-top: 6px;\n  font-size: 18px;\n  background: var(--bg);\n}\n.results {\n  margin: 18px 0;\n  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));\n}\n.results strong {\n  display: block;\n  color: var(--green);\n  font-size: 24px;\n}\n#issue {\n  color: #d4493c;\n  margin-top: 12px;\n}\n.geo {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 22px;\n}\n.geo .fields {\n  grid-template-columns: 1fr;\n}\n.modes {\n  display: inline-flex;\n  background: var(--muted);\n  border-radius: 12px;\n  padding: 3px;\n}\n.modes button[aria-pressed=true] {\n  background: var(--card);\n  color: var(--green);\n  box-shadow: 0 1px 4px var(--shadow);\n}\ndialog .modes button {\n  width: auto;\n  padding: 0 10px;\n  gap: 5px;\n}\ndialog .modes button::after {\n  content: attr(aria-label);\n  font-size: 13px;\n}\n#categories:not(:empty) {\n  margin-bottom: 18px;\n  padding: 8px 12px;\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: 14px;\n}\n.category-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n  padding: 5px 0;\n}\n.category-row + .category-row {\n  border-top: 1px solid var(--border);\n}\n.category-row button {\n  font-size: 14px;\n  padding: 8px 12px;\n  overflow-wrap: anywhere;\n  min-width: 0;\n}\n.category-row [aria-pressed=true] {\n  color: var(--green);\n  background: var(--mint);\n  font-weight: 600;\n}\n.category-row small { color: inherit; opacity: .78 }\n.geo, .geo .fields { min-width: 0 }\n.geo { grid-template-columns: repeat(2, minmax(0, 1fr)) }\n#drawing {\n  position: relative;\n  align-self: center;\n  justify-self: center;\n  width: min(100%, 365px);\n  aspect-ratio: 330 / 250;\n}\n#drawing svg {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  stroke: var(--green);\n  stroke-width: 2.2;\n}\n#drawing g { cursor: pointer }\n#drawing g.hot { stroke: var(--accent); stroke-width: 5 }\n#drawing g.derived { stroke-dasharray: 6 4 }\n#drawing .leader { stroke-width: 1.25; stroke-dasharray: 2 3 }\n.edge {\n  position: absolute;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  width: 32%;\n  padding: 0 6px;\n  border: 1px solid var(--border);\n  border-radius: 11px;\n  background: var(--card);\n  box-shadow: 0 2px 8px var(--shadow);\n  color: var(--green);\n  font-weight: 600;\n}\n.edge-a { left: 0; top: 45%; transform: translateY(-50%) }\n.edge-b { left: 48%; bottom: 0 }\n.edge-c { right: 7%; top: 2% }\n.edge small { font-weight: 400; font-size: 11px; flex: none }\n.edge input[type=number] {\n  appearance: textfield;\n  padding: 0 2px;\n  text-align: center;\n  height: 42px;\n  font-size: 16px;\n  border: none;\n  outline: none;\n  background: transparent;\n}\n.edge input::-webkit-inner-spin-button { appearance: none }\n.edge.derived { background: var(--mint); border-style: dashed }\n.edge.derived input::placeholder { color: var(--green); opacity: 1 }\n.edge:focus-within, .edge.linked, .fields .linked input {\n  outline: 2px solid var(--accent);\n}\n#drawing.conflict svg { stroke: #d4493c }\n.conflict .edge { border-color: #d4493c }\n@media (min-width: 761px) and (max-width: 1000px) {\n  .geo { grid-template-columns: 1fr }\n}\n@media (max-width: 760px) {\n  aside {\n    position: fixed;\n    inset: 0 auto 0 0;\n    z-index: 4;\n    display: none;\n    width: min(290px, 85vw);\n  }\n  .open aside {\n    display: flex;\n  }\n  .open #shade {\n    display: block;\n    position: fixed;\n    inset: 0;\n    border-radius: 0;\n    z-index: 3;\n  }\n  header {\n    height: 60px;\n    padding: 0 12px;\n    gap: 4px;\n  }\n  .home {\n    padding: 0 15px max(20px, env(safe-area-inset-bottom));\n  }\n  .pad {\n    height: min(100%, 154vw);\n    width: min(100%, 520px);\n  }\n  .keys {\n    gap: 11px;\n  }\n  .keys button {\n    border-radius: 18px;\n  }\n  .wrap {\n    padding: 12px 15px 32px;\n  }\n  .box {\n    padding: 16px;\n  }\n  .bar {\n    gap: 6px;\n  }\n  .tab,\n  .soft,\n  .primary,\n  select {\n    padding: 9px 10px;\n    font-size: 13px;\n  }\n  .geo {\n    grid-template-columns: 1fr;\n  }\n  .modes .icon { width: 32px }\n  header .icon { width: 32px }\n  dialog .modes button { width: auto; padding: 0 6px }\n  .category-row button { padding: 8px; font-size: 13px }\n  .line {\n    gap: 6px;\n    font-size: 14px;\n  }\n  kbd {\n    display: none;\n  }\n}\n@media (max-height: 580px) {\n  .pad {\n    min-height: 335px;\n  }\n  .keys {\n    gap: 6px;\n  }\n  .edit {\n    margin: 0;\n    padding: 0;\n  }\n  header {\n    height: 44px;\n  }\n  output {\n    font-size: 40px;\n  }\n}\n\n@media (max-width: 760px) {\n  .bar #filter {\n    flex-basis: 100%;\n    font-size: 16px;\n  }\n  .box details > div {\n    margin-left: 4px;\n    padding-left: 6px;\n  }\n  .line button:not(.soft):not(.primary) {\n    overflow-wrap: anywhere;\n    text-align: left;\n  }\n  .geo {\n    gap: 8px;\n  }\n  .geo .fields {\n    gap: 10px;\n  }\n}\n@media (min-width: 761px) {\n  .bar #filter {\n    min-width: 190px;\n  }\n}\na {\n  color: var(--green);\n}\n\n.results > div { min-width: 0; overflow-wrap: anywhere }\n.results details { color: var(--sub); font-size: 13px; margin-top: 4px }\n.measure { display: none }\n.edge.derived:not(:focus-within) .measure {\n  display: inline;\n  white-space: nowrap;\n  font-size: clamp(12px, 4.4cqw, 16px);\n}\n.edge.derived:not(:focus-within) input {\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  cursor: text;\n}\n#drawing { container-type: inline-size }\n.edge { min-height: 44px }\n.edge.long:not(:focus-within) {\n  flex-wrap: wrap;\n  padding: 2px 4px;\n  line-height: 1.2;\n}\n.edge.long:not(:focus-within) .measure {\n  order: 1;\n  flex-basis: 100%;\n  font-size: min(4.1cqw, 14px);\n  text-align: center;\n}\n@container (max-width: 290px) {\n  .edge { padding: 0 4px; font-size: 13px }\n  .edge.derived:not(:focus-within) small { display: none }\n}\n.tree-item, article .row { flex-wrap: wrap }\n.tree-item button[data-do=detail]:not(.icon) { flex: 1 1 120px; justify-content: start }\n.tree-item .spacer { display: none }\n[data-do=detail].icon svg { stroke-width: 3 }\n.locked { color: var(--sub) }\n.empty button { margin: 4px }\n\u003c/style>\u003c/head>\n\u003cbody>\u003cdiv id=\"shell\">\u003caside>\u003c/aside>\u003cbutton id=\"shade\" data-do=\"toggle\" aria-label=\"收起导航\">\u003c/button>\u003cmain>\u003cheader>\u003c/header>\u003csection id=\"page\">\u003c/section>\u003c/main>\u003c/div>\n\u003cdialog>\u003c/dialog>\u003cdiv role=\"status\" id=\"toast\">\u003c/div>\n\u003cscript type=\"application/json\" id=\"portable\">null\u003c/script>\u003cscript type=\"module\">/*APP*/\u003c/script>\u003c/body>\u003c/html>\n";
+const licenseText="                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n\n Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>\n Everyone is permitted to copy and distribute verbatim copies\n of this license document, but changing it is not allowed.\n\n                            Preamble\n\n  The GNU General Public License is a free, copyleft license for\nsoftware and other kinds of works.\n\n  The licenses for most software and other practical works are designed\nto take away your freedom to share and change the works.  By contrast,\nthe GNU General Public License is intended to guarantee your freedom to\nshare and change all versions of a program--to make sure it remains free\nsoftware for all its users.  We, the Free Software Foundation, use the\nGNU General Public License for most of our software; it applies also to\nany other work released this way by its authors.  You can apply it to\nyour programs, too.\n\n  When we speak of free software, we are referring to freedom, not\nprice.  Our General Public Licenses are designed to make sure that you\nhave the freedom to distribute copies of free software (and charge for\nthem if you wish), that you receive source code or can get it if you\nwant it, that you can change the software or use pieces of it in new\nfree programs, and that you know you can do these things.\n\n  To protect your rights, we need to prevent others from denying you\nthese rights or asking you to surrender the rights.  Therefore, you have\ncertain responsibilities if you distribute copies of the software, or if\nyou modify it: responsibilities to respect the freedom of others.\n\n  For example, if you distribute copies of such a program, whether\ngratis or for a fee, you must pass on to the recipients the same\nfreedoms that you received.  You must make sure that they, too, receive\nor can get the source code.  And you must show them these terms so they\nknow their rights.\n\n  Developers that use the GNU GPL protect your rights with two steps:\n(1) assert copyright on the software, and (2) offer you this License\ngiving you legal permission to copy, distribute and/or modify it.\n\n  For the developers' and authors' protection, the GPL clearly explains\nthat there is no warranty for this free software.  For both users' and\nauthors' sake, the GPL requires that modified versions be marked as\nchanged, so that their problems will not be attributed erroneously to\nauthors of previous versions.\n\n  Some devices are designed to deny users access to install or run\nmodified versions of the software inside them, although the manufacturer\ncan do so.  This is fundamentally incompatible with the aim of\nprotecting users' freedom to change the software.  The systematic\npattern of such abuse occurs in the area of products for individuals to\nuse, which is precisely where it is most unacceptable.  Therefore, we\nhave designed this version of the GPL to prohibit the practice for those\nproducts.  If such problems arise substantially in other domains, we\nstand ready to extend this provision to those domains in future versions\nof the GPL, as needed to protect the freedom of users.\n\n  Finally, every program is threatened constantly by software patents.\nStates should not allow patents to restrict development and use of\nsoftware on general-purpose computers, but in those that do, we wish to\navoid the special danger that patents applied to a free program could\nmake it effectively proprietary.  To prevent this, the GPL assures that\npatents cannot be used to render the program non-free.\n\n  The precise terms and conditions for copying, distribution and\nmodification follow.\n\n                       TERMS AND CONDITIONS\n\n  0. Definitions.\n\n  \"This License\" refers to version 3 of the GNU General Public License.\n\n  \"Copyright\" also means copyright-like laws that apply to other kinds of\nworks, such as semiconductor masks.\n\n  \"The Program\" refers to any copyrightable work licensed under this\nLicense.  Each licensee is addressed as \"you\".  \"Licensees\" and\n\"recipients\" may be individuals or organizations.\n\n  To \"modify\" a work means to copy from or adapt all or part of the work\nin a fashion requiring copyright permission, other than the making of an\nexact copy.  The resulting work is called a \"modified version\" of the\nearlier work or a work \"based on\" the earlier work.\n\n  A \"covered work\" means either the unmodified Program or a work based\non the Program.\n\n  To \"propagate\" a work means to do anything with it that, without\npermission, would make you directly or secondarily liable for\ninfringement under applicable copyright law, except executing it on a\ncomputer or modifying a private copy.  Propagation includes copying,\ndistribution (with or without modification), making available to the\npublic, and in some countries other activities as well.\n\n  To \"convey\" a work means any kind of propagation that enables other\nparties to make or receive copies.  Mere interaction with a user through\na computer network, with no transfer of a copy, is not conveying.\n\n  An interactive user interface displays \"Appropriate Legal Notices\"\nto the extent that it includes a convenient and prominently visible\nfeature that (1) displays an appropriate copyright notice, and (2)\ntells the user that there is no warranty for the work (except to the\nextent that warranties are provided), that licensees may convey the\nwork under this License, and how to view a copy of this License.  If\nthe interface presents a list of user commands or options, such as a\nmenu, a prominent item in the list meets this criterion.\n\n  1. Source Code.\n\n  The \"source code\" for a work means the preferred form of the work\nfor making modifications to it.  \"Object code\" means any non-source\nform of a work.\n\n  A \"Standard Interface\" means an interface that either is an official\nstandard defined by a recognized standards body, or, in the case of\ninterfaces specified for a particular programming language, one that\nis widely used among developers working in that language.\n\n  The \"System Libraries\" of an executable work include anything, other\nthan the work as a whole, that (a) is included in the normal form of\npackaging a Major Component, but which is not part of that Major\nComponent, and (b) serves only to enable use of the work with that\nMajor Component, or to implement a Standard Interface for which an\nimplementation is available to the public in source code form.  A\n\"Major Component\", in this context, means a major essential component\n(kernel, window system, and so on) of the specific operating system\n(if any) on which the executable work runs, or a compiler used to\nproduce the work, or an object code interpreter used to run it.\n\n  The \"Corresponding Source\" for a work in object code form means all\nthe source code needed to generate, install, and (for an executable\nwork) run the object code and to modify the work, including scripts to\ncontrol those activities.  However, it does not include the work's\nSystem Libraries, or general-purpose tools or generally available free\nprograms which are used unmodified in performing those activities but\nwhich are not part of the work.  For example, Corresponding Source\nincludes interface definition files associated with source files for\nthe work, and the source code for shared libraries and dynamically\nlinked subprograms that the work is specifically designed to require,\nsuch as by intimate data communication or control flow between those\nsubprograms and other parts of the work.\n\n  The Corresponding Source need not include anything that users\ncan regenerate automatically from other parts of the Corresponding\nSource.\n\n  The Corresponding Source for a work in source code form is that\nsame work.\n\n  2. Basic Permissions.\n\n  All rights granted under this License are granted for the term of\ncopyright on the Program, and are irrevocable provided the stated\nconditions are met.  This License explicitly affirms your unlimited\npermission to run the unmodified Program.  The output from running a\ncovered work is covered by this License only if the output, given its\ncontent, constitutes a covered work.  This License acknowledges your\nrights of fair use or other equivalent, as provided by copyright law.\n\n  You may make, run and propagate covered works that you do not\nconvey, without conditions so long as your license otherwise remains\nin force.  You may convey covered works to others for the sole purpose\nof having them make modifications exclusively for you, or provide you\nwith facilities for running those works, provided that you comply with\nthe terms of this License in conveying all material for which you do\nnot control copyright.  Those thus making or running the covered works\nfor you must do so exclusively on your behalf, under your direction\nand control, on terms that prohibit them from making any copies of\nyour copyrighted material outside their relationship with you.\n\n  Conveying under any other circumstances is permitted solely under\nthe conditions stated below.  Sublicensing is not allowed; section 10\nmakes it unnecessary.\n\n  3. Protecting Users' Legal Rights From Anti-Circumvention Law.\n\n  No covered work shall be deemed part of an effective technological\nmeasure under any applicable law fulfilling obligations under article\n11 of the WIPO copyright treaty adopted on 20 December 1996, or\nsimilar laws prohibiting or restricting circumvention of such\nmeasures.\n\n  When you convey a covered work, you waive any legal power to forbid\ncircumvention of technological measures to the extent such circumvention\nis effected by exercising rights under this License with respect to\nthe covered work, and you disclaim any intention to limit operation or\nmodification of the work as a means of enforcing, against the work's\nusers, your or third parties' legal rights to forbid circumvention of\ntechnological measures.\n\n  4. Conveying Verbatim Copies.\n\n  You may convey verbatim copies of the Program's source code as you\nreceive it, in any medium, provided that you conspicuously and\nappropriately publish on each copy an appropriate copyright notice;\nkeep intact all notices stating that this License and any\nnon-permissive terms added in accord with section 7 apply to the code;\nkeep intact all notices of the absence of any warranty; and give all\nrecipients a copy of this License along with the Program.\n\n  You may charge any price or no price for each copy that you convey,\nand you may offer support or warranty protection for a fee.\n\n  5. Conveying Modified Source Versions.\n\n  You may convey a work based on the Program, or the modifications to\nproduce it from the Program, in the form of source code under the\nterms of section 4, provided that you also meet all of these conditions:\n\n    a) The work must carry prominent notices stating that you modified\n    it, and giving a relevant date.\n\n    b) The work must carry prominent notices stating that it is\n    released under this License and any conditions added under section\n    7.  This requirement modifies the requirement in section 4 to\n    \"keep intact all notices\".\n\n    c) You must license the entire work, as a whole, under this\n    License to anyone who comes into possession of a copy.  This\n    License will therefore apply, along with any applicable section 7\n    additional terms, to the whole of the work, and all its parts,\n    regardless of how they are packaged.  This License gives no\n    permission to license the work in any other way, but it does not\n    invalidate such permission if you have separately received it.\n\n    d) If the work has interactive user interfaces, each must display\n    Appropriate Legal Notices; however, if the Program has interactive\n    interfaces that do not display Appropriate Legal Notices, your\n    work need not make them do so.\n\n  A compilation of a covered work with other separate and independent\nworks, which are not by their nature extensions of the covered work,\nand which are not combined with it such as to form a larger program,\nin or on a volume of a storage or distribution medium, is called an\n\"aggregate\" if the compilation and its resulting copyright are not\nused to limit the access or legal rights of the compilation's users\nbeyond what the individual works permit.  Inclusion of a covered work\nin an aggregate does not cause this License to apply to the other\nparts of the aggregate.\n\n  6. Conveying Non-Source Forms.\n\n  You may convey a covered work in object code form under the terms\nof sections 4 and 5, provided that you also convey the\nmachine-readable Corresponding Source under the terms of this License,\nin one of these ways:\n\n    a) Convey the object code in, or embodied in, a physical product\n    (including a physical distribution medium), accompanied by the\n    Corresponding Source fixed on a durable physical medium\n    customarily used for software interchange.\n\n    b) Convey the object code in, or embodied in, a physical product\n    (including a physical distribution medium), accompanied by a\n    written offer, valid for at least three years and valid for as\n    long as you offer spare parts or customer support for that product\n    model, to give anyone who possesses the object code either (1) a\n    copy of the Corresponding Source for all the software in the\n    product that is covered by this License, on a durable physical\n    medium customarily used for software interchange, for a price no\n    more than your reasonable cost of physically performing this\n    conveying of source, or (2) access to copy the\n    Corresponding Source from a network server at no charge.\n\n    c) Convey individual copies of the object code with a copy of the\n    written offer to provide the Corresponding Source.  This\n    alternative is allowed only occasionally and noncommercially, and\n    only if you received the object code with such an offer, in accord\n    with subsection 6b.\n\n    d) Convey the object code by offering access from a designated\n    place (gratis or for a charge), and offer equivalent access to the\n    Corresponding Source in the same way through the same place at no\n    further charge.  You need not require recipients to copy the\n    Corresponding Source along with the object code.  If the place to\n    copy the object code is a network server, the Corresponding Source\n    may be on a different server (operated by you or a third party)\n    that supports equivalent copying facilities, provided you maintain\n    clear directions next to the object code saying where to find the\n    Corresponding Source.  Regardless of what server hosts the\n    Corresponding Source, you remain obligated to ensure that it is\n    available for as long as needed to satisfy these requirements.\n\n    e) Convey the object code using peer-to-peer transmission, provided\n    you inform other peers where the object code and Corresponding\n    Source of the work are being offered to the general public at no\n    charge under subsection 6d.\n\n  A separable portion of the object code, whose source code is excluded\nfrom the Corresponding Source as a System Library, need not be\nincluded in conveying the object code work.\n\n  A \"User Product\" is either (1) a \"consumer product\", which means any\ntangible personal property which is normally used for personal, family,\nor household purposes, or (2) anything designed or sold for incorporation\ninto a dwelling.  In determining whether a product is a consumer product,\ndoubtful cases shall be resolved in favor of coverage.  For a particular\nproduct received by a particular user, \"normally used\" refers to a\ntypical or common use of that class of product, regardless of the status\nof the particular user or of the way in which the particular user\nactually uses, or expects or is expected to use, the product.  A product\nis a consumer product regardless of whether the product has substantial\ncommercial, industrial or non-consumer uses, unless such uses represent\nthe only significant mode of use of the product.\n\n  \"Installation Information\" for a User Product means any methods,\nprocedures, authorization keys, or other information required to install\nand execute modified versions of a covered work in that User Product from\na modified version of its Corresponding Source.  The information must\nsuffice to ensure that the continued functioning of the modified object\ncode is in no case prevented or interfered with solely because\nmodification has been made.\n\n  If you convey an object code work under this section in, or with, or\nspecifically for use in, a User Product, and the conveying occurs as\npart of a transaction in which the right of possession and use of the\nUser Product is transferred to the recipient in perpetuity or for a\nfixed term (regardless of how the transaction is characterized), the\nCorresponding Source conveyed under this section must be accompanied\nby the Installation Information.  But this requirement does not apply\nif neither you nor any third party retains the ability to install\nmodified object code on the User Product (for example, the work has\nbeen installed in ROM).\n\n  The requirement to provide Installation Information does not include a\nrequirement to continue to provide support service, warranty, or updates\nfor a work that has been modified or installed by the recipient, or for\nthe User Product in which it has been modified or installed.  Access to a\nnetwork may be denied when the modification itself materially and\nadversely affects the operation of the network or violates the rules and\nprotocols for communication across the network.\n\n  Corresponding Source conveyed, and Installation Information provided,\nin accord with this section must be in a format that is publicly\ndocumented (and with an implementation available to the public in\nsource code form), and must require no special password or key for\nunpacking, reading or copying.\n\n  7. Additional Terms.\n\n  \"Additional permissions\" are terms that supplement the terms of this\nLicense by making exceptions from one or more of its conditions.\nAdditional permissions that are applicable to the entire Program shall\nbe treated as though they were included in this License, to the extent\nthat they are valid under applicable law.  If additional permissions\napply only to part of the Program, that part may be used separately\nunder those permissions, but the entire Program remains governed by\nthis License without regard to the additional permissions.\n\n  When you convey a copy of a covered work, you may at your option\nremove any additional permissions from that copy, or from any part of\nit.  (Additional permissions may be written to require their own\nremoval in certain cases when you modify the work.)  You may place\nadditional permissions on material, added by you to a covered work,\nfor which you have or can give appropriate copyright permission.\n\n  Notwithstanding any other provision of this License, for material you\nadd to a covered work, you may (if authorized by the copyright holders of\nthat material) supplement the terms of this License with terms:\n\n    a) Disclaiming warranty or limiting liability differently from the\n    terms of sections 15 and 16 of this License; or\n\n    b) Requiring preservation of specified reasonable legal notices or\n    author attributions in that material or in the Appropriate Legal\n    Notices displayed by works containing it; or\n\n    c) Prohibiting misrepresentation of the origin of that material, or\n    requiring that modified versions of such material be marked in\n    reasonable ways as different from the original version; or\n\n    d) Limiting the use for publicity purposes of names of licensors or\n    authors of the material; or\n\n    e) Declining to grant rights under trademark law for use of some\n    trade names, trademarks, or service marks; or\n\n    f) Requiring indemnification of licensors and authors of that\n    material by anyone who conveys the material (or modified versions of\n    it) with contractual assumptions of liability to the recipient, for\n    any liability that these contractual assumptions directly impose on\n    those licensors and authors.\n\n  All other non-permissive additional terms are considered \"further\nrestrictions\" within the meaning of section 10.  If the Program as you\nreceived it, or any part of it, contains a notice stating that it is\ngoverned by this License along with a term that is a further\nrestriction, you may remove that term.  If a license document contains\na further restriction but permits relicensing or conveying under this\nLicense, you may add to a covered work material governed by the terms\nof that license document, provided that the further restriction does\nnot survive such relicensing or conveying.\n\n  If you add terms to a covered work in accord with this section, you\nmust place, in the relevant source files, a statement of the\nadditional terms that apply to those files, or a notice indicating\nwhere to find the applicable terms.\n\n  Additional terms, permissive or non-permissive, may be stated in the\nform of a separately written license, or stated as exceptions;\nthe above requirements apply either way.\n\n  8. Termination.\n\n  You may not propagate or modify a covered work except as expressly\nprovided under this License.  Any attempt otherwise to propagate or\nmodify it is void, and will automatically terminate your rights under\nthis License (including any patent licenses granted under the third\nparagraph of section 11).\n\n  However, if you cease all violation of this License, then your\nlicense from a particular copyright holder is reinstated (a)\nprovisionally, unless and until the copyright holder explicitly and\nfinally terminates your license, and (b) permanently, if the copyright\nholder fails to notify you of the violation by some reasonable means\nprior to 60 days after the cessation.\n\n  Moreover, your license from a particular copyright holder is\nreinstated permanently if the copyright holder notifies you of the\nviolation by some reasonable means, this is the first time you have\nreceived notice of violation of this License (for any work) from that\ncopyright holder, and you cure the violation prior to 30 days after\nyour receipt of the notice.\n\n  Termination of your rights under this section does not terminate the\nlicenses of parties who have received copies or rights from you under\nthis License.  If your rights have been terminated and not permanently\nreinstated, you do not qualify to receive new licenses for the same\nmaterial under section 10.\n\n  9. Acceptance Not Required for Having Copies.\n\n  You are not required to accept this License in order to receive or\nrun a copy of the Program.  Ancillary propagation of a covered work\noccurring solely as a consequence of using peer-to-peer transmission\nto receive a copy likewise does not require acceptance.  However,\nnothing other than this License grants you permission to propagate or\nmodify any covered work.  These actions infringe copyright if you do\nnot accept this License.  Therefore, by modifying or propagating a\ncovered work, you indicate your acceptance of this License to do so.\n\n  10. Automatic Licensing of Downstream Recipients.\n\n  Each time you convey a covered work, the recipient automatically\nreceives a license from the original licensors, to run, modify and\npropagate that work, subject to this License.  You are not responsible\nfor enforcing compliance by third parties with this License.\n\n  An \"entity transaction\" is a transaction transferring control of an\norganization, or substantially all assets of one, or subdividing an\norganization, or merging organizations.  If propagation of a covered\nwork results from an entity transaction, each party to that\ntransaction who receives a copy of the work also receives whatever\nlicenses to the work the party's predecessor in interest had or could\ngive under the previous paragraph, plus a right to possession of the\nCorresponding Source of the work from the predecessor in interest, if\nthe predecessor has it or can get it with reasonable efforts.\n\n  You may not impose any further restrictions on the exercise of the\nrights granted or affirmed under this License.  For example, you may\nnot impose a license fee, royalty, or other charge for exercise of\nrights granted under this License, and you may not initiate litigation\n(including a cross-claim or counterclaim in a lawsuit) alleging that\nany patent claim is infringed by making, using, selling, offering for\nsale, or importing the Program or any portion of it.\n\n  11. Patents.\n\n  A \"contributor\" is a copyright holder who authorizes use under this\nLicense of the Program or a work on which the Program is based.  The\nwork thus licensed is called the contributor's \"contributor version\".\n\n  A contributor's \"essential patent claims\" are all patent claims\nowned or controlled by the contributor, whether already acquired or\nhereafter acquired, that would be infringed by some manner, permitted\nby this License, of making, using, or selling its contributor version,\nbut do not include claims that would be infringed only as a\nconsequence of further modification of the contributor version.  For\npurposes of this definition, \"control\" includes the right to grant\npatent sublicenses in a manner consistent with the requirements of\nthis License.\n\n  Each contributor grants you a non-exclusive, worldwide, royalty-free\npatent license under the contributor's essential patent claims, to\nmake, use, sell, offer for sale, import and otherwise run, modify and\npropagate the contents of its contributor version.\n\n  In the following three paragraphs, a \"patent license\" is any express\nagreement or commitment, however denominated, not to enforce a patent\n(such as an express permission to practice a patent or covenant not to\nsue for patent infringement).  To \"grant\" such a patent license to a\nparty means to make such an agreement or commitment not to enforce a\npatent against the party.\n\n  If you convey a covered work, knowingly relying on a patent license,\nand the Corresponding Source of the work is not available for anyone\nto copy, free of charge and under the terms of this License, through a\npublicly available network server or other readily accessible means,\nthen you must either (1) cause the Corresponding Source to be so\navailable, or (2) arrange to deprive yourself of the benefit of the\npatent license for this particular work, or (3) arrange, in a manner\nconsistent with the requirements of this License, to extend the patent\nlicense to downstream recipients.  \"Knowingly relying\" means you have\nactual knowledge that, but for the patent license, your conveying the\ncovered work in a country, or your recipient's use of the covered work\nin a country, would infringe one or more identifiable patents in that\ncountry that you have reason to believe are valid.\n\n  If, pursuant to or in connection with a single transaction or\narrangement, you convey, or propagate by procuring conveyance of, a\ncovered work, and grant a patent license to some of the parties\nreceiving the covered work authorizing them to use, propagate, modify\nor convey a specific copy of the covered work, then the patent license\nyou grant is automatically extended to all recipients of the covered\nwork and works based on it.\n\n  A patent license is \"discriminatory\" if it does not include within\nthe scope of its coverage, prohibits the exercise of, or is\nconditioned on the non-exercise of one or more of the rights that are\nspecifically granted under this License.  You may not convey a covered\nwork if you are a party to an arrangement with a third party that is\nin the business of distributing software, under which you make payment\nto the third party based on the extent of your activity of conveying\nthe work, and under which the third party grants, to any of the\nparties who would receive the covered work from you, a discriminatory\npatent license (a) in connection with copies of the covered work\nconveyed by you (or copies made from those copies), or (b) primarily\nfor and in connection with specific products or compilations that\ncontain the covered work, unless you entered into that arrangement,\nor that patent license was granted, prior to 28 March 2007.\n\n  Nothing in this License shall be construed as excluding or limiting\nany implied license or other defenses to infringement that may\notherwise be available to you under applicable patent law.\n\n  12. No Surrender of Others' Freedom.\n\n  If conditions are imposed on you (whether by court order, agreement or\notherwise) that contradict the conditions of this License, they do not\nexcuse you from the conditions of this License.  If you cannot convey a\ncovered work so as to satisfy simultaneously your obligations under this\nLicense and any other pertinent obligations, then as a consequence you may\nnot convey it at all.  For example, if you agree to terms that obligate you\nto collect a royalty for further conveying from those to whom you convey\nthe Program, the only way you could satisfy both those terms and this\nLicense would be to refrain entirely from conveying the Program.\n\n  13. Use with the GNU Affero General Public License.\n\n  Notwithstanding any other provision of this License, you have\npermission to link or combine any covered work with a work licensed\nunder version 3 of the GNU Affero General Public License into a single\ncombined work, and to convey the resulting work.  The terms of this\nLicense will continue to apply to the part which is the covered work,\nbut the special requirements of the GNU Affero General Public License,\nsection 13, concerning interaction through a network will apply to the\ncombination as such.\n\n  14. Revised Versions of this License.\n\n  The Free Software Foundation may publish revised and/or new versions of\nthe GNU General Public License from time to time.  Such new versions will\nbe similar in spirit to the present version, but may differ in detail to\naddress new problems or concerns.\n\n  Each version is given a distinguishing version number.  If the\nProgram specifies that a certain numbered version of the GNU General\nPublic License \"or any later version\" applies to it, you have the\noption of following the terms and conditions either of that numbered\nversion or of any later version published by the Free Software\nFoundation.  If the Program does not specify a version number of the\nGNU General Public License, you may choose any version ever published\nby the Free Software Foundation.\n\n  If the Program specifies that a proxy can decide which future\nversions of the GNU General Public License can be used, that proxy's\npublic statement of acceptance of a version permanently authorizes you\nto choose that version for the Program.\n\n  Later license versions may give you additional or different\npermissions.  However, no additional obligations are imposed on any\nauthor or copyright holder as a result of your choosing to follow a\nlater version.\n\n  15. Disclaimer of Warranty.\n\n  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY\nAPPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT\nHOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM \"AS IS\" WITHOUT WARRANTY\nOF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,\nTHE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR\nPURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM\nIS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF\nALL NECESSARY SERVICING, REPAIR OR CORRECTION.\n\n  16. Limitation of Liability.\n\n  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING\nWILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS\nTHE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY\nGENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE\nUSE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF\nDATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD\nPARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),\nEVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF\nSUCH DAMAGES.\n\n  17. Interpretation of Sections 15 and 16.\n\n  If the disclaimer of warranty and limitation of liability provided\nabove cannot be given local legal effect according to their terms,\nreviewing courts shall apply local law that most closely approximates\nan absolute waiver of all civil liability in connection with the\nProgram, unless a warranty or assumption of liability accompanies a\ncopy of the Program in return for a fee.\n\n                     END OF TERMS AND CONDITIONS\n\n            How to Apply These Terms to Your New Programs\n\n  If you develop a new program, and you want it to be of the greatest\npossible use to the public, the best way to achieve this is to make it\nfree software which everyone can redistribute and change under these terms.\n\n  To do so, attach the following notices to the program.  It is safest\nto attach them to the start of each source file to most effectively\nstate the exclusion of warranty; and each file should have at least\nthe \"copyright\" line and a pointer to where the full notice is found.\n\n    <one line to give the program's name and a brief idea of what it does.>\n    Copyright (C) <year>  <name of author>\n\n    This program is free software: you can redistribute it and/or modify\n    it under the terms of the GNU General Public License as published by\n    the Free Software Foundation, either version 3 of the License, or\n    (at your option) any later version.\n\n    This program is distributed in the hope that it will be useful,\n    but WITHOUT ANY WARRANTY; without even the implied warranty of\n    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n    GNU General Public License for more details.\n\n    You should have received a copy of the GNU General Public License\n    along with this program.  If not, see <https://www.gnu.org/licenses/>.\n\nAlso add information on how to contact you by electronic and paper mail.\n\n  If the program does terminal interaction, make it output a short\nnotice like this when it starts in an interactive mode:\n\n    <program>  Copyright (C) <year>  <name of author>\n    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.\n    This is free software, and you are welcome to redistribute it\n    under certain conditions; type `show c' for details.\n\nThe hypothetical commands `show w' and `show c' should show the appropriate\nparts of the General Public License.  Of course, your program's commands\nmight be different; for a GUI interface, you would use an \"about box\".\n\n  You should also get your employer (if you work as a programmer) or school,\nif any, to sign a \"copyright disclaimer\" for the program, if necessary.\nFor more information on this, and how to apply and follow the GNU GPL, see\n<https://www.gnu.org/licenses/>.\n\n  The GNU General Public License does not permit incorporating your program\ninto proprietary programs.  If your program is a subroutine library, you\nmay consider it more useful to permit linking proprietary applications with\nthe library.  If this is what you want to do, use the GNU Lesser General\nPublic License instead of this License.  But first, please read\n<https://www.gnu.org/licenses/why-not-lgpl.html>.\n";const bundled=[];
 class Calculator {
   value = "0";
   left = null;
@@ -1064,26 +1102,14 @@ function solve(p, values) {
   }
   return { ctx, issues, derived };
 }
-function validate(p) {
-  keys(p, [
-    "id",
-    "version",
-    "name",
-    "author",
-    "api",
-    "paths",
-    "tags",
-    "description",
-    "icon",
-    "inputs",
-    "outputs",
-    "tests",
-    "diagram",
-    "changes",
-    "license",
-  ]);
+const metadata = [
+  "id", "version", "name", "author", "api", "paths", "tags",
+  "description", "icon", "changes", "license",
+];
+function validateMetadata(p, listing = false) {
   must(
-    p.api === 1 &&
+    (listing ? Number.isSafeInteger(p.api) && p.api > 0 : p.api === 1) &&
+      typeof p.id === "string" && typeof p.version === "string" &&
       !own(Object.prototype, p.id) &&
       /^[a-z][a-z0-9.-]{1,60}$/.test(p.id) &&
       /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(p.version),
@@ -1105,6 +1131,35 @@ function validate(p) {
     allowed.includes(p.icon) &&
       (!own(p, "diagram") || p.diagram === "triangle"),
   );
+}
+
+// The index contains searchable labels only, never expressions or tests.
+function indexEntry(p, size, sha256) {
+  return {
+    ...Object.fromEntries(metadata.map(key => [key, p[key]])),
+    labels: [...p.inputs, ...p.outputs].map(f => f.label),
+    size, sha256,
+  };
+}
+function validateIndex(index) {
+  keys(index, ["format", "items"]);
+  must(index.format === 2 && Array.isArray(index.items) && index.items.length <= 500);
+  const ids = new Set();
+  for (const p of index.items) {
+    keys(p, [...metadata, "labels", "size", "sha256"]);
+    validateMetadata(p, true);
+    must(!ids.has(p.id), "目录 ID 重复");
+    ids.add(p.id);
+    must(Array.isArray(p.labels) && p.labels.length >= 1 && p.labels.length <= 64 &&
+      p.labels.every(s => typeof s === "string" && s.trim() && s.length <= 48));
+    must(Number.isInteger(p.size) && p.size > 0 && p.size <= 65536);
+    must(typeof p.sha256 === "string" && /^[a-f0-9]{64}$/.test(p.sha256));
+  }
+  return index.items;
+}
+function validate(p) {
+  keys(p, [...metadata, "inputs", "outputs", "tests", "diagram"]);
+  validateMetadata(p);
   must(
     Array.isArray(p.inputs) &&
       p.inputs.length &&
@@ -1174,6 +1229,30 @@ function validate(p) {
       );
   }
   return p;
+}
+
+;
+// Display only. Never feed the rounded representation back into solve().
+function formatMeasure(x, f, compact = false) {
+  if (x == null) return { text: "—", raw: "" };
+  const value = f.unit === "%" ? x * 100 : x;
+  if (!Number.isFinite(value)) return { text: "超出范围", raw: "" };
+  const digits = compact ? 2 : (f.digits ?? 6);
+  const abs = Math.abs(value);
+  const scientific = abs >= (compact ? 10000 : 1e12) ||
+    (abs > 0 && abs < 10 ** -Math.max(1, digits));
+  const options = { useGrouping: false, maximumFractionDigits: digits };
+  const rounded = value.toLocaleString("en-US", {
+    ...options, notation: scientific ? "scientific" : "standard",
+  });
+  const approx = Number(rounded) !== value;
+  const text = rounded.replace(/E(-?\d+)$/, (_, exp) =>
+    "×10" + [...exp].map(c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join(""));
+  return {
+    text: (approx ? "≈ " : compact ? "= " : "") + text,
+    raw: String(value),
+    approx,
+  };
 }
 
 ;
@@ -1303,12 +1382,19 @@ function install(p, source) {
   state.installed[p.id] = p;
   state.sources[p.id] = source;
 }
-function catalog() {
+let cachedItems, catalogMap;
+function marketMap() {
+  if (cachedItems === state.cache) return catalogMap;
   const map = new Map(bundled.map((p) => [p.id, p]));
   for (const p of state.cache)
     if (!map.has(p.id) || compare(p.version, map.get(p.id).version) > 0)
       map.set(p.id, p);
-  return Array.from(map.values());
+  cachedItems = state.cache;
+  catalogMap = map;
+  return map;
+}
+function catalog() {
+  return Array.from(marketMap().values());
 }
 function originOf(p) {
   return bundled.includes(p) ? "builtin" : state.feed;
@@ -1316,7 +1402,7 @@ function originOf(p) {
 function newer(p) {
   const old = installed(p.id);
   return (
-    old &&
+    old && p.api === 1 &&
     state.sources[p.id] === originOf(p) &&
     compare(p.version, old.version) > 0
   );
@@ -1324,57 +1410,115 @@ function newer(p) {
 function updates() {
   return catalog().filter(newer);
 }
-function applyUpdates(items) {
-  const list = items.filter((p) => newer(p) && !pref(p.id).locked);
-  for (const p of list) install(p, originOf(p));
-  save();
-  return list.length;
+async function fetchBytes(url, limit) {
+  const res = await fetch(url, {
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(12000),
+  });
+  must(res.ok && res.body, "无法访问市场");
+  const reader = res.body.getReader();
+  const chunks = [];
+  let n = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > limit) {
+      await reader.cancel();
+      throw Error("文件过大");
+    }
+    chunks.push(value);
+  }
+  return new Uint8Array(await new Blob(chunks).arrayBuffer());
+}
+const decodeJSON = data => JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data));
+async function resolvePackage(entry, source) {
+  if (!entry.sha256) return validate(entry); // Offline build or legacy directory.
+  const url = new URL("./packages/" + entry.id + ".llcalc", source);
+  const data = await fetchBytes(url, entry.size);
+  must(data.length === entry.size, "大小不符");
+  must(globalThis.crypto?.subtle, "请在 HTTPS 或本机环境安装");
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  const hex = [...new Uint8Array(hash)].map(n => n.toString(16).padStart(2, "0")).join("");
+  must(hex === entry.sha256, "文件校验失败");
+  const p = validate(decodeJSON(data));
+  const actual = indexEntry(p, data.length, hex);
+  must(Object.keys(actual).every(k => JSON.stringify(actual[k]) ===
+    JSON.stringify(entry[k])), "目录和插件不一致");
+  return p;
+}
+let transferring = false;
+async function transfer(items, update, automatic = false) {
+  if (transferring) return;
+  transferring = true;
+  const failed = [];
+  let count = 0;
+  try {
+    for (const item of items) {
+      const before = installed(item.id), source = originOf(item);
+      const eligible = () => item.api === 1 && installed(item.id) === before &&
+        (source === "builtin" || (source === state.feed && state.cache.includes(item))) &&
+        (update ? newer(item) && !pref(item.id).locked &&
+          (!automatic || (pref(item.id).auto ?? state.auto)) : !before);
+      if (!eligible()) continue;
+      try {
+        if (item.sha256 && !automatic) toast("正在下载 " + item.name);
+        const pkg = await resolvePackage(item, source);
+        if (!eligible()) continue;
+        install(pkg, source);
+        count++;
+      } catch (err) {
+        failed.push(item.name + " · " + err.message);
+      }
+    }
+    if (count) await save();
+    return { count, failed };
+  } finally {
+    transferring = false;
+  }
+}
+async function applySelection(items, update = false) {
+  const result = await transfer(items.filter(Boolean), update);
+  if (!result) return toast("正在处理其他插件，请稍候");
+  const msg = (update ? "已更新 " : "已安装 ") + result.count + " 项";
+  if (result.failed.length) {
+    sidebar();
+    if (route === "market") listing();
+    pop("部分插件未完成", "<p>" + msg + "</p><p>" +
+      result.failed.map(esc).join("<br>") + "</p><p>请检查网络或重新同步目录后重试。</p>");
+  } else finish(msg);
 }
 let checking = false;
+function siteFeed() {
+  if (location.protocol === "https:" ||
+      (location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)))
+    return new URL("./index.json", location.href).href;
+  return "";
+}
 async function refresh(silent = false) {
-  if (checking) return;
+  if (checking || transferring) return;
   if (!state.feed) {
-    if (!silent) settings("请先设置可信市场地址。当前使用内置样板。");
+    if (!silent) settings("请输入可信市场地址，或通过本地安装导入 .llcalc 文件。");
     return;
   }
   checking = true;
   const url = state.feed;
+  if (!silent) toast("正在同步目录…");
   try {
-    const res = await fetch(url, {
-      credentials: "omit",
-      cache: "no-store",
-      redirect: "error",
-      referrerPolicy: "no-referrer",
-      signal: AbortSignal.timeout(12000),
-    });
-    must(res.ok && res.body, "无法访问市场");
-    const reader = res.body.getReader(),
-      decoder = new TextDecoder();
-    let raw = "",
-      n = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      n += value.length;
-      if (n > 4000000) {
-        await reader.cancel();
-        throw Error("目录过大");
-      }
-      raw += decoder.decode(value, { stream: true });
-    }
-    const list = packages(JSON.parse(raw + decoder.decode()));
+    const data = decodeJSON(await fetchBytes(url, 4000000));
+    const list = Array.isArray(data) ? packages(data) : validateIndex(data);
     must(url === state.feed, "市场地址已更改");
     state.cache = list;
     state.checked = Date.now();
-    const count = applyUpdates(
-      updates().filter((p) => pref(p.id).auto ?? state.auto),
-    );
-    if (!silent || count)
-      toast(
-        count
-          ? "自动更新 " + count + " 项"
-          : "可更新 " + updates().length + " 项",
-      );
+    await save();
+    const result = await transfer(updates(), true, true);
+    if (result?.failed.length) toast("部分更新失败，请前往可更新页面重试");
+    else if (!silent || result?.count)
+      toast(result?.count ? "自动更新 " + result.count + " 项" :
+        "目录已同步 · 可更新 " + updates().length + " 项");
     sidebar();
     if (route === "market") market();
   } catch {
@@ -1473,6 +1617,7 @@ const shapes = {
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",
   back: "M2 12l6-8h14v16H8ZM11 9l6 6m0-6-6 6",
   close: "M5 5l14 14M19 5L5 19",
+  dots: "M5 12h.1M12 12h.1M19 12h.1",
   more: "M9 5l7 7-7 7",
   plus: "M12 4v16M4 12h16",
   percent:
@@ -1736,16 +1881,17 @@ let tab = "browse",
   restoreData = null;
 const installed = (id) =>
   own(state.installed, id) ? state.installed[id] : null;
-const lookup = (id) => catalog().find((p) => p.id === id) || installed(id);
+const lookup = (id) => marketMap().get(id) || installed(id);
 const tile = (p) =>
   '<div class="tile ' + p.icon + '">' + ico(p.icon) + "</div>";
+const labelsOf = p => p.labels ?? [...p.inputs, ...p.outputs].map(f => f.label);
+const packageSize = p => p.size ?? bytes(p);
 function matches(p, q) {
   return [
     p.name,
     ...p.paths,
     ...p.tags,
-    ...p.inputs.map((f) => f.label),
-    ...p.outputs.map((f) => f.label),
+    ...labelsOf(p),
   ]
     .join(" ")
     .toLowerCase()
@@ -1783,6 +1929,7 @@ function searchResults() {
         : "") || "<p>没有找到匹配的插件</p>";
 }
 function selectable(p) {
+  if (p.api !== 1) return false;
   return tab === "updates" ? newer(p) && !pref(p.id).locked : !installed(p.id);
 }
 function check(list, label) {
@@ -1800,21 +1947,22 @@ function check(list, label) {
   );
 }
 function action(p) {
-  const has = installed(p.id);
-  if (tab === "updates" && pref(p.id).locked)
-    return btn("detail", "已锁定", "", "soft", p.id);
-  if (tab === "updates") return btn("update", "更新", "", "primary", p.id);
-  if (!has) return btn("install", "安装", "", "primary", p.id);
-  return pref(p.id).disabled
-    ? btn("enable", "启用", "", "soft", p.id)
-    : btn("open", "打开", "", "soft", p.id);
+  const id = p.id;
+  if (!installed(id) && p.api !== 1) return '<small>不兼容 · API ' + p.api + '</small>';
+  if (!installed(id)) return btn("install", "安装", "", "primary", id);
+  const cfg = pref(id);
+  const candidate = lookup(id);
+  const open = cfg.disabled ? btn("enable", "启用", "", "soft", id)
+    : btn("open", "打开", "", "primary", id);
+  return open + (cfg.locked ? '<small class="locked">已锁定</small>'
+    : newer(candidate) ? btn("update", "更新", "", "soft", id) : "");
 }
 function card(p, flat) {
-  const id = p.id,
-    v =
-      tab === "updates"
-        ? installed(id).version + " → " + p.version
-        : "v" + p.version;
+  const id = p.id, old = installed(id);
+  const v = old && newer(lookup(id))
+    ? old.version + " → " + lookup(id).version : "v" + (old || p).version;
+  const more = old ? iconBtn("detail", "dots", "管理插件", id)
+    : btn("detail", "详情", "", "soft", id);
   return flat
     ? '<article class="box"><div class="row">' +
         tile(p) +
@@ -1828,14 +1976,15 @@ function card(p, flat) {
         "</small></div><p>" +
         esc(p.description) +
         '</p><div class="row">' +
-        btn("detail", "详情", "", "soft", id) +
+        more +
         action(p) +
         "</div></article>"
-    : '<div class="line">' +
+    : '<div class="line tree-item">' +
         check([p], p.name) +
         btn("detail", p.name, p.icon, "", id) +
         '<span class="spacer"></span>' +
         action(p) +
+        (old ? more : "") +
         "</div>";
 }
 function tree(list, depth = 0, side = false, prefix = "") {
@@ -1966,10 +2115,14 @@ function market() {
         '</div><div class="bar"><small class="spacer">' +
         (state.checked
           ? "最近同步 " + new Date(state.checked).toLocaleString()
-          : "内置样板 · 可离线安装") +
+          : state.feed ? "目录尚未同步" : bundled.length
+            ? "离线版 · 可直接安装" : "尚未连接市场") +
         "</small>" +
-        btn("refresh", "检查更新", "", "soft") +
-        (tab === "browse" ? btn("wizard", "安装向导", "", "soft") : "") +
+        (state.feed ? btn("refresh", "检查更新", "", "soft")
+          : btn("settings", "设置市场", "", "soft")) +
+        (updates().some(p => !pref(p.id).locked) && tab !== "updates"
+          ? btn("all", "全部更新", "", "soft") : "") +
+        (tab === "browse" && catalog().length ? btn("wizard", "安装向导", "", "soft") : "") +
         '</div><div id="categories"></div><div id="listing"></div>') +
     "</div>";
   listing();
@@ -1982,7 +2135,7 @@ function listing() {
   if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "zh"));
   const grid = state.layout === "grid";
   const selected = catalog().filter((p) => chosen.has(p.id) && selectable(p));
-  const size = selected.reduce((n, p) => n + bytes(p), 0),
+  const size = selected.reduce((n, p) => n + packageSize(p), 0),
     hidden = selected.filter((p) => !list.includes(p)).length;
   const expanded = new Map(
     all("#listing details").map((d) => [
@@ -2002,8 +2155,12 @@ function listing() {
           ? "没有匹配的插件"
           : tab === "updates"
             ? "当前目录暂无更新"
-            : "还没有安装插件") +
+            : tab === "browse" ? (state.checked ? "市场暂无插件" :
+              "设置市场地址，或从本地安装 .llcalc 插件。") : "还没有安装插件") +
         "</p>" +
+        (tab === "browse" && !items.length ?
+          ((!state.feed && siteFeed() ? btn("siteFeed", "连接本站市场", "", "primary") : "") +
+           btn("tab", "本地安装", "", "soft", "import")) : "") +
         (tab === "local"
           ? btn("tab", "浏览插件市场", "", "primary", "browse")
           : "") +
@@ -2021,7 +2178,7 @@ function listing() {
         " · " +
         (size / 1024).toFixed(1) +
         " KB</small>" +
-        (tab === "updates" ? btn("all", "全部更新", "", "soft") : "") +
+        (tab === "updates" && updates().some(p => !pref(p.id).locked) ? btn("all", "全部更新", "", "soft") : "") +
         (selected.length
           ? btn(
               "batch",
@@ -2043,8 +2200,8 @@ function wizard() {
     "<p>选择后可以继续调整。已有插件不会被卸载。</p>" +
       [
         "极简 · 不新增插件",
-        "标准 · 百分比与勾股定理",
-        "完整 · 所有未安装插件",
+        "标准 · 目录中可用的百分比与勾股定理",
+        "完整 · 所有兼容且未安装的插件",
         "自定义 · 保留当前勾选",
       ]
         .map((s, i) => btn("preset", s, "", "nav", i))
@@ -2075,19 +2232,20 @@ function detail(id) {
         : "待安装") +
       " · v" +
       p.version +
-      " · API 1 · " +
-      (bytes(p) / 1024).toFixed(1) +
+      " · API " + p.api + " · " +
+      (packageSize(p) / 1024).toFixed(1) +
       " KB<br>" +
       esc(p.paths.join(" / ")) +
       "<br>" +
       esc(p.changes) +
       "</small><p>" +
-      esc([...p.inputs, ...p.outputs].map((f) => f.label).join(" · ")) +
+      esc(labelsOf(p).join(" · ")) +
       "</p>" +
       (up ? "<p>新版本 " + up.version + " · " + esc(up.changes) + "</p>" : "") +
       '<div class="bar">' +
       (old
-        ? btn(
+        ? (cfg.disabled ? "" : btn("open", "打开", "", "primary", id)) +
+          btn(
             cfg.disabled ? "enable" : "disable",
             cfg.disabled ? "启用" : "禁用",
             "",
@@ -2106,7 +2264,7 @@ function detail(id) {
               )
             : "")
         : action(p)) +
-      btn("export", "导出包", "", "soft", id) +
+      (p.api === 1 ? btn("export", "导出包", "", "soft", id) : "") +
       "</div>" +
       (old
         ? '<label>自动更新 <select id="policy" data-id="' +
@@ -2134,9 +2292,9 @@ function detail(id) {
 function settings(note = "") {
   pop(
     "设置",
-    "<p>LingLong Calc · v0.1.1<br>小小计算器，计算万物。</p><h3>外观</h3>" +
+    "<p>LingLong Calc · v0.1.2<br>小小计算器，计算万物。</p><h3>外观</h3>" +
       themeControls() + "<h3>插件市场</h3><small>" +
-      esc(note || "仅添加可信的 HTTPS 目录。留空时使用内置样板。") +
+      esc(note || "填写可信的 HTTPS 目录地址，保存后立即同步。留空关闭联网市场。") +
       '</small><input id="feed" aria-label="市场地址" placeholder="https://…/index.json" value="' +
       esc(state.feed) +
       '"><p><label><input type="checkbox" id="daily" ' +
@@ -2290,25 +2448,21 @@ function recompute() {
     derived.clear();
     for (const f of p.outputs) ctx[f.id] = null;
   }
-  const fmt = (x, f) =>
-    x == null
-      ? "—"
-      : (x * (f.unit === "%" ? 100 : 1)).toLocaleString("zh-CN", {
-          maximumFractionDigits: f.digits ?? 6,
-        });
   fields.forEach((el, i) => {
     const f = p.inputs[i];
     const guessed = derived.has(f.id);
-    const hint = guessed ? "推算 " + fmt(ctx[f.id], f) : "请输入";
+    const hint = guessed ? formatMeasure(ctx[f.id], f).text : "请输入";
     el.placeholder = hint;
     if (!p.diagram) return;
     const edge = $('[data-edge="' + f.id + '"]');
     if (document.activeElement !== edge && edge.value !== el.value)
       edge.value = el.value;
-    edge.placeholder = guessed ? fmt(ctx[f.id], f) : "输入";
+    const value = guessed ? formatMeasure(ctx[f.id], f, true).text : "";
+    edge.placeholder = guessed ? "" : "输入";
     edge.parentElement.classList.toggle("derived", guessed);
-    edge.parentElement.querySelector("small").textContent =
-      guessed ? "推算" : "cm";
+    edge.parentElement.classList.toggle("long", value.length > 7);
+    edge.parentElement.querySelector(".measure").textContent = value;
+    edge.setAttribute("aria-label", "图上输入" + f.label + value + " 厘米");
     el.parentElement.classList.toggle("linked", document.activeElement === edge);
     edge.parentElement.classList.toggle("linked", document.activeElement === el);
   });
@@ -2317,16 +2471,14 @@ function recompute() {
     ...p.inputs.filter((f) => derived.has(f.id)),
     ...p.outputs,
   ]
-    .map(
-      (f) =>
-        "<div><small>" +
-        esc(f.label) +
-        "</small><strong>" +
-        fmt(ctx[f.id], f) +
-        " " +
-        esc(f.unit) +
-        "</strong></div>",
-    )
+    .map((f) => {
+      const { text, raw, approx } = formatMeasure(ctx[f.id], f);
+      const unit = " " + esc(f.unit);
+      return "<div><small>" + esc(f.label) + "</small><strong>" +
+        text + unit + "</strong>" + (approx
+          ? "<details><summary>完整数值</summary>" + raw + unit + "</details>"
+          : "") + "</div>";
+    })
     .join("");
   if (!p.diagram) return;
   drawTriangle(ctx, issues.length > 0, derived);
@@ -2339,7 +2491,7 @@ function diagramInputs(p) {
       '<label class="edge edge-' + f.id + '">' + f.id +
       '<input type="number" inputmode="decimal" step="any" data-edge="' +
       f.id + '" aria-label="图上输入' + esc(f.label) + '，厘米">' +
-      '<small>cm</small></label>').join("") + "</div>";
+      '<span class="measure"></span><small>cm</small></label>').join("") + "</div>";
 }
 function drawTriangle(ctx, conflict, derived) {
   const ratio = ctx.a > 0 && ctx.b > 0 && !conflict ? ctx.a / ctx.b : 0.75;
@@ -2375,11 +2527,6 @@ function finish(msg) {
   sidebar();
   if (route === "market") market();
   if (msg) toast(msg);
-}
-function add(items) {
-  const list = items.filter((p) => p && !installed(p.id));
-  for (const p of list) install(p, originOf(p));
-  finish("已安装 " + list.length + " 个插件");
 }
 async function dispatch(a, id) {
   const p = installed(id);
@@ -2448,7 +2595,8 @@ async function dispatch(a, id) {
           return;
         }
       }
-      if (url !== state.feed) {
+      const changed = url !== state.feed;
+      if (changed) {
         state.cache = [];
         state.checked = 0;
         state.feed = url;
@@ -2456,6 +2604,7 @@ async function dispatch(a, id) {
       state.daily = $("#daily").checked;
       state.auto = $("#auto").checked;
       finish("设置已保存");
+      if (changed && url) await refresh();
       break;
     }
     case "backup":
@@ -2526,7 +2675,7 @@ async function dispatch(a, id) {
           catalog()
             .filter(
               (p) =>
-                !installed(p.id) &&
+                p.api === 1 && !installed(p.id) &&
                 (id === "2" ||
                   (id === "1" && ["percent", "pythagoras"].includes(p.id))),
             )
@@ -2545,24 +2694,24 @@ async function dispatch(a, id) {
       detail(id);
       break;
     case "install":
-      add([lookup(id)]);
+      await applySelection([lookup(id)]);
       break;
-    case "batch":
-      if (tab === "browse") add(catalog().filter((x) => chosen.has(x.id)));
-      else
-        finish(
-          "已更新 " +
-            applyUpdates(updates().filter((x) => chosen.has(x.id))) +
-            " 项",
-        );
+    case "batch": {
+      const update = tab === "updates";
+      const list = update ? updates() : catalog();
+      await applySelection(list.filter(x => chosen.has(x.id)), update);
       break;
+    }
     case "update":
     case "all":
-      finish(
-        "已更新 " +
-          applyUpdates(updates().filter((x) => a === "all" || x.id === id)) +
-          " 项",
-      );
+      await applySelection(updates().filter(x => a === "all" || x.id === id), true);
+      break;
+    case "siteFeed":
+      if (!state.feed && siteFeed()) {
+        state.feed = siteFeed();
+        await save();
+        await refresh();
+      }
       break;
     case "refresh":
       await refresh();
@@ -2600,7 +2749,12 @@ async function dispatch(a, id) {
       break;
     }
     case "export":
-      download(id + ".llcalc", p || lookup(id));
+      try {
+        const entry = p || lookup(id);
+        download(id + ".llcalc", p || await resolvePackage(entry, originOf(entry)));
+      } catch (err) {
+        toast("导出失败 · " + err.message);
+      }
       break;
     case "choose": {
       const input = document.createElement("input");
@@ -2660,7 +2814,8 @@ document.addEventListener("change", (e) => {
       auto: f.value === "0" ? null : f.value === "1",
     });
     save();
-    if (route === "market") listing();
+    if (route === "market") market();
+    detail(f.dataset.id);
   }
 });
 document.addEventListener("input", (e) => {

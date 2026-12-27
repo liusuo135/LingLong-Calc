@@ -823,3 +823,41 @@ dialog .modes button::after {
 a {
   color: var(--green);
 }
+
+.results > div { min-width: 0; overflow-wrap: anywhere }
+.results details { color: var(--sub); font-size: 13px; margin-top: 4px }
+.measure { display: none }
+.edge.derived:not(:focus-within) .measure {
+  display: inline;
+  white-space: nowrap;
+  font-size: clamp(12px, 4.4cqw, 16px);
+}
+.edge.derived:not(:focus-within) input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: text;
+}
+#drawing { container-type: inline-size }
+.edge { min-height: 44px }
+.edge.long:not(:focus-within) {
+  flex-wrap: wrap;
+  padding: 2px 4px;
+  line-height: 1.2;
+}
+.edge.long:not(:focus-within) .measure {
+  order: 1;
+  flex-basis: 100%;
+  font-size: min(4.1cqw, 14px);
+  text-align: center;
+}
+@container (max-width: 290px) {
+  .edge { padding: 0 4px; font-size: 13px }
+  .edge.derived:not(:focus-within) small { display: none }
+}
+.tree-item, article .row { flex-wrap: wrap }
+.tree-item button[data-do=detail]:not(.icon) { flex: 1 1 120px; justify-content: start }
+.tree-item .spacer { display: none }
+[data-do=detail].icon svg { stroke-width: 3 }
+.locked { color: var(--sub) }
+.empty button { margin: 4px }

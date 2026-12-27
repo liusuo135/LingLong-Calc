@@ -54,25 +54,21 @@ function recompute() {
     derived.clear();
     for (const f of p.outputs) ctx[f.id] = null;
   }
-  const fmt = (x, f) =>
-    x == null
-      ? "—"
-      : (x * (f.unit === "%" ? 100 : 1)).toLocaleString("zh-CN", {
-          maximumFractionDigits: f.digits ?? 6,
-        });
   fields.forEach((el, i) => {
     const f = p.inputs[i];
     const guessed = derived.has(f.id);
-    const hint = guessed ? "推算 " + fmt(ctx[f.id], f) : "请输入";
+    const hint = guessed ? formatMeasure(ctx[f.id], f).text : "请输入";
     el.placeholder = hint;
     if (!p.diagram) return;
     const edge = $('[data-edge="' + f.id + '"]');
     if (document.activeElement !== edge && edge.value !== el.value)
       edge.value = el.value;
-    edge.placeholder = guessed ? fmt(ctx[f.id], f) : "输入";
+    const value = guessed ? formatMeasure(ctx[f.id], f, true).text : "";
+    edge.placeholder = guessed ? "" : "输入";
     edge.parentElement.classList.toggle("derived", guessed);
-    edge.parentElement.querySelector("small").textContent =
-      guessed ? "推算" : "cm";
+    edge.parentElement.classList.toggle("long", value.length > 7);
+    edge.parentElement.querySelector(".measure").textContent = value;
+    edge.setAttribute("aria-label", "图上输入" + f.label + value + " 厘米");
     el.parentElement.classList.toggle("linked", document.activeElement === edge);
     edge.parentElement.classList.toggle("linked", document.activeElement === el);
   });
@@ -81,16 +77,14 @@ function recompute() {
     ...p.inputs.filter((f) => derived.has(f.id)),
     ...p.outputs,
   ]
-    .map(
-      (f) =>
-        "<div><small>" +
-        esc(f.label) +
-        "</small><strong>" +
-        fmt(ctx[f.id], f) +
-        " " +
-        esc(f.unit) +
-        "</strong></div>",
-    )
+    .map((f) => {
+      const { text, raw, approx } = formatMeasure(ctx[f.id], f);
+      const unit = " " + esc(f.unit);
+      return "<div><small>" + esc(f.label) + "</small><strong>" +
+        text + unit + "</strong>" + (approx
+          ? "<details><summary>完整数值</summary>" + raw + unit + "</details>"
+          : "") + "</div>";
+    })
     .join("");
   if (!p.diagram) return;
   drawTriangle(ctx, issues.length > 0, derived);
@@ -103,7 +97,7 @@ function diagramInputs(p) {
       '<label class="edge edge-' + f.id + '">' + f.id +
       '<input type="number" inputmode="decimal" step="any" data-edge="' +
       f.id + '" aria-label="图上输入' + esc(f.label) + '，厘米">' +
-      '<small>cm</small></label>').join("") + "</div>";
+      '<span class="measure"></span><small>cm</small></label>').join("") + "</div>";
 }
 function drawTriangle(ctx, conflict, derived) {
   const ratio = ctx.a > 0 && ctx.b > 0 && !conflict ? ctx.a / ctx.b : 0.75;

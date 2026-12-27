@@ -6,11 +6,6 @@ function finish(msg) {
   if (route === "market") market();
   if (msg) toast(msg);
 }
-function add(items) {
-  const list = items.filter((p) => p && !installed(p.id));
-  for (const p of list) install(p, originOf(p));
-  finish("已安装 " + list.length + " 个插件");
-}
 async function dispatch(a, id) {
   const p = installed(id);
   switch (a) {
@@ -78,7 +73,8 @@ async function dispatch(a, id) {
           return;
         }
       }
-      if (url !== state.feed) {
+      const changed = url !== state.feed;
+      if (changed) {
         state.cache = [];
         state.checked = 0;
         state.feed = url;
@@ -86,6 +82,7 @@ async function dispatch(a, id) {
       state.daily = $("#daily").checked;
       state.auto = $("#auto").checked;
       finish("设置已保存");
+      if (changed && url) await refresh();
       break;
     }
     case "backup":
@@ -156,7 +153,7 @@ async function dispatch(a, id) {
           catalog()
             .filter(
               (p) =>
-                !installed(p.id) &&
+                p.api === 1 && !installed(p.id) &&
                 (id === "2" ||
                   (id === "1" && ["percent", "pythagoras"].includes(p.id))),
             )
@@ -175,24 +172,24 @@ async function dispatch(a, id) {
       detail(id);
       break;
     case "install":
-      add([lookup(id)]);
+      await applySelection([lookup(id)]);
       break;
-    case "batch":
-      if (tab === "browse") add(catalog().filter((x) => chosen.has(x.id)));
-      else
-        finish(
-          "已更新 " +
-            applyUpdates(updates().filter((x) => chosen.has(x.id))) +
-            " 项",
-        );
+    case "batch": {
+      const update = tab === "updates";
+      const list = update ? updates() : catalog();
+      await applySelection(list.filter(x => chosen.has(x.id)), update);
       break;
+    }
     case "update":
     case "all":
-      finish(
-        "已更新 " +
-          applyUpdates(updates().filter((x) => a === "all" || x.id === id)) +
-          " 项",
-      );
+      await applySelection(updates().filter(x => a === "all" || x.id === id), true);
+      break;
+    case "siteFeed":
+      if (!state.feed && siteFeed()) {
+        state.feed = siteFeed();
+        await save();
+        await refresh();
+      }
       break;
     case "refresh":
       await refresh();
@@ -230,7 +227,12 @@ async function dispatch(a, id) {
       break;
     }
     case "export":
-      download(id + ".llcalc", p || lookup(id));
+      try {
+        const entry = p || lookup(id);
+        download(id + ".llcalc", p || await resolvePackage(entry, originOf(entry)));
+      } catch (err) {
+        toast("导出失败 · " + err.message);
+      }
       break;
     case "choose": {
       const input = document.createElement("input");
@@ -290,7 +292,8 @@ document.addEventListener("change", (e) => {
       auto: f.value === "0" ? null : f.value === "1",
     });
     save();
-    if (route === "market") listing();
+    if (route === "market") market();
+    detail(f.dataset.id);
   }
 });
 document.addEventListener("input", (e) => {

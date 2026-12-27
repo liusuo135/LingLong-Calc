@@ -25,6 +25,7 @@ const shapes = {
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",
   back: "M2 12l6-8h14v16H8ZM11 9l6 6m0-6-6 6",
   close: "M5 5l14 14M19 5L5 19",
+  dots: "M5 12h.1M12 12h.1M19 12h.1",
   more: "M9 5l7 7-7 7",
   plus: "M12 4v16M4 12h16",
   percent:

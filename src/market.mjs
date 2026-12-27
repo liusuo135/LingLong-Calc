@@ -7,16 +7,17 @@ let tab = "browse",
   restoreData = null;
 const installed = (id) =>
   own(state.installed, id) ? state.installed[id] : null;
-const lookup = (id) => catalog().find((p) => p.id === id) || installed(id);
+const lookup = (id) => marketMap().get(id) || installed(id);
 const tile = (p) =>
   '<div class="tile ' + p.icon + '">' + ico(p.icon) + "</div>";
+const labelsOf = p => p.labels ?? [...p.inputs, ...p.outputs].map(f => f.label);
+const packageSize = p => p.size ?? bytes(p);
 function matches(p, q) {
   return [
     p.name,
     ...p.paths,
     ...p.tags,
-    ...p.inputs.map((f) => f.label),
-    ...p.outputs.map((f) => f.label),
+    ...labelsOf(p),
   ]
     .join(" ")
     .toLowerCase()
@@ -54,6 +55,7 @@ function searchResults() {
         : "") || "<p>没有找到匹配的插件</p>";
 }
 function selectable(p) {
+  if (p.api !== 1) return false;
   return tab === "updates" ? newer(p) && !pref(p.id).locked : !installed(p.id);
 }
 function check(list, label) {
@@ -71,21 +73,22 @@ function check(list, label) {
   );
 }
 function action(p) {
-  const has = installed(p.id);
-  if (tab === "updates" && pref(p.id).locked)
-    return btn("detail", "已锁定", "", "soft", p.id);
-  if (tab === "updates") return btn("update", "更新", "", "primary", p.id);
-  if (!has) return btn("install", "安装", "", "primary", p.id);
-  return pref(p.id).disabled
-    ? btn("enable", "启用", "", "soft", p.id)
-    : btn("open", "打开", "", "soft", p.id);
+  const id = p.id;
+  if (!installed(id) && p.api !== 1) return '<small>不兼容 · API ' + p.api + '</small>';
+  if (!installed(id)) return btn("install", "安装", "", "primary", id);
+  const cfg = pref(id);
+  const candidate = lookup(id);
+  const open = cfg.disabled ? btn("enable", "启用", "", "soft", id)
+    : btn("open", "打开", "", "primary", id);
+  return open + (cfg.locked ? '<small class="locked">已锁定</small>'
+    : newer(candidate) ? btn("update", "更新", "", "soft", id) : "");
 }
 function card(p, flat) {
-  const id = p.id,
-    v =
-      tab === "updates"
-        ? installed(id).version + " → " + p.version
-        : "v" + p.version;
+  const id = p.id, old = installed(id);
+  const v = old && newer(lookup(id))
+    ? old.version + " → " + lookup(id).version : "v" + (old || p).version;
+  const more = old ? iconBtn("detail", "dots", "管理插件", id)
+    : btn("detail", "详情", "", "soft", id);
   return flat
     ? '<article class="box"><div class="row">' +
         tile(p) +
@@ -99,14 +102,15 @@ function card(p, flat) {
         "</small></div><p>" +
         esc(p.description) +
         '</p><div class="row">' +
-        btn("detail", "详情", "", "soft", id) +
+        more +
         action(p) +
         "</div></article>"
-    : '<div class="line">' +
+    : '<div class="line tree-item">' +
         check([p], p.name) +
         btn("detail", p.name, p.icon, "", id) +
         '<span class="spacer"></span>' +
         action(p) +
+        (old ? more : "") +
         "</div>";
 }
 function tree(list, depth = 0, side = false, prefix = "") {
@@ -237,10 +241,14 @@ function market() {
         '</div><div class="bar"><small class="spacer">' +
         (state.checked
           ? "最近同步 " + new Date(state.checked).toLocaleString()
-          : "内置样板 · 可离线安装") +
+          : state.feed ? "目录尚未同步" : bundled.length
+            ? "离线版 · 可直接安装" : "尚未连接市场") +
         "</small>" +
-        btn("refresh", "检查更新", "", "soft") +
-        (tab === "browse" ? btn("wizard", "安装向导", "", "soft") : "") +
+        (state.feed ? btn("refresh", "检查更新", "", "soft")
+          : btn("settings", "设置市场", "", "soft")) +
+        (updates().some(p => !pref(p.id).locked) && tab !== "updates"
+          ? btn("all", "全部更新", "", "soft") : "") +
+        (tab === "browse" && catalog().length ? btn("wizard", "安装向导", "", "soft") : "") +
         '</div><div id="categories"></div><div id="listing"></div>') +
     "</div>";
   listing();
@@ -253,7 +261,7 @@ function listing() {
   if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "zh"));
   const grid = state.layout === "grid";
   const selected = catalog().filter((p) => chosen.has(p.id) && selectable(p));
-  const size = selected.reduce((n, p) => n + bytes(p), 0),
+  const size = selected.reduce((n, p) => n + packageSize(p), 0),
     hidden = selected.filter((p) => !list.includes(p)).length;
   const expanded = new Map(
     all("#listing details").map((d) => [
@@ -273,8 +281,12 @@ function listing() {
           ? "没有匹配的插件"
           : tab === "updates"
             ? "当前目录暂无更新"
-            : "还没有安装插件") +
+            : tab === "browse" ? (state.checked ? "市场暂无插件" :
+              "设置市场地址，或从本地安装 .llcalc 插件。") : "还没有安装插件") +
         "</p>" +
+        (tab === "browse" && !items.length ?
+          ((!state.feed && siteFeed() ? btn("siteFeed", "连接本站市场", "", "primary") : "") +
+           btn("tab", "本地安装", "", "soft", "import")) : "") +
         (tab === "local"
           ? btn("tab", "浏览插件市场", "", "primary", "browse")
           : "") +
@@ -292,7 +304,7 @@ function listing() {
         " · " +
         (size / 1024).toFixed(1) +
         " KB</small>" +
-        (tab === "updates" ? btn("all", "全部更新", "", "soft") : "") +
+        (tab === "updates" && updates().some(p => !pref(p.id).locked) ? btn("all", "全部更新", "", "soft") : "") +
         (selected.length
           ? btn(
               "batch",
@@ -314,8 +326,8 @@ function wizard() {
     "<p>选择后可以继续调整。已有插件不会被卸载。</p>" +
       [
         "极简 · 不新增插件",
-        "标准 · 百分比与勾股定理",
-        "完整 · 所有未安装插件",
+        "标准 · 目录中可用的百分比与勾股定理",
+        "完整 · 所有兼容且未安装的插件",
         "自定义 · 保留当前勾选",
       ]
         .map((s, i) => btn("preset", s, "", "nav", i))
@@ -346,19 +358,20 @@ function detail(id) {
         : "待安装") +
       " · v" +
       p.version +
-      " · API 1 · " +
-      (bytes(p) / 1024).toFixed(1) +
+      " · API " + p.api + " · " +
+      (packageSize(p) / 1024).toFixed(1) +
       " KB<br>" +
       esc(p.paths.join(" / ")) +
       "<br>" +
       esc(p.changes) +
       "</small><p>" +
-      esc([...p.inputs, ...p.outputs].map((f) => f.label).join(" · ")) +
+      esc(labelsOf(p).join(" · ")) +
       "</p>" +
       (up ? "<p>新版本 " + up.version + " · " + esc(up.changes) + "</p>" : "") +
       '<div class="bar">' +
       (old
-        ? btn(
+        ? (cfg.disabled ? "" : btn("open", "打开", "", "primary", id)) +
+          btn(
             cfg.disabled ? "enable" : "disable",
             cfg.disabled ? "启用" : "禁用",
             "",
@@ -377,7 +390,7 @@ function detail(id) {
               )
             : "")
         : action(p)) +
-      btn("export", "导出包", "", "soft", id) +
+      (p.api === 1 ? btn("export", "导出包", "", "soft", id) : "") +
       "</div>" +
       (old
         ? '<label>自动更新 <select id="policy" data-id="' +
@@ -405,9 +418,9 @@ function detail(id) {
 function settings(note = "") {
   pop(
     "设置",
-    "<p>LingLong Calc · v0.1.1<br>小小计算器，计算万物。</p><h3>外观</h3>" +
+    "<p>LingLong Calc · v0.1.2<br>小小计算器，计算万物。</p><h3>外观</h3>" +
       themeControls() + "<h3>插件市场</h3><small>" +
-      esc(note || "仅添加可信的 HTTPS 目录。留空时使用内置样板。") +
+      esc(note || "填写可信的 HTTPS 目录地址，保存后立即同步。留空关闭联网市场。") +
       '</small><input id="feed" aria-label="市场地址" placeholder="https://…/index.json" value="' +
       esc(state.feed) +
       '"><p><label><input type="checkbox" id="daily" ' +

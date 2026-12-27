@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-url = (Path(__file__).resolve().parents[1] / 'dist/LingLong-Calc.html').as_uri()
+url = (Path(__file__).resolve().parents[1] / 'dist/LingLong-Calc-Offline.html').as_uri()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page(viewport=dict(width=1280, height=820), color_scheme="dark")
@@ -52,13 +52,23 @@ with sync_playwright() as pw:
     expect(el('[data-field=a]')).to_have_value('3')
     expect(b).to_have_value('4')
     expect(c).to_have_value('')
-    expect(c).to_have_attribute('placeholder', '5')
+    expect(el('.edge-c .measure')).to_have_text('= 5')
     expect(el('.results')).to_contain_text('6 cm²')
     c.fill('6')
     expect(el('#issue')).to_contain_text('矛盾')
+    a.fill('')
+    expect(el('.edge-a .measure')).to_have_text('≈ 4.47')
+    expect(el('.results')).to_contain_text('≈ 4.472136 cm')
+    el('.results summary').first.click()
+    expect(el('.results')).to_contain_text('4.47213595499958')
+    for width in (320, 375, 1024, 1280):
+        page.set_viewport_size(dict(width=width, height=810))
+        fits()
+        assert el('.edge-a').evaluate('n => n.scrollWidth <= n.clientWidth')
+    a.fill('3')
     b.fill('')
     c.fill('5')
-    expect(b).to_have_attribute('placeholder', '4')
+    expect(el('.edge-b .measure')).to_have_text('= 4')
     click('[data-do=reset]')
     a.press_sequentially("1.25")
     expect(el('[data-field=a]')).to_have_value('1.25')
@@ -103,7 +113,7 @@ with sync_playwright() as pw:
         click('aside [data-id=pythagoras]')
         a.fill("3")
         b.fill("4")
-        expect(c).to_have_attribute('placeholder', '5')
+        expect(el('.edge-c .measure')).to_have_text('= 5')
     assert not errors, errors
     browser.close()
     print('Offline UI checks passed')

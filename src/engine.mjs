@@ -131,26 +131,14 @@ export function solve(p, values) {
   }
   return { ctx, issues, derived };
 }
-export function validate(p) {
-  keys(p, [
-    "id",
-    "version",
-    "name",
-    "author",
-    "api",
-    "paths",
-    "tags",
-    "description",
-    "icon",
-    "inputs",
-    "outputs",
-    "tests",
-    "diagram",
-    "changes",
-    "license",
-  ]);
+const metadata = [
+  "id", "version", "name", "author", "api", "paths", "tags",
+  "description", "icon", "changes", "license",
+];
+function validateMetadata(p, listing = false) {
   must(
-    p.api === 1 &&
+    (listing ? Number.isSafeInteger(p.api) && p.api > 0 : p.api === 1) &&
+      typeof p.id === "string" && typeof p.version === "string" &&
       !own(Object.prototype, p.id) &&
       /^[a-z][a-z0-9.-]{1,60}$/.test(p.id) &&
       /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(p.version),
@@ -172,6 +160,35 @@ export function validate(p) {
     allowed.includes(p.icon) &&
       (!own(p, "diagram") || p.diagram === "triangle"),
   );
+}
+
+// The index contains searchable labels only, never expressions or tests.
+export function indexEntry(p, size, sha256) {
+  return {
+    ...Object.fromEntries(metadata.map(key => [key, p[key]])),
+    labels: [...p.inputs, ...p.outputs].map(f => f.label),
+    size, sha256,
+  };
+}
+export function validateIndex(index) {
+  keys(index, ["format", "items"]);
+  must(index.format === 2 && Array.isArray(index.items) && index.items.length <= 500);
+  const ids = new Set();
+  for (const p of index.items) {
+    keys(p, [...metadata, "labels", "size", "sha256"]);
+    validateMetadata(p, true);
+    must(!ids.has(p.id), "目录 ID 重复");
+    ids.add(p.id);
+    must(Array.isArray(p.labels) && p.labels.length >= 1 && p.labels.length <= 64 &&
+      p.labels.every(s => typeof s === "string" && s.trim() && s.length <= 48));
+    must(Number.isInteger(p.size) && p.size > 0 && p.size <= 65536);
+    must(typeof p.sha256 === "string" && /^[a-f0-9]{64}$/.test(p.sha256));
+  }
+  return index.items;
+}
+export function validate(p) {
+  keys(p, [...metadata, "inputs", "outputs", "tests", "diagram"]);
+  validateMetadata(p);
   must(
     Array.isArray(p.inputs) &&
       p.inputs.length &&
