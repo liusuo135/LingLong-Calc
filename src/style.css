@@ -601,27 +601,113 @@ details > div {
 .geo .fields {
   grid-template-columns: 1fr;
 }
+.modes {
+  display: inline-flex;
+  background: var(--muted);
+  border-radius: 12px;
+  padding: 3px;
+}
+.modes button[aria-pressed=true] {
+  background: var(--card);
+  color: var(--green);
+  box-shadow: 0 1px 4px var(--shadow);
+}
+dialog .modes button {
+  width: auto;
+  padding: 0 10px;
+  gap: 5px;
+}
+dialog .modes button::after {
+  content: attr(aria-label);
+  font-size: 13px;
+}
+#categories:not(:empty) {
+  margin-bottom: 18px;
+  padding: 8px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.category-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 0;
+}
+.category-row + .category-row {
+  border-top: 1px solid var(--border);
+}
+.category-row button {
+  font-size: 14px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.category-row [aria-pressed=true] {
+  color: var(--green);
+  background: var(--mint);
+  font-weight: 600;
+}
+.category-row small { color: inherit; opacity: .78 }
+.geo, .geo .fields { min-width: 0 }
+.geo { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+#drawing {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 365px);
+  aspect-ratio: 330 / 250;
+}
 #drawing svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 260px;
+  height: 100%;
   stroke: var(--green);
   stroke-width: 2.2;
 }
-#drawing text {
-  fill: currentColor;
-  stroke: none;
-  font-size: 14px;
+#drawing g { cursor: pointer }
+#drawing g.hot { stroke: var(--accent); stroke-width: 5 }
+#drawing g.derived { stroke-dasharray: 6 4 }
+#drawing .leader { stroke-width: 1.25; stroke-dasharray: 2 3 }
+.edge {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 32%;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--card);
+  box-shadow: 0 2px 8px var(--shadow);
+  color: var(--green);
+  font-weight: 600;
 }
-#drawing g {
-  cursor: pointer;
+.edge-a { left: 0; top: 45%; transform: translateY(-50%) }
+.edge-b { left: 48%; bottom: 0 }
+.edge-c { right: 7%; top: 2% }
+.edge small { font-weight: 400; font-size: 11px; flex: none }
+.edge input[type=number] {
+  appearance: textfield;
+  padding: 0 2px;
+  text-align: center;
+  height: 42px;
+  font-size: 16px;
+  border: none;
+  outline: none;
+  background: transparent;
 }
-#drawing g.hot {
-  stroke: var(--accent);
-  stroke-width: 5;
+.edge input::-webkit-inner-spin-button { appearance: none }
+.edge.derived { background: var(--mint); border-style: dashed }
+.edge.derived input::placeholder { color: var(--green); opacity: 1 }
+.edge:focus-within, .edge.linked, .fields .linked input {
+  outline: 2px solid var(--accent);
 }
-#drawing g.hot text {
-  fill: var(--green);
-  font-weight: 700;
+#drawing.conflict svg { stroke: #d4493c }
+.conflict .edge { border-color: #d4493c }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .geo { grid-template-columns: 1fr }
 }
 @media (max-width: 760px) {
   aside {
@@ -678,9 +764,10 @@ details > div {
   .geo {
     grid-template-columns: 1fr;
   }
-  #drawing svg {
-    height: 185px;
-  }
+  .modes .icon { width: 32px }
+  header .icon { width: 32px }
+  dialog .modes button { width: auto; padding: 0 6px }
+  .category-row button { padding: 8px; font-size: 13px }
   .line {
     gap: 6px;
     font-size: 14px;

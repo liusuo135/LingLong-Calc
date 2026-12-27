@@ -33,7 +33,7 @@ function plugin() {
       )
       .join("") +
     "</div>" +
-    (p.diagram ? '<div id="drawing"></div>' : "") +
+    (p.diagram ? diagramInputs(p) : "") +
     '</div><div id="issue" role="status"></div><div class="results"></div>' +
     btn("reset", "清空", "", "soft") +
     "</div></div>";
@@ -48,6 +48,12 @@ function recompute() {
         .map((f) => [f.dataset.field, Number(f.value)]),
     );
   const { ctx, issues, derived } = solve(p, values);
+  const invalid = all("[data-field], [data-edge]").some((el) => el.validity.badInput);
+  if (invalid) {
+    issues.unshift("请输入完整的数字");
+    derived.clear();
+    for (const f of p.outputs) ctx[f.id] = null;
+  }
   const fmt = (x, f) =>
     x == null
       ? "—"
@@ -56,7 +62,19 @@ function recompute() {
         });
   fields.forEach((el, i) => {
     const f = p.inputs[i];
-    el.placeholder = derived.has(f.id) ? "推算 " + fmt(ctx[f.id], f) : "请输入";
+    const guessed = derived.has(f.id);
+    const hint = guessed ? "推算 " + fmt(ctx[f.id], f) : "请输入";
+    el.placeholder = hint;
+    if (!p.diagram) return;
+    const edge = $('[data-edge="' + f.id + '"]');
+    if (document.activeElement !== edge && edge.value !== el.value)
+      edge.value = el.value;
+    edge.placeholder = guessed ? fmt(ctx[f.id], f) : "输入";
+    edge.parentElement.classList.toggle("derived", guessed);
+    edge.parentElement.querySelector("small").textContent =
+      guessed ? "推算" : "cm";
+    el.parentElement.classList.toggle("linked", document.activeElement === edge);
+    edge.parentElement.classList.toggle("linked", document.activeElement === el);
   });
   $("#issue").textContent = issues.join(" · ");
   $(".results").innerHTML = [
@@ -75,43 +93,40 @@ function recompute() {
     )
     .join("");
   if (!p.diagram) return;
-  const ratio = ctx.a && ctx.b && !issues.length ? ctx.a / ctx.b : 0.75;
-  const w = Math.min(215, 150 / ratio),
-    h = w * ratio,
-    x = 64 + w,
-    y = 205 - h;
-  $("#drawing").innerHTML =
-    '<svg viewBox="0 0 320 250"><path fill="var(--mint)" stroke="none" d="M64 205V' +
-    y +
-    "L" +
-    x +
-    ' 205Z"/><path d="M64 192h13v13"/>' +
+  drawTriangle(ctx, issues.length > 0, derived);
+}
+
+// Keep the inputs mounted while the SVG changes so touch keyboards stay open.
+function diagramInputs(p) {
+  return '<div id="drawing"><div class="sketch"></div>' +
+    p.inputs.map((f) =>
+      '<label class="edge edge-' + f.id + '">' + f.id +
+      '<input type="number" inputmode="decimal" step="any" data-edge="' +
+      f.id + '" aria-label="图上输入' + esc(f.label) + '，厘米">' +
+      '<small>cm</small></label>').join("") + "</div>";
+}
+function drawTriangle(ctx, conflict, derived) {
+  const ratio = ctx.a > 0 && ctx.b > 0 && !conflict ? ctx.a / ctx.b : 0.75;
+  const w = Math.min(190, 146 / ratio), h = Math.min(146, 190 * ratio);
+  const x = 116 + w, y = 184 - h;
+  const focus = document.activeElement.dataset;
+  $("#drawing").classList.toggle("conflict", conflict);
+  $(".sketch").innerHTML =
+    '<svg viewBox="0 0 330 250" aria-hidden="true">' +
+    '<path fill="var(--mint)" stroke="none" d="M116 184V' +
+    y + "L" + x + ' 184Z"/>' +
+    (Math.min(w, h) > 15 ? '<path d="M116 172h12v12"/>' : "") +
     [
-      ["a", 64, 205, 64, y, 36, 205 - h / 2],
-      ["b", 64, 205, x, 205, 64 + w / 2, 228],
-      ["c", 64, y, x, 205, 90 + w / 2, 191 - h / 2],
-    ]
-      .map(([id, x1, y1, x2, y2, tx, ty], i) => {
-        const d = "M" + x1 + " " + y1 + "L" + x2 + " " + y2;
-        return (
-          '<g data-do="focus" data-id="' +
-          id +
-          '" class="' +
-          (document.activeElement.dataset.field === id ? "hot" : "") +
-          '"><path d="' +
-          d +
-          '"/><path stroke="transparent" style="stroke-width:20" d="' +
-          d +
-          '"/><text text-anchor="middle" x="' +
-          tx +
-          '" y="' +
-          ty +
-          '">' +
-          id +
-          (ctx[id] ? "=" + Number(ctx[id].toPrecision(4)) : "") +
-          "</text></g>"
-        );
-      })
-      .join("") +
-    "</svg>";
+      ["a", 116, 184, 116, y, 98, 113],
+      ["b", 116, 184, x, 184, 210, 207],
+      ["c", 116, y, x, 184, 244, 51],
+    ].map(([id, x1, y1, x2, y2, tx, ty]) => {
+      const d = "M" + x1 + " " + y1 + "L" + x2 + " " + y2;
+      const hot = (focus.field || focus.edge) === id;
+      return '<g data-do="focus" data-id="' + id + '" class="' +
+        (hot ? "hot " : "") + (derived.has(id) ? "derived" : "") +
+        '"><path class="leader" d="M' + tx + " " + ty + "L" +
+        (x1+x2)/2 + " " + (y1+y2)/2 + '"/><path d="' + d +
+        '"/><path stroke="transparent" style="stroke-width:20" d="' + d + '"/></g>';
+    }).join("") + "</svg>";
 }

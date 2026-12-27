@@ -13,7 +13,7 @@ const state = {
   stars: [],
   history: [],
   layout: "grid",
-  theme: "light",
+  theme: "system",
   fold: false,
   feed: "",
   cache: [],

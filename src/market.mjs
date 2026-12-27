@@ -93,7 +93,7 @@ function card(p, flat) {
         "</div><div><h3>" +
         esc(p.name) +
         "</h3><small>" +
-        esc(p.paths[0]) +
+        esc(p.paths.find(inCategory) || p.paths[0]) +
         " · " +
         v +
         "</small></div><p>" +
@@ -114,6 +114,7 @@ function tree(list, depth = 0, side = false, prefix = "") {
     leaves = [];
   for (const p of list)
     for (const path of p.paths) {
+      if (!side && !inCategory(path)) continue;
       if (!(path + "/").startsWith(prefix)) continue;
       const k = path.split("/")[depth];
       if (!k) {
@@ -139,7 +140,7 @@ function tree(list, depth = 0, side = false, prefix = "") {
   for (const [name, set] of groups) {
     const arr = [...set];
     html +=
-      "<details open><summary>" +
+      '<details open data-path="' + esc(prefix + name) + '"><summary>' +
       (side ? "" : check(arr, name)) +
       " " +
       esc(name) +
@@ -151,6 +152,50 @@ function tree(list, depth = 0, side = false, prefix = "") {
   }
   return html;
 }
+function marketItems() {
+  if (tab === "local") return Object.values(state.installed);
+  if (tab === "updates") return updates();
+  return catalog();
+}
+function inCategory(path) {
+  return !category || path === category || path.startsWith(category + "/");
+}
+// Count each plugin once per branch, even when several paths share an ancestor.
+function categoryRows(items) {
+  const groups = new Map([["", new Set()]]);
+  for (const p of items) {
+    groups.get("").add(p.id);
+    for (const path of p.paths) {
+      let key = "";
+      for (const part of path.split("/")) {
+        key = key ? key + "/" + part : part;
+        if (!groups.has(key)) groups.set(key, new Set());
+        groups.get(key).add(p.id);
+      }
+    }
+  }
+  if (!groups.has(category)) category = "";
+  if (groups.size === 1) return "";
+  const parts = category ? category.split("/") : [];
+  let html = "";
+  for (let depth = 0; depth <= parts.length; depth++) {
+    const parent = parts.slice(0, depth).join("/");
+    const prefix = parent ? parent + "/" : "";
+    const children = [...groups.keys()].filter((key) =>
+      key.startsWith(prefix) && key.length > prefix.length &&
+      !key.slice(prefix.length).includes("/"));
+    if (!children.length) break;
+    html += '<div class="category-row" role="group" aria-label="第' +
+      (depth + 1) + '级分类">' + [parent, ...children].map((key) => {
+        const selected = key === parent ? category === parent : category === key || category.startsWith(key + "/");
+        const label = key === parent ? (depth ? "全部" : "全部分类") : key.slice(prefix.length);
+        return '<button data-do="category" aria-pressed="' + selected +
+          '" data-id="' + esc(key) + '">' + esc(label) +
+          '<small>' + groups.get(key).size + '</small></button>';
+      }).join("") + "</div>";
+  }
+  return html;
+}
 function market() {
   head("插件中心", iconBtn("search", "search", "全局搜索"));
   const tabs = {
@@ -159,13 +204,6 @@ function market() {
     updates: "可更新 " + updates().length,
     import: "本地安装",
   };
-  const cats = [
-    ...new Set(
-      catalog()
-        .concat(Object.values(state.installed))
-        .flatMap((p) => p.paths.map((s) => s.split("/")[0])),
-    ),
-  ];
   page.innerHTML =
     '<div class="wrap"><div class="bar">' +
     Object.entries(tabs)
@@ -182,18 +220,7 @@ function market() {
         "</div>"
       : '<div class="bar"><input id="filter" placeholder="搜索名称、分类或功能" aria-label="筛选插件" value="' +
         esc(query) +
-        '"><select id="category" aria-label="分类"><option value="">全部分类</option>' +
-        cats
-          .map(
-            (c) =>
-              "<option " +
-              (category === c ? "selected" : "") +
-              ">" +
-              esc(c) +
-              "</option>",
-          )
-          .join("") +
-        '</select><select id="sort" aria-label="排序"><option value="default">默认排序</option><option value="name" ' +
+        '"><select id="sort" aria-label="排序"><option value="default">默认排序</option><option value="name" ' +
         (sort === "name" ? "selected" : "") +
         ">按名称</option></select>" +
         ["grid", "tree"]
@@ -214,23 +241,15 @@ function market() {
         "</small>" +
         btn("refresh", "检查更新", "", "soft") +
         (tab === "browse" ? btn("wizard", "安装向导", "", "soft") : "") +
-        '</div><div id="listing"></div>') +
+        '</div><div id="categories"></div><div id="listing"></div>') +
     "</div>";
   listing();
 }
 function listing() {
   if (!$("#listing")) return;
-  let list = (
-    tab === "browse"
-      ? catalog()
-      : tab === "local"
-        ? Object.values(state.installed)
-        : updates()
-  ).filter(
-    (p) =>
-      matches(p, query) &&
-      (!category || p.paths.some((s) => s.split("/")[0] === category)),
-  );
+  const items = marketItems();
+  $("#categories").innerHTML = categoryRows(items);
+  let list = items.filter((p) => matches(p, query) && p.paths.some(inCategory));
   if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "zh"));
   const grid = state.layout === "grid";
   const selected = catalog().filter((p) => chosen.has(p.id) && selectable(p));
@@ -238,7 +257,7 @@ function listing() {
     hidden = selected.filter((p) => !list.includes(p)).length;
   const expanded = new Map(
     all("#listing details").map((d) => [
-      d.querySelector("summary").textContent,
+      d.dataset.path,
       d.open,
     ]),
   );
@@ -285,7 +304,7 @@ function listing() {
         "</div>");
   all("[data-mixed]").forEach((el) => (el.indeterminate = true));
   all("#listing details").forEach((d) => {
-    if (expanded.get(d.querySelector("summary").textContent) === false)
+    if (expanded.get(d.dataset.path) === false)
       d.open = false;
   });
 }
@@ -386,7 +405,8 @@ function detail(id) {
 function settings(note = "") {
   pop(
     "设置",
-    "<p>LingLong Calc · v0.1.0<br>小小计算器，计算万物。</p><h3>插件市场</h3><small>" +
+    "<p>LingLong Calc · v0.1.1<br>小小计算器，计算万物。</p><h3>外观</h3>" +
+      themeControls() + "<h3>插件市场</h3><small>" +
       esc(note || "仅添加可信的 HTTPS 目录。留空时使用内置样板。") +
       '</small><input id="feed" aria-label="市场地址" placeholder="https://…/index.json" value="' +
       esc(state.feed) +
@@ -396,7 +416,6 @@ function settings(note = "") {
       (state.auto ? "checked" : "") +
       '> 自动安装同源更新</label></p><div class="bar">' +
       btn("saveSettings", "保存设置", "", "primary") +
-      btn("theme", "切换主题", "", "soft") +
       '</div><h3>本地数据</h3><p>安装和导入的插件保存在当前浏览器的 IndexedDB，清理网站数据可能丢失。建议另存到硬盘。备份和便携版包含插件、收藏及显示偏好，不含历史或市场地址。便携版不依赖浏览器存储，关闭前请重新导出以保留变更。</p><div class="bar">' +
       btn("backup", "导出备份", "", "soft") +
       btn("choose", "导入文件", "", "soft") +
@@ -404,6 +423,7 @@ function settings(note = "") {
       btn("portable", "导出便携版 HTML", "", "soft") +
       '</div><small>Designed by 玲珑工坊 · <button data-do="license">GPL-3.0-only · 商业授权</button></small>',
   );
+  theme();
 }
 async function importFiles(files) {
   try {
@@ -468,7 +488,7 @@ function accept() {
           (id) => typeof id === "string" && installed(id),
         )
       : [];
-    state.theme = restoreData.theme === "dark" ? "dark" : "light";
+    state.theme = restoreData.theme;
     state.layout = restoreData.layout === "tree" ? "tree" : "grid";
     theme();
   }

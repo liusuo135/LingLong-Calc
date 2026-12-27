@@ -19,6 +19,7 @@ const shapes = {
   search: "M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6",
   settings:
     "M10 2h4l.6 2.6 2 .9L19 4.3l2.6 3.9-1.9 2 .1 3.2 1.8 2-2.5 4-2.7-1.1-1.9 1L14 22h-4l-.7-2.7-2-.9L5 19.6l-2.6-4 1.9-2v-3.3l-1.9-2 2.5-4 2.6 1.2 2-1ZM15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0",
+  system: "M3 4h18v13H3zM12 17v4M8 21h8",
   moon: "M21 14A9.4 9.4 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",
@@ -94,10 +95,27 @@ function pop(title, html) {
 const mobile = matchMedia("(max-width: 760px)");
 let route = "home",
   active = null;
-function theme() {
-  document.documentElement.dataset.theme = state.theme;
-  $("#shell").classList.toggle("fold", state.fold);
+const darkScheme = matchMedia("(prefers-color-scheme: dark)");
+const modes = [
+  ["light", "sun", "浅色"],
+  ["dark", "moon", "深色"],
+  ["system", "system", "跟随系统"],
+];
+function themeControls() {
+  return '<div class="modes" role="group" aria-label="外观">' +
+    modes.map(([id, icon, label]) =>
+      iconBtn("theme", icon, label, id)).join("") + "</div>";
 }
+function theme() {
+  if (!modes.some(([id]) => id === state.theme)) state.theme = "system";
+  document.documentElement.dataset.theme = state.theme === "system"
+    ? (darkScheme.matches ? "dark" : "light")
+    : state.theme;
+  $("#shell").classList.toggle("fold", state.fold);
+  all(".modes button").forEach((b) =>
+    b.setAttribute("aria-pressed", b.dataset.id === state.theme));
+}
+darkScheme.addEventListener("change", theme);
 function sidebar() {
   const nav = (a, n, i) => btn(a, n, i, "nav " + (route === a ? "on" : ""));
   const items = Object.values(state.installed).filter(
@@ -136,7 +154,8 @@ function head(title, actions = "") {
     esc(title) +
     '</b><div class="spacer"></div>' +
     actions +
-    iconBtn("theme", state.theme === "light" ? "moon" : "sun", "切换主题");
+    themeControls();
+  theme();
 }
 function home() {
   head("基础计算器", iconBtn("history", "history", "计算历史"));

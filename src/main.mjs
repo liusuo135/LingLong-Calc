@@ -26,13 +26,17 @@ async function dispatch(a, id) {
       dialog.close();
       break;
     case "theme":
-      state.theme = state.theme === "dark" ? "light" : "dark";
+      state.theme = id;
       theme();
       save();
-      $("header button:last-child").innerHTML = ico(
-        state.theme === "light" ? "moon" : "sun",
-      );
       break;
+    case "category": {
+      category = id;
+      listing();
+      const current = all("#categories [aria-pressed=true]").at(-1);
+      current?.focus({ preventScroll: true });
+      break;
+    }
     case "home":
     case "star":
     case "recent":
@@ -252,6 +256,7 @@ async function dispatch(a, id) {
       break;
     case "example":
     case "reset":
+      all("[data-edge]").forEach((el) => el.value = "");
       all("[data-field]").forEach(
         (f) =>
           (f.value =
@@ -260,7 +265,7 @@ async function dispatch(a, id) {
       recompute();
       break;
     case "focus":
-      $('[data-field="' + id + '"]').focus();
+      $('[data-edge="' + id + '"]').focus();
       break;
   }
 }
@@ -273,10 +278,6 @@ document.addEventListener("change", (e) => {
   if (f.dataset.ids) {
     for (const id of f.dataset.ids.split(","))
       f.checked ? chosen.add(id) : chosen.delete(id);
-    listing();
-  }
-  if (f.id === "category") {
-    category = f.value;
     listing();
   }
   if (f.id === "sort") {
@@ -298,10 +299,15 @@ document.addEventListener("input", (e) => {
     query = e.target.value;
     listing();
   }
-  if (e.target.dataset.field) recompute();
+  const { field, edge } = e.target.dataset;
+  if (edge || (field && active?.diagram)) {
+    const attr = edge ? "field" : "edge";
+    $('[data-' + attr + '="' + (field || edge) + '"]').value = e.target.value;
+  }
+  if (field || edge) recompute();
 });
 document.addEventListener("focusin", (e) => {
-  if (e.target.dataset.field && active?.diagram) recompute();
+  if (active?.diagram && e.target.matches("[data-field], [data-edge]")) recompute();
 });
 document.addEventListener("keydown", (e) => {
   if (dialog.open) return;
