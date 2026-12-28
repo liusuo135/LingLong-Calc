@@ -35,7 +35,7 @@ function startDeveloper() {
 function renderPrompt() {
   if(!$("#dev")) return;
   const doc=state.rules||builtInPrompt;
-  $("#revision").textContent="SDK 0.1.10 · API 3 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
+  $("#revision").textContent="SDK 0.1.11 · API 3 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
   $("#preview").value=[L(doc.zh,doc.en),sdkHome,$("#goal").value].join("\n");
 }
 async function syncPrompt(manual=false) {

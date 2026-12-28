@@ -14,7 +14,7 @@ const labelsOf = p => p.labels ?? [...p.inputs, ...p.outputs].map(f => f.label);
 const packageSize = p => p.size ?? bytes(p);
 function matches(p, q) {
   return [
-    p.name, p.en?.name,...(p.en?.labels||[]),...(p.en?.tags||[]),
+    p.id, p.name, p.en?.name,...(p.en?.labels||[]),...(p.en?.tags||[]),
     ...p.paths.map(path=>translatedPath(path,true)),...p.paths, p.description, p.en?.description,
     ...p.tags,
     ...labelsOf(p),
@@ -58,8 +58,9 @@ function searchResults() {
 let selecting=false;
 const expanded=new Set();
 function selectable(p) {
-  if (!compatible(p) || pendingJob(jobs.get(p.id)) || !p.paths.every(path=>validPath(path))) return false;
-  return tab==="updates" ? newer(p) && !pref(p.id).locked : !installed(p.id);
+  if(tab==="local")return !!installed(p.id) && !pendingJob(jobs.get(p.id));
+  if(pendingJob(jobs.get(p.id)))return false;
+  return tab==="updates" ? canUpgrade(p) : compatible(p) && !installed(p.id) && p.paths.every(path=>validPath(path));
 }
 function check(list,label) {
   if(!selecting)return "";
@@ -70,16 +71,92 @@ function check(list,label) {
     '" data-ids="'+esc(ids.join(","))+'" '+attr+'></label>';
 }
 function selection(){
-  return catalog().filter(p=>chosen.has(p.id)&&selectable(p));
+  return marketItems().filter(p=>chosen.has(p.id)&&selectable(p));
+}
+// The installed list includes imported packages and plugins no longer on the feed.
+function installedSummary(p){
+  const cfg=pref(p.id), next=marketMap().get(p.id);
+  const status=cfg.disabled?L("已禁用","Disabled"):L("已启用","Enabled");
+  const version="v"+p.version+(next&&newer(next)?" → "+next.version:"");
+  return [status,version,cfg.locked?L("已锁定","Pinned"):"",
+    state.sources[p.id]==="local"?L("本地导入","Local import"):""].filter(Boolean).join(" · ");
+}
+function localTargets(list,action){
+  if(action==="update")return list.map(p=>marketMap().get(p.id)).filter(canUpgrade);
+  if(action==="remove")return list;
+  return list.filter(p=>!!pref(p.id).disabled===(action==="enable"));
+}
+function managementButtons(list){
+  const labels={update:L("升级","Update"),enable:L("启用","Enable"),
+    disable:L("禁用","Disable"),remove:L("卸载","Uninstall")};
+  return '<div class="management">'+Object.entries(labels).map(([key,name])=>{
+    const count=localTargets(list,key).length;
+    return '<button data-do="manageSelected" data-id="'+key+'" '+(count?"":"disabled")+'>'+
+      name+' <b>'+count+'</b></button>';
+  }).join("")+'</div>';
+}
+function removeInstalled(ids){
+  for(const id of ids){
+    for(const key of ["installed","sources","prefs","previous"])delete state[key][id];
+    jobs.delete(id);
+  }
+  for(const key of ["stars","recent"])state[key]=state[key].filter(id=>!ids.has(id));
+  // Folder templates intentionally retain IDs so they can offer reinstallation.
+}
+function manageSelected(action,confirmed=false){
+  if(!selecting || tab!=="local" || !["update","enable","disable","remove"].includes(action))return;
+  const targets=localTargets(selection(),action);
+  if(action==="update")return startBatch(targets,true);
+  const ids=new Set(targets.map(p=>p.id)), count=ids.size;
+  const removing=action==="remove", disabling=action==="disable";
+  const tabs=desk.filter(t=>ids.has(t.pkg?.id)).length;
+  if(confirmed){
+    const reviewed=all("dialog .localConfirm [data-target]");
+    if(count!==reviewed.length || reviewed.some(el=>!ids.has(el.dataset.target))){
+      dialog.close();
+      listing();
+      return toast(L("所选插件状态已变化，请重新确认","Selection changed. Review it again."));
+    }
+  }
+  if(!count)return;
+  if(!confirmed && (removing || (disabling && tabs))){
+    const title=removing?L("卸载所选插件","Uninstall selected plugins"):L("禁用所选插件","Disable selected plugins");
+    const warning=removing?L("将删除本机插件、偏好、回退版本和星标。保留收藏夹条目和原始文件。",
+      "Removes installed copies, preferences, rollback versions and stars. Folder entries and original files stay intact."):"";
+    pop(title,'<div class="localConfirm">'+(warning?"<p>"+warning+"</p>":"")+
+      (tabs?"<p>"+L("将关闭 "+tabs+" 个标签页，未保存的输入会丢失。",tabs+" open tabs will close. Unsaved inputs will be lost.")+"</p>":"")+
+      '<div class="localTargets">'+targets.map(p=>'<div data-target="'+esc(p.id)+'">'+esc(local(p).name)+
+        '<small>'+esc(p.id)+' · v'+esc(p.version)+'</small></div>').join("")+'</div>'+
+      '<div class="bar">'+btn("close",L("取消","Cancel"),"","soft")+
+      btn("confirmLocal",(removing?L("确认卸载","Uninstall"):L("确认禁用","Disable"))+" ("+count+")","","primary",action)+'</div></div>');
+    return;
+  }
+  if(removing || disabling)prune(t=>!ids.has(t.pkg.id));
+  if(removing)removeInstalled(ids);
+  else for(const id of ids)setting(id,{disabled:disabling});
+  selecting=false;
+  const label=removing?L("已卸载 ","Uninstalled "):disabling?L("已禁用 ","Disabled "):L("已启用 ","Enabled ");
+  finish(label+count+L(" 项"," plugins"));
+}
+async function startBatch(list,update){
+  if(!list.length)return;
+  selecting=false;
+  chosen.clear();
+  dialog.close();
+  market();
+  const work=applySelection(list,update);
+  showQueue();
+  await work;
 }
 function review(){
   const list=selection();
   if(!list.length){dialog.close();return;}
-  pop(tab==="updates"?L("待更新","Pending updates"):L("待安装","Pending installs"),
+  const managing=tab==="local";
+  pop(managing?L("已选插件","Selected plugins"):tab==="updates"?L("待更新","Pending updates"):L("待安装","Pending installs"),
     '<div id="review">'+list.map(p=>'<div class="job"><div>'+esc(local(p).name)+globe(p)+fileInfo(p)+
-      '<small>v'+p.version+' · '+(packageSize(p)/1024).toFixed(1)+' KB</small></div>'+
+      '<small>'+esc(managing?installedSummary(p):"v"+p.version+" · "+(packageSize(p)/1024).toFixed(1)+" KB")+'</small></div>'+
       iconBtn("unpick","close",L("移除 ","Remove ")+local(p).name,p.id)+'</div>').join("")+
-      btn("batch",tab==="updates"?L("更新所选","Update selected"):L("安装所选","Install selected"),"","primary")+'</div>');
+      (managing?managementButtons(list):btn("batch",tab==="updates"?L("更新所选","Update selected"):L("安装所选","Install selected"),"","primary"))+'</div>');
 }
 function action(p) {
   const id = p.id;
@@ -100,11 +177,13 @@ function card(p, rank=0, key="") {
     ? old.version + " → " + lookup(id).version : "v" + (old || p).version;
   const summary = p.tags.slice(0,3).join(" · ") || p.description;
   const date=state.dates?.[id]?.[key];
-  const desc = tab === "local" || tab === "updates" ? v + " · " + summary : date?date+" · "+summary:summary;
+  const managing=selecting && tab==="local";
+  const desc = managing ? installedSummary(old) : tab === "local" || tab === "updates" ? v + " · " + summary : date?date+" · "+summary:summary;
   const op=selecting ? (selectable(p)?"":'<small>'+(pendingJob(jobs.get(id))?L("队列中","Queued"):
     old ? L("已安装","Installed"):L("不可选","Unavailable"))+'</small>') : action(p);
   return '<article>'+(rank?'<b class="rank">'+rank+'</b>':"")+check([p],p.name)+
-    '<button class="product" data-do="detail" data-id="'+esc(id)+'">'+
+    '<button class="product" data-do="'+(managing?"toggleLocal":"detail")+'" data-id="'+esc(id)+'" '+
+    (managing?'aria-pressed="'+chosen.has(id)+'" '+(selectable(p)?"":"disabled"):"")+'>'+
     tile(p)+'<span class="productText"><strong>'+esc(p.name)+globe(p)+fileInfo(p)+'</strong><small>'+esc(desc)+
     '</small></span></button>'+(op?'<div class="productActions">'+op+'</div>':"")+'</article>';
 }
@@ -124,7 +203,7 @@ function marketMenu() {
     (state.checked ? L("<small>上次同步 ","<small>Last sync ")+new Date(state.synced||state.checked).toLocaleString()+"</small>" : ""));
 }
 function updateCount(){
-  const el=$('.shopTabs [data-id=updates]'), n=updates().length;
+  const el=$('.shopTabs [data-id=updates]'), n=catalog().filter(canUpgrade).length;
   if(el)el.textContent=L("更新","Updates")+(n?" "+n:"");
 }
 function market() {
@@ -141,7 +220,7 @@ function market() {
     L('<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="','<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search calculators and categories" value="')+esc(query)+'"></label>'+
     (tab==="browse"?"":["grid","list"].map(k=>iconBtn("layout",k,k==="grid"?L("平铺","Grid"):L("列表","List"),k,
       layout===k?"view on":"view")).join(""))+
-    (tab==="local"?"":btn("multi",selecting?L("取消","Cancel"):L("多选","Select"),"",selecting?"primary":"soft"))+'</div>'+
+    btn("multi",selecting?L("取消","Cancel"):L("多选","Select"),"",selecting?"primary":"soft")+'</div>'+
     (tab==="updates"&&!selecting?'<div class="bar">'+
       (state.feed?btn("refresh",L("检查更新","Check for updates"),"","soft"):"")+
       (updates().some(selectable)?btn("all",L("全部更新","Update all"),"","primary"):"")+'</div>':"")+
@@ -249,12 +328,14 @@ function renderTray(list){
   const selected=selection(), hidden=selected.filter(p=>!list.includes(p)).length;
   const size=selected.reduce((n,p)=>n+packageSize(p),0);
   const action=tab==="updates"?L("更新","Update"):L("安装","Install");
-  const pendingLabel=tab==="updates"?L("待更新 ","To update "):L("待安装 ","To install ");
+  const managing=tab==="local";
+  const pendingLabel=managing?L("已选 ","Selected "):tab==="updates"?L("待更新 ","To update "):L("待安装 ","To install ");
   tray.innerHTML='<div class="batch">'+check(list,L("全选结果","Select results"))+
     '<div class="trayText"><button data-do="review" '+(selected.length?"":"disabled")+'>'+
     (selected.length?pendingLabel+selected.length+" · "+(size/1024).toFixed(1)+" KB ›":L("全选当前结果","Select all results"))+
     '</button>'+(hidden?'<small>'+L("含隐藏 ","Hidden ")+hidden+'</small>':"")+'</div>'+
-    (selected.length?btn("clearPicks",L("清空","Clear"),"","soft")+btn("batch",action,"","primary"):"")+'</div>';
+    (selected.length?btn("clearPicks",L("清空","Clear"),"","soft")+
+      (managing?managementButtons(selected):btn("batch",action,"","primary")):"")+'</div>';
   all(".shop [data-mixed]").forEach(el=>el.indeterminate=true);
 }
 function listing(){
@@ -283,7 +364,7 @@ function listing(){
   } else {
     const title=deep?'<div class="categoryTitle"><h3>'+esc(catLabel(category)||L("全部","All"))+L("计算器"," calculators")+'</h3>'+
       (category&&!hasGroups?draftButton(category):"")+'</div>':"";
-    html=title+products(list,(deep?state.categoryView:state.layout)==="grid"&&!selecting);
+    html=title+products(list,(deep?state.categoryView:state.layout)==="grid"&&(!selecting||tab==="local"));
   }
   $("#listing").innerHTML=html;
   renderTray(shown);

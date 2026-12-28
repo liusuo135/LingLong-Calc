@@ -1,5 +1,5 @@
 {
-  "version": "0.1.10",
+  "version": "0.1.11",
   "api": 3,
   "spec": 2,
   "accepts": [
@@ -9,7 +9,7 @@
   ],
   "index": 2,
   "prompt": "prompts/v4.json",
-  "revision": 5,
+  "revision": 6,
   "supported": {
     "operators": [
       "+",

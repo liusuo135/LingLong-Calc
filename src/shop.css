@@ -282,3 +282,35 @@ header .failed[data-do=queue]::after { background:#bb3838 }
 body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-bottom)) }
 .picking .branch:has(input:checked) .catArt { stroke-width:2 }
 .picking .products article:has(input:checked) strong { color:var(--green) }
+
+/* Installed plugins share one selection across filters and views. */
+.management { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; min-width:0 }
+.management button { min-height:42px; font-size:14px; background:var(--muted); gap:6px; padding:0 10px; font-weight:550 }
+.management b { font-size:12px; font-variant-numeric:tabular-nums; opacity:.8 }
+.management [data-id=update]:enabled { background:var(--mint); color:var(--green) }
+.management [data-id=remove] { color:#b42b31; background:color-mix(in srgb,#dc3545 10%,var(--card)) }
+[data-theme=dark] .management [data-id=remove] { color:#ff9999 }
+.management button:hover:enabled { box-shadow:inset 0 0 0 1px currentColor }
+#review .management { position:sticky; bottom:0; background:var(--card); padding:10px 0 }
+.localConfirm [data-id=remove] { background:#b72d35 }
+.localConfirm .bar { justify-content:flex-end; margin-top:16px }
+.localTargets { max-height:38vh; overflow:auto; padding:0 14px; background:var(--bg); border-radius:12px }
+.localTargets > div { padding:10px 0; overflow-wrap:anywhere }
+.localTargets > div+div { border-top:1px solid var(--border) }
+.localTargets small { display:block }
+.picking .products article:has([data-do=toggleLocal]) { gap:8px; flex-direction:row; align-items:center }
+.picking .products.cards article:has([data-do=toggleLocal]) { padding:12px }
+.picking [data-do=toggleLocal] small { white-space:normal; display:block; overflow-wrap:anywhere }
+@media(max-width:1050px) {
+  #tray .management { flex-basis:100%; margin-top:2px }
+}
+@media(max-width:540px) {
+  .management { gap:4px }
+  .management button { padding:0 2px; font-size:13px; gap:3px; flex-wrap:wrap }
+  .management b { font-size:11px }
+  .picking .products.cards article:has([data-do=toggleLocal]) { padding:10px 0 }
+  body:has(#tray .management) #toast:not(:empty) { bottom:calc(145px + env(safe-area-inset-bottom)) }
+}
+@media(max-width:380px) {
+  :lang(en) .management button { flex-direction:column; gap:0; line-height:1.3; min-height:46px }
+}

@@ -1,3 +1,10 @@
+# v0.1.11 已安装插件管理
+
+- 补上已安装页的多选、批量升级、启用、禁用和卸载。按可执行数量显示操作，合并侧栏、更新页与已安装页的升级计数规则。搜索支持插件 ID。升级遵守来源及版本锁定约束，卸载前核对清单。
+- node tools/sdk-check.mjs、node tools/build.mjs、node tools/audit.mjs、node --test tests/*.mjs 通过，共 33 项。四个实包通过 JSON Schema 和解压后 SDK 校验，插件包、分类和市场索引未变。
+- Linux Chromium + Playwright 运行 tests 下 ui、market、workspace、mobile、features、categories、interactive、kernel、install_queue、installed 十组通过。新增测试覆盖 1280 / 375 / 320 像素、混合启用状态、锁定版本、模拟可用更新、离线与下架插件、搜索隐藏项、关闭标签提示、撤销确认和重载后状态。
+- 未做真实 iPhone 和其他浏览器测试。队列刷新后仍不会自动续传。
+
 # v0.1.10 标准版
 
 - 三级路径强制校验、22 / 113 / 137 级别计数、分类与 AI 提示词联动、跨视图选择、安装更新队列、探索双榜、工作区三级分组。SDK r5，百分比验证包 1.2.1 仅调整分类和版本信息。

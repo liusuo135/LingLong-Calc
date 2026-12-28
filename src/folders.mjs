@@ -119,7 +119,7 @@ function sidebar() {
   const scroll = $("#sideScroll")?.scrollTop || 0;
   const nav = (a,n,i) => btn(a,n,i,"nav " + (route===a ? "on" : ""));
   const items = Object.values(state.installed).filter(p => usable(p.id));
-  const count = updates().filter(p => !pref(p.id).locked).length;
+  const count = catalog().filter(canUpgrade).length;
   const recent = state.recent.filter(usable);
   $("aside").innerHTML =
     '<div class="brand"><div class="logo">' + "<i></i>".repeat(9) +

@@ -320,18 +320,20 @@ async function dispatch(a, id) {
     case "install":
       await applySelection([lookup(id)]);
       break;
-    case "batch": {
-      const list=selection(),update=tab==="updates";
-      if(!list.length)break;
-      selecting=false;
-      chosen.clear();
-      dialog.close();
-      market();
-      const work=applySelection(list,update);
-      showQueue();
-      await work;
+    case "toggleLocal":
+      if(selecting && tab==="local" && p && selectable(p)){
+        chosen.has(id)?chosen.delete(id):chosen.add(id);
+        listing();
+        all('[data-do=toggleLocal]').find(b=>b.dataset.id===id)?.focus({preventScroll:true});
+      }
       break;
-    }
+    case "manageSelected":
+    case "confirmLocal":
+      await manageSelected(id,a==="confirmLocal");
+      break;
+    case "batch":
+      if(tab!=="local")await startBatch(selection(),tab==="updates");
+      break;
     case "update":
     case "all":
       await applySelection(updates().filter(x => a === "all" || x.id === id), true);
@@ -371,11 +373,13 @@ async function dispatch(a, id) {
       );
       break;
     case "confirmRemove":
+      if(pendingJob(jobs.get(id))){
+        dialog.close();
+        toast(L("请等队列任务结束后再卸载","Wait for the queued task to finish before uninstalling"));
+        break;
+      }
       prune(x => x.pkg.id !== id);
-      for (const m of ["installed", "sources", "prefs", "previous"])
-        delete state[m][id];
-      for (const m of ["stars", "recent"])
-        state[m] = state[m].filter((x) => x !== id);
+      removeInstalled(new Set([id]));
       save();
       switchTab("local");
       break;

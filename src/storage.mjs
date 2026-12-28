@@ -163,6 +163,9 @@ function newer(p) {
     compare(p.version, old.version) > 0
   );
 }
+function canUpgrade(p){
+  return !!p && newer(p) && !pref(p.id).locked && p.paths.every(path=>validPath(path));
+}
 function updates() {
   return catalog().filter(newer);
 }
@@ -248,6 +251,7 @@ async function refresh(silent = false, catalogOnly=false) {
     state.synced=Date.now();
     await save();
     if(catalogOnly){
+      if(changed)sidebar();
       if(changed&&route==="market"){
         const pos=page.scrollTop;
         listing();
@@ -261,7 +265,7 @@ async function refresh(silent = false, catalogOnly=false) {
     if (result?.failed.length) toast(L("部分更新失败，请前往「更新」页面重试","Some updates failed. Retry in Updates."));
     else if (!silent || result?.count)
       toast(result?.count ? L("自动更新 ","Auto-update ") + result.count + L(" 项"," items") :
-        L("目录已同步 · 可更新 ","Catalog synced · Updates ") + updates().length + L(" 项"," items"));
+        L("目录已同步 · 可更新 ","Catalog synced · Updates ") + catalog().filter(canUpgrade).length + L(" 项"," items"));
     sidebar();
     if (route === "market") market();
   } catch {

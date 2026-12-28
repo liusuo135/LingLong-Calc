@@ -1,4 +1,4 @@
-# LingLong Calc SDK 0.1.10 · API 3
+# LingLong Calc SDK 0.1.11 · API 3
 
 [开发入口](README.md) · [控件](COMPONENTS.md) · [公式](LOGIC.md) · [图层](DESIGN.md) · [权限](SECURITY.md)
 
@@ -26,6 +26,7 @@ paths 是一个或多个一级/二级/三级文字路径，必须从官方注册
 - 构建命令生成 `{"format":2,"items":[…],"registry":{…},"releases":{…}}`，最多 500 项，响应上限 4 MB。每项保留 id、version、api、name、author、paths、tags、description、icon、changes、license，增加 labels（输入输出标签）、size（UTF-8 字节数）、sha256（64 位小写十六进制）。只发布构建输出，避免换行或转码破坏校验。
 - 首次构建插件时，平台将初次上架日期与顺序写到 market/releases.json。改变包版本只修改更新日期与更新顺序。日期按 UTC+8，旧条目缺少 updateOrder 时沿用 order。不接受插件自报排名。
 - 包地址固定为索引同级的 `packages/<id>.llcalc`。不接受目录中自定义下载地址或重定向。先更新包，再更新索引。安装前核对长度、散列、全部元数据、协议及算例。不兼容 API 仅展示。旧 JSON 数组目录按整包模式读取。
+- 宿主按 ID 管理启用、禁用、更新和卸载。禁用保留设置，更新不改变启用状态。卸载清除本机设置及回退版本。插件不得声明生命周期脚本，也不能管理其他插件。
 - 更新须保持索引地址与 ID 不变、提升版本号，填写 changes。锁定版本不参与更新。失败保留现有安装，回退后会自动锁定。对外分发需另行审批，HTTPS 站点应允许无凭据 GET，跨域时配置 CORS。不要把用户输入或计算结果写入目录。
 
 ## v0.1.6 新包规范 spec 2
