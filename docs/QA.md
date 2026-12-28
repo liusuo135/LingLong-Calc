@@ -1,3 +1,7 @@
+# v0.1.13 前期设计交接（仅文档）
+
+新增产品方向与开发路线，更新架构、开发入口和历史资料指引。git diff --cached --check、文档相对链接检查、node tools/audit.mjs 和 node tools/sdk-check.mjs 通过。应用、SDK 和市场包未改动。双 ZIP 功能尚未实现，未进行运行时验收。
+
 # v0.1.12 本地导入、市场与 SDK r7
 
 - 启动动画延长至 3 秒，验证第 2 秒标语完全可见。沿用工坊九宫格轨迹，保留本机开关，不改插件接口。运行 tests/startup.py、mobile.py、workspace.py 验证跳过、减少动态效果、设置持久化及离线重载。未测 iPhone 实机。

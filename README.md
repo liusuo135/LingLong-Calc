@@ -56,7 +56,7 @@ node tools/build.mjs
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-[开发入口](AGENTS.md) · [产品规划](docs/V0.1.md) · [SDK](sdk/README.md) · [插件交接单](sdk/HANDOFF.md) · [测试记录](docs/QA.md)
+[开发入口](AGENTS.md) · [产品方向](docs/VISION.md) · [架构决策](docs/ARCHITECTURE.md) · [开发路线](docs/ROADMAP.md) · [首版计划](docs/V0.1.md) · [SDK](sdk/README.md) · [插件交接单](sdk/HANDOFF.md) · [测试记录](docs/QA.md)
 
 ## 许可
 
