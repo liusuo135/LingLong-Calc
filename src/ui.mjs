@@ -10,6 +10,7 @@ const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const shapes = {
+  fileImport: "M6 9V4a2 2 0 0 1 2-2h7l6 6v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-1M15 2v6h6M2 14h12m-4-4 4 4-4 4",
   queue:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   world:"M12 2a10 10 0 1 0 .01 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
   code:"M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18",

@@ -1,5 +1,6 @@
 # v0.1.12 本地导入、市场与 SDK r7
 
+- 侧栏本地导入改用文件与向内箭头图标。重新构建并运行 tests/multiplot.py，确认手机和桌面视口均可打开选择器并导入。
 - 侧栏直接选文件，选择后在本机校验并确认。市场固定导航和搜索，保留页内状态，禁用组置顶。已连接时刷新目录，安装仍遵循原有策略。
 - 新增组合图、双语图层和条件反求。测试插件使用动态矢量图和两个独立仪表，检查正反算、无解保护、完整精度和显式切换后的手填值恢复。四个市场包未改动。
 - 运行 node tools/sdk-check.mjs --record、node tools/build.mjs、node tools/audit.mjs、node --test tests/*.mjs，36 项通过。四个市场包及 tests/multiplot.py 的两份模拟包通过 Draft 2020-12 Schema 与 node sdk/check.mjs 校验。
