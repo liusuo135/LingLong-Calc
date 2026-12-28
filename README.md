@@ -1,5 +1,7 @@
 # LingLong Calc · 玲珑计算器
 
+🚧 **还没写好，在努力蹬呢，先别用！**
+
 **小小计算器，计算万物。**  
 Small Calculator. Calculate Everything.
 
