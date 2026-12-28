@@ -216,3 +216,23 @@ function historyList() {
       : L("<p>完成一次计算后，结果会显示在这里。</p>","<p>Results will appear here after a calculation.</p>"),
   );
 }
+
+function playStartup(){
+  if(!state.startupMotion || matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const splash=document.createElement("div");
+  splash.id="calcIntro";
+  splash.setAttribute("aria-hidden","true");
+  splash.innerHTML='<div class="logo">'+"<i></i>".repeat(9)+'</div><strong>LingLong Calc</strong><span>'+
+    L("小小计算器，计算万物。","Small Calculator. Calculate Everything.")+'</span>';
+  const events=new AbortController();
+  const timer=setTimeout(dismiss,1600);
+  function dismiss(){
+    clearTimeout(timer);
+    events.abort();
+    splash.remove();
+  }
+  for(const type of ["pointerdown","keydown","wheel","pagehide"])
+    window.addEventListener(type,dismiss,{capture:true,passive:true,signal:events.signal});
+  splash.onanimationend=e=>{if(e.target===splash)dismiss();};
+  document.body.append(splash);
+}

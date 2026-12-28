@@ -21,7 +21,7 @@ function settings(note = "", key = note ? "plugins" : "look") {
       '<button data-do="theme" data-id="'+k+'"><span class="mini '+k+'"><i></i><i></i></span>' +
       '<span>'+ico(i)+n+'</span></button>').join("") + '</div>' +
       L('<div class="prefBox"><label class="prefRow">界面密度','<div class="prefBox"><label class="prefRow">Density')+options("density",[["normal",L("标准","Standard")],["compact",L("紧凑","Compact")]])+
-       '</label><label class="prefRow">'+L("语言","Language")+options("language",[["system",L("跟随系统","System")],["zh","简体中文"],["en","English"]])+'</label></div><div class="mobilePrefs prefBox">'+menu+'</div>',
+       '</label><label class="prefRow">'+L("语言","Language")+options("language",[["system",L("跟随系统","System")],["zh","简体中文"],["en","English"]])+'</label>'+toggleRow('startupMotion',L('启动动画','Startup animation'))+'</div><div class="mobilePrefs prefBox">'+menu+'</div>',
     desk: L('<div class="prefBox"><label class="prefRow">已安装分类','<div class="prefBox"><label class="prefRow">Group plugins')+
       options("grouping",[["auto",L("自动","Auto")],["0",L("平铺","Flat")],["1",L("一级","1 level")],["2",L("二级","2 levels")],["3",L("三级","3 levels")]]) +
       '</label>'+toggleRow("resume",L("恢复标签页和输入","Restore tabs and inputs"))+

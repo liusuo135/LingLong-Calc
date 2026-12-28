@@ -478,7 +478,7 @@ document.addEventListener("change", (e) => {
     draft.ids = f.checked ? [...draft.ids,id] : draft.ids.filter(x => x !== id);
     members();
   }
-  if (["auto","daily"].includes(f.id)) { state[f.id] = f.checked; save(); }
+  if (["auto","daily","startupMotion"].includes(f.id)) { state[f.id] = f.checked; save(); }
   if (f.id === "density") { state.density = f.value; theme(); save(); }
   if (f.id === "grouping") { state.grouping = f.value; sidebar(); save(); }
   if (f.id === "resume") {
@@ -596,6 +596,7 @@ theme();
 home();
 sidebar();
 bootDesk();
+playStartup();
 setupPWA();
 const syncPeriod=300000;
 let marketTimer;

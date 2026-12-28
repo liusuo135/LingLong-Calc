@@ -16,6 +16,7 @@ const state = {
   history: [],
   layout: "list", categoryView: "grid", density: "normal",
   theme: "system",
+  startupMotion: true,
   fold: false,
   feed: "",
   cache: [],

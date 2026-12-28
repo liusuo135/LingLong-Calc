@@ -820,3 +820,30 @@ a {
 [data-do=detail].icon svg { stroke-width: 3 }
 .locked { color: var(--sub) }
 .empty button { margin: 4px }
+
+/* LingLong Workshop's green tile makes one circuit and settles in the center. */
+#calcIntro {
+  position:fixed; inset:0; z-index:1000; pointer-events:none; user-select:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:var(--bg); color:var(--text); animation:calcReveal 1.3s ease both;
+}
+#calcIntro .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
+#calcIntro .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
+#calcIntro .logo i:nth-child(5) {
+  z-index:1; background:#22c55e; animation:calcOrbit .88s linear both;
+}
+#calcIntro strong { font-size:clamp(25px,7vw,32px); letter-spacing:-.045em; animation:calcTile .36s ease-out .32s both }
+#calcIntro span { font-size:14px; margin-top:8px; color:var(--sub); animation:calcTile .34s ease-out .47s both }
+@keyframes calcTile { from { opacity:0; transform:translateY(7px) scale(.92) } }
+@keyframes calcReveal { 0%,77% {opacity:1} 100% {opacity:0} }
+@keyframes calcOrbit {
+  0% {transform:scale(.45)}
+  12%,82% {transform:translateY(-23px)}
+  21% {transform:translate(23px,-23px)}
+  38% {transform:translate(23px,23px)}
+  56% {transform:translate(-23px,23px)}
+  73% {transform:translate(-23px,-23px)}
+  94% {transform:scale(1.14)}
+  100% {transform:scale(1)}
+}
+@media (prefers-reduced-motion:reduce) { #calcIntro {display:none} }

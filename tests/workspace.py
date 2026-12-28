@@ -122,6 +122,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
       db.close(); return !!obj.startFolder && !obj.session
     }""")
     p.reload()
+    expect(loc("#calcIntro")).to_be_visible()
     expect(loc("#count")).to_have_text("3")
     expect(loc(".phoneTitle")).to_have_text("勾股定理")
     expect(loc("[data-edge=a]")).to_have_value("")
