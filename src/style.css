@@ -617,14 +617,14 @@ details > div {
 }
 .geo, .geo .fields { min-width: 0 }
 .geo { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-#drawing {
+:is(#drawing,[data-part="drawing"]) {
   position: relative;
   align-self: center;
   justify-self: center;
   width: min(100%, 365px);
   aspect-ratio: 330 / 250;
 }
-#drawing svg {
+:is(#drawing,[data-part="drawing"]) svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -632,8 +632,8 @@ details > div {
   stroke: var(--green);
   stroke-width: 2.2;
 }
-#drawing {color:var(--green);overflow:hidden}
-#drawing [role=button] {cursor:pointer}
+:is(#drawing,[data-part="drawing"]) {color:var(--green);overflow:hidden}
+:is(#drawing,[data-part="drawing"]) [role=button] {cursor:pointer}
 .edge {
   position: absolute;
   display: flex;
@@ -665,7 +665,7 @@ details > div {
 .edge:focus-within, .edge.linked, .fields .linked input {
   outline: 2px solid var(--accent);
 }
-#drawing.conflict svg { stroke: #d4493c }
+:is(#drawing,[data-part="drawing"]).conflict svg { stroke: #d4493c }
 .conflict .edge { border-color: #d4493c }
 @media (min-width: 761px) and (max-width: 1000px) {
   .geo { grid-template-columns: 1fr }
@@ -797,7 +797,7 @@ a {
   opacity: 0;
   cursor: text;
 }
-#drawing { container-type: inline-size }
+:is(#drawing,[data-part="drawing"]) { container-type: inline-size }
 .edge { min-height: 44px }
 .edge.long:not(:focus-within) {
   flex-wrap: wrap;

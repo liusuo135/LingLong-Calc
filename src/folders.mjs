@@ -138,6 +138,7 @@ function sidebar() {
     (portable ? L("<small>便携模式 · 更改后请重新导出</small>","<small>Portable · Export after changes</small>") :
       temporary ? L("<small>临时模式 · 请备份</small>","<small>Temporary · Back up your data</small>") : "") +
     nav("market",L("插件市场","Marketplace") + (count ? " · "+count+L(" 个更新"," updates") : ""),"market") +
+    nav("choose",L("本地导入","Local import"),"up") +
     '<div class="row">' + nav("settings",L("设置","Settings"),"settings") + themeControls() + "</div></div>";
   $("#sideScroll").scrollTop = scroll;
   theme();

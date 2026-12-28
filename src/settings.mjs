@@ -26,7 +26,8 @@ function settings(note = "", key = note ? "plugins" : "look") {
       toggleRow("auto",L("自动安装同源更新","Auto-update from the same source")) +
       btn("source",L("市场来源","Catalog source"),"settings","nav") + '</div><p>' +
       esc(note || (state.feed ? L("当前来源 · ","Source · ") + new URL(state.feed).hostname : L("暂未连接插件市场","No catalog connected"))) +
-      "</p>" + btn("choose",L("从本地安装","Install locally"),"plus","soft"),
+      L("</p><p>已连接时自动刷新目录。每日检查按设置安装更新。本地导入在侧栏。</p>",
+        "</p><p>Connected catalogs refresh automatically. Daily checks follow your update settings. Import local files from the sidebar.</p>"),
     files: '<div class="prefBox">' +
       btn("backup",L("导出备份","Export backup"),"down","nav") + btn("choose",L("导入文件","Import files"),"up","nav") +
       btn("folder",L("插件文件夹","Plugin folder"),"folder","nav") + btn("portable",L("导出便携版 HTML","Export portable HTML"),"cube","nav") +
@@ -34,11 +35,11 @@ function settings(note = "", key = note ? "plugins" : "look") {
       (Object.values(state.installed).reduce((n,p)=>n+bytes(p),0)/1024).toFixed(1)+
       L(' KB</p><p>清理网站数据可能导致本地数据丢失。备份包含插件、收藏夹和显示偏好，不含历史、工作区输入或市场地址。</p>',' KB</p><p>Clearing browser data may erase your plugins. Backups include plugins, favorites and preferences, excluding history, inputs and catalog URLs.</p>'),
     app: (pwaInfo() || L("<p>下载版可以离线打开。添加到主屏幕请使用在线版。</p>","<p>Downloaded files work offline. Use the online app to add it to your home screen.</p>")) +
-      L('<p>当前版本 v0.1.11</p><a href="'+onlineHome+'" target="_blank" rel="noopener">打开最新在线版 ↗</a>','<p>Version v0.1.11</p><a href="'+onlineHome+'" target="_blank" rel="noopener">Open latest online version ↗</a>'),
+      L('<p>当前版本 v0.1.12</p><a href="'+onlineHome+'" target="_blank" rel="noopener">打开最新在线版 ↗</a>','<p>Version v0.1.12</p><a href="'+onlineHome+'" target="_blank" rel="noopener">Open latest online version ↗</a>'),
     ai:key==="ai"?developerPanel():"",
     about: '<div class="identity"><div class="logo">'+"<i></i>".repeat(9) +
       L('</div><h2>LingLong Calc</h2><p>小小计算器，计算万物。<br>Small Calculator. Calculate Everything.</p>','</div><h2>LingLong Calc</h2><p>Small Calculator. Calculate Everything.</p>') +
-      L('<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.11 · Designed by 玲珑工坊</p></div>','<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.11 · Designed by LingLong Studio</p></div>') +
+      L('<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.12 · Designed by 玲珑工坊</p></div>','<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.12 · Designed by LingLong Studio</p></div>') +
       '<div class="prefBox"><a href="'+project+L('" target="_blank" rel="noopener">GitHub 仓库 ↗</a>','" target="_blank" rel="noopener">GitHub repository ↗</a>') +
       btn("license",L("开源与商业授权","License and commercial use"),"","nav")+'<a href="'+project+L('/issues" target="_blank" rel="noopener">意见反馈 ↗</a></div>','/issues" target="_blank" rel="noopener">Feedback ↗</a></div>'),
   };

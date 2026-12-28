@@ -11,7 +11,7 @@ function developerPanel() {
     btn("copyPrompt",L("复制通用提示词","Copy prompt"),"copy","primary")+
     '<details><summary>'+L("预览提示词","Preview prompt")+'</summary><textarea id="preview" rows="8" readonly></textarea></details>'+
     '<p>'+L("每天检查一次 GitHub 规则，需求只在本机拼接。","Rules sync daily. Requirements stay on this device.")+'</p>'+
-    '<h3>'+L("本地验证","Local validation")+'</h3><input type="file" id="draftFile" accept=".llcalc,.json">'+
+    '<h3>'+L("本地验证","Local validation")+'</h3><input type="file" id="draftFile">'+
     '<textarea id="draftJSON" rows="4" placeholder="'+L("或粘贴插件 JSON","Or paste plugin JSON")+'"></textarea>'+
     btn("validatePlugin",L("校验并预览","Validate and preview"),"code","soft")+'<div id="report"></div><small id="feedback" role="status"></small></div>';
 }
@@ -35,8 +35,8 @@ function startDeveloper() {
 function renderPrompt() {
   if(!$("#dev")) return;
   const doc=state.rules||builtInPrompt;
-  $("#revision").textContent="SDK 0.1.11 · API 3 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
-  $("#preview").value=[L(doc.zh,doc.en),sdkHome,$("#goal").value].join("\n");
+  $("#revision").textContent="SDK 0.1.12 · API 3 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
+  $("#preview").value=[L(doc.zh,doc.en),sdkHome,$("#goal").value].join("\n").trimEnd();
 }
 async function syncPrompt(manual=false) {
   if(syncingPrompt) return;

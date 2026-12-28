@@ -13,22 +13,17 @@ const own = (o, k) => Object.hasOwn(o, k);
 function must(x, msg = "插件格式错误") {
   if (!x) throw Error(msg);
 }
-function keys(o, list) {
-  must(
-    o &&
-      typeof o === "object" &&
-      !Array.isArray(o) &&
-      Object.keys(o).every((k) => list.includes(k)),
-    "存在未定义字段",
-  );
+function keys(o,list) {
+  must(o && typeof o==="object" && !Array.isArray(o),"预期为对象");
+  for(const key of Object.keys(o)) must(list.includes(key),"存在未定义字段 · "+key.slice(0,80));
 }
-function strings(a, n = 100) {
-  must(
-    Array.isArray(a) &&
-      a.length <= 50 &&
-      a.every((s) => typeof s === "string" && s.trim() && s.length <= n),
-    "文本字段无效",
-  );
+function strings(a,n=100,path="text") {
+  must(Array.isArray(a)&&a.length<=50,"文本列表无效 · "+path);
+  a.forEach((s,i)=>{
+    const label=Array.isArray(path)?path[i]:path+"["+i+"]";
+    must(typeof s==="string"&&s.trim(),label+" · 需要非空文本");
+    must(s.length<=n,label+" · 长度 "+s.length+"，上限 "+n);
+  });
 }
 export function compare(a, b) {
   let y = b.split(".");
@@ -134,11 +129,19 @@ export function graphNumber(x,ctx) {
     return numeric(moneyExpr(x,values));
   } catch {return null;}
 }
+export function visualsOf(p) {
+  return p.visual?.kind==="group"?p.visual.items:p.visual?[p.visual]:[];
+}
 function checkUI(p) {
   const earlier=new Set(), names=new Set(p.inputs.map(f=>f.id));
   let cost=0;
   for(const f of p.inputs) {
     const c=f.control;
+    if(own(f,"solveWhen")){
+      must(earlier.has(f.solveWhen)&&p.inputs.find(i=>i.id===f.solveWhen)?.control?.kind==="switch"&&
+        own(f,"expr")&&!c&&f.id!==p.network.field&&!p.table?.columns.includes(f.id)&&
+        p.inputs.filter(i=>own(i,"expr")).length===1,"solveWhen requires an earlier switch and one derived input");
+    }
     if(c!==undefined) {
       keys(c,["kind","options","step","remember","visible","enabled","initial","lower","upper"]);
       must(["number","select","search","radio","segments","switch","range","stepper","multi","date","time","color","text"].includes(c.kind));
@@ -151,7 +154,8 @@ function checkUI(p) {
         must(Array.isArray(c.options)&&c.options.length>0&&c.options.length<=(c.kind==="multi"?20:100));
         for(const o of c.options) {
           keys(o,["label","en","when"]);
-          strings([o.label,o.en],60);
+          const path="inputs["+p.inputs.indexOf(f)+"].control.options["+c.options.indexOf(o)+"]";
+          strings([o.label,o.en],60,[path+".label",path+".en"]);
           if(own(o,"when")) cost+=checkFormula(o.when,earlier);
         }
       } else must(!own(c,"options"));
@@ -167,16 +171,19 @@ function checkUI(p) {
     cost+=checkFormula(f.expr,names);
     names.add(f.id);
   }
-  if(p.visual.kind==="drawing") {
-    const pins=p.visual.pins??[];
-    if(pins.length)must(p.visual.width/p.visual.height<=2&&p.visual.height/p.visual.width<=2);
-    must(!own(p.visual,"pins")||Array.isArray(p.visual.pins));
+  const pinned=new Set();
+  for(const v of visualsOf(p)) if(v.kind==="drawing") {
+    const pins=v.pins??[];
+    if(pins.length)must(v.width/v.height<=2&&v.height/v.width<=2);
+    must(!own(v,"pins")||Array.isArray(v.pins));
     must(Array.isArray(pins)&&pins.length<=12&&new Set(pins.map(x=>x.field)).size===pins.length);
     for(const pin of pins) {
+      must(pinned.size<12&&!pinned.has(pin.field),"Duplicate pin or pin limit exceeded");
+      pinned.add(pin.field);
       keys(pin,["field","x","y"]);
       must(p.inputs.some(f=>f.id===pin.field&&!f.control)&&[pin.x,pin.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100));
     }
-    for(const s of p.visual.layers) if(s.coords!==undefined) {
+    for(const s of v.layers) if(s.coords!==undefined) {
       must(Array.isArray(s.coords)&&s.coords.length===s.args.length);
       for(const x of s.coords) cost+=checkFormula(x,names);
     }
@@ -188,16 +195,16 @@ function checkUI(p) {
     if(p.visual.kind!=="none") required.add("@visual");
     if(p.table) required.add("@table");
     let nodes=0;
-    function walk(x,d=0) {
+    function walk(x,d=0,path="layout") {
       must(++nodes<=96&&d<=6,"Layout limit");
       if(typeof x==="string")return must(required.delete(x),"Invalid layout reference");
       keys(x,["kind","title","en","children"]);
       must(["stack","row","grid","split","card","group","fold","tabs","steps","note","warning"].includes(x.kind));
-      if(x.title!==undefined||x.en!==undefined||["fold","note","warning"].includes(x.kind)) strings([x.title,x.en],180);
+      if(x.title!==undefined||x.en!==undefined||["fold","note","warning"].includes(x.kind)) strings([x.title,x.en],180,[path+".title",path+".en"]);
       if(["note","warning"].includes(x.kind))return must(!own(x,"children"));
       must(Array.isArray(x.children)&&x.children.length>0);
       if(["tabs","steps"].includes(x.kind))must(x.children.every(y=>y.title&&y.en));
-      x.children.forEach(y=>walk(y,d+1));
+      x.children.forEach((y,i)=>walk(y,d+1,path+".children["+i+"]"));
     }
     walk(p.layout);must(!required.size,"Missing layout fields");
   }
@@ -269,7 +276,7 @@ export function splitAmount(amount,count,digits=2) {
   return Array.from({length:count},(_,i)=>Number(q+(BigInt(i)<(r<0n?-r:r)?(r<0n?-1n:1n):0n))/10**digits);
 }
 
-function checkInteraction(p) {
+function checkInteraction(p,path="visual") {
   const input=id=>p.inputs.find(f=>f.id===id);
   const output=id=>p.outputs.find(f=>f.id===id);
   const field=id=>input(id)||output(id);
@@ -282,14 +289,27 @@ function checkInteraction(p) {
     keys(s,["digits","mode"]);
     must(Number.isInteger(s.digits)&&s.digits>=0&&s.digits<=8&&roundingModes.includes(s.mode),"Invalid settlement");
   }
+  if(v.kind==="group"){
+    keys(v,["kind","items","layout"]);
+    must(p.api===3&&Array.isArray(v.items)&&v.items.length>=2&&v.items.length<=4&&
+      (!own(v,"layout")||["stack","grid"].includes(v.layout)),"visual.group needs 2–4 plots");
+    let layers=0;
+    v.items.forEach((visual,i)=>{
+      must(["drawing","gauge","ring"].includes(visual?.kind),"Invalid visual.items["+i+"]");
+      checkInteraction({...p,visual},path+".items["+i+"]");
+      layers+=visual.layers?.length||0;
+    });
+    must(layers<=192,"Maximum 192 layers per group");
+    return;
+  }
   if(v.kind==="none") {
-    keys(v,["kind","reason"]);strings([v.reason],300);
+    keys(v,["kind","reason"]);strings([v.reason],300,[path+".reason"]);
   } else if(v.kind==="drawing") {
     keys(v,["kind","width","height","layers",...(p.api===3?["pins"]:[])]);
     must([v.width,v.height].every(x=>bounded(x)&&x>=32));
     must(Array.isArray(v.layers)&&v.layers.length>0&&v.layers.length<=96);
     for(const layer of v.layers) {
-      keys(layer,["shape","args","fill","stroke","weight","path","text","field","edit","palette","bind",...(p.api===3?["coords","opacity","dash"]:[])]);
+      keys(layer,["shape","args","fill","stroke","weight","path","text","field","edit","palette","bind",...(p.api===3?["coords","opacity","dash","en"]:[])]);
       const shapes={rect:[4,5],line:[4],circle:[3],path:[0],text:[2],...(p.api===3?{polygon:[6,8,10,12,14,16,18,20]}:{})};
       must(own(shapes,layer.shape)&&typeof layer.shape==="string"&&Array.isArray(layer.args)&&
         shapes[layer.shape].includes(layer.args.length)&&layer.args.every(bounded),"Invalid vector");
@@ -300,13 +320,15 @@ function checkInteraction(p) {
       if(own(layer,"weight")) must(bounded(layer.weight)&&layer.weight>=0&&layer.weight<=64);
       if(layer.shape==="path") must(typeof layer.path==="string"&&/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,1000}$/.test(layer.path),"Invalid path");
       else must(!own(layer,"path"));
-      if(own(layer,"text")) {must(layer.shape==="text");strings([layer.text],80);}
+      const at=path+".layers["+v.layers.indexOf(layer)+"]";
+      if(own(layer,"text")) {must(layer.shape==="text");strings([layer.text],80,[at+".text"]);}
+      if(own(layer,"en")){must(own(layer,"text"));strings([layer.en],80,[at+".en"]);}
       if(own(layer,"field")) must(layer.shape==="text"&&field(layer.field));
       if(layer.shape==="text") must(layer.text||layer.field);
       if(own(layer,"edit")) must(editable(layer.edit));
       if(own(layer,"palette")) {
         const f=input(layer.edit);
-        must(f&&Array.isArray(layer.palette)&&layer.palette.length>=2&&layer.palette.length<=32&&
+        must(f&&!f.solveWhen&&Array.isArray(layer.palette)&&layer.palette.length>=2&&layer.palette.length<=32&&
           layer.palette.every(color)&&f.min===0&&f.max===layer.palette.length-1&&f.unit!=="%","Invalid palette");
       }
       if(own(layer,"bind")) {
@@ -317,7 +339,7 @@ function checkInteraction(p) {
     }
   } else {
     keys(v,["kind","value","write","inverse","max","threshold"]);
-    must(["gauge","ring"].includes(v.kind)&&output(v.value)&&editable(v.write)&&
+    must(["gauge","ring"].includes(v.kind)&&output(v.value)&&editable(v.write)&&!input(v.write).solveWhen&&
       Number.isFinite(v.max)&&v.max>0&&v.max<=1e6&&(!own(v,"threshold")||(field(v.threshold)&&field(v.threshold).unit===output(v.value).unit)),"Invalid visual binding");
     const ctx=Object.create(null), refs=new Set();
     for(const f of p.inputs) if(f.id!==v.write) ctx[f.id]=null;
@@ -363,7 +385,7 @@ export function solve(p, values, sums={}) {
     given = new Set(),
     derived = new Set();
   for (const f of p.inputs) {
-    let x = values[f.id];
+    let x = f.solveWhen&&ctx[f.solveWhen]===1 ? null : values[f.id];
     if(f.control){
       const s=controlState(f,ctx);
       if(!s.visible||!s.enabled)x=null;
@@ -384,13 +406,23 @@ export function solve(p, values, sums={}) {
       given.add(f.id);
     }
   }
-  for (const layer of p.visual?.layers||[]) {
+  for (const visual of visualsOf(p)) for(const layer of visual.layers||[]) {
     if(layer.palette && ctx[layer.edit]!=null && !Number.isInteger(ctx[layer.edit])) issues.push("Invalid palette index");
   }
   if (issues.length) return { ctx, issues, derived };
   for (const f of p.inputs)
-    if (own(f, "expr")) {
-      const y = expr(f.expr, ctx, new Set());
+    if (own(f, "expr") && (!f.solveWhen||ctx[f.solveWhen]===1)) {
+      let y;
+      if(f.solveWhen){
+        // Apply the same decimal arithmetic as target write-back.
+        const refs=Object.create(null);
+        for(const input of p.inputs){
+          if(ctx[input.id]==null)continue;
+          const x=decimal(values[input.id]);
+          refs[input.id]=input.unit==="%"?fraction(x.n,x.d*100n):x;
+        }
+        try { y=numeric(moneyExpr(f.expr,refs)); } catch { y=NaN; }
+      } else y=expr(f.expr,ctx,new Set());
       if (y == null) continue;
       if (
         !Number.isFinite(y) ||
@@ -418,7 +450,7 @@ export function solve(p, values, sums={}) {
   const exact=Object.create(null);
   if(p.api>=2) for(const f of p.inputs) {
     if(ctx[f.id]==null) continue;
-    const x=decimal(values[f.id]??ctx[f.id]);
+    const x=decimal(derived.has(f.id)?ctx[f.id]:values[f.id]);
     exact[f.id]=f.unit==="%"?fraction(x.n,x.d*100n):x;
   }
   for (const f of p.outputs) {
@@ -447,33 +479,33 @@ function extensions(p, listing) {
   must(p.spec === 2);
   const n = p.network, en = p.en;
   keys(en, ["name","description","tags","labels","changes"]);
-  strings([en.name,en.description,en.changes],300);
-  strings(en.tags);
+  strings([en.name,en.description,en.changes],300,["en.name","en.description","en.changes"]);
+  strings(en.tags,100,"en.tags");
   must(Array.isArray(en.labels) && en.labels.length ===
     (listing ? p.labels.length : p.inputs.length + p.outputs.length));
-  en.labels.forEach(x=>strings([x],48));
+  en.labels.forEach((x,i)=>strings([x],48,["en.labels["+i+"]"]));
   if (n?.mode === "offline") return keys(n,["mode"]);
   keys(n,["mode","url","field","path","purpose","purposeEn","ttl"]);
   must(["optional","required"].includes(n.mode),"联网声明无效");
-  strings([n.purpose,n.purposeEn],300);
-  strings([n.url],500);
+  strings([n.purpose,n.purposeEn],300,["network.purpose","network.purposeEn"]);
+  strings([n.url],500,["network.url"]);
   const url = new URL(n.url);
   must(n.url.startsWith("https://") && url.protocol==="https:" && !url.username && !url.password &&
     !url.hash && !/[{}\\\s]/.test(n.url) && url.hostname.includes(".") &&
     !/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2[0-9]|3[01])\.|0\.)/.test(url.hostname) && Number.isInteger(n.ttl) && n.ttl>=1 && n.ttl<=86400,"联网地址或有效期无效");
-  strings(n.path);
+  strings(n.path,100,"network.path");
   must(n.path.length && n.path.length<=8 && typeof n.field==="string" && ident.test(n.field));
   if (!listing) must(p.inputs.some(f=>f.id===n.field),"联网字段无效");
 }
-function validateUnits(f, spec) {
+function validateUnits(f,spec,path) {
   if (!spec) return must(!own(f,"fixed") && !own(f,"units"));
   must(own(f,"fixed") !== own(f,"units"),"必须声明换算单位或固定原因");
-  if (own(f,"fixed")) return strings([f.fixed],300);
+  if (own(f,"fixed")) return strings([f.fixed],300,[path+".fixed"]);
   must(Array.isArray(f.units) && f.units.length && f.units.length <= 32);
   const names = new Set([f.unit]);
   for (const u of f.units) {
     keys(u,["unit","scale","offset"]);
-    strings([u.unit],10);
+    strings([u.unit],10,[path+".units["+f.units.indexOf(u)+"].unit"]);
     must(!names.has(u.unit) && Number.isFinite(u.scale) && u.scale>0 &&
       (!own(u,"offset") || Number.isFinite(u.offset)),"单位重复或换算无效");
     names.add(u.unit);
@@ -509,10 +541,10 @@ function validateMetadata(p, listing = false, restoreLegacy = false) {
   );
   strings(
     [p.id, p.version, p.name, p.author, p.license, p.description, p.changes],
-    300,
+    300,["id","version","name","author","license","description","changes"],
   );
-  strings(p.paths);
-  strings(p.tags);
+  strings(p.paths,100,"paths");
+  strings(p.tags,100,"tags");
   must(
     p.paths.length &&
       p.paths.every(s=>{
@@ -565,9 +597,10 @@ export function validate(p, {restoreLegacy=false}={}) {
   );
   const ctx = Object.create(null);
   for (const f of [...p.inputs, ...p.outputs]) {
-    keys(f, ["id", "label", "unit", "min", "max", "expr", "digits","units","fixed",...(p.api>=2&&p.outputs.includes(f)?["settle"]:[]),...(p.api===3?(p.inputs.includes(f)?["control","unitFrom"]:["unitFrom"]):[])]);
-    validateUnits(f,p.spec);
-    strings([f.id, f.label], 48);
+    keys(f, ["id", "label", "unit", "min", "max", "expr", "digits","units","fixed",...(p.api>=2&&p.outputs.includes(f)?["settle"]:[]),...(p.api===3?(p.inputs.includes(f)?["control","unitFrom","solveWhen"]:["unitFrom"]):[])]);
+    const path=p.inputs.includes(f)?"inputs["+p.inputs.indexOf(f)+"]":"outputs["+p.outputs.indexOf(f)+"]";
+    validateUnits(f,p.spec,path);
+    strings([f.id,f.label],48,[path+".id",path+".label"]);
     must(
       ident.test(f.id) && !own(Object.prototype,f.id) &&
         !own(ctx, f.id) &&
@@ -586,8 +619,8 @@ export function validate(p, {restoreLegacy=false}={}) {
       const refs = new Set();
       expr(f.expr, ctx, refs);
       must(
-        !refs.has(f.id) && f.unit !== "%" && refs.size === p.inputs.length - 1,
-        "反求须使用其余全部输入",
+        !refs.has(f.id) && f.unit !== "%" && (f.solveWhen?refs.size>0:refs.size === p.inputs.length - 1),
+        f.solveWhen?"solveWhen requires other inputs and a non-percent target":"反求须使用其余全部输入",
       );
     }
   if(p.api>=2) checkInteraction(p);

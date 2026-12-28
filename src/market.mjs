@@ -9,7 +9,7 @@ const installed = (id) =>
   own(state.installed, id) ? state.installed[id] : null;
 const lookup = (id) => marketMap().get(id) || installed(id);
 const tile = (p) =>
-  '<div class="tile ' + p.icon + '">' + ico(p.icon) + "</div>";
+  '<div class="tile ' + (installed(p.id)&&pref(p.id).disabled?"inactive ":"") + p.icon + '">' + ico(p.icon) + "</div>";
 const labelsOf = p => p.labels ?? [...p.inputs, ...p.outputs].map(f => f.label);
 const packageSize = p => p.size ?? bytes(p);
 function matches(p, q) {
@@ -103,7 +103,7 @@ function removeInstalled(ids){
   for(const key of ["stars","recent"])state[key]=state[key].filter(id=>!ids.has(id));
   // Folder templates intentionally retain IDs so they can offer reinstallation.
 }
-function manageSelected(action,confirmed=false){
+async function manageSelected(action,confirmed=false){
   if(!selecting || tab!=="local" || !["update","enable","disable","remove"].includes(action))return;
   const targets=localTargets(selection(),action);
   if(action==="update")return startBatch(targets,true);
@@ -131,12 +131,17 @@ function manageSelected(action,confirmed=false){
       btn("confirmLocal",(removing?L("确认卸载","Uninstall"):L("确认禁用","Disable"))+" ("+count+")","","primary",action)+'</div></div>');
     return;
   }
-  if(removing || disabling)prune(t=>!ids.has(t.pkg.id));
+  if(removing || disabling){
+    // Keep confirmation modal until IndexedDB commits and the list is ready.
+    const confirm=dialog.querySelector("[data-do=confirmLocal]");
+    if(confirm)confirm.disabled=true;
+    prune(t=>!ids.has(t.pkg.id),false);
+  }
   if(removing)removeInstalled(ids);
   else for(const id of ids)setting(id,{disabled:disabling});
   selecting=false;
   const label=removing?L("已卸载 ","Uninstalled "):disabling?L("已禁用 ","Disabled "):L("已启用 ","Enabled ");
-  finish(label+count+L(" 项"," plugins"));
+  await finish(label+count+L(" 项"," plugins"),true);
 }
 async function startBatch(list,update){
   if(!list.length)return;
@@ -197,7 +202,7 @@ function inCategory(path) {
 }
 function marketMenu() {
   pop(L("市场工具","Market tools"),
-    btn("choose",L("本地安装与导入","Local install and import"),"up","nav") + btn("source",L("市场来源","Catalog source"),"settings","nav") +
+    btn("source",L("市场来源","Catalog source"),"settings","nav") +
     (state.feed ? btn("refresh",L("检查更新","Check for updates"),"recent","nav") : "") +
     (tab==="browse"?"":btn("sortBy",sort==="name"?L("恢复默认排序","Default order"):L("按名称排序","Sort by name"),"down","nav")) +
     (state.checked ? L("<small>上次同步 ","<small>Last sync ")+new Date(state.synced||state.checked).toLocaleString()+"</small>" : ""));
@@ -214,13 +219,13 @@ function market() {
   const categoryTab=tab==="categories";
   const layout=categoryTab?state.categoryView:state.layout;
   page.innerHTML = '<div class="wrap shop'+(selecting?' picking':'')+'">'+
-    '<nav class="shopTabs">'+Object.entries(tabs).map(([k,n])=>
+    '<div class="shopHeader"><nav class="shopTabs">'+Object.entries(tabs).map(([k,n])=>
       btn("tab",n,"","tab"+(tab===k?" active":""),k)).join("")+'</nav>'+
     '<div class="tools'+(categoryTab?" categoryTools":"")+'"><label>'+ico("search")+
     L('<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="','<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search calculators and categories" value="')+esc(query)+'"></label>'+
     (tab==="browse"?"":["grid","list"].map(k=>iconBtn("layout",k,k==="grid"?L("平铺","Grid"):L("列表","List"),k,
       layout===k?"view on":"view")).join(""))+
-    btn("multi",selecting?L("取消","Cancel"):L("多选","Select"),"",selecting?"primary":"soft")+'</div>'+
+    btn("multi",selecting?L("取消","Cancel"):L("多选","Select"),"",selecting?"primary":"soft")+'</div></div>'+
     (tab==="updates"&&!selecting?'<div class="bar">'+
       (state.feed?btn("refresh",L("检查更新","Check for updates"),"","soft"):"")+
       (updates().some(selectable)?btn("all",L("全部更新","Update all"),"","primary"):"")+'</div>':"")+
@@ -248,7 +253,7 @@ function categoryDraft(key){
     return;
   }
   settings("", "ai");
-  $("#goal").value=L("插件分类","Category")+" · "+paths[0]+"\n"+L("计算需求","Requirements")+" · ";
+  $("#goal").value=L("插件分类","Category")+" · "+paths[0]+"\n";
   renderPrompt();
   $("#goal").focus();
 }
@@ -338,6 +343,19 @@ function renderTray(list){
       (managing?managementButtons(selected):btn("batch",action,"","primary")):"")+'</div>';
   all(".shop [data-mixed]").forEach(el=>el.indeterminate=true);
 }
+const foldedStatus=new Set();
+function installedGroups(list){
+  return ["disabled","enabled"].map(key=>{
+    const disabled=key==="disabled", open=!foldedStatus.has(key);
+    const items=list.filter(p=>!!pref(p.id).disabled===disabled);
+    if(!items.length)return "";
+    const name=disabled?L("已禁用","Disabled"):L("已启用","Enabled");
+    return '<section class="statusGroup" data-status="'+key+'"><div class="statusHead">'+
+      check(items,name)+'<button data-do="foldStatus" data-id="'+key+'" aria-expanded="'+open+'">'+
+      '<span>'+name+'</span><small>'+items.length+'</small>'+ico("down")+'</button></div>'+
+      (open?products(items,state.layout==="grid"):"")+'</section>';
+  }).join("");
+}
 function listing(){
   if(!$("#listing"))return;
   if(selecting && $("#review") && dialog.open)review();
@@ -361,6 +379,8 @@ function listing(){
       !items.length&&!query&&!category&&!state.feed?btn("officialFeed",L("连接 GitHub 市场","Connect GitHub catalog"),"","primary"):"")+'</div>';
   } else if(tab==="browse"&&!query.trim()){
     ({html,shown}=rankings(list));
+  } else if(tab==="local"){
+    html=installedGroups(list);
   } else {
     const title=deep?'<div class="categoryTitle"><h3>'+esc(catLabel(category)||L("全部","All"))+L("计算器"," calculators")+'</h3>'+
       (category&&!hasGroups?draftButton(category):"")+'</div>':"";
@@ -465,6 +485,7 @@ async function importFiles(files) {
     const array = [];
     for (const file of files) {
       must(file.size < 40000000, L("文件过大","File too large"));
+      if(/\.llcalc$/i.test(file.name))must(file.size<=65536,L("插件超过 64 KiB","Plugin exceeds 64 KiB"));
       const obj = JSON.parse(await file.text());
       if (obj?.format === "llfolder-1") {
         must(files.length === 1,L("请单独导入收藏夹","Import folders separately"));
@@ -535,12 +556,16 @@ function accept() {
   toast(L("已导入 ","Imported ") + pending.length + L(" 个插件"," plugins"));
   switchTab("local");
 }
-function switchTab(k) {
+const marketViews=new Map();
+function switchTab(k,restore=false) {
   dialog.close();
-  categoryScroll.clear();
+  if(!restore){marketViews.clear();categoryScroll.clear();foldedStatus.clear();}
+  if(restore&&k!==tab)marketViews.set(tab,{query,category,scroll:page.scrollTop});
+  const view=restore&&k!==tab?marketViews.get(k):null;
   if(!(["categories","browse"].includes(tab)&&["categories","browse"].includes(k))){ selecting=false;chosen.clear(); }
   tab = k;
-  query = "";
-  category = "";
+  query = view?.query||"";
+  category = view?.category||"";
   go("market");
+  page.scrollTop=view?.scroll||0;
 }

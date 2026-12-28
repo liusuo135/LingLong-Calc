@@ -9,35 +9,35 @@
   text-align:center;
   font-variant-numeric:tabular-nums;
 }
-.plot[hidden], #drawing[hidden], #colMenu[hidden] {display:none}
+.plot[hidden], :is(#drawing,[data-part="drawing"])[hidden], #colMenu[hidden] {display:none}
 .geo .fields {align-content:center}
 .plot svg {display:block;width:100%;height:auto;stroke:none;fill:none;margin:auto}
-#artboard svg {max-width:480px;max-height:480px;overflow:hidden}
-#artboard svg [role=button]:focus-visible {outline:3px solid var(--accent)}
-#artboard svg text {font:600 15px system-ui}
+:is(#artboard,[data-part="artboard"]) svg {max-width:480px;max-height:480px;overflow:hidden}
+:is(#artboard,[data-part="artboard"]) svg [role=button]:focus-visible {outline:3px solid var(--accent)}
+:is(#artboard,[data-part="artboard"]) svg text {font:600 15px system-ui}
 .swatches {display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
 .swatches span {grid-column:1/-1;text-align:left;font-size:13px;color:var(--sub)}
 .swatches button {min-width:0;padding:4px 0;display:grid;justify-items:center;gap:2px;border:1px solid transparent;font-size:12px}
 .swatches button:before {content:"";width:21px;height:21px;border:1px solid var(--border);background:var(--swatch);border-radius:50%}
 .swatches button[aria-pressed=true] {border-color:var(--green);background:var(--mint)}
 @media(min-width:1200px){.swatches{grid-template-columns:repeat(10,1fr)}}
-#metric {--tone:var(--accent)}
-#metric.over {--tone:#db6958}
-#metric .arc {position:relative;width:min(100%,274px);margin:auto}
-#metric .scale {touch-action:none;cursor:crosshair}
-#metric .scale path {stroke:var(--muted);stroke-width:14;stroke-linecap:round;fill:none}
-#metric .scale .progress {stroke:var(--tone)}
-#metric .scale circle {stroke:var(--card);stroke-width:3;fill:var(--tone)}
-#metric .scale .limit {fill:#ebaa36;stroke-width:1.5}
+:is(#metric,[data-part="metric"]) {--tone:var(--accent)}
+:is(#metric,[data-part="metric"]).over {--tone:#db6958}
+:is(#metric,[data-part="metric"]) .arc {position:relative;width:min(100%,274px);margin:auto}
+:is(#metric,[data-part="metric"]) .scale {touch-action:none;cursor:crosshair}
+:is(#metric,[data-part="metric"]) .scale path {stroke:var(--muted);stroke-width:14;stroke-linecap:round;fill:none}
+:is(#metric,[data-part="metric"]) .scale .progress {stroke:var(--tone)}
+:is(#metric,[data-part="metric"]) .scale circle {stroke:var(--card);stroke-width:3;fill:var(--tone)}
+:is(#metric,[data-part="metric"]) .scale .limit {fill:#ebaa36;stroke-width:1.5}
 .metricText {display:grid;position:absolute;inset:42% 13% 7%;align-content:center;pointer-events:none}
 [data-kind=ring] .metricText {inset:19%}
-#reading {font-size:clamp(20px,4vw,28px);overflow-wrap:anywhere}
-#threshold {font-size:13px;color:var(--sub)}
-.over #threshold {color:var(--tone);font-weight:600}
-#adjust {accent-color:var(--green);width:100%;padding:0;margin:6px 0;cursor:pointer}
-#metric .target {display:flex;align-items:center;gap:8px;justify-content:center;font-size:14px}
-#goalValue {min-width:60px;width:40%;text-align:center;background:var(--card);font-size:16px}
-#targetHint {display:block;margin-top:10px;color:var(--sub);overflow-wrap:anywhere}
+:is(#reading,[data-part="reading"]) {font-size:clamp(20px,4vw,28px);overflow-wrap:anywhere}
+:is(#threshold,[data-part="threshold"]) {font-size:13px;color:var(--sub)}
+.over :is(#threshold,[data-part="threshold"]) {color:var(--tone);font-weight:600}
+:is(#adjust,[data-part="adjust"]) {accent-color:var(--green);width:100%;padding:0;margin:6px 0;cursor:pointer}
+:is(#metric,[data-part="metric"]) .target {display:flex;align-items:center;gap:8px;justify-content:center;font-size:14px}
+:is(#goalValue,[data-part="goalValue"]) {min-width:60px;width:40%;text-align:center;background:var(--card);font-size:16px}
+:is(#targetHint,[data-part="targetHint"]) {display:block;margin-top:10px;color:var(--sub);overflow-wrap:anywhere}
 #ledger {margin:16px 0;min-width:0}
 #book {border-block:1px solid var(--border);padding:12px 0}
 #book summary {font-weight:650;cursor:pointer;color:var(--text)}
@@ -83,4 +83,11 @@
 .fileBadge svg {width:16px;height:16px;color:var(--green);vertical-align:-2px;margin-inline-start:5px}
 .ll.ll-stack {grid-template-columns:minmax(0,1fr)}
 .ll .field input[type=range]{padding:0;accent-color:var(--green)}
-#drawing svg {stroke:none}
+:is(#drawing,[data-part="drawing"]) svg {stroke:none}
+
+#plotGroup:not([hidden]) { display:grid; min-width:0; gap:14px; align-items:start }
+#plotGroup.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)) }
+#plotGroup > div { min-width:0 }
+.exactInput { grid-column:1/-1; color:var(--sub); font-size:13px; overflow-wrap:anywhere }
+.exactInput summary { cursor:pointer }
+.field input[readonly]::placeholder { color:var(--green); opacity:1 }

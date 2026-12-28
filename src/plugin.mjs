@@ -49,7 +49,7 @@ function plugin() {
     const button=$("#hidePlot");
     const sync=()=>{
       if(!p.layout)$(".fields").parentNode.classList.toggle("geo",!current.noPlot);
-      $(".plot, #drawing").hidden=!!current.noPlot;
+      ($("#plotGroup")||$(".plot, #drawing")).hidden=!!current.noPlot;
       button.textContent=current.noPlot?L("显示图形","Show visual"):L("隐藏图形","Hide visual");
     };
     sync();
@@ -79,6 +79,18 @@ function recompute() {
     const guessed = derived.has(f.id);
     const hint = guessed ? measure(ctx[f.id], f).text : L("请输入","Enter value");
     el.placeholder = hint;
+    const exact=current.exact[f.id];
+    const raw=exact==null?null:displayNumber(f,exact);
+    const approx=el.value!==""&&raw!=null&&Number(el.value)!==raw;
+    let detail=el.parentElement.querySelector(".exactInput");
+    if(approx&&!detail){
+      detail=document.createElement("details");
+      detail.className="exactInput";
+      detail.innerHTML="<summary>≈ "+L("已舍入，查看原值","Rounded · Show original")+"</summary><span></span>";
+      el.after(detail);
+    }
+    if(approx)detail.lastChild.textContent=String(raw);
+    else detail?.remove();
 
     const edge = $('[data-edge="' + f.id + '"]');
     if(!edge)return;

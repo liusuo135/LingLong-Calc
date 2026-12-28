@@ -64,9 +64,8 @@ with sync_playwright() as pw:
     do("close","dialog")
     expect(loc(".results")).to_contain_text("25 m²")
     do("market","aside")
-    do("marketMenu")
     with p.expect_file_chooser() as event:
-        do("choose","dialog")
+        do("choose","aside")
     event.value.set_files([str(x) for x in (root/'plugins').glob("*.llcalc")])
     do("accept")
     click("article [data-do=open][data-id=pythagoras]")

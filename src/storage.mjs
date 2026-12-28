@@ -210,7 +210,18 @@ async function resolvePackage(entry, source, verifying) {
     JSON.stringify(entry[k])), L("目录和插件不一致","Catalog mismatch"));
   return p;
 }
-let checking = false;
+let checking=false, pendingRefresh=null;
+function deferRefresh(silent,catalogOnly){
+  // A user-initiated update takes priority over background catalog requests.
+  if(!pendingRefresh || pendingRefresh.catalogOnly || !silent)
+    pendingRefresh={url:state.feed,silent,catalogOnly};
+}
+function resumeRefresh(){
+  if(checking||transferring||!pendingRefresh)return;
+  const next=pendingRefresh;
+  pendingRefresh=null;
+  if(state.feed&&state.feed===next.url)refresh(next.silent,next.catalogOnly);
+}
 const project="https://github.com/"+repository;
 const onlineHome="https://"+repository.split("/")[0].toLowerCase()+".github.io/"+repository.split("/")[1]+"/";
 const officialFeed = "https://raw.githubusercontent.com/"+repository+"/main/dist/index.json";
@@ -220,7 +231,10 @@ function useRegistry(reg){
   state.registry=reg;
 }
 async function refresh(silent = false, catalogOnly=false) {
-  if (checking || transferring) return;
+  if(checking||transferring){
+    if(!checking||!silent)deferRefresh(silent,catalogOnly);
+    return;
+  }
   if (!state.feed) {
     if (!silent) settings(L("请输入可信市场地址，或通过本地安装导入 .llcalc 文件。","Enter a trusted catalog URL or import a .llcalc file."));
     return;
@@ -232,7 +246,7 @@ async function refresh(silent = false, catalogOnly=false) {
     const data = decodeJSON(await fetchBytes(url, 4000000));
     const list = Array.isArray(data) ? packages(data) : validateIndex(data);
     must(url === state.feed, L("市场地址已更改","Source changed"));
-    if(transferring)return;
+    if(transferring)return deferRefresh(silent,catalogOnly);
     const registry=url===officialFeed&&data.registry?verifyRegistry(data.registry):null;
     const groups=registry?.groups||taxonomy;
     must(list.every(p=>!compatible(p)||p.paths.every(path=>validPath(path,groups))),"Unknown category");
@@ -271,7 +285,9 @@ async function refresh(silent = false, catalogOnly=false) {
   } catch {
     if (!silent) toast(L("市场连接或校验失败，保留原目录和插件","Sync failed. Previous catalog and plugins kept."));
   } finally {
-    checking = false;
+    checking=false;
+    scheduleMarketCheck();
+    resumeRefresh();
   }
 }
 let directory;

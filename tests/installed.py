@@ -61,11 +61,22 @@ with sync_playwright() as pw:
         do("disable","dialog")
         # Local-only packages must remain selectable even after losing the feed.
         with page.expect_file_chooser() as chooser:
-            do("marketMenu")
-            do("choose","dialog")
+            if width<760:do("toggle","header")
+            do("choose","aside")
+        assert not chooser.value.element.get_attribute("accept")
         chooser.value.set_files(str(root/"sdk/example.json"))
         do("accept","dialog")
         expect(loc('article')).to_have_count(5)
+        expect(loc('.statusGroup').first).to_have_attribute('data-status','disabled')
+        expect(loc('.statusGroup .tile.inactive')).to_have_count(1)
+        click('[data-do=foldStatus][data-id=disabled]')
+        expect(loc('article')).to_have_count(4)
+        click('[data-do=foldStatus][data-id=disabled]')
+        do("multi")
+        loc('[data-status=disabled] .statusHead input').check()
+        count("enable",1)
+        count("disable",0)
+        do("multi")
         for entry in feed["items"]:
             key=entry["id"]
             if key=="example-resistor":continue
@@ -115,6 +126,7 @@ with sync_playwright() as pw:
         action("disable").click()
         expect(loc('.localConfirm [data-target]')).to_have_count(5)
         do("confirmLocal","dialog")
+        expect(loc("dialog")).not_to_be_visible()
         expect(loc("article [data-do=enable]")).to_have_count(5)
         expect(loc("#rail .sheet")).to_have_count(1)
         do("multi")
@@ -127,6 +139,7 @@ with sync_playwright() as pw:
         count("remove",2)
         action("remove").click()
         do("confirmLocal","dialog")
+        expect(loc("dialog")).not_to_be_visible()
         page.fill("#filter","")
         expect(loc("article")).to_have_count(3)
         page.reload()
@@ -139,6 +152,7 @@ with sync_playwright() as pw:
         count("update",0)
         action("remove").click()
         do("confirmLocal","dialog")
+        expect(loc("dialog")).not_to_be_visible()
         expect(loc("article")).to_have_count(0)
         assert not errors,errors
         print("Installed management OK",width,flush=True)

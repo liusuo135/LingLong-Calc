@@ -17,11 +17,16 @@ function measure(x,f,compact=false) {
   const value=x==null?null:displayNumber(f,f.unit==="%"?x*100:x);
   return formatMeasure(value,{...f,unit:""},compact);
 }
-function putBase(f,value) {
+function compactNumber(x) {
+  return Math.abs(x)<0.01?Number(x.toPrecision(3)):Number(x.toFixed(2));
+}
+function putBase(f,value,compact=false) {
   const el=$('[data-field="'+f.id+'"]');
+  if(f.solveWhen){el.readOnly=false;delete el.manualValue;}
   if (value==null) {el.value="";delete current.exact[f.id];return;}
   current.exact[f.id]=value;
-  el.value=String(displayNumber(f,value));
+  const shown=displayNumber(f,value);
+  el.value=String(compact?compactNumber(shown):shown);
 }
 function changeUnit(select) {
   const id=select.dataset.unit, f=[...active.inputs,...active.outputs].find(row=>row.id===id);

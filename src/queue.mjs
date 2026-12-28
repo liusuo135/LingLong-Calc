@@ -71,7 +71,7 @@ async function runQueue(){
         updateCount();
       }
     }
-  } finally {transferring=false;}
+  } finally {transferring=false;resumeRefresh();}
 }
 async function transfer(items,update,automatic=false) {
   const results=[];

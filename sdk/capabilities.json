@@ -1,5 +1,5 @@
 {
-  "version": "0.1.11",
+  "version": "0.1.12",
   "api": 3,
   "spec": 2,
   "accepts": [
@@ -9,7 +9,7 @@
   ],
   "index": 2,
   "prompt": "prompts/v4.json",
-  "revision": 6,
+  "revision": 7,
   "supported": {
     "operators": [
       "+",
@@ -34,7 +34,8 @@
       "ring",
       "gauge",
       "drawing",
-      "none"
+      "none",
+      "group"
     ],
     "shapes": [
       "rect",
@@ -91,7 +92,20 @@
     ],
     "files": [
       "paste"
-    ]
+    ],
+    "visualGroup": {
+      "kinds": [
+        "gauge",
+        "ring",
+        "drawing"
+      ],
+      "layout": [
+        "stack",
+        "grid"
+      ]
+    },
+    "layerTranslation": "en",
+    "conditionalInverse": "solveWhen"
   },
   "limits": {
     "bytes": 65536,
@@ -106,7 +120,13 @@
     "requiredCategoryDepth": 3,
     "iterations": 512,
     "expressionCost": 12000,
-    "tableExpressionCost": 512
+    "tableExpressionCost": 512,
+    "groupMin": 2,
+    "groupMax": 4,
+    "groupLayers": 192,
+    "uniquePins": 12,
+    "layoutText": 180,
+    "layerText": 80
   },
   "planned": [
     "file-import",

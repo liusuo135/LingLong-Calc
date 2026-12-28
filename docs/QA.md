@@ -1,3 +1,11 @@
+# v0.1.12 本地导入、市场与 SDK r7
+
+- 侧栏直接选文件，选择后在本机校验并确认。市场固定导航和搜索，保留页内状态，禁用组置顶。已连接时刷新目录，安装仍遵循原有策略。
+- 新增组合图、双语图层和条件反求。测试插件使用动态矢量图和两个独立仪表，检查正反算、无解保护、完整精度和显式切换后的手填值恢复。四个市场包未改动。
+- 运行 node tools/sdk-check.mjs --record、node tools/build.mjs、node tools/audit.mjs、node --test tests/*.mjs，36 项通过。四个市场包及 tests/multiplot.py 的两份模拟包通过 Draft 2020-12 Schema 与 node sdk/check.mjs 校验。
+- Linux Chromium + Playwright 运行 tests 下 ui、market、workspace、mobile、features、categories、interactive、kernel、install_queue、installed、multiplot 共 11 组。覆盖移动视口和桌面、离线重载、启动和恢复联网请求、分组多选、分类状态恢复及无 MIME 类型 .llcalc 的确认导入。
+- 尚未在 iPhone 实机验证 iOS 文件选择器、Safari 与主屏幕 PWA。没有第三方利润插件原包，使用独立测试数据验证通用行为。
+
 # v0.1.11 已安装插件管理
 
 - 补上已安装页的多选、批量升级、启用、禁用和卸载。按可执行数量显示操作，合并侧栏、更新页与已安装页的升级计数规则。搜索支持插件 ID。升级遵守来源及版本锁定约束，卸载前核对清单。

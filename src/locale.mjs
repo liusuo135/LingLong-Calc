@@ -48,6 +48,8 @@ function localError(msg) {
     ["超出范围","out of range"],["未知变量","Unknown variable"],["存在未定义字段","Unknown property"],
     ["不支持的运算","Unsupported operation"],["插件格式错误","Invalid package"],
     ["不兼容的插件 ID 或版本","Incompatible ID or version"],["公式嵌套过深","Expression too deep"],
+    [" · 长度 "," · Length "],["，上限 ",", maximum "],["需要非空文本","Non-empty text required"],
+    ["预期为对象","Expected object"],["文本列表无效","Invalid text list"],
     ["文本字段无效","Invalid text"],["请输入有效数字","Enter a valid number"],
     ["反求须使用其余全部输入","Inverse must use all other inputs"],
     ["必须声明换算单位或固定原因","Declare units or a fixed-unit reason"],

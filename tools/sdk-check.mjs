@@ -11,7 +11,7 @@ const sdk=json("sdk/capabilities.json");
 const schema=json("sdk/schema.json");
 const prompt=json("sdk/"+sdk.prompt);
 
-const release="0.1.11";
+const release="0.1.12";
 assert.equal(sdk.version,release);
 for(const path of ["src/settings.mjs","src/developer.mjs","sdk/SPEC.md","sdk/CHANGELOG.md","README.md"])
   assert(read(path).includes(release),"Review SDK version in "+path);
@@ -19,6 +19,11 @@ assert(read("src/developer.mjs").includes("sdk/"+sdk.prompt));
 assert.deepEqual(schema.properties.api.enum,sdk.accepts);
 assert.deepEqual(schema.$defs.layer.properties.shape.enum,sdk.supported.shapes);
 assert.deepEqual(schema.properties.outputs.items.properties.settle.properties.mode.enum,sdk.supported.settlement);
+const group=schema.properties.visual.oneOf.find(x=>x.properties.kind.const==="group");
+assert.equal(group.properties.items.minItems,sdk.limits.groupMin);
+assert.equal(group.properties.items.maxItems,sdk.limits.groupMax);
+assert.ok(schema.properties.inputs.items.properties[sdk.supported.conditionalInverse]);
+assert.equal(schema.$defs.layer.properties[sdk.supported.layerTranslation].maxLength,sdk.limits.layerText);
 assert.equal(prompt.revision,sdk.revision);
 assert.equal(prompt.api,sdk.api);
 assert.deepEqual(operations,sdk.supported.operators);

@@ -66,7 +66,12 @@ with sync_playwright() as pw:
     p.fill("#control-testtext","private note")
     p.set_viewport_size({"width":320,"height":800})
     assert loc(".box").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
-    p.reload()
+    before=len(calls)
+    with p.expect_response("**/index.json"):
+        p.reload()
+    assert len(calls)==before+1
+    with p.expect_response("**/index.json"):
+        p.evaluate("window.dispatchEvent(new Event('online'))")
     click("header [data-do=toggle]")
     click("aside [data-id=test-platform]:visible")
     expect(loc(".results")).to_contain_text("40 JPY")

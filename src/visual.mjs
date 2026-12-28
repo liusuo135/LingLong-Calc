@@ -4,14 +4,14 @@ function fieldBy(p,id) {return [...p.inputs,...p.outputs].find(f=>f.id===id);}
 function caption(f,x) {
   return x==null?"—":measure(x,f).text+" "+(f.unitFrom?linkedUnit(f.unitFrom):unitText(selectedUnit(f).unit));
 }
-function setBound(id,value) {
-  putBase(inputBy(id),value);
+function setBound(id,value,compact=false) {
+  putBase(inputBy(id),value,compact);
   recompute();
   remember();
 }
-function drawLayers(p,ctx) {
+function drawLayers(p,ctx,find) {
   const v=p.visual, ns="http://www.w3.org/2000/svg";
-  const host=$("#artboard")||$(".sketch"), svg=document.createElementNS(ns,"svg");
+  const host=find("#artboard")||find(".sketch"), svg=document.createElementNS(ns,"svg");
   svg.setAttribute("viewBox","0 0 "+v.width+" "+v.height);
   svg.setAttribute("aria-label",p.name);
   const attributes={line:["x1","y1","x2","y2"],rect:["x","y","width","height","rx"],
@@ -40,7 +40,7 @@ function drawLayers(p,ctx) {
     if(s.opacity!=null)el.setAttribute("opacity",s.opacity);
     if(s.dash)el.setAttribute("stroke-dasharray","3 4");
     if(s.shape==="text") {
-      el.textContent=(s.text||"")+(s.field?caption(fieldBy(p,s.field),ctx[s.field]):"");
+      el.textContent=(L(s.text,s.en??s.text)||"")+(s.field?caption(fieldBy(p,s.field),ctx[s.field]):"");
       if(!s.fill) el.setAttribute("fill","currentColor");
     }
     if(s.edit) {
@@ -94,6 +94,24 @@ function drawLayers(p,ctx) {
 }
 function hasPlot(p) {return (p.visual && p.visual.kind!=="none");}
 function plotMarkup(p) {
+  if(p.visual?.kind!=="group")return singlePlot(p);
+  const plots=visualsOf(p).map((visual,i)=>{
+    const body=singlePlot({...p,visual}).replace(/ id="([a-zA-Z]+)"/g,' data-part="$1"');
+    return '<div data-plot="'+i+'">'+body+'</div>';
+  });
+  return '<div id="plotGroup" class="'+(p.visual.layout||"stack")+'">'+plots.join("")+'</div>';
+}
+// Each child owns its controls. All writes still go through the same form.
+function eachPlot(p,render){
+  if(!hasPlot(p))return;
+  if(p.visual.kind!=="group")return render(p,$);
+  visualsOf(p).forEach((visual,i)=>{
+    const root=$('#plotGroup [data-plot="'+i+'"]');
+    const find=selector=>root.querySelector(selector.replace(/#([a-zA-Z]+)/g,'[data-part="$1"]'));
+    render({...p,visual},find);
+  });
+}
+function singlePlot(p) {
   if(p.visual?.pins?.length) return diagramInputs(p);
   if(!hasPlot(p)) return "";
   const v=p.visual;
@@ -113,7 +131,8 @@ function plotMarkup(p) {
 function targetHint(p) {
   return L("调整目标值，反算","Adjust to solve for ")+fieldBy(p,p.visual.write).label;
 }
-function bindMetric(p) {
+function bindMetric(p) {eachPlot(p,bindOne);}
+function bindOne(p,$) {
   const v=p.visual, slider=$("#adjust");
   if(!slider) return;
   const track=$("#metric .scale");
@@ -123,35 +142,38 @@ function bindMetric(p) {
     let angle=ring?Math.atan2(pt.x-120,105-pt.y):Math.atan2(pt.x-120,121-pt.y)+Math.PI/2;
     if(ring&&angle<0) angle+=2*Math.PI;
     const ratio=Math.min(1,Math.max(0,angle/(ring?2*Math.PI:Math.PI)));
-    writeTarget(p,Math.round(ratio*1000)/1000*v.max);
+    writeTarget(p,Math.round(ratio*1000)/1000*v.max,$);
   }
   track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);move(e);};
   track.onpointermove=e=>{if(track.hasPointerCapture(e.pointerId)) move(e);};
-  slider.oninput=()=>writeTarget(p,Number(slider.value)/1000*v.max);
+  slider.oninput=()=>writeTarget(p,Number(slider.value)/1000*v.max,$);
   const box=$("#goalValue");
   box.oninput=()=>{
     if(!box.value) return;
     const f=fieldBy(p,v.value);
     const base=convertUnit(box.valueAsNumber,selectedUnit(f),baseUnit(f));
-    writeTarget(p,f.unit==="%"?base/100:base);
+    writeTarget(p,f.unit==="%"?base/100:base,$);
   };
   box.onblur=()=>{if($("#goalValue")===box) recompute();};
 }
-function writeTarget(p,x) {
+function writeTarget(p,x,$) {
   const v=p.visual;
   const value=reverseValue(p,current.live||{},x);
   if(value==null || !Number.isFinite(displayNumber(inputBy(v.write),value))) {
-    updatePlot(p,current.solved||{});
+    updateOne(p,current.solved||{},$);
     $("#targetHint").textContent=L("请补齐有效参数并检查目标范围","Check inputs and target range");
     return;
   }
-  setBound(v.write,value);
+  setBound(v.write,value,true);
 }
 function updatePlot(p,ctx) {
   if(!hasPlot(p)) return;
   current.solved=ctx;
+  eachPlot(p,(item,find)=>updateOne(item,ctx,find));
+}
+function updateOne(p,ctx,$) {
   const v=p.visual;
-  if(v.kind==="drawing") return drawLayers(p,ctx);
+  if(v.kind==="drawing") return drawLayers(p,ctx,$);
   const x=ctx[v.value], threshold=ctx[v.threshold], f=fieldBy(p,v.value);
   const ratio=t=>Math.max(0,Math.min(1,(t??0)/v.max));
   const track=$("#metric .track");
@@ -172,7 +194,7 @@ function updatePlot(p,ctx) {
   $("#adjust").value=Math.round(ratio(x)*1000);
   $("#adjust").setAttribute("aria-valuetext",caption(f,x));
   const goal=$("#goalValue");
-  if(document.activeElement!==goal) goal.value=x==null?"":Number(displayNumber(f,f.unit==="%"?x*100:x).toPrecision(12));
+  if(document.activeElement!==goal) goal.value=x==null?"":compactNumber(displayNumber(f,f.unit==="%"?x*100:x));
   $("#targetUnit").textContent=unitText(selectedUnit(f).unit);
   $("#targetHint").textContent=targetHint(p)+" · "+caption(f,0)+" – "+caption(f,v.max);
 }

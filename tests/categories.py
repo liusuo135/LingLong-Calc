@@ -67,12 +67,16 @@ with sync_playwright() as pw:
         def prompt(key):
             click(f'[data-do=categoryDraft][data-id="{key}"]')
             expect(loc("#goal")).to_have_value(re.compile(key))
-            assert key in loc('#preview').input_value()
+            assert loc('#preview').input_value().endswith(key)
             click('dialog [data-do=close]')
         prompt("数学/微积分/微分")
         category("")
         click('[data-do=officialFeed]')
         expect(loc("article")).to_have_count(4)
+        top=loc(".shopHeader").bounding_box()["y"]
+        loc("#page").evaluate("n=>n.scrollTop=n.scrollHeight")
+        assert abs(loc(".shopHeader").bounding_box()["y"]-top)<1
+        loc("#page").evaluate("n=>n.scrollTop=0")
         category("物理")
         category("物理/声学")
         click('[data-do=categoryDraft][data-id="物理/声学"]')
@@ -84,6 +88,8 @@ with sync_playwright() as pw:
         expect(loc(".ranks article .product").first).to_have_attribute("data-id","example-resistor")
         if width<1160:click('[data-do=timeline][data-id=updated]')
         expect(loc(".ranks section").last.locator("article .product").first).to_have_attribute("data-id","percent")
+        click('[data-do=tab][data-id=categories]')
+        expect(loc('[data-do=categoryDraft][data-id="物理/声学"]')).to_be_visible()
         click('[data-do=tab][data-id=categories]')
         expect(loc('.shelves [data-id=数学] small')).to_contain_text("2 ")
         expect(loc('.shelves [data-id=商业] small')).to_contain_text("1 ")

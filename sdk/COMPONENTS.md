@@ -21,3 +21,5 @@
 选择类 options 数组每项含 label、en，均非空且至多 60 字符。最多 100 项。可选 when 表达式决定选项可用性。选择类和 switch 可用 remember 为 true 记忆本插件偏好。需要明确初始值时声明 initial，测试输入显式提供数值，校验器不模拟 UI 初始化。
 
 visible、enabled、initial、lower、upper 均为受限表达式。只引用声明顺序更早的输入。隐藏和禁用时视为缺值，恢复时保留原输入。上下限与原始 min/max 取交集。字段首次自动赋值可跟随上游变化，用户编辑优先。输入和输出都可用 unitFrom 指向单选字段，要求 unit 为空且声明 fixed。它只同步显示符号，不换算金额，汇率转换由插件显式声明。
+
+多图使用 visual.kind 为 group，布局树保留一个 @visual，内部 items 和 layout 见 [多图与反推](SPEC.md)。输入反推优先用仪表 inverse，需要切换模式时才声明 solveWhen。布局标题、注释以及警告的 title 和 en 各自上限 180，长文分段。

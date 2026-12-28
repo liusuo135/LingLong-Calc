@@ -6,7 +6,7 @@ const openTabs = id => desk.filter(t => t.pkg?.id === id);
 const tabName = t => t.name || local(t.pkg).name;
 function remember() {
   if (route === "plugin" && current.pkg) {
-    current.values = Object.fromEntries(all("[data-field]").map(e => [e.dataset.field, e.value]));
+    current.values = Object.fromEntries(all("[data-field]").map(e => [e.dataset.field, e.manualValue??e.value]));
     current.scroll = page.scrollTop;
     current.expanded = all(".results details").map(d => d.open);
   }
@@ -86,14 +86,14 @@ function bootDesk() {
     else activate(desk[0]);
   }
 }
-function prune(keep) {
+function prune(keep,closeDialog=true) {
   const index = desk.indexOf(current);
   for (let i = desk.length - 1; i > 0; i--) if (!keep(desk[i],i)) desk.splice(i,1);
   if (!desk.includes(current)) {
     if (route !== "market") return activate(desk[Math.min(index, desk.length-1)]);
     current = desk[0];
   }
-  dialog.close();
+  if(closeDialog)dialog.close();
   renderTabs();
   remember();
 }

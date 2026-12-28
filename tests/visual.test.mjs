@@ -56,3 +56,46 @@ test("ratios use totals, dependent outputs use per-row settled sums",()=>{
   assert.equal(fractions.roi,0.01);
   assert.equal(sheetTotals(ad,[...rows,{cost:4}],{}).total.acos,null);
 });
+
+const percent=()=>load("plugins/percent.llcalc");
+test("API 3 grouped plots share inputs and reject unsupported child structures",()=>{
+  const p=percent(),ring=p.visual;
+  const layer={shape:"text",args:[2,20],text:"占比",en:"Share",field:"ratio"};
+  const art={kind:"drawing",width:220,height:160,layers:[layer]};
+  const group=(items,layout="grid")=>validate({...p,visual:{kind:"group",layout,items}});
+  const pair=group([ring,art]);
+  assert.equal(solve(pair,{part:1,total:4}).ctx.ratio,0.25);
+  const pins=[{field:"part",x:5,y:15}];
+  for(const items of [[ring],Array(5).fill(ring),[ring,pair.visual],[ring,{kind:"none",reason:"x"}],
+    [ring,{...art,layers:[{...layer,onclick:"x"}]}],[ring,{...art,layers:[{...layer,en:42}]}],
+    Array(2).fill({...art,pins}),Array(3).fill({...art,layers:Array(65).fill(layer)})])
+    assert.throws(()=>group(items));
+  assert.throws(()=>group([ring,art],"fixed"));
+  const old={...pair,api:2};delete old.layout;
+  assert.throws(()=>validate(old),/group/);
+  assert.throws(()=>group([ring,{...art,layers:[{...layer,en:"x".repeat(81)}]}]),/visual.items\[1\].layers\[0\].en.*81.*80/);
+});
+test("Conditional solve overrides manual data only while the switch is on",()=>{
+  const p=percent();
+  delete p.layout;
+  p.visual={kind:"none",reason:"test"};
+  p.inputs.unshift({id:"auto",label:"自动",control:{kind:"switch"},unit:"",fixed:"toggle"},
+    {id:"goal",label:"目标",control:{kind:"range"},min:0,max:100,unit:"",fixed:"points"});
+  p.en.labels.unshift("Auto","Goal");
+  Object.assign(p.inputs[2],{solveWhen:"auto",expr:["/",["*","goal","total"],100]});
+  validate(p);
+  const values={auto:1,goal:30,part:99,total:200};
+  const r=solve(p,values);
+  assert.deepEqual(r.issues,[]);
+  assert.equal(r.ctx.part,60);
+  assert.equal(r.ctx.ratio,0.3);
+  assert.equal(solve(p,{...values,auto:0}).ctx.part,99);
+  assert.equal(solve(p,{...values,goal:null}).ctx.part,null);
+  p.inputs[2].solveWhen="goal";
+  assert.throws(()=>validate(p),/solveWhen/);
+});
+test("Text diagnostics give the nested path and lengths",()=>{
+  const p=percent();
+  p.layout.children.push({kind:"note",title:"说明",en:"x".repeat(181)});
+  assert.throws(()=>validate(p),/layout.children\[2\].en.*181.*180/);
+});

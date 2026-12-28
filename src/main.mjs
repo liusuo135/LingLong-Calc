@@ -1,6 +1,7 @@
-function finish(msg) {
+async function finish(msg,waitForSave=false) {
   chosen.clear();
-  save();
+  const saved=save();
+  if(waitForSave)await saved;
   dialog.close();
   sidebar();
   if (route === "market") market();
@@ -173,7 +174,7 @@ async function dispatch(a, id) {
     case "market":
       expanded.clear(); selecting=false;chosen.clear();
       switchTab("categories");
-      if(state.feed) refresh(true,true);
+      syncCatalog();
       break;
     case "settings":
       drawer(false);
@@ -274,7 +275,12 @@ async function dispatch(a, id) {
       searchResults();
       break;
     case "tab":
-      switchTab(id);
+      switchTab(id,true);
+      break;
+    case "foldStatus":
+      if(foldedStatus.has(id))foldedStatus.delete(id);else foldedStatus.add(id);
+      listing();
+      document.querySelector('[data-do=foldStatus][data-id="'+id+'"]')?.focus({preventScroll:true});
       break;
     case "layout":
       if (tab === "categories") { state.categoryView = id; categoryScroll.clear(); }
@@ -402,7 +408,8 @@ async function dispatch(a, id) {
       const input = document.createElement("input");
       input.type = "file";
       input.multiple = true;
-      input.accept = ".llcalc,.json,.llfolder";
+      // iOS Files can gray out unknown extensions. Validate after selection.
+      drawer(false);
       input.onchange = () => importFiles([...input.files]);
       input.click();
       break;
@@ -506,6 +513,8 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "global") searchResults();
   if (e.target.id === "filter") {
     query = e.target.value;
+    page.scrollTop=0;
+    foldedStatus.clear();
     listing();
   }
   const { field, edge } = e.target.dataset;
@@ -526,7 +535,7 @@ document.addEventListener("input", (e) => {
   }
 });
 document.addEventListener("focusin", (e) => {
-  if (active?.visual?.pins && e.target.matches("[data-field], [data-edge]")) recompute();
+  if (active && visualsOf(active).some(v=>v.pins) && e.target.matches("[data-field], [data-edge]")) recompute();
 });
 document.addEventListener("keydown", (e) => {
   if (dialog.open) {
@@ -588,5 +597,19 @@ home();
 sidebar();
 bootDesk();
 setupPWA();
-if (state.feed && state.daily && Date.now() - state.checked > 86400000)
-  refresh(true);
+const syncPeriod=300000;
+let marketTimer;
+function syncCatalog(){
+  if(state.feed&&navigator.onLine)refresh(true,true);
+}
+function syncVisibleMarket(){
+  if(!document.hidden && route==="market" && Date.now()-(state.synced||0)>=syncPeriod)syncCatalog();
+}
+window.addEventListener("online",syncCatalog);
+document.addEventListener("visibilitychange",syncVisibleMarket);
+function scheduleMarketCheck(){
+  clearTimeout(marketTimer);
+  marketTimer=setTimeout(syncVisibleMarket,syncPeriod);
+}
+if(state.feed && state.daily && Date.now()-state.checked>86400000)refresh(true);
+else syncCatalog();

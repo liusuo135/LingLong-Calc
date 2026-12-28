@@ -221,6 +221,10 @@
               "kind"
             ],
             "additionalProperties": false
+          },
+          "solveWhen": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$"
           }
         },
         "required": [
@@ -607,6 +611,40 @@
             "height",
             "layers"
           ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "const": "group"
+            },
+            "layout": {
+              "enum": [
+                "grid",
+                "stack"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/properties/visual/oneOf/1"
+                  },
+                  {
+                    "$ref": "#/properties/visual/oneOf/2"
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
@@ -844,6 +882,11 @@
         },
         "dash": {
           "type": "boolean"
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
         }
       },
       "required": [
@@ -1214,7 +1257,8 @@
             "items": {
               "properties": {
                 "control": false,
-                "unitFrom": false
+                "unitFrom": false,
+                "solveWhen": false
               }
             }
           },
@@ -1222,6 +1266,22 @@
             "items": {
               "properties": {
                 "unitFrom": false
+              }
+            }
+          },
+          "visual": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "group"
+                }
+              },
+              "layers": {
+                "items": {
+                  "properties": {
+                    "en": false
+                  }
+                }
               }
             }
           }

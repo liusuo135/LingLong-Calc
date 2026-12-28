@@ -2,7 +2,7 @@
 function mountLayout(p) {
   const fields=$(".fields");
   if(p.layout){
-    const leaves=new Map([["@visual",$(".plot,#drawing")],["@results",$(".results")],["@table",$("#ledger")]]);
+    const leaves=new Map([["@visual",$("#plotGroup")||$(".plot,#drawing")],["@results",$(".results")],["@table",$("#ledger")]]);
     for(const el of all("[data-field]")) leaves.set(el.dataset.field,el.closest(".field"));
     function make(x) {
       if(typeof x==="string")return leaves.get(x);
@@ -125,6 +125,18 @@ function syncControls(p) {
   const ctx=Object.create(null);
   for(const f of p.inputs){
     const el=$("#value-"+f.id), c=f.control;
+    if(f.solveWhen){
+      const auto=ctx[f.solveWhen]===1;
+      if(auto && !el.readOnly){el.manualValue=el.value;el.value="";}
+      if(!auto && el.readOnly){el.value=el.manualValue??"";delete el.manualValue;}
+      el.readOnly=auto;
+      const edge=$('[data-edge="'+f.id+'"]');
+      if(edge)edge.readOnly=auto;
+      const unit=el.closest(".field").querySelector("[data-unit]");
+      if(unit)unit.disabled=auto;
+      const pinUnit=edge?.parentElement.querySelector("[data-unit]");
+      if(pinUnit)pinUnit.disabled=auto;
+    }
     let x=el.value===""?null:baseValue(f,el.value);
     if(c){
       const box=el.closest(".field"), s=controlState(f,ctx);
