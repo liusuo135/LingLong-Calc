@@ -2,12 +2,12 @@ let installPrompt;
 function pwaInfo() {
   if (location.protocol === "file:") return "";
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  return "<h3>主屏幕应用</h3><small>" +
-    (standalone ? "正在独立窗口运行。" : "iPhone 请在 Safari 中打开，点分享 → 添加到主屏幕。") +
-    '<br><span id="cacheStatus">' + offlineNote + "</span></small>" +
-    (installPrompt && !standalone ? btn("installApp","安装应用","","nav") : "");
+  return L("<h3>主屏幕应用</h3><small>","<h3>Home screen</h3><small>") +
+    (standalone ? L("正在独立窗口运行。","Running standalone.") : L("iPhone 请在 Safari 中打开，点分享 → 添加到主屏幕。","On iPhone open Safari, tap Share → Add to Home Screen.")) +
+    '<br><span id="cacheStatus">' + offlineNote() + "</span></small>" +
+    (installPrompt && !standalone ? btn("installApp",L("安装应用","Install app"),"","nav") : "");
 }
-let offlineNote = "首次联网加载后可离线使用已安装的计算器。";
+let offlineNote = () => L("首次联网加载后可离线使用已安装的计算器。","Open once online to use installed calculators offline.");
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   installPrompt = e;
@@ -22,11 +22,11 @@ function setupPWA() {
   }
   const status = msg => {
     offlineNote = msg;
-    if ($("#cacheStatus")) $("#cacheStatus").textContent = msg;
+    if ($("#cacheStatus")) $("#cacheStatus").textContent = msg();
   };
-  if (!navigator.serviceWorker) return status("当前环境不支持离线启动。");
+  if (!navigator.serviceWorker) return status(()=>L("当前环境不支持离线启动。","Offline launch unavailable."));
   navigator.serviceWorker.register("../sw.js",{updateViaCache:"none"})
     .then(() => navigator.serviceWorker.ready)
-    .then(() => status("离线启动已就绪。联网打开时优先加载新版。"))
-    .catch(() => status("离线缓存暂不可用，请检查网络后刷新。"));
+    .then(() => status(()=>L("离线启动已就绪。联网打开时优先加载新版。","Offline ready. Checks for the latest version when online.")))
+    .catch(() => status(()=>L("离线缓存暂不可用，请检查网络后刷新。","Offline cache unavailable. Reconnect and refresh.")));
 }

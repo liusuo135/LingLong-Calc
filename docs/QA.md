@@ -1,3 +1,11 @@
+# v0.1.6 标准版
+
+- 修复设置残留焦点，增加语言、SVG 分类、字段单位、联网声明和 AI 开发。API 1 旧包可读。三个官方插件更新到 1.0.1。
+- `node tools/build.mjs` 成功，`node --test tests/*.mjs` 22 项通过。使用 Python jsonschema 校验 sdk/example.json 和三个官方插件，均通过。
+- Linux Chromium 149、Python Playwright 下，`python tests/ui.py`、`python tests/mobile.py`、`python tests/market.py`、`python tests/workspace.py` 和 `python tests/features.py` 均通过。覆盖中英切换、320–430px 窄屏、回车计算、提示词更新、样板校验和导入、列表与网格联网标识、确认前零请求、受限数值读取、混合单位、图形和结果、更新与回退、收藏夹和断网启动。
+- 临时目录使用 v0.1.5 构建文件安装并收藏勾股定理，再覆盖为 v0.1.6。同一浏览器保留收藏和旧包，原例题可用，市场发现 1.0.1，更新重开后 3 cm 切换为 30 mm。
+- 联网行为使用拦截的 HTTPS JSON 响应，未对真实天气或汇率服务验收。尚未验证真机 iOS、系统字体放大和浏览器间迁移。
+
 # v0.1.5 标准版
 
 - 重做设置和插件市场。手机设置使用全屏分组和等宽主题预览。探索、分类、已安装、更新各自独立。树形多选保留在安装向导和批量更新中。插件 API 和存储格式保持兼容。

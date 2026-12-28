@@ -1,7 +1,7 @@
 {
   "api": 1,
   "id": "pythagoras",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "勾股定理",
   "author": "玲珑工坊",
   "paths": [
@@ -35,7 +35,37 @@
           ]
         ]
       ],
-      "min": 1e-10
+      "min": 1e-10,
+      "units": [
+        {
+          "unit": "mm",
+          "scale": 0.1
+        },
+        {
+          "unit": "m",
+          "scale": 100
+        },
+        {
+          "unit": "km",
+          "scale": 100000
+        },
+        {
+          "unit": "in",
+          "scale": 2.54
+        },
+        {
+          "unit": "ft",
+          "scale": 30.48
+        },
+        {
+          "unit": "yd",
+          "scale": 91.44
+        },
+        {
+          "unit": "mi",
+          "scale": 160934.4
+        }
+      ]
     },
     {
       "id": "b",
@@ -57,7 +87,37 @@
           ]
         ]
       ],
-      "min": 1e-10
+      "min": 1e-10,
+      "units": [
+        {
+          "unit": "mm",
+          "scale": 0.1
+        },
+        {
+          "unit": "m",
+          "scale": 100
+        },
+        {
+          "unit": "km",
+          "scale": 100000
+        },
+        {
+          "unit": "in",
+          "scale": 2.54
+        },
+        {
+          "unit": "ft",
+          "scale": 30.48
+        },
+        {
+          "unit": "yd",
+          "scale": 91.44
+        },
+        {
+          "unit": "mi",
+          "scale": 160934.4
+        }
+      ]
     },
     {
       "id": "c",
@@ -79,7 +139,37 @@
           ]
         ]
       ],
-      "min": 1e-10
+      "min": 1e-10,
+      "units": [
+        {
+          "unit": "mm",
+          "scale": 0.1
+        },
+        {
+          "unit": "m",
+          "scale": 100
+        },
+        {
+          "unit": "km",
+          "scale": 100000
+        },
+        {
+          "unit": "in",
+          "scale": 2.54
+        },
+        {
+          "unit": "ft",
+          "scale": 30.48
+        },
+        {
+          "unit": "yd",
+          "scale": 91.44
+        },
+        {
+          "unit": "mi",
+          "scale": 160934.4
+        }
+      ]
     }
   ],
   "outputs": [
@@ -95,6 +185,36 @@
           "b"
         ],
         2
+      ],
+      "units": [
+        {
+          "unit": "mm²",
+          "scale": 0.01
+        },
+        {
+          "unit": "m²",
+          "scale": 10000
+        },
+        {
+          "unit": "km²",
+          "scale": 10000000000
+        },
+        {
+          "unit": "in²",
+          "scale": 6.4516
+        },
+        {
+          "unit": "ft²",
+          "scale": 929.0304
+        },
+        {
+          "unit": "yd²",
+          "scale": 8361.2736
+        },
+        {
+          "unit": "mi²",
+          "scale": 25899881103.359997
+        }
       ]
     }
   ],
@@ -143,7 +263,27 @@
       "error": true
     }
   ],
-  "changes": "首个版本",
+  "changes": "双语显示及单位切换",
   "diagram": "triangle",
-  "license": "GPL-3.0-only"
+  "license": "GPL-3.0-only",
+  "spec": 2,
+  "network": {
+    "mode": "offline"
+  },
+  "en": {
+    "name": "Pythagorean theorem",
+    "description": "Enter two sides to solve for the third, or all three to check a² + b² = c².",
+    "labels": [
+      "Leg a",
+      "Leg b",
+      "Hypotenuse c",
+      "Triangle area"
+    ],
+    "tags": [
+      "Right triangle",
+      "Hypotenuse",
+      "Solve"
+    ],
+    "changes": "English labels and selectable units"
+  }
 }

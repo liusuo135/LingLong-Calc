@@ -5,6 +5,7 @@ const appSource = document.querySelector("script[type=module]").textContent;
 let db,
   temporary = false;
 const state = {
+  language:"system",
   folders: [], sections: {}, grouping: "auto", startFolder: "", resume: false, session: null,
   installed: {},
   previous: {},
@@ -38,6 +39,7 @@ async function restore() {
     state.stars = portable.stars;
     state.theme = portable.theme;
     state.layout = portable.layout;
+    state.language=portable.language||"system";
     state.prefs = portable.prefs;
     return;
   }
@@ -49,7 +51,14 @@ async function restore() {
       req.onerror = () => reject(req.error);
     });
     const old = await transaction(false);
-    if (old) Object.assign(state, old);
+    if (old) {
+      Object.assign(state, old);
+      // A cached legacy listing points at packages which have since changed.
+      if(state.feed && state.daily && state.cache.some(p=>!p.spec) &&
+          (state.feed===officialFeed || state.feed===siteFeed()) && !old.checkedSpec2)
+        state.checked=0;
+    }
+    state.checkedSpec2=true;
     await transaction(true);
   } catch {
     temporary = true;
@@ -61,7 +70,7 @@ async function save() {
     await transaction(true);
   } catch {
     temporary = true;
-    toast("无法写入本地，请到设置备份插件");
+    toast(L("无法写入本地，请到设置备份插件","Cannot save. Back up your plugins in Settings."));
     sidebar();
   }
 }
@@ -83,6 +92,7 @@ function snapshot() {
     stars: state.stars,
     theme: state.theme,
     layout: state.layout,
+    language:state.language,
     prefs: state.prefs,
   };
 }
@@ -103,10 +113,10 @@ function portableExport() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 function packages(items) {
-  must(Array.isArray(items) && items.length <= 500, "目录最多 500 项");
+  must(Array.isArray(items) && items.length <= 500, L("目录最多 500 项","Maximum 500 items"));
   const ids = new Set();
   for (const p of items) {
-    must(bytes(p) <= 65536 && !ids.has(p.id), "插件过大或 ID 重复");
+    must(bytes(p) <= 65536 && !ids.has(p.id), L("插件过大或 ID 重复","Oversize plugin or duplicate ID conflict"));
     validate(p);
     ids.add(p.id);
   }
@@ -157,7 +167,7 @@ async function fetchBytes(url, limit) {
     referrerPolicy: "no-referrer",
     signal: AbortSignal.timeout(12000),
   });
-  must(res.ok && res.body, "无法访问市场");
+  must(res.ok && res.body, L("无法访问市场","Request failed"));
   const reader = res.body.getReader();
   const chunks = [];
   let n = 0;
@@ -167,7 +177,7 @@ async function fetchBytes(url, limit) {
     n += value.length;
     if (n > limit) {
       await reader.cancel();
-      throw Error("文件过大");
+      throw Error(L("文件过大","File too large"));
     }
     chunks.push(value);
   }
@@ -178,15 +188,15 @@ async function resolvePackage(entry, source) {
   if (!entry.sha256) return validate(entry); // Legacy directory with complete packages.
   const url = new URL("./packages/" + entry.id + ".llcalc", source);
   const data = await fetchBytes(url, entry.size);
-  must(data.length === entry.size, "大小不符");
-  must(globalThis.crypto?.subtle, "请在 HTTPS 或本机环境安装");
+  must(data.length === entry.size, L("大小不符","Size mismatch"));
+  must(globalThis.crypto?.subtle, L("请在 HTTPS 或本机环境安装","Install over HTTPS or localhost"));
   const hash = await crypto.subtle.digest("SHA-256", data);
   const hex = [...new Uint8Array(hash)].map(n => n.toString(16).padStart(2, "0")).join("");
-  must(hex === entry.sha256, "文件校验失败");
+  must(hex === entry.sha256, L("文件校验失败","File verification failed"));
   const p = validate(decodeJSON(data));
   const actual = indexEntry(p, data.length, hex);
   must(Object.keys(actual).every(k => JSON.stringify(actual[k]) ===
-    JSON.stringify(entry[k])), "目录和插件不一致");
+    JSON.stringify(entry[k])), L("目录和插件不一致","Catalog mismatch"));
   return p;
 }
 let transferring = false;
@@ -204,13 +214,13 @@ async function transfer(items, update, automatic = false) {
           (!automatic || (pref(item.id).auto ?? state.auto)) : !before);
       if (!eligible()) continue;
       try {
-        if (item.sha256 && !automatic) toast("正在下载 " + item.name);
+        if (item.sha256 && !automatic) toast(L("正在下载 ","Downloading ") + local(item).name);
         const pkg = await resolvePackage(item, source);
         if (!eligible()) continue;
         install(pkg, source);
         count++;
       } catch (err) {
-        failed.push(item.name + " · " + err.message);
+        failed.push(local(item).name + " · " + localError(err.message));
       }
     }
     if (count) await save();
@@ -221,13 +231,13 @@ async function transfer(items, update, automatic = false) {
 }
 async function applySelection(items, update = false) {
   const result = await transfer(items.filter(Boolean), update);
-  if (!result) return toast("正在处理其他插件，请稍候");
-  const msg = (update ? "已更新 " : "已安装 ") + result.count + " 项";
+  if (!result) return toast(L("正在处理其他插件，请稍候","Another transfer is in progress"));
+  const msg = (update ? L("已更新 ","Updated ") : L("已安装 ","Installed ")) + result.count + L(" 项"," items");
   if (result.failed.length) {
     sidebar();
     if (route === "market") listing();
-    pop("部分插件未完成", "<p>" + msg + "</p><p>" +
-      result.failed.map(esc).join("<br>") + "</p><p>请检查网络或重新同步目录后重试。</p>");
+    pop(L("部分插件未完成","Transfer incomplete"), "<p>" + msg + "</p><p>" +
+      result.failed.map(esc).join("<br>") + L("</p><p>请检查网络或重新同步目录后重试。</p>","</p><p>Check your connection or sync the catalog again.</p>"));
   } else finish(msg);
 }
 let checking = false;
@@ -241,28 +251,28 @@ function siteFeed() {
 async function refresh(silent = false) {
   if (checking || transferring) return;
   if (!state.feed) {
-    if (!silent) settings("请输入可信市场地址，或通过本地安装导入 .llcalc 文件。");
+    if (!silent) settings(L("请输入可信市场地址，或通过本地安装导入 .llcalc 文件。","Enter a trusted catalog URL or import a .llcalc file."));
     return;
   }
   checking = true;
   const url = state.feed;
-  if (!silent) toast("正在同步目录…");
+  if (!silent) toast(L("正在同步目录…","Syncing catalog…"));
   try {
     const data = decodeJSON(await fetchBytes(url, 4000000));
     const list = Array.isArray(data) ? packages(data) : validateIndex(data);
-    must(url === state.feed, "市场地址已更改");
+    must(url === state.feed, L("市场地址已更改","Source changed"));
     state.cache = list;
     state.checked = Date.now();
     await save();
     const result = await transfer(updates(), true, true);
-    if (result?.failed.length) toast("部分更新失败，请前往「更新」页面重试");
+    if (result?.failed.length) toast(L("部分更新失败，请前往「更新」页面重试","Some updates failed. Retry in Updates."));
     else if (!silent || result?.count)
-      toast(result?.count ? "自动更新 " + result.count + " 项" :
-        "目录已同步 · 可更新 " + updates().length + " 项");
+      toast(result?.count ? L("自动更新 ","Auto-update ") + result.count + L(" 项"," items") :
+        L("目录已同步 · 可更新 ","Catalog synced · Updates ") + updates().length + L(" 项"," items"));
     sidebar();
     if (route === "market") market();
   } catch {
-    if (!silent) toast("市场连接或校验失败，保留原目录和插件");
+    if (!silent) toast(L("市场连接或校验失败，保留原目录和插件","Sync failed. Previous catalog and plugins kept."));
   } finally {
     checking = false;
   }
@@ -271,8 +281,8 @@ let directory;
 async function folder() {
   if (!window.showDirectoryPicker) {
     pop(
-      "插件文件夹",
-      "<p>此浏览器不支持文件夹写入。请用导出备份，或在插件详情中导出独立的 .llcalc 文件。</p>",
+      L("插件文件夹","Plugin folder"),
+      L("<p>此浏览器不支持文件夹写入。请用导出备份，或在插件详情中导出独立的 .llcalc 文件。</p>","<p>Folder access unavailable. Export a backup or an individual .llcalc file.</p>"),
     );
     return;
   }
@@ -281,20 +291,20 @@ async function folder() {
     folderPanel();
   } catch (e) {
     if (e.name !== "AbortError")
-      pop("文件夹不可用", "<p>请使用导出备份或导入文件。</p>");
+      pop(L("文件夹不可用","Folder unavailable"), L("<p>请使用导出备份或导入文件。</p>","<p>Use backup or file import.</p>"));
   }
 }
 function folderPanel(msg = "") {
   pop(
-    "插件文件夹",
+    L("插件文件夹","Plugin folder"),
     "<p>" +
       esc(directory.name) +
-      " · 本次打开期间有效</p><p>导出会在此目录新建一个带时间的子文件夹，保存所有已安装插件。恢复时请选中该子文件夹，再点读取。不会删除磁盘文件，也不会自动同步。</p><p>" +
+      L(" · 本次打开期间有效</p><p>导出会在此目录新建一个带时间的子文件夹，保存所有已安装插件。恢复时请选中该子文件夹，再点读取。不会删除磁盘文件，也不会自动同步。</p><p>"," · This session only</p><p>Exports create a dated subfolder. Select that subfolder to restore. No files are deleted or synced automatically.</p><p>") +
       esc(msg) +
       '</p><div class="bar">' +
-      btn("folderOut", "导出全部插件", "", "primary") +
-      btn("folderIn", "读取插件", "", "soft") +
-      btn("folder", "更换文件夹", "", "soft") +
+      btn("folderOut", L("导出全部插件","Export all plugins"), "", "primary") +
+      btn("folderIn", L("读取插件","Read plugins"), "", "soft") +
+      btn("folder", L("更换文件夹","Change folder"), "", "soft") +
       "</div>",
   );
 }
@@ -302,7 +312,7 @@ async function folderAction(write) {
   try {
     if (write) {
       const list = Object.values(state.installed);
-      must(list.length, "尚未安装插件");
+      must(list.length, L("尚未安装插件","No installed plugins"));
       const sub = await directory.getDirectoryHandle(
         "LingLong-" + Date.now() + "-" + crypto.randomUUID().slice(0, 6),
         { create: true },
@@ -315,13 +325,13 @@ async function folderAction(write) {
         await writer.write(JSON.stringify(p));
         await writer.close();
       }
-      folderPanel("已导出 " + list.length + " 个插件至 " + sub.name);
+      folderPanel(L("已导出 ","Exported ") + list.length + L(" 个插件至 "," plugins to ") + sub.name);
     } else {
       const files = [];
       for await (const item of directory.values())
         if (item.kind === "file" && item.name.endsWith(".llcalc"))
           files.push(await item.getFile());
-      must(files.length, "当前目录未找到 .llcalc 文件");
+      must(files.length, L("当前目录未找到 .llcalc 文件","No .llcalc files here"));
       await importFiles(files);
     }
   } catch (e) {

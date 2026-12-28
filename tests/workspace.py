@@ -12,7 +12,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    p = browser.new_page(viewport={"width": 1270, "height": 810})
+    p = browser.new_page(locale="zh-CN",viewport={"width": 1270, "height": 810})
     p.set_default_timeout(4000)
     errors = []
     p.on("pageerror", lambda err: errors.append(str(err)))

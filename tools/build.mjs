@@ -2,6 +2,17 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { validate, indexEntry, validateIndex } from "../src/engine.mjs";
 const read = (f) => fs.readFileSync(f, "utf8");
+import {validPath} from "../src/registry.mjs";
+const taxonomy=JSON.parse(read("sdk/categories.json"));
+const categoryIcons=JSON.parse(read("sdk/icons.json"));
+for(const item of Object.values(taxonomy)) {
+  if(!/^#[a-f0-9]{6}$/i.test(item.color)) throw Error(item.id);
+  for(const row of [item,...Object.values(item.children)]) {
+    if(!/^M[0-9a-zA-Z., -]+$/.test(categoryIcons[row.icon])) throw Error(row.id);
+  }
+}
+const builtInPrompt=JSON.parse(read("sdk/prompts/v2.json"));
+const samplePlugin=validate(JSON.parse(read("sdk/example.json")));
 const plugins = fs
   .readdirSync("plugins")
   .filter((f) => f.endsWith(".llcalc"))
@@ -9,6 +20,7 @@ const plugins = fs
     const raw = read("plugins/" + file);
     if (Buffer.byteLength(raw) > 65536) throw Error(file + " 超过 64 KiB");
     const p = validate(JSON.parse(raw));
+    if(p.spec!==2 || !p.paths.every(x=>validPath(x,taxonomy))) throw Error(file+" 需要双语、单位、联网声明及标准分类");
     if (p.tests[0].error) throw Error("首例必须是正常算例");
     if (file !== p.id + ".llcalc") throw Error("文件名须匹配 ID");
     return p;
@@ -28,12 +40,13 @@ const shell = read("src/index.html").replace("/*STYLE*/", () =>
   read("src/style.css") + "\n" + read("src/workspace.css") + "\n" + read("src/shop.css"),
 );
 const app =
+  "const {taxonomy,categoryIcons,builtInPrompt,samplePlugin}="+JSON.stringify({taxonomy,categoryIcons,builtInPrompt,samplePlugin}).replaceAll("<","\\u003c")+";\n"+
   "const shell=" +
   JSON.stringify(shell).replaceAll("<", "\\u003c") +
   ";\nconst licenseText=" +
   JSON.stringify(read("LICENSE")) +
   ";\n" +
-  ["calculator", "engine", "format", "storage", "ui", "market", "settings", "plugin", "workspace", "folders", "pwa", "main"]
+  ["calculator", "engine", "format", "storage","registry","locale","capabilities","developer", "ui", "market", "settings", "plugin", "workspace", "folders", "pwa", "main"]
     .map((f) => read("src/" + f + ".mjs").replace(/^export /gm, ""))
     .join("\n;\n");
 const html = shell.replace("/*APP*/", () => app);

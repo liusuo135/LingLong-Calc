@@ -1,88 +1,93 @@
 function plugin() {
-  const p = active;
+  const p = local(active);
   head(
     p.name,
     iconBtn(
       "favorite",
       "star",
-      "切换收藏",
+      L("切换收藏","Toggle favorite"),
       p.id,
       state.stars.includes(p.id) ? "on" : "",
-    ) + iconBtn("assign","folder","加入收藏夹",p.id) + iconBtn("options","dots","标签操作",current.key) + iconBtn("detail", "more", "插件信息", p.id),
+    ) + iconBtn("assign","folder",L("加入收藏夹","Add to folder"),p.id) + iconBtn("options","dots",L("标签操作","Tab options"),current.key) + iconBtn("detail", "more", L("插件信息","Plugin info"), p.id),
   );
   page.innerHTML =
     '<div class="wrap"><div class="box"><div class="row"><h2>' +
-    esc(p.name) +
+    esc(p.name)+globe(p) +
     "</h2>" +
-    btn("example", "填入示例", "", "soft") +
+    btn("example", L("填入示例","Example"), "", "soft") +
     "</div><p>" +
     esc(p.description) +
-    '</p><div class="' +
+    '</p>'+networkNote(p,true)+'<div class="' +
     (p.diagram ? "geo" : "") +
     '"><div class="fields">' +
     p.inputs
       .map(
         (f) =>
-          "<label>" +
+          '<div class="field"><label for="value-'+f.id+'">' +
           esc(f.label) +
           " " +
-          esc(f.unit) +
-          '<input type="number" step="any" inputmode="decimal" placeholder="请输入" data-field="' +
-          f.id +
-          '"></label>',
+          "</label>"+picker(f) +
+          L('<input type="number" step="any" inputmode="decimal" placeholder="请输入" data-field="','<input type="number" step="any" inputmode="decimal" placeholder="Enter value" data-field="') +
+          f.id + '" id="value-'+f.id+'" '+(p.network?.mode==="required" && p.network.field===f.id?"readonly":"")+'></div>',
       )
       .join("") +
     "</div>" +
     (p.diagram ? diagramInputs(p) : "") +
     '</div><div id="issue" role="status"></div><div class="results"></div>' +
-    btn("reset", "清空", "", "soft") +
+    btn("reset", L("清空","Clear"), "", "soft") +
     "</div></div>";
+  if(p.network?.mode==="required") {
+    const input=$('[data-edge="'+p.network.field+'"]');
+    if(input) input.readOnly=true;
+  }
   recompute();
 }
 function recompute() {
-  const p = active,
+  const p = local(active),
     fields = all("[data-field]"),
     values = Object.fromEntries(
       fields
         .filter((f) => f.value !== "")
-        .map((f) => [f.dataset.field, Number(f.value)]),
+        .map((f) => [f.dataset.field, baseValue(p.inputs.find(row=>row.id===f.dataset.field),f.value)]),
     );
-  const { ctx, issues, derived } = solve(p, values);
+  const ready=networkStatus();
+  const { ctx, issues, derived } = ready && Object.values(values).every(Number.isFinite)
+    ? solve(p, values) : {ctx:{},issues:[ready?L("超出范围","Out of range"):L("需要有效的联网数据","Fresh data required")],derived:new Set()};
   const invalid = all("[data-field], [data-edge]").some((el) => el.validity.badInput);
   if (invalid) {
-    issues.unshift("请输入完整的数字");
+    issues.unshift(L("请输入完整的数字","Enter a complete number"));
     derived.clear();
     for (const f of p.outputs) ctx[f.id] = null;
   }
   fields.forEach((el, i) => {
     const f = p.inputs[i];
     const guessed = derived.has(f.id);
-    const hint = guessed ? formatMeasure(ctx[f.id], f).text : "请输入";
+    const hint = guessed ? measure(ctx[f.id], f).text : L("请输入","Enter value");
     el.placeholder = hint;
     if (!p.diagram) return;
     const edge = $('[data-edge="' + f.id + '"]');
     if (document.activeElement !== edge && edge.value !== el.value)
       edge.value = el.value;
-    const value = guessed ? formatMeasure(ctx[f.id], f, true).text : "";
-    edge.placeholder = guessed ? "" : "输入";
+    const value = guessed ? measure(ctx[f.id], f, true).text : "";
+    edge.placeholder = guessed ? "" : L("输入","Value");
     edge.parentElement.classList.toggle("derived", guessed);
-    edge.parentElement.classList.toggle("long", value.length > 7);
+    edge.parentElement.classList.toggle("long", value.length > 6 || (value.length>4 && edge.parentElement.clientWidth<108));
     edge.parentElement.querySelector(".measure").textContent = value;
-    edge.setAttribute("aria-label", "图上输入" + f.label + value + " 厘米");
+    edge.setAttribute("aria-label", L("图上输入","Diagram input ") + f.label + value + " "+selectedUnit(f).unit);
     el.parentElement.classList.toggle("linked", document.activeElement === edge);
     edge.parentElement.classList.toggle("linked", document.activeElement === el);
   });
-  $("#issue").textContent = issues.join(" · ");
+  $("#issue").textContent = issues.map(localError).join(" · ");
   $(".results").innerHTML = [
     ...p.inputs.filter((f) => derived.has(f.id)),
     ...p.outputs,
   ]
     .map((f) => {
-      const { text, raw, approx } = formatMeasure(ctx[f.id], f);
-      const unit = " " + esc(f.unit);
-      return "<div><small>" + esc(f.label) + "</small><strong>" +
+      const { text, raw, approx } = measure(ctx[f.id], f);
+      const unit = " " + esc(unitText(selectedUnit(f).unit));
+      return "<div><small>" + esc(f.label) + "</small>"+(f.units?picker(f):"")+"<strong>" +
         text + unit + "</strong>" + (approx
-          ? "<details><summary>完整数值</summary>" + raw + unit + "</details>"
+          ? L("<details><summary>完整数值</summary>","<details><summary>Full precision</summary>") + raw + unit + "</details>"
           : "") + "</div>";
     })
     .join("");
@@ -94,10 +99,10 @@ function recompute() {
 function diagramInputs(p) {
   return '<div id="drawing"><div class="sketch"></div>' +
     p.inputs.map((f) =>
-      '<label class="edge edge-' + f.id + '">' + f.id +
+      '<div class="edge edge-' + f.id + '">' + f.id +
       '<input type="number" inputmode="decimal" step="any" data-edge="' +
-      f.id + '" aria-label="图上输入' + esc(f.label) + '，厘米">' +
-      '<span class="measure"></span><small>cm</small></label>').join("") + "</div>";
+      f.id + L('" aria-label="图上输入','" aria-label="Diagram input ') + esc(f.label) + '">' +
+      '<span class="measure"></span>'+picker(f)+'</div>').join("") + "</div>";
 }
 function drawTriangle(ctx, conflict, derived) {
   const ratio = ctx.a > 0 && ctx.b > 0 && !conflict ? ctx.a / ctx.b : 0.75;

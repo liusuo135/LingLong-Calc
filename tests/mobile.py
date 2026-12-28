@@ -5,7 +5,7 @@ import os
 root = Path(__file__).resolve().parents[1] / "dist"
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    p = browser.new_page(viewport=dict(width=375,height=690),is_mobile=True,has_touch=True)
+    p = browser.new_page(locale="zh-CN",viewport=dict(width=375,height=690),is_mobile=True,has_touch=True)
     p.set_default_timeout(3000)
     errors = []
     p.on("pageerror", lambda err: errors.append(str(err)))

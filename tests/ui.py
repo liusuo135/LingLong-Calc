@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 url = (Path(__file__).resolve().parents[1] / 'dist/LingLong-Calc.html').as_uri()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    page = browser.new_page(viewport=dict(width=1280, height=820), color_scheme="dark")
+    page = browser.new_page(locale="zh-CN",viewport=dict(width=1280, height=820), color_scheme="dark")
     page.set_default_timeout(2500)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))

@@ -131,11 +131,61 @@ export function solve(p, values) {
   }
   return { ctx, issues, derived };
 }
+function extensions(p, listing) {
+  if (!own(p,"spec")) {
+    must(!own(p,"network") && !own(p,"en"),"缺少规范版本");
+    return;
+  }
+  must(p.spec === 2);
+  const n = p.network, en = p.en;
+  keys(en, ["name","description","tags","labels","changes"]);
+  strings([en.name,en.description,en.changes],300);
+  strings(en.tags);
+  must(Array.isArray(en.labels) && en.labels.length ===
+    (listing ? p.labels.length : p.inputs.length + p.outputs.length));
+  en.labels.forEach(x=>strings([x],48));
+  if (n?.mode === "offline") return keys(n,["mode"]);
+  keys(n,["mode","url","field","path","purpose","purposeEn","ttl"]);
+  must(["optional","required"].includes(n.mode),"联网声明无效");
+  strings([n.purpose,n.purposeEn],300);
+  strings([n.url],500);
+  const url = new URL(n.url);
+  must(n.url.startsWith("https://") && url.protocol==="https:" && !url.username && !url.password &&
+    !url.hash && !/[{}\\\s]/.test(n.url) && url.hostname.includes(".") &&
+    !/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2[0-9]|3[01])\.|0\.)/.test(url.hostname) && Number.isInteger(n.ttl) && n.ttl>=1 && n.ttl<=86400,"联网地址或有效期无效");
+  strings(n.path);
+  must(n.path.length && n.path.length<=8 && typeof n.field==="string" && ident.test(n.field));
+  if (!listing) must(p.inputs.some(f=>f.id===n.field),"联网字段无效");
+}
+function validateUnits(f, spec) {
+  if (!spec) return must(!own(f,"fixed") && !own(f,"units"));
+  must(own(f,"fixed") !== own(f,"units"),"必须声明换算单位或固定原因");
+  if (own(f,"fixed")) return strings([f.fixed],300);
+  must(Array.isArray(f.units) && f.units.length && f.units.length <= 32);
+  const names = new Set([f.unit]);
+  for (const u of f.units) {
+    keys(u,["unit","scale","offset"]);
+    strings([u.unit],10);
+    must(!names.has(u.unit) && Number.isFinite(u.scale) && u.scale>0 &&
+      (!own(u,"offset") || Number.isFinite(u.offset)),"单位重复或换算无效");
+    names.add(u.unit);
+  }
+}
+export function unitChoice(f, symbol) {
+  return f.units?.find(u=>u.unit===symbol) || {unit:f.unit,scale:1};
+}
+export function convertUnit(x, from, to) {
+  if (x == null || from.unit===to.unit) return x;
+  return (x*from.scale+(from.offset||0)-(to.offset||0))/to.scale;
+}
+
 const metadata = [
+  "spec","en","network",
   "id", "version", "name", "author", "api", "paths", "tags",
   "description", "icon", "changes", "license",
 ];
 function validateMetadata(p, listing = false) {
+  extensions(p,listing);
   must(
     (listing ? Number.isSafeInteger(p.api) && p.api > 0 : p.api === 1) &&
       typeof p.id === "string" && typeof p.version === "string" &&
@@ -165,7 +215,7 @@ function validateMetadata(p, listing = false) {
 // The index contains searchable labels only, never expressions or tests.
 export function indexEntry(p, size, sha256) {
   return {
-    ...Object.fromEntries(metadata.map(key => [key, p[key]])),
+    ...Object.fromEntries(metadata.filter(key=>own(p,key)).map(key => [key, p[key]])),
     labels: [...p.inputs, ...p.outputs].map(f => f.label),
     size, sha256,
   };
@@ -198,7 +248,8 @@ export function validate(p) {
   );
   const ctx = Object.create(null);
   for (const f of [...p.inputs, ...p.outputs]) {
-    keys(f, ["id", "label", "unit", "min", "max", "expr", "digits"]);
+    keys(f, ["id", "label", "unit", "min", "max", "expr", "digits","units","fixed"]);
+    validateUnits(f,p.spec);
     strings([f.id, f.label], 48);
     must(
       ident.test(f.id) &&

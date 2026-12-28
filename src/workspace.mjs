@@ -1,9 +1,9 @@
 // Tabs keep their own input fields and plugin revision until closed.
-const desk = [{ key: "0", name: "基础计算器" }];
+const desk = [{ key: "0", name: L("基础计算器","Calculator") }];
 let serial = 0, current = desk[0], saveTimer;
 const usable = id => installed(id) && !pref(id).disabled;
 const openTabs = id => desk.filter(t => t.pkg?.id === id);
-const tabName = t => t.name || t.pkg.name;
+const tabName = t => t.name || local(t.pkg).name;
 function remember() {
   if (route === "plugin" && current.pkg) {
     current.values = Object.fromEntries(all("[data-field]").map(e => [e.dataset.field, e.value]));
@@ -14,7 +14,7 @@ function remember() {
   state.session = {
     selected: Math.max(0, desk.indexOf(current)),
     tabs: desk.slice(1).map(t => ({
-      id: t.pkg.id, version: t.pkg.version, name: t.name, values: t.values,
+      id: t.pkg.id, version: t.pkg.version, name: t.name, values: t.values, units:t.units, exact:t.exact,
     })),
   };
   clearTimeout(saveTimer);
@@ -25,10 +25,10 @@ function createTab(id, fresh = false) {
   const old = openTabs(id);
   if (!fresh && old.length) return old.includes(current) ? current : old[0];
   const pkg = installed(id);
-  const t = { key: String(++serial), pkg, name: "", values: {} };
+  const t = { key: String(++serial), pkg, name: "", values: {}, units:{...pref(id).units}, exact:{} };
   if (old.length) {
     let n = 2;
-    do t.name = pkg.name + " " + n++;
+    do t.name = local(pkg).name + " " + n++;
     while (old.some(x => tabName(x) === t.name));
   }
   desk.push(t);
@@ -75,7 +75,7 @@ function bootDesk() {
       const t = createTab(row.id, true);
       if (!t) continue;
       t.name = row.name;
-      if (row.version === t.pkg.version) t.values = row.values;
+      if (row.version === t.pkg.version) { t.values = row.values; t.units={...row.units};t.exact={...row.exact}; }
     }
     activate(desk[session.selected] || desk[0]);
   } else {
@@ -101,35 +101,35 @@ function renderTabs() {
   rail.innerHTML = desk.map(t =>
     '<div class="sheet' + (current === t && route !== "market" ? " selected" : "") +
     '" data-key="' + t.key + '" draggable="' + !!t.pkg + '">' +
-    btn("switch", tabName(t), t.pkg?.icon || "calc", "tabname", t.key) +
-    (t.pkg ? iconBtn("dismiss","close","关闭 " + tabName(t),t.key) : "") + "</div>"
+    btn("switch", tabName(t), t.pkg?.icon || "calc", "tabname", t.key) + globe(t.pkg) +
+    (t.pkg ? iconBtn("dismiss","close",L("关闭 ","Close ") + tabName(t),t.key) : "") + "</div>"
   ).join("");
   $("#count").textContent = desk.length;
   $("#rail .selected")?.scrollIntoView({inline:"nearest",block:"nearest"});
 }
 function head(title, actions = "") {
-  $("header").innerHTML = iconBtn("toggle","panel","切换侧栏") +
-    '<nav id="rail" aria-label="已打开的计算器"></nav><b class="phoneTitle">' +
+  $("header").innerHTML = iconBtn("toggle","panel",L("切换侧栏","Toggle sidebar")) +
+    L('<nav id="rail" aria-label="已打开的计算器"></nav><b class="phoneTitle">','<nav id="rail" aria-label="Open calculators"></nav><b class="phoneTitle">') +
     esc(route === "plugin" ? tabName(current) : title) + '</b>' +
-    iconBtn("search","plus","打开计算器","","desktopAdd") +
-    '<button id="count" data-do="tabs" aria-label="标签页"></button>' + actions;
+    iconBtn("search","plus",L("打开计算器","Open calculator"),"","desktopAdd") +
+    L('<button id="count" data-do="tabs" aria-label="标签页"></button>','<button id="count" data-do="tabs" aria-label="Tabs"></button>') + actions;
   renderTabs();
 }
 function tabList() {
-  pop("已打开的计算器", desk.map(t =>
+  pop(L("已打开的计算器","Open calculators"), desk.map(t =>
     '<div class="row">' + btn("switch", tabName(t), t.pkg?.icon || "calc",
-      "nav grow" + (t === current && route !== "market" ? " on" : ""),t.key) +
-    (t.pkg ? iconBtn("options","dots","标签操作",t.key) +
-      iconBtn("dismiss","close","关闭 " + tabName(t),t.key) : "") + "</div>"
-  ).join("") + btn("search","打开计算器","plus","nav"));
+      "nav grow" + (t === current && route !== "market" ? " on" : ""),t.key) + globe(t.pkg) +
+    (t.pkg ? iconBtn("options","dots",L("标签操作","Tab options"),t.key) +
+      iconBtn("dismiss","close",L("关闭 ","Close ") + tabName(t),t.key) : "") + "</div>"
+  ).join("") + btn("search",L("打开计算器","Open calculator"),"plus","nav"));
 }
 function tabOptions(t) {
-  pop("标签页", (t.pkg ?
-    '<input id="newTitle" maxlength="40" aria-label="标签名" value="' +
-    esc(tabName(t)) + '">' + btn("rename","重命名","","nav",t.key) +
-    btn("duplicate","新建独立副本","plus","nav",t.key) : "") +
-    btn("others","关闭其他标签页","","nav",t.key) +
-    btn("right","关闭右侧标签页","","nav",t.key));
+  pop(L("标签页","Tabs"), (t.pkg ?
+    L('<input id="newTitle" maxlength="40" aria-label="标签名" value="','<input id="newTitle" maxlength="40" aria-label="Tab name" value="') +
+    esc(tabName(t)) + '">' + btn("rename",L("重命名","Rename"),"","nav",t.key) +
+    btn("duplicate",L("新建独立副本","Duplicate"),"plus","nav",t.key) : "") +
+    btn("others",L("关闭其他标签页","Close other tabs"),"","nav",t.key) +
+    btn("right",L("关闭右侧标签页","Close tabs to the right"),"","nav",t.key));
 }
 function drawer(open) {
   $("#shell").classList.toggle("open", open);

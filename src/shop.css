@@ -148,3 +148,49 @@ dialog .previews button[aria-pressed=true] { border-color:var(--accent); color:v
   .productActions { max-width:70px }
   .shopTabs .tab { font-size:14px }
 }
+/* Shared symbols, fields and developer tools */
+.shelves { grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr)) }
+.shelves button {
+  position:relative; isolation:isolate; overflow:hidden; min-height:110px; justify-content:center;
+  background:linear-gradient(120deg,var(--card) 22%,color-mix(in srgb,var(--ink) 13%,var(--card)));
+  border:1px solid color-mix(in srgb,var(--ink) 16%,var(--card)); gap:6px;
+}
+.shelves .catArt {
+  position:absolute; right:5%; bottom:-6px; z-index:-1; width:min(42%,98px); height:auto;
+  opacity:.77; stroke-width:1.35; fill:color-mix(in srgb,currentColor 15%,transparent);
+  transform:rotate(-10deg); transition:transform .2s;
+}
+.shelves button:hover .catArt { transform:translateY(-6px) rotate(-4deg) }
+.shelves span { width:60%; font-size:18px; line-height:1.25 }
+.shelves small { font-size:13px }
+#sideScroll details[open] > summary > svg.catArt {display:block}
+.globe { display:inline-flex; vertical-align:middle; margin:0 4px; color:var(--sub); flex:none }
+.globe.required { color:#398aee }
+.globe svg, #sideScroll .globe svg { width:16px; height:16px; color:inherit }
+.netNote { padding:12px; border-radius:14px; background:var(--muted); margin:12px 0; overflow-wrap:anywhere }
+.netNote .soft { display:flex; background:var(--card); margin:8px 0 }
+.field {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; min-width:0}
+.field input {grid-column:1/-1}
+.unit { color:var(--green); padding:5px 7px; font-size:14px; max-width:112px; border-radius:8px }
+.results .unit { margin-left:10px }
+.edge .unit {font-size:11px; appearance:none; padding:4px 1px; width:23px; flex:none; text-align:center; position:relative; z-index:1}
+.edge input[type=number] {min-width:0}
+.edge.derived:not(:focus-within) .measure { font-size: min(4cqw,14px) }
+#dev { display:grid; gap:12px; min-width:0; grid-template-columns:minmax(0,1fr) }
+#dev label {display:flex; align-items:center; justify-content:space-between}
+#dev summary {cursor:pointer; font-size:14px; color:var(--green)}
+#dev textarea,#dev select,#dev input {min-width:0; max-width:100%; font-size:16px}
+#dev textarea { width:100%; resize:vertical; border:1px solid var(--border); border-radius:12px; color:var(--text); background:var(--card); padding:10px; font-family:inherit }
+#dev p {margin:0 0 8px}
+#dev h3 {margin:6px 0}
+#feedback:not(:empty) {position:sticky; bottom:0; background:var(--card); padding:10px; border-radius:10px; color:var(--green)}
+@media(max-width:760px) {
+  .shelves {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .shelves button {min-height:103px; padding:12px}
+  .shelves .catArt {right:-3%; width:53%;bottom:-3px}
+  .shelves span {font-size:16px;width:78%}
+  :lang(en) .shopTabs .tab {font-size:13px; white-space:normal}
+  :lang(en) .previews svg {display:none}
+  :lang(en) .productActions button {font-size:13px;padding:6px 9px}
+  .field select {font-size:16px}
+}

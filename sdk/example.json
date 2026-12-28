@@ -1,0 +1,8 @@
+{
+  "api":1,"spec":2,"version":"1.0.0","id":"example-square","author":"Example","license":"GPL-3.0-only","name":"正方形面积","description":"边长的平方","changes":"初版","icon":"cube","paths":["数学/几何学"],"tags":["面积"],
+  "en":{"name":"Square area","description":"Square the side length","changes":"Initial","tags":["Area"],"labels":["Side","Area"]},
+  "network":{"mode":"offline"},
+  "inputs":[{"id":"side","label":"边长","unit":"m","min":0,"units":[{"unit":"cm","scale":0.01}]}],
+  "outputs":[{"id":"area","label":"面积","unit":"m²","expr":["*","side","side"],"units":[{"unit":"cm²","scale":0.0001}]}],
+  "tests":[{"in":{"side":2},"out":{"area":4}},{"in":{"side":-1},"error":true}]
+}

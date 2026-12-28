@@ -10,6 +10,8 @@ const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const shapes = {
+  world:"M12 2a10 10 0 1 0 .01 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
+  code:"M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18",
   folder: "M3 6V4h7l2 3h9v13H3Z",
   folderOpen: "M3 18V5h7l2 3h9v2M3 20l3-9h16l-3 9Z",
   play: "M7 4v16l13-8Z",
@@ -94,7 +96,7 @@ function pop(title, html) {
     '<div class="row"><h2>' +
     esc(title) +
     "</h2>" +
-    iconBtn("close", "close", "关闭") +
+    iconBtn("close", "close", L("关闭","Close")) +
     "</div>" +
     html;
   if (!dialog.open) dialog.showModal();
@@ -103,18 +105,18 @@ const mobile = matchMedia("(max-width: 760px)");
 let route = "home",
   active = null;
 const darkScheme = matchMedia("(prefers-color-scheme: dark)");
-const modes = [
-  ["light", "sun", "浅色"],
-  ["dark", "moon", "深色"],
-  ["system", "system", "跟随系统"],
+const modes = () => [
+  ["light", "sun", L("浅色","Light")],
+  ["dark", "moon", L("深色","Dark")],
+  ["system", "system", L("跟随系统","System")],
 ];
 function themeControls() {
-  return '<div class="modes" role="group" aria-label="外观">' +
-    modes.map(([id, icon, label]) =>
+  return L('<div class="modes" role="group" aria-label="外观">','<div class="modes" role="group" aria-label="Appearance">') +
+    modes().map(([id, icon, label]) =>
       iconBtn("theme", icon, label, id)).join("") + "</div>";
 }
 function theme() {
-  if (!modes.some(([id]) => id === state.theme)) state.theme = "system";
+  if (!modes().some(([id]) => id === state.theme)) state.theme = "system";
   document.documentElement.dataset.density = state.density;
   document.documentElement.dataset.theme = state.theme === "system"
     ? (darkScheme.matches ? "dark" : "light")
@@ -125,11 +127,11 @@ function theme() {
 }
 darkScheme.addEventListener("change", theme);
 function home() {
-  head("基础计算器", iconBtn("history", "history", "计算历史"));
+  head(L("基础计算器","Calculator"), iconBtn("history", "history", L("计算历史","History")));
   page.innerHTML =
     '<div class="pad"><div class="display"><div id="expression"></div><output aria-live="polite"></output></div><div class="edit">' +
-    iconBtn("copy", "copy", "复制结果") +
-    iconBtn("back", "back", "退格") +
+    iconBtn("copy", "copy", L("复制结果","Copy result")) +
+    iconBtn("back", "back", L("退格","Backspace")) +
     '</div><div class="keys">' +
     [
       "AC",
@@ -174,7 +176,7 @@ function display() {
   const str = calc.value.replace(/^(\-?\d+)(?!.*e)/, (n) =>
     n.replace(/\B(?=(\d{3})+(?!\d))/g, ","),
   );
-  out.textContent = str;
+  out.textContent = str==="错误" ? L(str,"Error") : str;
   out.style.fontSize = "";
   if (out.clientWidth && out.scrollWidth > out.clientWidth)
     out.style.fontSize =
@@ -185,6 +187,11 @@ function display() {
       ) + "px";
 }
 function press(k) {
+  // A calculator keystroke returns focus from the last menu trigger.
+  if(document.activeElement.matches("button:not([data-do=key])")) {
+    $("output").tabIndex=-1;
+    $("output").focus({preventScroll:true});
+  }
   const line = calc.press(k);
   if (line) {
     state.history = [line, ...state.history].slice(0, 50);
@@ -197,11 +204,11 @@ function press(k) {
 }
 function historyList() {
   pop(
-    "计算历史",
+    L("计算历史","History"),
     state.history.length
       ? state.history
           .map((line, i) => btn("reuse", line, "", "nav", i))
-          .join("") + btn("clear", "清空历史", "", "soft")
-      : "<p>完成一次计算后，结果会显示在这里。</p>",
+          .join("") + btn("clear", L("清空历史","Clear history"), "", "soft")
+      : L("<p>完成一次计算后，结果会显示在这里。</p>","<p>Results will appear here after a calculation.</p>"),
   );
 }

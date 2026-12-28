@@ -28,7 +28,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def exercise(pw, root, base):
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    page = browser.new_page()
+    page = browser.new_page(locale="zh-CN",)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(3500)
@@ -69,14 +69,14 @@ def exercise(pw, root, base):
     click("article [data-do=update]")
     expect(el("dialog")).to_contain_text("校验失败")
     click("[data-do=close]")
-    expect(el("article")).to_contain_text("1.0.0")
+    expect(el("article")).to_contain_text("1.0.1")
     pkg.write_bytes(raw)
     click("article [data-do=update]")
     expect(el("article")).to_contain_text("v1.1.0")
     click('article [data-do=detail]')
     click('[data-do=rollback]')
     expect(el("article")).to_contain_text("已锁定")
-    expect(el("article")).to_contain_text("1.0.0")
+    expect(el("article")).to_contain_text("1.0.1")
     expect(el('article [data-do=update]')).to_have_count(0)
     click('article [data-do=detail]')
     page.select_option('#policy', '1')

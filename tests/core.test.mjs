@@ -84,3 +84,43 @@ test("市场元数据拒绝重复、越界、非法标识与附加脚本", () =>
     {sha256:"wrong"}, {url:"evil"}, {script:"bad"}, {icon:"unknown"}])
     assert.throws(() => index([{...p, ...bad}]));
 });
+
+import { convertUnit, unitChoice } from "../src/engine.mjs";
+import { validPath } from "../src/registry.mjs";
+import { readFileSync } from "node:fs";
+test("各插件独立换算长度、面积、温度、百分比",()=>{
+  const p=load("pythagoras");
+  const field=p.inputs[0], area=p.outputs[0];
+  assert.equal(convertUnit(1,unitChoice(field,"in"),unitChoice(field,"mm")),25.4);
+  assert.equal(convertUnit(6,unitChoice(area,"cm²"),unitChoice(area,"mm²")),600);
+  assert.equal(convertUnit(0,{unit:"C",scale:1,offset:273.15},{unit:"K",scale:1}),273.15);
+  const r=load("percent").outputs[0];
+  assert.equal(convertUnit(25,unitChoice(r,"%"),unitChoice(r,"×")),0.25);
+});
+test("新规范禁止漏报单位和翻译，兼容旧包",()=>{
+  const p=load("percent");
+  delete p.inputs[0].fixed;
+  assert.throws(()=>validate(p));
+  p.inputs[0].fixed="quantity";
+  p.en.labels.pop();
+  assert.throws(()=>validate(p));
+  delete p.spec;delete p.en;delete p.network;
+  for(const f of [...p.inputs,...p.outputs]) {delete f.units;delete f.fixed;}
+  assert.equal(validate(p).id,"percent");
+});
+test("联网插件校验权限和元数据",()=>{
+  const p=load("percent");
+  p.network={mode:"optional",url:"https://example.org/data",field:"total",path:["value"],ttl:3600,purpose:"读取总数",purposeEn:"Read total"};
+  validate(p);
+  const row=indexEntry(p,100,"0".repeat(64));
+  assert.equal(validateIndex({format:2,items:[row]})[0].network.mode,"optional");
+  for(const bad of [{mode:"offline"},{mode:"auto"},{url:"http://example.org/"},{url:"https://user@example.org/"},{url:"https://127.0.0.1/data"},{path:[]},{ttl:0},{field:"other"},{script:"x"}])
+    assert.throws(()=>validate({...p,network:{...p.network,...bad}}));
+});
+test("分类 ID 唯一，一级二级路径稳定",()=>{
+  const cats=JSON.parse(readFileSync(new URL("../sdk/categories.json",import.meta.url)));
+  const ids=Object.values(cats).flatMap(c=>[c.id,...Object.values(c.children).map(k=>k.id)]);
+  assert.equal(ids.length,new Set(ids).size);
+  assert.ok(validPath("数学/几何学/平面几何",cats));
+  assert.ok(!validPath("数学/空",cats));
+});

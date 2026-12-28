@@ -2,8 +2,36 @@
   "format": 2,
   "items": [
     {
+      "spec": 2,
+      "en": {
+        "name": "Ad performance",
+        "description": "Use the same period and currency. Profit is attributed sales times pre-ad margin minus spend. ROI is an estimate, not incremental lift.",
+        "labels": [
+          "Ad spend",
+          "Attributed sales",
+          "Total sales",
+          "Pre-ad margin",
+          "ACOS",
+          "ROAS",
+          "TACOS",
+          "Attributed profit",
+          "Ad ROI",
+          "Break-even ACOS"
+        ],
+        "tags": [
+          "ACOS",
+          "TACOS",
+          "ROAS",
+          "ROI",
+          "Amazon Ads"
+        ],
+        "changes": "English labels and selectable units"
+      },
+      "network": {
+        "mode": "offline"
+      },
       "id": "amazon-ads",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": "广告分析",
       "author": "玲珑工坊",
       "api": 1,
@@ -19,7 +47,7 @@
       ],
       "description": "使用同一周期和币种。贡献利润 = 归因销售额 × 广告前贡献率 − 广告费。ROI 按归因贡献利润估算，不代表增量收益。",
       "icon": "chart",
-      "changes": "首个版本",
+      "changes": "双语显示及单位切换",
       "license": "GPL-3.0-only",
       "labels": [
         "广告花费",
@@ -33,12 +61,30 @@
         "广告 ROI",
         "保本 ACOS"
       ],
-      "size": 1371,
-      "sha256": "67cd64a69cfe70112b3e5a3542cde764770f211e3bed6f835285469d597e4b6c"
+      "size": 2396,
+      "sha256": "954f5fe97444679d19577f3c17a5206cceeaa8b10d6a994bd0ab7a9dac51040e"
     },
     {
+      "spec": 2,
+      "en": {
+        "name": "Percentage",
+        "description": "Divide the part by the total. Use matching units.",
+        "labels": [
+          "Part",
+          "Total",
+          "Share"
+        ],
+        "tags": [
+          "Share",
+          "Ratio"
+        ],
+        "changes": "English labels and selectable units"
+      },
+      "network": {
+        "mode": "offline"
+      },
       "id": "percent",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": "百分比计算",
       "author": "玲珑工坊",
       "api": 1,
@@ -51,19 +97,39 @@
       ],
       "description": "部分 ÷ 总量 × 100%，两项使用相同单位。",
       "icon": "percent",
-      "changes": "首个版本",
+      "changes": "双语显示及单位切换",
       "license": "GPL-3.0-only",
       "labels": [
         "部分",
         "总量",
         "所占比例"
       ],
-      "size": 636,
-      "sha256": "5aafa065546b1395f2fc04ff09d89e3e2f81b66d0df4c27ffb4ab715df9c908b"
+      "size": 1022,
+      "sha256": "bb6cf632ada0d2e1237470025429dd91f20aa9916f64b74e83608ac3834fd5f5"
     },
     {
+      "spec": 2,
+      "en": {
+        "name": "Pythagorean theorem",
+        "description": "Enter two sides to solve for the third, or all three to check a² + b² = c².",
+        "labels": [
+          "Leg a",
+          "Leg b",
+          "Hypotenuse c",
+          "Triangle area"
+        ],
+        "tags": [
+          "Right triangle",
+          "Hypotenuse",
+          "Solve"
+        ],
+        "changes": "English labels and selectable units"
+      },
+      "network": {
+        "mode": "offline"
+      },
       "id": "pythagoras",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": "勾股定理",
       "author": "玲珑工坊",
       "api": 1,
@@ -77,7 +143,7 @@
       ],
       "description": "填写任意两条边，留空的一边会自动推算。三边都填写时校验 a² + b² = c²。",
       "icon": "triangle",
-      "changes": "首个版本",
+      "changes": "双语显示及单位切换",
       "license": "GPL-3.0-only",
       "labels": [
         "直角边 a",
@@ -85,8 +151,8 @@
         "斜边 c",
         "三角形面积"
       ],
-      "size": 1006,
-      "sha256": "4de8a42636f3506302d91538d435cbedc303c972297298a6fc71431e6e9ed21c"
+      "size": 2200,
+      "sha256": "081f8b20dd4f1bcf01c9c54e7ef8ab0d20a4bf5fcdd86b57591c359d6fbb87aa"
     }
   ]
 }

@@ -14,8 +14,8 @@ const labelsOf = p => p.labels ?? [...p.inputs, ...p.outputs].map(f => f.label);
 const packageSize = p => p.size ?? bytes(p);
 function matches(p, q) {
   return [
-    p.name,
-    ...p.paths,
+    p.name, p.en?.name,...(p.en?.labels||[]),...(p.en?.tags||[]),
+    ...p.paths.map(translatedPath),...p.paths, p.description, p.en?.description,
     ...p.tags,
     ...labelsOf(p),
   ]
@@ -28,14 +28,14 @@ function result(p, local) {
     '<div class="line">' +
     tile(p) +
     '<div class="spacer">' +
-    esc(p.name) +
+    esc(local(p).name)+globe(p) +
     "<br><small>" +
-    esc(p.paths[0]) +
+    esc(translatedPath(p.paths[0])) +
     "</small></div>" +
-    (local && openTabs(p.id).length ? iconBtn("newInstance","plus","新开独立标签",p.id) : "") +
+    (local && openTabs(p.id).length ? iconBtn("newInstance","plus",L("新开独立标签","Open new tab"),p.id) : "") +
     btn(
       local && !pref(p.id).disabled ? "open" : "detail",
-      local ? (pref(p.id).disabled ? "已禁用" : "打开") : "查看",
+      local ? (pref(p.id).disabled ? L("已禁用","Disabled") : L("打开","Open")) : L("查看","View"),
       "",
       "soft",
       p.id,
@@ -49,11 +49,11 @@ function searchResults() {
     b = catalog().filter((p) => !installed(p.id) && matches(p, q));
   $("#matches").innerHTML =
     (a.length
-      ? "<h3>已安装</h3>" + a.map((p) => result(p, true)).join("")
+      ? L("<h3>已安装</h3>","<h3>Installed</h3>") + a.map((p) => result(p, true)).join("")
       : "") +
       (b.length
-        ? "<h3>插件市场</h3>" + b.map((p) => result(p, false)).join("")
-        : "") || "<p>没有找到匹配的插件</p>";
+        ? L("<h3>插件市场</h3>","<h3>Marketplace</h3>") + b.map((p) => result(p, false)).join("")
+        : "") || L("<p>没有找到匹配的插件</p>","<p>No matching plugins</p>");
 }
 function selectable(p) {
   if (p.api !== 1) return false;
@@ -75,29 +75,30 @@ function check(list, label) {
 }
 function action(p) {
   const id = p.id;
-  if (!installed(id) && p.api !== 1) return '<small>不兼容 · API ' + p.api + '</small>';
-  if (!installed(id)) return btn("install", "获取", "", "primary", id);
+  if (!installed(id) && p.api !== 1) return L('<small>不兼容 · API ','<small>Incompatible · API ') + p.api + '</small>';
+  if (!installed(id)) return btn("install", L("获取","Get"), "", "primary", id);
   const cfg = pref(id);
   const candidate = lookup(id);
-  const open = cfg.disabled ? btn("enable", "启用", "", "soft", id)
-    : btn("open", "打开", "", "primary", id);
-  return open + (cfg.locked ? '<small class="locked">已锁定</small>'
-    : newer(candidate) ? btn("update", "更新", "", "soft", id) : "");
+  const open = cfg.disabled ? btn("enable", L("启用","Enable"), "", "soft", id)
+    : btn("open", L("打开","Open"), "", "primary", id);
+  return open + (cfg.locked ? L('<small class="locked">已锁定</small>','<small class="locked">Pinned</small>')
+    : newer(candidate) ? btn("update", L("更新","Update"), "", "soft", id) : "");
 }
 function card(p, flat) {
+  p=local(p);
   const id = p.id, old = installed(id);
   const v = old && newer(lookup(id))
     ? old.version + " → " + lookup(id).version : "v" + (old || p).version;
-  const more = old ? iconBtn("detail", "dots", "管理插件", id)
-    : btn("detail", "详情", "", "soft", id);
+  const more = old ? iconBtn("detail", "dots", L("管理插件","Manage plugin"), id)
+    : btn("detail", L("详情","Details"), "", "soft", id);
   const summary = p.tags.slice(0,3).join(" · ") || p.description;
   const desc = tab === "local" || tab === "updates" ? v + " · " + summary : summary;
   if (flat) return '<article><button class="product" data-do="detail" data-id="'+esc(id)+'">'+
-    tile(p)+'<span class="productText"><strong>'+esc(p.name)+'</strong><small>'+esc(desc)+
+    tile(p)+'<span class="productText"><strong>'+esc(p.name)+globe(p)+'</strong><small>'+esc(desc)+
     '</small></span></button><div class="productActions">'+action(p)+'</div></article>';
   return '<div class="line tree-item">' +
         check([p], p.name) +
-        btn("detail", p.name, p.icon, "", id) +
+        btn("detail", p.name, p.icon, "", id) + globe(p)+
         '<span class="spacer"></span>' +
         action(p) +
         (old ? more : "") +
@@ -122,9 +123,9 @@ function tree(list, depth = 0, prefix = "") {
     const arr = [...set];
     html +=
       '<details open data-path="' + esc(prefix + name) + '"><summary>' +
-      ico("more") + ico("folder") + check(arr, name) +
+      ico("more") + catArt(prefix+name) + check(arr, catLabel(prefix+name)) +
       " " +
-      esc(name) +
+      esc(catLabel(prefix+name)) +
       " · " +
       arr.length +
       "</summary><div>" +
@@ -142,29 +143,29 @@ function inCategory(path) {
   return !category || path === category || path.startsWith(category + "/");
 }
 function marketMenu() {
-  pop("市场工具", (catalog().length ? btn("wizard","安装向导","tree","nav") : "") +
-    btn("choose","本地安装与导入","up","nav") + btn("source","市场来源","settings","nav") +
-    (state.feed ? btn("refresh","检查更新","recent","nav") : "") +
-    btn("sortBy",sort==="name"?"恢复默认排序":"按名称排序","down","nav") +
-    (state.checked ? "<small>上次同步 "+new Date(state.checked).toLocaleString()+"</small>" : ""));
+  pop(L("市场工具","Market tools"), (catalog().length ? btn("wizard",L("安装向导","Setup wizard"),"tree","nav") : "") +
+    btn("choose",L("本地安装与导入","Local install and import"),"up","nav") + btn("source",L("市场来源","Catalog source"),"settings","nav") +
+    (state.feed ? btn("refresh",L("检查更新","Check for updates"),"recent","nav") : "") +
+    btn("sortBy",sort==="name"?L("恢复默认排序","Default order"):L("按名称排序","Sort by name"),"down","nav") +
+    (state.checked ? L("<small>上次同步 ","<small>Last sync ")+new Date(state.checked).toLocaleString()+"</small>" : ""));
 }
 function market() {
   const bulk = tab === "wizard" || tab === "batchUpdates";
-  head("插件市场",iconBtn("marketMenu","dots","市场工具"));
-  const tabs = {browse:"探索",categories:"分类",local:"已安装",updates:"更新"};
+  head(L("插件市场","Marketplace"),iconBtn("marketMenu","dots",L("市场工具","Market tools")));
+  const tabs = {browse:L("探索","Explore"),categories:L("分类","Categories"),local:L("已安装","Installed"),updates:L("更新","Updates")};
   const count = updates().length;
   page.innerHTML = '<div class="wrap shop">' +
-    (bulk ? '<div class="row">'+btn("tab","返回","","soft",tab==="wizard"?"browse":"updates")+
-      '<h3>'+(tab==="wizard"?"安装向导":"批量更新")+'</h3>'+
-      (tab==="wizard"?btn("wizard","方案","","soft"):"<span></span>")+"</div>" :
+    (bulk ? '<div class="row">'+btn("tab",L("返回","Back"),"","soft",tab==="wizard"?"browse":"updates")+
+      '<h3>'+(tab==="wizard"?L("安装向导","Setup wizard"):L("批量更新","Bulk updates"))+'</h3>'+
+      (tab==="wizard"?btn("wizard",L("方案","Presets"),"","soft"):"<span></span>")+"</div>" :
       '<nav class="shopTabs">'+Object.entries(tabs).map(([k,n])=>
         btn("tab",n+(k==="updates" && count?" "+count:""),"","tab"+(tab===k?" active":""),k)).join("")+"</nav>") +
-    '<div class="tools"><label>'+ico("search")+'<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="'+esc(query)+'"></label>'+
-    (!bulk ? ["list","grid"].map(k=>iconBtn("layout",k,k==="grid"?"网格":"列表",k,
+    '<div class="tools"><label>'+ico("search")+L('<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="','<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search calculators and categories" value="')+esc(query)+'"></label>'+
+    (!bulk ? ["list","grid"].map(k=>iconBtn("layout",k,k==="grid"?L("网格","Grid"):L("列表","List"),k,
       (state.layout==="grid"?"grid":"list")===k?"view on":"view")).join("") : "")+"</div>"+
     (tab==="updates" ? '<div class="bar">'+
-      (state.feed?btn("refresh","检查更新","","soft"):"")+
-      (updates().some(p=>!pref(p.id).locked)?btn("tab","多选","","soft","batchUpdates")+btn("all","全部更新","","primary"):"")+"</div>" : "")+
+      (state.feed?btn("refresh",L("检查更新","Check for updates"),"","soft"):"")+
+      (updates().some(p=>!pref(p.id).locked)?btn("tab",L("多选","Select"),"","soft","batchUpdates")+btn("all",L("全部更新","Update all"),"","primary"):"")+"</div>" : "")+
     '<div id="categories"></div><div id="listing"></div></div>';
   listing();
 }
@@ -180,45 +181,45 @@ function categoryNav(items) {
     map.get(name).add(p.id);
   }
   const crumbs = category ? category.split("/") : [];
-  const trail = deep && category ? '<div class="crumbs">'+btn("category","全部分类")+
-    crumbs.map((n,i)=>ico("more")+btn("category",n,"","",crumbs.slice(0,i+1).join("/"))).join("")+"</div>" : "";
+  const trail = deep && category ? '<div class="crumbs">'+btn("category",L("全部分类","All categories"))+
+    crumbs.map((n,i)=>ico("more")+btn("category",catLabel(crumbs.slice(0,i+1).join("/")),"","",crumbs.slice(0,i+1).join("/"))).join("")+"</div>" : "";
   const buttons = [...map].map(([name,ids])=>{
     const key = prefix+name;
-    return '<button data-do="category" data-id="'+esc(key)+'" aria-pressed="'+(category===key)+'">'+
-      (deep?ico("folder"):"")+'<span>'+esc(name)+'</span>'+(deep?"<small>"+ids.size+" 项</small>":"")+"</button>";
+    return '<button data-do="category" style="--ink:'+groupInfo(key)[0].color+'" data-id="'+esc(key)+'" aria-pressed="'+(category===key)+'">'+
+      (deep?catArt(key):"")+'<span>'+esc(catLabel(key))+'</span>'+(deep?"<small>"+ids.size+L(" 项</small>"," items</small>"):"")+"</button>";
   }).join("");
   return trail + (buttons ? '<div class="'+(deep?"shelves":"chips")+'">'+
-    (deep?"":btn("category","全部","",!category?"on":""))+buttons+"</div>" : "");
+    (deep?"":btn("category",L("全部","All"),"",!category?"on":""))+buttons+"</div>" : "");
 }
 function listing() {
   if (!$("#listing")) return;
   const items = marketItems(), bulk = tab==="wizard" || tab==="batchUpdates";
   const list = items.filter(p=>matches(p,query) && p.paths.some(inCategory));
   $("#categories").innerHTML = categoryNav(items);
-  if (sort==="name") list.sort((a,b)=>a.name.localeCompare(b.name,"zh"));
+  if (sort==="name") list.sort((a,b)=>local(a).name.localeCompare(local(b).name,L("zh","en")));
   const selected = catalog().filter(p => chosen.has(p.id) && selectable(p));
   const hidden = selected.filter(p=>!list.includes(p)).length;
   const size = selected.reduce((n,p)=>n+packageSize(p),0);
   const collapsed = new Set(all("#listing details:not([open])").map(d=>d.dataset.path));
   let html = "";
   if (!list.length) {
-    const empty = query || category ? "没有匹配的计算器" : tab==="local" ? "还没有安装插件" :
-      tab==="updates" || tab==="batchUpdates" ? (state.checked?"暂无可用更新":"尚未同步市场") :
-      state.checked ? "市场暂无插件" : "选择插件来源";
+    const empty = query || category ? L("没有匹配的计算器","No results") : tab==="local" ? L("还没有安装插件","No installed plugins") :
+      tab==="updates" || tab==="batchUpdates" ? (state.checked?L("暂无可用更新","Up to date"):L("尚未同步市场","Catalog not synced")) :
+      state.checked ? L("市场暂无插件","Catalog empty") : L("选择插件来源","Choose a plugin source");
     html = '<div class="empty box">'+ico("market")+"<h3>"+empty+"</h3>"+
-      (tab==="local" && !query ? btn("tab","浏览市场","","soft","browse") :
-      tab==="updates" && !state.feed ? btn("tab","连接市场","","soft","browse") :
+      (tab==="local" && !query ? btn("tab",L("浏览市场","Browse plugins"),"","soft","browse") :
+      tab==="updates" && !state.feed ? btn("tab",L("连接市场","Connect catalog"),"","soft","browse") :
       !items.length && !query && !category && tab!=="updates" ?
-        (!state.feed ? btn("officialFeed","连接 GitHub 市场","","primary") +
-        (siteFeed()?btn("siteFeed","连接本站市场","","soft"):"") : btn("refresh","重新同步","","primary"))+
-        btn("choose","本地安装","","soft") : "")+"</div>";
+        (!state.feed ? btn("officialFeed",L("连接 GitHub 市场","Connect GitHub catalog"),"","primary") +
+        (siteFeed()?btn("siteFeed",L("连接本站市场","Connect this site"),"","soft"):"") : btn("refresh",L("重新同步","Sync again"),"","primary"))+
+        btn("choose",L("本地安装","Local install"),"","soft") : "")+"</div>";
   } else if (bulk) html = '<div class="box wizardTree">'+tree(list)+'</div>';
-  else html = (tab==="categories" ? "<h3>"+esc(category.split("/").pop() || "全部")+"计算器</h3>" : "")+
+  else html = (tab==="categories" ? "<h3>"+esc(catLabel(category) || L("全部","All"))+L("计算器</h3>"," calculators</h3>") : "")+
     '<div class="products '+(state.layout==="grid"?"cards":"")+'">'+list.map(p=>card(p,true)).join("")+"</div>";
   if (bulk && (list.some(selectable)||selected.length)) {
-    html += '<div class="row batch"><label>'+check(list,"全选结果")+(list.some(selectable)?" 全选":"")+
-      "</label><small>已选 "+selected.length+(hidden?"（含隐藏 "+hidden+"）":"")+" · "+
-      (size/1024).toFixed(1)+" KB</small>"+(selected.length?btn("batch",tab==="wizard"?"安装所选":"更新所选","","primary"):"")+"</div>";
+    html += '<div class="row batch"><label>'+check(list,L("全选结果","Select results"))+(list.some(selectable)?L(" 全选"," Select all"):"")+
+      L("</label><small>已选 ","</label><small>Selected ")+selected.length+(hidden?L("（含隐藏 ","（hidden ")+hidden+"）":"")+" · "+
+      (size/1024).toFixed(1)+" KB</small>"+(selected.length?btn("batch",tab==="wizard"?L("安装所选","Install selected"):L("更新所选","Update selected"),"","primary"):"")+"</div>";
   }
   $("#listing").innerHTML = html;
   all("#listing [data-mixed]").forEach(el=>el.indeterminate=true);
@@ -226,13 +227,13 @@ function listing() {
 }
 function wizard() {
   pop(
-    "安装向导",
-    "<p>选择后可以继续调整。已有插件不会被卸载。</p>" +
+    L("安装向导","Setup wizard"),
+    L("<p>选择后可以继续调整。已有插件不会被卸载。</p>","<p>Adjust the selection next. Installed plugins will be kept.</p>") +
       [
-        "极简 · 不新增插件",
-        "标准 · 目录中可用的百分比与勾股定理",
-        "完整 · 所有兼容且未安装的插件",
-        "自定义 · 保留当前勾选",
+        L("极简 · 不新增插件","Minimal · No additions"),
+        L("标准 · 目录中可用的百分比与勾股定理","Standard · Percentage and Pythagorean theorem"),
+        L("完整 · 所有兼容且未安装的插件","Full · All compatible new plugins"),
+        L("自定义 · 保留当前勾选","Custom · Keep checked items"),
       ]
         .map((s, i) => btn("preset", s, "", "nav", i))
         .join(""),
@@ -240,12 +241,12 @@ function wizard() {
 }
 function detail(id) {
   const old = installed(id),
-    p = old || lookup(id),
+    p = local(old || lookup(id)),
     up = updates().find((x) => x.id === id),
     cfg = pref(id);
   pop(
     p.name,
-    tile(p) +
+    tile(p) + networkNote(p) +
       "<p>" +
       esc(p.description) +
       "</p><small>" +
@@ -255,52 +256,52 @@ function detail(id) {
       " · " +
       (old
         ? state.sources[id] === "local"
-          ? "本地导入"
+          ? L("本地导入","Local import")
           : state.sources[id] === "builtin"
-            ? "内置样板"
-            : "在线市场"
-        : "待安装") +
+            ? L("内置样板","Bundled")
+            : L("在线市场","Online catalog")
+        : L("待安装","Not installed")) +
       " · v" +
       p.version +
       " · API " + p.api + " · " +
-      (packageSize(p) / 1024).toFixed(1) +
+      (packageSize(old||p) / 1024).toFixed(1) +
       " KB<br>" +
-      esc(p.paths.join(" / ")) +
+      esc(p.paths.map(translatedPath).join(" / ")) +
       "<br>" +
       esc(p.changes) +
       "</small><p>" +
       esc(labelsOf(p).join(" · ")) +
       "</p>" +
-      (up ? "<p>新版本 " + up.version + " · " + esc(up.changes) + "</p>" : "") +
+      (up ? L("<p>新版本 ","<p>New version ") + up.version + " · " + esc(local(up).changes) + "</p>"+networkNote(up) : "") +
       '<div class="bar">' +
       (old
-        ? (cfg.disabled ? "" : btn("open", "打开", "", "primary", id)) +
+        ? (cfg.disabled ? "" : btn("open", L("打开","Open"), "", "primary", id)) +
           btn(
             cfg.disabled ? "enable" : "disable",
-            cfg.disabled ? "启用" : "禁用",
+            cfg.disabled ? L("启用","Enable") : L("禁用","Disable"),
             "",
             "soft",
             id,
           ) +
-          btn("remove", "卸载", "", "soft", id) +
-          (up && !cfg.locked ? btn("update", "更新", "", "primary", id) : "") +
+          btn("remove", L("卸载","Uninstall"), "", "soft", id) +
+          (up && !cfg.locked ? btn("update", L("更新","Update"), "", "primary", id) : "") +
           (state.previous[id]
             ? btn(
                 "rollback",
-                "回退到 " + state.previous[id].pkg.version,
+                L("回退到 ","Roll back to ") + state.previous[id].pkg.version,
                 "",
                 "soft",
                 id,
               )
             : "")
         : action(p)) +
-      (p.api === 1 ? btn("export", "导出包", "", "soft", id) : "") +
+      (p.api === 1 ? btn("export", L("导出包","Export plugin"), "", "soft", id) : "") +
       "</div>" +
       (old
-        ? '<label>自动更新 <select id="policy" data-id="' +
+        ? L('<label>自动更新 <select id="policy" data-id="','<label>Auto-update <select id="policy" data-id="') +
           id +
           '">' +
-          ["跟随全局", "开启", "关闭", "锁定版本"]
+          [L("跟随全局","Global"), L("开启","On"), L("关闭","Off"), L("锁定版本","Pin version")]
             .map(
               (s, i) =>
                 '<option value="' +
@@ -327,18 +328,18 @@ async function importFiles(files) {
       files.length &&
         files.length <= 500 &&
         files.reduce((n, f) => n + f.size, 0) < 40000000,
-      "每次最多 500 个文件，合计小于 40 MB",
+      L("每次最多 500 个文件，合计小于 40 MB","Up to 500 files, under 40 MB"),
     );
     const array = [];
     for (const file of files) {
-      must(file.size < 40000000, "文件过大");
+      must(file.size < 40000000, L("文件过大","File too large"));
       const obj = JSON.parse(await file.text());
       if (obj?.format === "llfolder-1") {
-        must(files.length === 1,"请单独导入收藏夹");
+        must(files.length === 1,L("请单独导入收藏夹","Import folders separately"));
         return importGroup(obj);
       }
       if (obj?.format === 1) {
-        must(files.length === 1 && Array.isArray(obj.items), "单独导入备份");
+        must(files.length === 1 && Array.isArray(obj.items), L("单独导入备份","Import backups separately"));
         if (obj.folders) obj.folders = folderData(obj.folders);
         restoreData = obj;
         array.push(...obj.items);
@@ -346,27 +347,27 @@ async function importFiles(files) {
     }
     pending = packages(array);
     pop(
-      "确认本地导入",
-      "<p>本地包不会自动关联在线市场。" +
-        (restoreData ? "将合并插件并恢复备份偏好。" : "") +
+      L("确认本地导入","Confirm local import"),
+      L("<p>本地包不会自动关联在线市场。","<p>Local packages are independent of online updates. ") +
+        (restoreData ? L("将合并插件并恢复备份偏好。","Merge plugins and restore preferences.") : "") +
         "</p>" +
         pending
           .map(
             (p) =>
               "<p>" +
-              esc(p.name) +
+              esc(local(p).name)+networkNote(p) +
               " · " +
               (installed(p.id)
-                ? "覆盖 " + installed(p.id).version + " → "
+                ? L("覆盖 ","Replace ") + installed(p.id).version + " → "
                 : "") +
               p.version +
               "</p>",
           )
           .join("") +
-        btn("accept", "确认导入", "", "primary"),
+        btn("accept", L("确认导入","Import"), "", "primary"),
     );
   } catch (e) {
-    pop("未导入", "<p>" + esc(e.message) + "</p>");
+    pop(L("未导入","Import failed"), "<p>" + esc(localError(e.message)) + "</p>");
   }
 }
 function accept() {
@@ -377,6 +378,8 @@ function accept() {
       setting(p.id, {
         disabled: !!cfg?.disabled,
         locked: !!cfg?.locked,
+        units: Object.fromEntries([...p.inputs,...p.outputs].filter(f=>f.units)
+          .map(f=>[f.id,unitChoice(f,cfg?.units?.[f.id]).unit])),
         auto: typeof cfg?.auto === "boolean" ? cfg.auto : null,
       });
     }
@@ -389,12 +392,14 @@ function accept() {
       : [];
     if (restoreData.folders) state.folders = restoreData.folders;
     state.theme = restoreData.theme;
+    if(["en","zh","system"].includes(restoreData.language)) state.language=restoreData.language;
+    applyLanguage();
     state.layout = restoreData.layout === "grid" ? "grid" : "list";
     theme();
   }
   save();
   prune(t => usable(t.pkg.id));
-  toast("已导入 " + pending.length + " 个插件");
+  toast(L("已导入 ","Imported ") + pending.length + L(" 个插件"," plugins"));
   switchTab("local");
 }
 function switchTab(k) {
