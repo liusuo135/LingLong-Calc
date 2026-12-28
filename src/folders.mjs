@@ -133,11 +133,11 @@ function sidebar() {
       iconBtn("newGroup","plus","新建收藏夹")) +
     (recent.length ? section("recent","最近使用",recent.slice(0,5).map(sideItem).join("") +
       (recent.length>5 ? btn("recentList","查看全部","","nav") : ""),"",false,true) : "") +
-    section("installed","已安装",items.length ? categories(items) : "<small>到插件中心添加计算器</small>",
+    section("installed","已安装",items.length ? categories(items) : "<small>到插件市场添加计算器</small>",
       '<small>'+items.length+'</small>') + '</div><div class="foot">' +
     (portable ? "<small>便携模式 · 更改后请重新导出</small>" :
       temporary ? "<small>临时模式 · 请备份</small>" : "") +
-    nav("market","插件中心" + (count ? " · "+count+" 个更新" : ""),"market") +
+    nav("market","插件市场" + (count ? " · "+count+" 个更新" : ""),"market") +
     '<div class="row">' + nav("settings","设置","settings") + themeControls() + "</div></div>";
   $("#sideScroll").scrollTop = scroll;
   theme();

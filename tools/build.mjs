@@ -25,7 +25,7 @@ validateIndex(index);
 if (Buffer.byteLength(JSON.stringify(index)) > 4000000) throw Error("目录超过 4 MB");
 fs.writeFileSync("dist/index.json", JSON.stringify(index, null, 2) + "\n");
 const shell = read("src/index.html").replace("/*STYLE*/", () =>
-  read("src/style.css") + "\n" + read("src/workspace.css"),
+  read("src/style.css") + "\n" + read("src/workspace.css") + "\n" + read("src/shop.css"),
 );
 const app =
   "const shell=" +
@@ -33,7 +33,7 @@ const app =
   ";\nconst licenseText=" +
   JSON.stringify(read("LICENSE")) +
   ";\n" +
-  ["calculator", "engine", "format", "storage", "ui", "market", "plugin", "workspace", "folders", "pwa", "main"]
+  ["calculator", "engine", "format", "storage", "ui", "market", "settings", "plugin", "workspace", "folders", "pwa", "main"]
     .map((f) => read("src/" + f + ".mjs").replace(/^export /gm, ""))
     .join("\n;\n");
 const html = shell.replace("/*APP*/", () => app);

@@ -57,6 +57,7 @@ def exercise(pw, root, base):
         entry.update(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
         pkg.write_bytes(raw)
         index.write_text(json.dumps(catalog))
+        click('[data-do=marketMenu]')
         click('[data-do=refresh]')
         expect(el("article")).to_contain_text(version)
         return raw
@@ -80,7 +81,10 @@ def exercise(pw, root, base):
     click('article [data-do=detail]')
     page.select_option('#policy', '1')
     click('[data-do=close]')
+    click('[data-do=tab][data-id=updates]')
     click('[data-do=all]')
+    expect(el('article')).to_have_count(0)
+    click('[data-do=tab][data-id=local]')
     expect(el("article")).to_contain_text("v1.1.0")
     upgrade("1.2.0")
     expect(el("article")).to_contain_text("v1.2.0")
@@ -91,6 +95,8 @@ def exercise(pw, root, base):
     page.context.set_offline(False)
     page.goto((root / "LingLong-Calc.html").as_uri())
     click(".nav[data-do=settings]")
+    click("dialog nav [data-id=plugins]")
+    click("[data-do=source]")
     page.fill("#feed", base + "index.json")
     with page.expect_response(base + "index.json"):
         click('[data-do=saveSettings]')

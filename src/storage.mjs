@@ -13,7 +13,7 @@ const state = {
   recent: [],
   stars: [],
   history: [],
-  layout: "grid",
+  layout: "list", density: "normal",
   theme: "system",
   fold: false,
   feed: "",
@@ -255,7 +255,7 @@ async function refresh(silent = false) {
     state.checked = Date.now();
     await save();
     const result = await transfer(updates(), true, true);
-    if (result?.failed.length) toast("部分更新失败，请前往可更新页面重试");
+    if (result?.failed.length) toast("部分更新失败，请前往「更新」页面重试");
     else if (!silent || result?.count)
       toast(result?.count ? "自动更新 " + result.count + " 项" :
         "目录已同步 · 可更新 " + updates().length + " 项");

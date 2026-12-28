@@ -57,7 +57,7 @@ function searchResults() {
 }
 function selectable(p) {
   if (p.api !== 1) return false;
-  return tab === "updates" ? newer(p) && !pref(p.id).locked : !installed(p.id);
+  return tab === "batchUpdates" ? newer(p) && !pref(p.id).locked : !installed(p.id);
 }
 function check(list, label) {
   const ids = list.filter(selectable).map((p) => p.id);
@@ -76,7 +76,7 @@ function check(list, label) {
 function action(p) {
   const id = p.id;
   if (!installed(id) && p.api !== 1) return '<small>不兼容 · API ' + p.api + '</small>';
-  if (!installed(id)) return btn("install", "安装", "", "primary", id);
+  if (!installed(id)) return btn("install", "获取", "", "primary", id);
   const cfg = pref(id);
   const candidate = lookup(id);
   const open = cfg.disabled ? btn("enable", "启用", "", "soft", id)
@@ -90,23 +90,12 @@ function card(p, flat) {
     ? old.version + " → " + lookup(id).version : "v" + (old || p).version;
   const more = old ? iconBtn("detail", "dots", "管理插件", id)
     : btn("detail", "详情", "", "soft", id);
-  return flat
-    ? '<article class="box"><div class="row">' +
-        tile(p) +
-        check([p], p.name) +
-        "</div><div><h3>" +
-        esc(p.name) +
-        "</h3><small>" +
-        esc(p.paths.find(inCategory) || p.paths[0]) +
-        " · " +
-        v +
-        "</small></div><p>" +
-        esc(p.description) +
-        '</p><div class="row">' +
-        more +
-        action(p) +
-        "</div></article>"
-    : '<div class="line tree-item">' +
+  const summary = p.tags.slice(0,3).join(" · ") || p.description;
+  const desc = tab === "local" || tab === "updates" ? v + " · " + summary : summary;
+  if (flat) return '<article><button class="product" data-do="detail" data-id="'+esc(id)+'">'+
+    tile(p)+'<span class="productText"><strong>'+esc(p.name)+'</strong><small>'+esc(desc)+
+    '</small></span></button><div class="productActions">'+action(p)+'</div></article>';
+  return '<div class="line tree-item">' +
         check([p], p.name) +
         btn("detail", p.name, p.icon, "", id) +
         '<span class="spacer"></span>' +
@@ -114,12 +103,11 @@ function card(p, flat) {
         (old ? more : "") +
         "</div>";
 }
-function tree(list, depth = 0, side = false, prefix = "") {
+function tree(list, depth = 0, prefix = "") {
   const groups = new Map(),
     leaves = [];
   for (const p of list)
     for (const path of p.paths) {
-      if (!side && !inCategory(path)) continue;
       if (!(path + "/").startsWith(prefix)) continue;
       const k = path.split("/")[depth];
       if (!k) {
@@ -129,197 +117,112 @@ function tree(list, depth = 0, side = false, prefix = "") {
       if (!groups.has(k)) groups.set(k, new Set());
       groups.get(k).add(p);
     }
-  let html = leaves
-    .map((p) =>
-      side
-        ? btn(
-            "open",
-            p.name,
-            p.icon,
-            "nav " + (active?.id === p.id ? "on" : ""),
-            p.id,
-          )
-        : card(p, false),
-    )
-    .join("");
+  let html = leaves.map(p => card(p, false)).join("");
   for (const [name, set] of groups) {
     const arr = [...set];
     html +=
       '<details open data-path="' + esc(prefix + name) + '"><summary>' +
-      (side ? "" : check(arr, name)) +
+      ico("more") + ico("folder") + check(arr, name) +
       " " +
       esc(name) +
       " · " +
       arr.length +
       "</summary><div>" +
-      tree(arr, depth + 1, side, prefix + name + "/") +
+      tree(arr, depth + 1, prefix + name + "/") +
       "</div></details>";
   }
   return html;
 }
 function marketItems() {
   if (tab === "local") return Object.values(state.installed);
-  if (tab === "updates") return updates();
+  if (tab === "updates" || tab === "batchUpdates") return updates();
   return catalog();
 }
 function inCategory(path) {
   return !category || path === category || path.startsWith(category + "/");
 }
-// Count each plugin once per branch, even when several paths share an ancestor.
-function categoryRows(items) {
-  const groups = new Map([["", new Set()]]);
-  for (const p of items) {
-    groups.get("").add(p.id);
-    for (const path of p.paths) {
-      let key = "";
-      for (const part of path.split("/")) {
-        key = key ? key + "/" + part : part;
-        if (!groups.has(key)) groups.set(key, new Set());
-        groups.get(key).add(p.id);
-      }
-    }
-  }
-  if (!groups.has(category)) category = "";
-  if (groups.size === 1) return "";
-  const parts = category ? category.split("/") : [];
-  let html = "";
-  for (let depth = 0; depth <= parts.length; depth++) {
-    const parent = parts.slice(0, depth).join("/");
-    const prefix = parent ? parent + "/" : "";
-    const children = [...groups.keys()].filter((key) =>
-      key.startsWith(prefix) && key.length > prefix.length &&
-      !key.slice(prefix.length).includes("/"));
-    if (!children.length) break;
-    html += '<div class="category-row" role="group" aria-label="第' +
-      (depth + 1) + '级分类">' + [parent, ...children].map((key) => {
-        const selected = key === parent ? category === parent : category === key || category.startsWith(key + "/");
-        const label = key === parent ? (depth ? "全部" : "全部分类") : key.slice(prefix.length);
-        return '<button data-do="category" aria-pressed="' + selected +
-          '" data-id="' + esc(key) + '">' + esc(label) +
-          '<small>' + groups.get(key).size + '</small></button>';
-      }).join("") + "</div>";
-  }
-  return html;
+function marketMenu() {
+  pop("市场工具", (catalog().length ? btn("wizard","安装向导","tree","nav") : "") +
+    btn("choose","本地安装与导入","up","nav") + btn("source","市场来源","settings","nav") +
+    (state.feed ? btn("refresh","检查更新","recent","nav") : "") +
+    btn("sortBy",sort==="name"?"恢复默认排序":"按名称排序","down","nav") +
+    (state.checked ? "<small>上次同步 "+new Date(state.checked).toLocaleString()+"</small>" : ""));
 }
 function market() {
-  head("插件中心", iconBtn("search", "search", "全局搜索"));
-  const tabs = {
-    browse: "插件市场",
-    local: "已安装",
-    updates: "可更新 " + updates().length,
-    import: "本地安装",
-  };
-  page.innerHTML =
-    '<div class="wrap"><div class="bar">' +
-    Object.entries(tabs)
-      .map(([k, v]) =>
-        btn("tab", v, "", "tab " + (k === tab ? "active" : ""), k),
-      )
-      .join("") +
-    "</div>" +
-    (tab === "import"
-      ? '<div class="empty box">' +
-        ico("cube") +
-        "<h2>导入本地插件</h2><p>拖入 .llcalc 插件、.llfolder 收藏夹或 JSON 备份文件，校验后确认安装。</p>" +
-        btn("choose", "选择文件", "plus", "primary") +
-        "</div>"
-      : '<div class="bar"><input id="filter" placeholder="搜索名称、分类或功能" aria-label="筛选插件" value="' +
-        esc(query) +
-        '"><select id="sort" aria-label="排序"><option value="default">默认排序</option><option value="name" ' +
-        (sort === "name" ? "selected" : "") +
-        ">按名称</option></select>" +
-        ["grid", "tree"]
-          .map((k) =>
-            iconBtn(
-              "layout",
-              k,
-              k === "grid" ? "平铺" : "树状",
-              k,
-              state.layout === k ? "on" : "",
-            ),
-          )
-          .join("") +
-        '</div><div class="bar"><small class="spacer">' +
-        (state.checked
-          ? "最近同步 " + new Date(state.checked).toLocaleString()
-          : state.feed ? "目录尚未同步" : "尚未连接市场") +
-        "</small>" +
-        (state.feed ? btn("refresh", "检查更新", "", "soft")
-          : btn("settings", "设置市场", "", "soft")) +
-        (updates().some(p => !pref(p.id).locked) && tab !== "updates"
-          ? btn("all", "全部更新", "", "soft") : "") +
-        (tab === "browse" && catalog().length ? btn("wizard", "安装向导", "", "soft") : "") +
-        '</div><div id="categories"></div><div id="listing"></div>') +
-    "</div>";
+  const bulk = tab === "wizard" || tab === "batchUpdates";
+  head("插件市场",iconBtn("marketMenu","dots","市场工具"));
+  const tabs = {browse:"探索",categories:"分类",local:"已安装",updates:"更新"};
+  const count = updates().length;
+  page.innerHTML = '<div class="wrap shop">' +
+    (bulk ? '<div class="row">'+btn("tab","返回","","soft",tab==="wizard"?"browse":"updates")+
+      '<h3>'+(tab==="wizard"?"安装向导":"批量更新")+'</h3>'+
+      (tab==="wizard"?btn("wizard","方案","","soft"):"<span></span>")+"</div>" :
+      '<nav class="shopTabs">'+Object.entries(tabs).map(([k,n])=>
+        btn("tab",n+(k==="updates" && count?" "+count:""),"","tab"+(tab===k?" active":""),k)).join("")+"</nav>") +
+    '<div class="tools"><label>'+ico("search")+'<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="'+esc(query)+'"></label>'+
+    (!bulk ? ["list","grid"].map(k=>iconBtn("layout",k,k==="grid"?"网格":"列表",k,
+      (state.layout==="grid"?"grid":"list")===k?"view on":"view")).join("") : "")+"</div>"+
+    (tab==="updates" ? '<div class="bar">'+
+      (state.feed?btn("refresh","检查更新","","soft"):"")+
+      (updates().some(p=>!pref(p.id).locked)?btn("tab","多选","","soft","batchUpdates")+btn("all","全部更新","","primary"):"")+"</div>" : "")+
+    '<div id="categories"></div><div id="listing"></div></div>';
   listing();
+}
+function categoryNav(items) {
+  if (!items.length || (tab!=="categories" && tab!=="browse")) return "";
+  const deep = tab==="categories";
+  const prefix = deep && category ? category+"/" : "";
+  const map = new Map();
+  for (const p of items) for (const path of p.paths) {
+    if (!path.startsWith(prefix)) continue;
+    const name = path.slice(prefix.length).split("/")[0];
+    if (!map.has(name)) map.set(name,new Set());
+    map.get(name).add(p.id);
+  }
+  const crumbs = category ? category.split("/") : [];
+  const trail = deep && category ? '<div class="crumbs">'+btn("category","全部分类")+
+    crumbs.map((n,i)=>ico("more")+btn("category",n,"","",crumbs.slice(0,i+1).join("/"))).join("")+"</div>" : "";
+  const buttons = [...map].map(([name,ids])=>{
+    const key = prefix+name;
+    return '<button data-do="category" data-id="'+esc(key)+'" aria-pressed="'+(category===key)+'">'+
+      (deep?ico("folder"):"")+'<span>'+esc(name)+'</span>'+(deep?"<small>"+ids.size+" 项</small>":"")+"</button>";
+  }).join("");
+  return trail + (buttons ? '<div class="'+(deep?"shelves":"chips")+'">'+
+    (deep?"":btn("category","全部","",!category?"on":""))+buttons+"</div>" : "");
 }
 function listing() {
   if (!$("#listing")) return;
-  const items = marketItems();
-  $("#categories").innerHTML = categoryRows(items);
-  let list = items.filter((p) => matches(p, query) && p.paths.some(inCategory));
-  if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "zh"));
-  const grid = state.layout === "grid";
-  const selected = catalog().filter((p) => chosen.has(p.id) && selectable(p));
-  const size = selected.reduce((n, p) => n + packageSize(p), 0),
-    hidden = selected.filter((p) => !list.includes(p)).length;
-  const expanded = new Map(
-    all("#listing details").map((d) => [
-      d.dataset.path,
-      d.open,
-    ]),
-  );
-  $("#listing").innerHTML =
-    (list.length
-      ? grid
-        ? '<div class="grid">' +
-          list.map((p) => card(p, true)).join("") +
-          "</div>"
-        : '<div class="box">' + tree(list) + "</div>"
-      : '<div class="empty"><p>' +
-        (category || query
-          ? "没有匹配的插件"
-          : tab === "updates"
-            ? "当前目录暂无更新"
-            : tab === "browse" ? (state.checked ? "市场暂无插件" :
-              "连接市场获取插件目录，或从本地安装 .llcalc 文件。") : "还没有安装插件") +
-        "</p>" +
-        (tab === "browse" && !items.length ?
-          ((!state.feed ? btn("officialFeed", "连接 GitHub 市场", "", "primary") : "") +
-           (!state.feed && siteFeed() ? btn("siteFeed", "连接本站市场", "", "primary") : "") +
-           btn("tab", "本地安装", "", "soft", "import")) : "") +
-        (tab === "local"
-          ? btn("tab", "浏览插件市场", "", "primary", "browse")
-          : "") +
-        "</div>") +
-    (tab === "local" ||
-    (!list.some(selectable) && !selected.length && tab !== "updates")
-      ? ""
-      : '<div class="row batch"><label>' +
-        check(list, "全选结果") +
-        " " +
-        (list.some(selectable) ? "全选结果" : "") +
-        "</label><small>已选 " +
-        selected.length +
-        (hidden ? "（含隐藏 " + hidden + "）" : "") +
-        " · " +
-        (size / 1024).toFixed(1) +
-        " KB</small>" +
-        (tab === "updates" && updates().some(p => !pref(p.id).locked) ? btn("all", "全部更新", "", "soft") : "") +
-        (selected.length
-          ? btn(
-              "batch",
-              tab === "updates" ? "更新所选" : "安装所选",
-              "",
-              "primary",
-            )
-          : "") +
-        "</div>");
-  all("[data-mixed]").forEach((el) => (el.indeterminate = true));
-  all("#listing details").forEach((d) => {
-    if (expanded.get(d.dataset.path) === false)
-      d.open = false;
-  });
+  const items = marketItems(), bulk = tab==="wizard" || tab==="batchUpdates";
+  const list = items.filter(p=>matches(p,query) && p.paths.some(inCategory));
+  $("#categories").innerHTML = categoryNav(items);
+  if (sort==="name") list.sort((a,b)=>a.name.localeCompare(b.name,"zh"));
+  const selected = catalog().filter(p => chosen.has(p.id) && selectable(p));
+  const hidden = selected.filter(p=>!list.includes(p)).length;
+  const size = selected.reduce((n,p)=>n+packageSize(p),0);
+  const collapsed = new Set(all("#listing details:not([open])").map(d=>d.dataset.path));
+  let html = "";
+  if (!list.length) {
+    const empty = query || category ? "没有匹配的计算器" : tab==="local" ? "还没有安装插件" :
+      tab==="updates" || tab==="batchUpdates" ? (state.checked?"暂无可用更新":"尚未同步市场") :
+      state.checked ? "市场暂无插件" : "选择插件来源";
+    html = '<div class="empty box">'+ico("market")+"<h3>"+empty+"</h3>"+
+      (tab==="local" && !query ? btn("tab","浏览市场","","soft","browse") :
+      tab==="updates" && !state.feed ? btn("tab","连接市场","","soft","browse") :
+      !items.length && !query && !category && tab!=="updates" ?
+        (!state.feed ? btn("officialFeed","连接 GitHub 市场","","primary") +
+        (siteFeed()?btn("siteFeed","连接本站市场","","soft"):"") : btn("refresh","重新同步","","primary"))+
+        btn("choose","本地安装","","soft") : "")+"</div>";
+  } else if (bulk) html = '<div class="box wizardTree">'+tree(list)+'</div>';
+  else html = (tab==="categories" ? "<h3>"+esc(category.split("/").pop() || "全部")+"计算器</h3>" : "")+
+    '<div class="products '+(state.layout==="grid"?"cards":"")+'">'+list.map(p=>card(p,true)).join("")+"</div>";
+  if (bulk && (list.some(selectable)||selected.length)) {
+    html += '<div class="row batch"><label>'+check(list,"全选结果")+(list.some(selectable)?" 全选":"")+
+      "</label><small>已选 "+selected.length+(hidden?"（含隐藏 "+hidden+"）":"")+" · "+
+      (size/1024).toFixed(1)+" KB</small>"+(selected.length?btn("batch",tab==="wizard"?"安装所选":"更新所选","","primary"):"")+"</div>";
+  }
+  $("#listing").innerHTML = html;
+  all("#listing [data-mixed]").forEach(el=>el.indeterminate=true);
+  all("#listing details").forEach(d=>d.open=!collapsed.has(d.dataset.path));
 }
 function wizard() {
   pop(
@@ -416,35 +319,6 @@ function detail(id) {
         : ""),
   );
 }
-function settings(note = "") {
-  pop(
-    "设置",
-    "<p>LingLong Calc · v0.1.4<br>小小计算器，计算万物。</p><h3>外观</h3>" +
-      themeControls() + '<h3>工作区</h3><label>已安装分类 <select id="grouping">' +
-      ["自动","平铺","一级","二级"].map((n,i) => {
-        const k = ["auto","0","1","2"][i];
-        return '<option value="'+k+'" '+(state.grouping===k?"selected":"")+'>'+n+"</option>";
-      }).join("") + '</select></label><p><label><input type="checkbox" id="resume" ' +
-      (state.resume?"checked":"") + '> 恢复上次的插件标签与输入</label><br><small>仅保存在本机，不随备份导出。与启动收藏夹二选一。</small></p>' +
-      pwaInfo() + "<h3>插件市场</h3><small>" +
-      esc(note || "填写可信的 HTTPS 目录地址，保存后立即同步。留空关闭联网市场。") +
-      '</small><input id="feed" aria-label="市场地址" placeholder="https://…/index.json" value="' +
-      esc(state.feed) +
-      '"><p><label><input type="checkbox" id="daily" ' +
-      (state.daily ? "checked" : "") +
-      '> 打开时检查更新（每天一次）</label><br><label><input type="checkbox" id="auto" ' +
-      (state.auto ? "checked" : "") +
-      '> 自动安装同源更新</label></p><div class="bar">' +
-      btn("saveSettings", "保存设置", "", "primary") +
-      '</div><h3>本地数据</h3><p>安装和导入的插件保存在当前浏览器的 IndexedDB，清理网站数据可能丢失。建议另存到硬盘。备份和便携版包含插件、收藏及显示偏好，不含历史或市场地址。便携版不依赖浏览器存储，关闭前请重新导出以保留变更。</p><div class="bar">' +
-      btn("backup", "导出备份", "", "soft") +
-      btn("choose", "导入文件", "", "soft") +
-      btn("folder", "插件文件夹", "", "soft") +
-      btn("portable", "导出便携版 HTML", "", "soft") +
-      '</div><small>Designed by 玲珑工坊 · <button data-do="license">GPL-3.0-only · 商业授权</button></small>',
-  );
-  theme();
-}
 async function importFiles(files) {
   try {
     pending = [];
@@ -515,7 +389,7 @@ function accept() {
       : [];
     if (restoreData.folders) state.folders = restoreData.folders;
     state.theme = restoreData.theme;
-    state.layout = restoreData.layout === "tree" ? "tree" : "grid";
+    state.layout = restoreData.layout === "grid" ? "grid" : "list";
     theme();
   }
   save();
@@ -524,6 +398,7 @@ function accept() {
   switchTab("local");
 }
 function switchTab(k) {
+  dialog.close();
   tab = k;
   query = "";
   category = "";

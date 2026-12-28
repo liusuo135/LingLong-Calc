@@ -10,6 +10,18 @@ async function dispatch(a, id) {
   const p = installed(id);
   const t = desk.find(x => x.key === id), group = folderBy(id);
   switch (a) {
+    case "panel": settings("",id); break;
+    case "source": sourcePanel(); break;
+    case "pickSource":
+      $("#feed").value = id==="github" ? officialFeed : id==="site" ? siteFeed() : "";
+      $("#feed").setCustomValidity("");
+      break;
+    case "marketMenu": marketMenu(); break;
+    case "sortBy":
+      dialog.close();
+      sort = sort === "name" ? "default" : "name";
+      listing();
+      break;
     case "installApp":
       await installPrompt?.prompt();
       installPrompt = null;
@@ -104,7 +116,7 @@ async function dispatch(a, id) {
       sidebar();
       save();
       openGroup(group,a==="fixFresh",true);
-      if (ids.some(x => !usable(x))) toast("部分插件仍不可用，可在插件中心重试");
+      if (ids.some(x => !usable(x))) toast("部分插件仍不可用，可在插件市场重试");
       break;
     }
     case "assign":
@@ -142,8 +154,8 @@ async function dispatch(a, id) {
     case "category": {
       category = id;
       listing();
-      const current = all("#categories [aria-pressed=true]").at(-1);
-      current?.focus({ preventScroll: true });
+      if (tab === "categories") page.scrollTop = 0;
+      else all(".chips button").find(b=>b.dataset.id===id)?.scrollIntoView({inline:"nearest",block:"nearest"});
       break;
     }
     case "home":
@@ -192,8 +204,7 @@ async function dispatch(a, id) {
         state.checked = 0;
         state.feed = url;
       }
-      state.daily = $("#daily").checked;
-      state.auto = $("#auto").checked;
+
       finish("设置已保存");
       if (changed && url) await refresh();
       break;
@@ -273,7 +284,7 @@ async function dispatch(a, id) {
             )
             .map((p) => p.id),
         );
-      state.layout = "tree";
+      tab = "wizard";
       save();
       query = "";
       category = "";
@@ -289,7 +300,7 @@ async function dispatch(a, id) {
       await applySelection([lookup(id)]);
       break;
     case "batch": {
-      const update = tab === "updates";
+      const update = tab === "batchUpdates";
       const list = update ? updates() : catalog();
       await applySelection(list.filter(x => chosen.has(x.id)), update);
       break;
@@ -311,6 +322,7 @@ async function dispatch(a, id) {
       break;
     }
     case "refresh":
+      dialog.close();
       await refresh();
       break;
     case "enable":
@@ -408,6 +420,8 @@ document.addEventListener("change", (e) => {
     draft.ids = f.checked ? [...draft.ids,id] : draft.ids.filter(x => x !== id);
     members();
   }
+  if (["auto","daily"].includes(f.id)) { state[f.id] = f.checked; save(); }
+  if (f.id === "density") { state.density = f.value; theme(); save(); }
   if (f.id === "grouping") { state.grouping = f.value; sidebar(); save(); }
   if (f.id === "resume") {
     state.resume = f.checked;

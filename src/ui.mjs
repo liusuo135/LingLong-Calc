@@ -15,6 +15,7 @@ const shapes = {
   play: "M7 4v16l13-8Z",
   up: "M6 14l6-6 6 6",
   down: "M6 10l6 6 6-6",
+  list: "M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11",
   panel: "M3 5Q3 3 5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19ZM9 3V21",
   calc: "M5 4Q5 2 7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20ZM8.5 7H15.5M9 11.5h.1m2.9 0h.1m2.9 0h.1M9 15h.1m2.9 0h.1m2.9 0v3.5M9 18.5h.1m2.9 0h.1",
   star: "M12 2L15 8.4L22 9.3L17 14.3L18.2 21.5L12 18L5.8 21.5L7 14.3L2 9.3L9 8.4Z",
@@ -114,6 +115,7 @@ function themeControls() {
 }
 function theme() {
   if (!modes.some(([id]) => id === state.theme)) state.theme = "system";
+  document.documentElement.dataset.density = state.density;
   document.documentElement.dataset.theme = state.theme === "system"
     ? (darkScheme.matches ? "dark" : "light")
     : state.theme;

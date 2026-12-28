@@ -3,7 +3,7 @@
 使用 Node.js 22 或更新版本，项目根目录执行。无需安装依赖。
 
 1. 复制 [最小模板](../plugins/percent.llcalc) 为 plugins/新ID.llcalc，修改身份及字段。参照 [反求](../plugins/pythagoras.llcalc) 和 [多输出](../plugins/amazon-ads.llcalc)。
-2. 运行 `node tools/build.mjs`。按 README 启动本地 HTTP 服务，打开标准版，在插件中心选择「连接本站市场」，安装并测试新插件。重新预览同 ID 时请升版本号并检查更新，或先卸载旧测试包。建议用独立浏览器配置测试。
+2. 运行 `node tools/build.mjs`。按 README 启动本地 HTTP 服务，打开标准版，在插件市场选择「连接本站市场」，安装并测试新插件。重新预览同 ID 时请升版本号并检查更新，或先卸载旧测试包。建议用独立浏览器配置测试。
 3. 运行 `node --test tests/*.mjs`。报告命令输出、独立算例、两个主题的桌面与手机截图。只提交指定插件。正式构建 `node tools/build.mjs` 生成发行 HTML 及市场索引 dist/index.json 和独立包 dist/packages/*.llcalc。
 
 ## 文件与标识

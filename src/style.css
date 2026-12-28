@@ -545,6 +545,9 @@ details > div {
   margin: 12px 0 22px;
 }
 #toast:not(:empty) {
+  width: max-content;
+  pointer-events: none;
+  overflow-wrap: anywhere;
   position: fixed;
   bottom: 26px;
   left: 50%;
@@ -612,43 +615,6 @@ details > div {
   color: var(--green);
   box-shadow: 0 1px 4px var(--shadow);
 }
-dialog .modes button {
-  width: auto;
-  padding: 0 10px;
-  gap: 5px;
-}
-dialog .modes button::after {
-  content: attr(aria-label);
-  font-size: 13px;
-}
-#categories:not(:empty) {
-  margin-bottom: 18px;
-  padding: 8px 12px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-.category-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  padding: 5px 0;
-}
-.category-row + .category-row {
-  border-top: 1px solid var(--border);
-}
-.category-row button {
-  font-size: 14px;
-  padding: 8px 12px;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-.category-row [aria-pressed=true] {
-  color: var(--green);
-  background: var(--mint);
-  font-weight: 600;
-}
-.category-row small { color: inherit; opacity: .78 }
 .geo, .geo .fields { min-width: 0 }
 .geo { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 #drawing {
@@ -766,8 +732,6 @@ dialog .modes button::after {
   }
   .modes .icon { width: 32px }
   header .icon { width: 32px }
-  dialog .modes button { width: auto; padding: 0 6px }
-  .category-row button { padding: 8px; font-size: 13px }
   .line {
     gap: 6px;
     font-size: 14px;
