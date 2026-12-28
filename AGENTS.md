@@ -12,23 +12,23 @@
 
 ## 代码入口
 
-当前 src 模块以同名 .mjs 文件为准。UI 样式在 src/style.css，交互入口在 src/main.mjs，图形在 src/plugin.mjs 与 src/visual.mjs，明细在 src/sheet.mjs。下表为职责划分。核对现有源码和 Git 差异再修改，不覆盖其他人的工作。
-
-| 目录 | 维护范围 |
+| 入口 | 维护范围 |
 |---|---|
-| src/calculator、src/ui | 传统计算器、侧栏、搜索、主题、移动布局 |
-| src/engine、src/visual、src/sheet | 受限公式解释器、校验、通用表单、图形交互 |
-| src/market、src/storage | 安装、更新、索引、本地保存和迁移 |
-| sdk | 协议、Schema、组件和图标清单、模板、样板、预览和验证工具 |
-| plugins | 官方声明式插件，外部 AI 仅维护任务指定的插件 |
-| market | 分类和套餐定义、自动生成的索引 |
-| tools、tests、.github/workflows | 构建、测试、打包、持续集成 |
+| src/main.mjs、calculator.mjs、ui.mjs、workspace.mjs、folders.mjs | 入口、基础计算器、导航、标签页与收藏夹 |
+| src/engine.mjs、plugin.mjs、layout.mjs、visual.mjs、sheet.mjs | 受限解释器、验证、表单、布局、图形与明细 |
+| src/market.mjs、registry.mjs、queue.mjs、storage.mjs | 市场、分类、安装队列与本地存储 |
+| src/index.html、src 下的 CSS、settings.mjs、locale.mjs、pwa.mjs、worker.js | 界面、设置、语言、安装与缓存 |
+| [sdk](sdk/README.md) | 已发布协议、能力表、Schema、提示词、校验器与测试样本 |
+| plugins、market/releases.json | 验证样本源码与发布时间记录。分类和图标源在 sdk |
+| tools、tests | 构建、打包、文档审计、SDK 一致性检查与回归测试 |
+| docs、docs/archive | 当前文档与历史资料。历史场景用于评估，不能当作需求单 |
+
+根目录 index.html、清单和图标用于部署。dist 和根目录 sw.js 由构建生成，必须保留在线路径。不要清理旧版仍会读取的提示词或测试引用的样本。
 
 核心团队负责宿主交互、通用组件、受控运行时、安全、SDK、市场和验证样本。专业算法、插件内容和扩展清单由作者维护。源码按职责拆分，构建输出单文件 LingLong-Calc.html。禁止直接改构建产物。保持离线可用，不引入运行时 CDN。不得执行插件脚本或将计算内容写入搜索索引、遥测及网络请求。
 
-每次修改记录范围、验证命令、实际结果与未验证项。每次发版核对 SDK 能力清单、规范、Schema、样板、双语提示词、兼容性和测试，按 sdk/CHANGELOG.md 更新审查记录。只读取相关文件，避免反复展开生成的大文件。
+在 [QA](docs/QA.md) 中记录每次修改的范围、验证命令、实际结果与未验证项。每次发版核对 SDK 能力清单、规范、Schema、验证样本、双语提示词、兼容性和测试，按 sdk/CHANGELOG.md 更新审查记录。只读取相关文件，避免反复展开生成的大文件。
 
 ## 外部 AI 工作入口
 
 阅读 [插件交接单](sdk/HANDOFF.md)。仅处理明确指派的插件目录。不得修改核心、市场索引、SDK、基准测试和工作流。不得自行发布或修改仓库权限。缺少前置工具时列出缺项，不能声称已通过验收。
-

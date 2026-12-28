@@ -1,3 +1,11 @@
+# 仓库整理 · v0.1.12 基线
+
+首页拆出使用指南，增加英文入口，更新维护职责。早期架构、首版计划、能力矩阵和候选场景迁至 docs/archive，审计工具随迁。未改协议、运行时、市场或下载路径。
+
+- node tools/sdk-check.mjs 与 node tools/audit.mjs 通过，覆盖 22 个一级、113 个二级分类和 452 个候选场景。
+- node tools/build.mjs 后 dist、sw.js 和 market/releases.json 无差异。node --test tests/*.mjs 通过 36 项。
+- 检查 Markdown 相对链接与 git diff --cached --check。未复测外部网址、浏览器或真机。双 ZIP 未实现。
+
 # v0.1.13 前期设计交接（仅文档）
 
 新增产品方向与开发路线，更新架构、开发入口和历史资料指引。git diff --cached --check、文档相对链接检查、node tools/audit.mjs 和 node tools/sdk-check.mjs 通过。应用、SDK 和市场包未改动。双 ZIP 功能尚未实现，未进行运行时验收。

@@ -14,7 +14,7 @@ function rows(doc, heading) {
 const counts = new Map();
 const names = new Set();
 const seen = new Set();
-for (const [group, child, ...cases] of rows("docs/SCENARIOS.md","场景明细")) {
+for (const [group, child, ...cases] of rows("docs/archive/SCENARIOS.md","场景明细")) {
   const key = group+"/"+child;
   assert(paths.has(key) && !seen.has(key), "重复或未知分类 "+key);
   seen.add(key);
@@ -37,5 +37,5 @@ assert.deepEqual(seen,paths,"分类表与场景表不一致");
 console.log(Object.keys(table).length+" 个一级分类，"+seen.size+" 个二级分类，"+names.size+" 个场景");
 const actual = [...counts].map(([name,c])=>[name,String(c.n),String(c.groups.size)]);
 console.table(actual.sort((a,b)=>b[1]-a[1]));
-const expected = rows("docs/PLATFORM.md","能力矩阵").map(row=>row.slice(0,3));
+const expected = rows("docs/archive/PLATFORM.md","能力矩阵").map(row=>row.slice(0,3));
 assert.deepEqual(actual.sort(),expected.sort(),"请更新能力矩阵");
