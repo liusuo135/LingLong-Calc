@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 table = json.loads((root / "sdk/categories.json").read_text())
 expected = {a + "/" + b for a,v in table.items() for b in v["children"]}
 catalog = json.loads((root / "dist/index.json").read_text())
-rules = json.loads((root / "sdk/prompts/v2.json").read_text())
+rules = json.loads((root / "sdk/prompts/v3.json").read_text())
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     for locale, width in [("zh-CN",375),("en-US",320),("zh-CN",1250)]:

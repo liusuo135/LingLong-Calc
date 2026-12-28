@@ -1,4 +1,4 @@
-const promptURL="https://raw.githubusercontent.com/liusuo135/LingLong-Calc/main/sdk/prompts/v2.json";
+const promptURL="https://raw.githubusercontent.com/liusuo135/LingLong-Calc/main/sdk/prompts/v3.json";
 let syncingPrompt=false;
 function developerPanel() {
   const modes=L(["新建","修改","修复","审核","贡献"],["Create","Modify","Repair","Review","Contribute"]);
@@ -13,10 +13,18 @@ function developerPanel() {
     '<p>'+L("规则来自 GitHub，每天首次进入时检查。需求和插件仅在本机拼接。复制前请检查敏感信息。","Rules sync from GitHub once daily on entry. Prompts are assembled locally. Review before sharing.")+'</p>'+
     '<h3>'+L("本地验证","Local validation")+'</h3><input type="file" id="draftFile" accept=".llcalc,.json">'+
     '<textarea id="draftJSON" rows="4" placeholder="'+L("或粘贴插件 JSON","Or paste plugin JSON")+'"></textarea>'+
+    '<button class="soft" id="tryDrawing">'+L("载入电阻绘图样板","Load resistor example")+'</button> '+
     btn("validatePlugin",L("校验并预览","Validate and preview"),"code","soft")+'<div id="report"></div><small id="feedback" role="status"></small></div>';
 }
 function startDeveloper() {
+  if(state.rules?.revision<builtInPrompt.revision) {state.rules=null;state.promptTime=0;}
   const dev=$("#dev");
+  $("#tryDrawing").onclick=()=>{
+    if($("#draftJSON").value.trim()&&!confirm(L("替换当前草稿？","Replace the current draft?"))) return;
+    $("#draftJSON").value=JSON.stringify(resistorDemo,null,2);
+    checkDraft();
+    $("#report").scrollIntoView({block:"nearest"});
+  };
   dev.addEventListener("input",e=>{
     if(e.target.id==="draftJSON") $("#report").replaceChildren();
     renderPrompt();
@@ -35,13 +43,13 @@ function renderPrompt() {
   if(!$("#dev")) return;
   const doc=state.rules||builtInPrompt;
   const rules=L(doc.zh,doc.en);
-  $("#revision").textContent="SDK 2 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
+  $("#revision").textContent="SDK 0.1.8 · API 2 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
   const paths=Object.entries(taxonomy).map(([k,v])=>k+"/"+Object.keys(v.children).join("|"));
   const example=installed($("#sample").value);
   const reference=example ? ["Reference plugin:",JSON.stringify(example)]:[];
   $("#preview").value=[rules[4+Number($("#task").value)],...rules.slice(0,4),
     "Icons: "+allowed.join(", "),"Categories (parent/child|child):",...paths,
-    "Spec 2 example:",JSON.stringify(samplePlugin),...reference,L("用户需求","Requirements"),$("#goal").value].join("\n");
+    "API 2 · Spec 2 example:",JSON.stringify(samplePlugin),...reference,L("用户需求","Requirements"),$("#goal").value].join("\n");
 }
 async function syncPrompt(manual=false) {
   if(syncingPrompt) return;

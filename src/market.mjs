@@ -56,7 +56,7 @@ function searchResults() {
         : "") || L("<p>没有找到匹配的插件</p>","<p>No matching plugins</p>");
 }
 function selectable(p) {
-  if (p.api !== 1) return false;
+  if (!compatible(p)) return false;
   return tab === "batchUpdates" ? newer(p) && !pref(p.id).locked : !installed(p.id);
 }
 function check(list, label) {
@@ -75,7 +75,7 @@ function check(list, label) {
 }
 function action(p) {
   const id = p.id;
-  if (!installed(id) && p.api !== 1) return L('<small>不兼容 · API ','<small>Incompatible · API ') + p.api + '</small>';
+  if (!installed(id) && !compatible(p)) return L('<small>不兼容 · API ','<small>Incompatible · API ') + p.api + '</small>';
   if (!installed(id)) return btn("install", L("获取","Get"), "", "primary", id);
   const cfg = pref(id);
   const candidate = lookup(id);
@@ -362,7 +362,7 @@ function detail(id) {
               )
             : "")
         : action(p)) +
-      (p.api === 1 ? btn("export", L("导出包","Export plugin"), "", "soft", id) : "") +
+      (compatible(p) ? btn("export", L("导出包","Export plugin"), "", "soft", id) : "") +
       "</div>" +
       (old
         ? L('<label>自动更新 <select id="policy" data-id="','<label>Auto-update <select id="policy" data-id="') +

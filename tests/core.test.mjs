@@ -104,7 +104,7 @@ test("新规范禁止漏报单位和翻译，兼容旧包",()=>{
   p.inputs[0].fixed="quantity";
   p.en.labels.pop();
   assert.throws(()=>validate(p));
-  delete p.spec;delete p.en;delete p.network;
+  p.api=1; delete p.visual;delete p.table;delete p.spec;delete p.en;delete p.network;
   for(const f of [...p.inputs,...p.outputs]) {delete f.units;delete f.fixed;}
   assert.equal(validate(p).id,"percent");
 });

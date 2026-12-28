@@ -18,7 +18,7 @@ function plugin() {
     "</div><p>" +
     esc(p.description) +
     '</p>'+networkNote(p,true)+'<div class="' +
-    (p.diagram ? "geo" : "") +
+    (hasPlot(p) && !current.noPlot ? "geo" : "") +
     '"><div class="fields">' +
     p.inputs
       .map(
@@ -32,15 +32,28 @@ function plugin() {
       )
       .join("") +
     "</div>" +
-    (p.diagram ? diagramInputs(p) : "") +
+    plotMarkup(p) +
     '</div><div id="issue" role="status"></div><div class="results"></div>' +
+    (p.table?'<div id="ledger"></div>':"")+
+    (hasPlot(p)?'<button class="soft" id="hidePlot"></button> ':"")+
     btn("reset", L("清空","Clear"), "", "soft") +
     "</div></div>";
   if(p.network?.mode==="required") {
     const input=$('[data-edge="'+p.network.field+'"]');
     if(input) input.readOnly=true;
   }
-  recompute();
+  bindMetric(p);
+  if(p.table){current.book??=newBook();sheetRender(p);}
+  if(hasPlot(p)) {
+    const button=$("#hidePlot");
+    const sync=()=>{
+      $(".fields").parentNode.classList.toggle("geo",!current.noPlot);
+      $(".plot, #drawing").hidden=!!current.noPlot;
+      button.textContent=current.noPlot?L("显示图形","Show visual"):L("隐藏图形","Hide visual");
+    };
+    sync();
+    button.onclick=()=>{current.noPlot=!current.noPlot;sync();recompute();remember();};
+  }
 }
 function recompute() {
   const p = local(active),
@@ -91,7 +104,10 @@ function recompute() {
           : "") + "</div>";
     })
     .join("");
-  if (!p.diagram) return;
+  current.live=values;
+  if(!current.noPlot) updatePlot(p,ctx);
+  updateSheet(p,values,ready&&!invalid);
+  if (!p.diagram || current.noPlot) return;
   drawTriangle(ctx, issues.length > 0, derived);
 }
 

@@ -17,9 +17,9 @@ with sync_playwright() as pw:
         if os.getenv("SHOTS"): p.screenshot(path="../"+key+".png",animations="disabled")
     def mock(r,data):
         r.fulfill(json=data,headers={"Access-Control-Allow-Origin":"*"})
-    rules=json.loads((root/"sdk/prompts/v2.json").read_text())
+    rules=json.loads((root/"sdk/prompts/v3.json").read_text())
     rules['revision']+=1
-    p.route("**/sdk/prompts/v2.json",lambda r:mock(r,rules))
+    p.route("**/sdk/prompts/v3.json",lambda r:mock(r,rules))
     fetched=[]
     def network(r):
         fetched.append(r.request.url)

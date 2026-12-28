@@ -286,7 +286,7 @@ async function dispatch(a, id) {
           catalog()
             .filter(
               (p) =>
-                p.api === 1 && !installed(p.id) &&
+                compatible(p) && !installed(p.id) &&
                 (id === "2" ||
                   (id === "1" && ["percent", "pythagoras"].includes(p.id))),
             )
@@ -401,6 +401,9 @@ async function dispatch(a, id) {
     case "example":
     case "reset":
       current.request=null;current.fetched=null;
+      if(a==="reset" && active.table) {
+        current.book=newBook();sheetRender(local(active));
+      }
       for(const f of active.inputs) putBase(f,a==="reset"?null:active.tests[0].in[f.id]);
       recompute();
       remember();

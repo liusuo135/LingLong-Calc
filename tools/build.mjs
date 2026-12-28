@@ -1,3 +1,4 @@
+import "./sdk-check.mjs";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { validate, indexEntry, validateIndex } from "../src/engine.mjs";
@@ -11,8 +12,9 @@ for(const item of Object.values(taxonomy)) {
     if(!/^M[0-9a-zA-Z., -]+$/.test(categoryIcons[row.icon])) throw Error(row.id);
   }
 }
-const builtInPrompt=JSON.parse(read("sdk/prompts/v2.json"));
-const samplePlugin=validate(JSON.parse(read("sdk/example.json")));
+const builtInPrompt=JSON.parse(read("sdk/prompts/v3.json"));
+const samplePlugin=validate(JSON.parse(read("sdk/interactive.json")));
+const resistorDemo=validate(JSON.parse(read("sdk/resistor.json")));
 const plugins = fs
   .readdirSync("plugins")
   .filter((f) => f.endsWith(".llcalc"))
@@ -37,16 +39,16 @@ validateIndex(index);
 if (Buffer.byteLength(JSON.stringify(index)) > 4000000) throw Error("目录超过 4 MB");
 fs.writeFileSync("dist/index.json", JSON.stringify(index, null, 2) + "\n");
 const shell = read("src/index.html").replace("/*STYLE*/", () =>
-  read("src/style.css") + "\n" + read("src/workspace.css") + "\n" + read("src/shop.css"),
+  read("src/style.css") + "\n" + read("src/workspace.css") + "\n" + read("src/shop.css") + "\n" + read("src/visual.css"),
 );
 const app =
-  "const {taxonomy,categoryIcons,builtInPrompt,samplePlugin}="+JSON.stringify({taxonomy,categoryIcons,builtInPrompt,samplePlugin}).replaceAll("<","\\u003c")+";\n"+
+  "const {taxonomy,categoryIcons,builtInPrompt,samplePlugin,resistorDemo}="+JSON.stringify({taxonomy,categoryIcons,builtInPrompt,samplePlugin,resistorDemo}).replaceAll("<","\\u003c")+";\n"+
   "const shell=" +
   JSON.stringify(shell).replaceAll("<", "\\u003c") +
   ";\nconst licenseText=" +
   JSON.stringify(read("LICENSE")) +
   ";\n" +
-  ["calculator", "engine", "format", "storage","registry","locale","capabilities","developer", "ui", "market", "settings", "plugin", "workspace", "folders", "pwa", "main"]
+  ["calculator", "engine", "format", "storage","registry","locale","capabilities","developer", "ui", "market", "settings", "visual", "sheet", "plugin", "workspace", "folders", "pwa", "main"]
     .map((f) => read("src/" + f + ".mjs").replace(/^export /gm, ""))
     .join("\n;\n");
 const html = shell.replace("/*APP*/", () => app);

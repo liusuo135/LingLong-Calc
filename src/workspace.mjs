@@ -14,7 +14,7 @@ function remember() {
   state.session = {
     selected: Math.max(0, desk.indexOf(current)),
     tabs: desk.slice(1).map(t => ({
-      id: t.pkg.id, version: t.pkg.version, name: t.name, values: t.values, units:t.units, exact:t.exact,
+      id: t.pkg.id, version: t.pkg.version, name: t.name, values: t.values, units:t.units, exact:t.exact, book:t.book,noPlot:t.noPlot,
     })),
   };
   clearTimeout(saveTimer);
@@ -75,7 +75,7 @@ function bootDesk() {
       const t = createTab(row.id, true);
       if (!t) continue;
       t.name = row.name;
-      if (row.version === t.pkg.version) { t.values = row.values; t.units={...row.units};t.exact={...row.exact}; }
+      if (row.version === t.pkg.version) { t.book=row.book;t.noPlot=row.noPlot;t.values = row.values; t.units={...row.units};t.exact={...row.exact}; }
     }
     activate(desk[session.selected] || desk[0]);
   } else {
@@ -162,7 +162,7 @@ document.addEventListener("contextmenu", e => {
 });
 document.addEventListener("touchstart", e => {
   touch = mobile.matches && !dialog.open && e.touches.length === 1 &&
-    !e.target.closest("input,select,dialog") ? e.touches[0] : null;
+    !e.target.closest("input,select,dialog,.plot,#ledger") ? e.touches[0] : null;
 }, {passive:true});
 document.addEventListener("touchend", e => {
   if (!touch || dialog.open) return;

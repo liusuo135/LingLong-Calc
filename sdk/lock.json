@@ -1,0 +1,23 @@
+{
+  "version": "0.1.8",
+  "revision": 3,
+  "files": {
+    "src/engine.mjs": "3b57f05fdbea606a0c32522adc7df492a2c21f56ae2ff49a6887f714c919da09",
+    "src/format.mjs": "8aff6e07efb7ff415f9ba515ec880145e8ef2c76265747c0493a751cadf3bd2d",
+    "src/plugin.mjs": "d3dc3c6527dde2994248ac630d5f57a9cd687cfa5bf1368e33d4ad7df312256d",
+    "src/capabilities.mjs": "ef0f6d7ab4ce1fbafea37b4873f25c6e11e6e123bd759d30b26e32587c5a705d",
+    "src/visual.mjs": "eb9581ef81fe5b7ddacb61e24a1b8685e56ea622b1a768a0013119bcc26f8fb7",
+    "src/sheet.mjs": "136fe9577b8a2781851391feda643b39fc159dde0591d580c2afe96205c7b843",
+    "src/developer.mjs": "701a5da1301054029b4042b05612bc980d2877855cdc966e7b40442c26641abc",
+    "sdk/capabilities.json": "f8f2eb5efd46940b96a5b88bde85532f49061c0bd0e2e34a079d922dd919dfa5",
+    "sdk/schema.json": "2ad36d0d8a8d773eb48d3dc8689d4dc9ac48e6073af2dcdc5fe761bca365aa04",
+    "sdk/SPEC.md": "7441a724e01b5ac24581af3851e6f41cc2c3073f3f623b1b162894758f1896ae",
+    "sdk/DESIGN.md": "b8b277001135e61f87e21ba9f5f87141c76c67d2d0b3944f158365d5715045ac",
+    "sdk/HANDOFF.md": "653cf011ec916d4fccc6840d34ba2ed3e84fd1561ed387d56e00284f2610652c",
+    "sdk/CHANGELOG.md": "587d9c72e4e2ba5b3738a5abc477ba04bd97941f17f2bad70002fa61d05385e8",
+    "sdk/prompts/v3.json": "59e2067e2789c1a7dbc529de75822e3541bc26119703c9a23c32f94d99b7ccfc",
+    "sdk/example.json": "6e4b5eeef9204c6688e1d38d7bb4ca7dc117427e8342c1f3f67362ca08179c98",
+    "sdk/interactive.json": "1d5f86b8caa6404899e9c930e2006a4c1f41743085d300b7a7487206fcd7ff11",
+    "sdk/resistor.json": "dd007a90ac6d4157344d4677857d49392ad9bb07f173fdc5a1a084b217bf62fc"
+  }
+}

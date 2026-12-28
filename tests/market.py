@@ -62,7 +62,7 @@ def exercise(pw, root, base):
         expect(el("article")).to_contain_text(version)
         return raw
 
-    catalog["items"].append(dict(entry, id="future", api=2))
+    catalog["items"].append(dict(entry, id="future", api=99))
     raw = upgrade("1.1.0")
     expect(el('article [data-do=open]')).to_have_count(1)
     pkg.write_bytes(raw[:-1] + b' ')

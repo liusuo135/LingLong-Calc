@@ -1,3 +1,10 @@
+# v0.1.8 标准版
+
+- API 2 增加自定义矢量图层、反算、明细、公式结算和 SDK 构建检查。广告分析与百分比计算升级为 1.1.0。勾股定理保留 1.0.1，电阻仅在 SDK 演示。
+- node tools/sdk-check.mjs、node tools/build.mjs、node tools/audit.mjs 通过。node --test tests/*.mjs 通过 29 项。Python jsonschema Draft202012Validator 校验三个官方包和三个 SDK 示例均通过。
+- Python Playwright 和 Linux Chromium 运行 tests 目录下 ui.py、mobile.py、market.py、workspace.py、features.py、categories.py、interactive.py 均通过。新覆盖 320px 及桌面绘图、色板、单位、隐藏与恢复、反算回写、粘贴失败不改数据、汇总、增删行及选择结果列。
+- 临时副本测试从 v0.1.7 升级，保留收藏和已安装的广告分析。旧版示例仍返回 50 USD，更新到 1.1.0 后重开显示 ACOS 20%。未在真机 iOS、辅助读屏或真实 Excel 客户端测试，粘贴使用模拟 TSV 剪贴板事件。
+
 # v0.1.7 标准版
 
 - 市场支持完整分类、列表总览、中英文搜索、空分类进入 AI 开发和返回时恢复滚动位置。修复全局搜索匹配到插件时局部参数遮蔽翻译函数的问题。插件接口、市场包和安装数据不变。

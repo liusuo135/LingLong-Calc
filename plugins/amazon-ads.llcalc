@@ -1,7 +1,7 @@
 {
-  "api": 1,
+  "api": 2,
   "id": "amazon-ads",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "name": "广告分析",
   "author": "玲珑工坊",
   "paths": [
@@ -126,7 +126,12 @@
         ],
         "cost"
       ],
-      "fixed": "同币种核算，未引入外汇报价"
+      "fixed": "同币种核算，未引入外汇报价",
+      "digits": 2,
+      "settle": {
+        "digits": 2,
+        "mode": "halfUp"
+      }
     },
     {
       "id": "roi",
@@ -198,7 +203,7 @@
       "error": true
     }
   ],
-  "changes": "双语显示及单位切换",
+  "changes": "拖动 ACOS 反算花费。支持明细粘贴，共用贡献率，利润逐行四舍五入到分。",
   "license": "GPL-3.0-only",
   "spec": 2,
   "network": {
@@ -226,6 +231,34 @@
       "ROI",
       "Amazon Ads"
     ],
-    "changes": "English labels and selectable units"
+    "changes": "Drag ACOS to solve for spend. Paste rows with shared margin and round profit per row to cents."
+  },
+  "visual": {
+    "kind": "gauge",
+    "value": "acos",
+    "write": "cost",
+    "inverse": [
+      "*",
+      "acos",
+      "sales"
+    ],
+    "max": 1,
+    "threshold": "limit"
+  },
+  "table": {
+    "columns": [
+      "cost",
+      "sales",
+      "total"
+    ],
+    "results": [
+      "acos",
+      "profit",
+      "roas",
+      "tacos"
+    ],
+    "sum": [
+      "profit"
+    ]
   }
 }

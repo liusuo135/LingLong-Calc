@@ -4,7 +4,10 @@
   "additionalProperties": false,
   "properties": {
     "api": {
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "id": {
       "type": "string",
@@ -210,6 +213,30 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300
+          },
+          "settle": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "digits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8
+              },
+              "mode": {
+                "enum": [
+                  "halfUp",
+                  "halfEven",
+                  "floor",
+                  "ceil",
+                  "trunc"
+                ]
+              }
+            },
+            "required": [
+              "digits",
+              "mode"
+            ]
           }
         },
         "required": [
@@ -372,6 +399,141 @@
         "labels",
         "changes"
       ]
+    },
+    "visual": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "none"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "ring",
+                "gauge"
+              ]
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,30}$"
+            },
+            "write": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,30}$"
+            },
+            "inverse": {
+              "$ref": "#/$defs/expr"
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            },
+            "threshold": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,30}$"
+            }
+          },
+          "required": [
+            "kind",
+            "value",
+            "write",
+            "inverse",
+            "max"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "drawing"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 32,
+              "maximum": 10000
+            },
+            "height": {
+              "type": "number",
+              "minimum": 32,
+              "maximum": 10000
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/layer"
+              },
+              "minItems": 1,
+              "maxItems": 96
+            }
+          },
+          "required": [
+            "kind",
+            "width",
+            "height",
+            "layers"
+          ]
+        }
+      ]
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$"
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$"
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "sum": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$"
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "columns",
+        "results",
+        "sum"
+      ]
     }
   },
   "required": [
@@ -439,6 +601,194 @@
           ]
         }
       ]
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "enum": [
+            "rect",
+            "circle",
+            "line",
+            "text",
+            "path"
+          ]
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "minItems": 0,
+          "maxItems": 5
+        },
+        "fill": {
+          "type": "string",
+          "pattern": "^(#[a-fA-F0-9]{6}|none|currentColor)$"
+        },
+        "stroke": {
+          "type": "string",
+          "pattern": "^(#[a-fA-F0-9]{6}|none|currentColor)$"
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^M[MLHVCSQTAZmlhvcsqtaz0-9., +\\-]{1,1000}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,30}$"
+        },
+        "edit": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,30}$"
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(#[a-fA-F0-9]{6}|none|currentColor)$"
+          },
+          "minItems": 2,
+          "maxItems": 32
+        },
+        "bind": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "field": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,30}$"
+            },
+            "scale": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "offset": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "index",
+            "field",
+            "scale",
+            "offset"
+          ]
+        }
+      },
+      "required": [
+        "shape",
+        "args"
+      ],
+      "dependentRequired": {
+        "palette": [
+          "edit"
+        ]
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "shape": {
+              "const": "rect"
+            },
+            "args": {
+              "minItems": 4,
+              "maxItems": 5
+            },
+            "path": false,
+            "field": false,
+            "text": false
+          }
+        },
+        {
+          "properties": {
+            "shape": {
+              "const": "circle"
+            },
+            "args": {
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "path": false,
+            "field": false,
+            "text": false
+          }
+        },
+        {
+          "properties": {
+            "shape": {
+              "const": "line"
+            },
+            "args": {
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "path": false,
+            "field": false,
+            "text": false
+          }
+        },
+        {
+          "properties": {
+            "shape": {
+              "const": "text"
+            },
+            "args": {
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "path": false
+          },
+          "anyOf": [
+            {
+              "required": [
+                "text"
+              ]
+            },
+            {
+              "required": [
+                "field"
+              ]
+            }
+          ]
+        },
+        {
+          "properties": {
+            "shape": {
+              "const": "path"
+            },
+            "args": {
+              "minItems": 0,
+              "maxItems": 0
+            },
+            "field": false,
+            "text": false
+          },
+          "required": [
+            "path"
+          ]
+        }
+      ]
     }
   },
   "dependentRequired": {
@@ -495,5 +845,38 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "api": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "spec",
+          "visual"
+        ],
+        "properties": {
+          "diagram": false
+        }
+      },
+      "else": {
+        "properties": {
+          "visual": false,
+          "table": false,
+          "outputs": {
+            "items": {
+              "properties": {
+                "settle": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

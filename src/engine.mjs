@@ -73,7 +73,158 @@ function expr(x, ctx, refs, depth = 0) {
             ? Math.sqrt(a)
             : Math.abs(a);
 }
-export function solve(p, values) {
+export const compatible = p => p?.api===1 || p?.api===2;
+
+// API 2 keeps decimal literals as bounded fractions until a settlement or UI boundary.
+const roundingModes = ["halfUp","halfEven","floor","ceil","trunc"];
+function fraction(n,d=1n) {
+  if (!d || n.toString().length>512 || d.toString().length>512) throw RangeError();
+  if (d<0n) {n=-n;d=-d;}
+  let a=n<0n?-n:n,b=d;
+  while(b) [a,b]=[b,a%b];
+  return {n:n/a,d:d/a};
+}
+function decimal(x) {
+  const [mantissa,exp="0"]=String(x).toLowerCase().split("e");
+  const shift=Number(exp)-(mantissa.split(".")[1]?.length||0);
+  const n=BigInt(mantissa.replace(".",""));
+  return shift<0?fraction(n,10n**BigInt(-shift)):fraction(n*10n**BigInt(shift));
+}
+function numeric(a) {
+  if(a==null) return null;
+  if(!Number.isFinite(Number(a.n)) || !Number.isFinite(Number(a.d))) throw RangeError();
+  const x=Number(a.n)/Number(a.d);
+  if (!Number.isFinite(x) || (!x && a.n!==0n)) throw RangeError();
+  return x;
+}
+function quantize(a,{digits,mode}) {
+  const scale=10n**BigInt(digits), neg=a.n<0n;
+  const n=(neg?-a.n:a.n)*scale;
+  let q=n/a.d;
+  const rem=n%a.d;
+  if (mode==="halfUp" ? rem*2n>=a.d :
+      mode==="halfEven" ? rem*2n>a.d || (rem*2n===a.d && q%2n!==0n) :
+      rem!==0n && (neg?mode==="floor":mode==="ceil")) q++;
+  if(q>9007199254740991n) throw RangeError();
+  return fraction(neg?-q:q,scale);
+}
+function moneyExpr(x,ctx) {
+  if(typeof x==="number") return decimal(x);
+  if(typeof x==="string") return ctx[x];
+  const [op,l,r]=x, a=moneyExpr(l,ctx);
+  if(a==null) return null;
+  if(op==="abs") return fraction(a.n<0n?-a.n:a.n,a.d);
+  if(op==="sqrt") return decimal(Math.sqrt(numeric(a)));
+  const b=moneyExpr(r,ctx);
+  if(b==null) return null;
+  if(op==="*") return fraction(a.n*b.n,a.d*b.d);
+  if(op==="/") return fraction(a.n*b.d,a.d*b.n);
+  if(op==="+" || op==="-") return fraction(a.n*b.d+(op==="+"?1n:-1n)*b.n*a.d,a.d*b.d);
+  throw RangeError();
+}
+export function decimalSum(values) {
+  let a=fraction(0n);
+  for(const value of values) {
+    const b=decimal(value);
+    a=fraction(a.n*b.d+b.n*a.d,a.d*b.d);
+  }
+  return numeric(a);
+}
+export function splitAmount(amount,count,digits=2) {
+  must(Number.isInteger(count)&&count>=1&&count<=200 && Number.isInteger(digits)&&digits>=0&&digits<=8);
+  const value=quantize(decimal(amount),{digits,mode:"halfUp"});
+  const parts=value.n*10n**BigInt(digits)/value.d, size=BigInt(count);
+  const q=parts/size, r=parts%size;
+  return Array.from({length:count},(_,i)=>Number(q+(BigInt(i)<(r<0n?-r:r)?(r<0n?-1n:1n):0n))/10**digits);
+}
+
+function checkInteraction(p) {
+  const input=id=>p.inputs.find(f=>f.id===id);
+  const output=id=>p.outputs.find(f=>f.id===id);
+  const field=id=>input(id)||output(id);
+  const editable=id=>input(id) && id!==p.network?.field;
+  const bounded=x=>Number.isFinite(x)&&Math.abs(x)<=10000;
+  const v=p.visual;
+  must(p.spec===2 && !p.diagram && v && typeof v==="object","API 2 requires visual");
+  for(const f of p.outputs) if (own(f,"settle")) {
+    const s=f.settle;
+    keys(s,["digits","mode"]);
+    must(Number.isInteger(s.digits)&&s.digits>=0&&s.digits<=8&&roundingModes.includes(s.mode),"Invalid settlement");
+  }
+  if(v.kind==="none") {
+    keys(v,["kind","reason"]);strings([v.reason],300);
+  } else if(v.kind==="drawing") {
+    keys(v,["kind","width","height","layers"]);
+    must([v.width,v.height].every(x=>bounded(x)&&x>=32));
+    must(Array.isArray(v.layers)&&v.layers.length>0&&v.layers.length<=96);
+    for(const layer of v.layers) {
+      keys(layer,["shape","args","fill","stroke","weight","path","text","field","edit","palette","bind"]);
+      const shapes={rect:[4,5],line:[4],circle:[3],path:[0],text:[2]};
+      must(own(shapes,layer.shape)&&typeof layer.shape==="string"&&Array.isArray(layer.args)&&
+        shapes[layer.shape].includes(layer.args.length)&&layer.args.every(bounded),"Invalid vector");
+      const color=x=>typeof x==="string"&&/^(#[a-fA-F0-9]{6}|none|currentColor)$/.test(x);
+      for(const k of ["fill","stroke"]) if(own(layer,k)) must(color(layer[k]),"Invalid color");
+      if(own(layer,"weight")) must(bounded(layer.weight)&&layer.weight>=0&&layer.weight<=64);
+      if(layer.shape==="path") must(typeof layer.path==="string"&&/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,1000}$/.test(layer.path),"Invalid path");
+      else must(!own(layer,"path"));
+      if(own(layer,"text")) {must(layer.shape==="text");strings([layer.text],80);}
+      if(own(layer,"field")) must(layer.shape==="text"&&field(layer.field));
+      if(layer.shape==="text") must(layer.text||layer.field);
+      if(own(layer,"edit")) must(editable(layer.edit));
+      if(own(layer,"palette")) {
+        const f=input(layer.edit);
+        must(f&&Array.isArray(layer.palette)&&layer.palette.length>=2&&layer.palette.length<=32&&
+          layer.palette.every(color)&&f.min===0&&f.max===layer.palette.length-1&&f.unit!=="%","Invalid palette");
+      }
+      if(own(layer,"bind")) {
+        const b=layer.bind;
+        keys(b,["index","field","scale","offset"]);
+        must(Number.isInteger(b.index)&&b.index>=0&&b.index<layer.args.length&&field(b.field)&&bounded(b.scale)&&bounded(b.offset));
+      }
+    }
+  } else {
+    keys(v,["kind","value","write","inverse","max","threshold"]);
+    must(["gauge","ring"].includes(v.kind)&&output(v.value)&&editable(v.write)&&
+      Number.isFinite(v.max)&&v.max>0&&v.max<=1e6&&(!own(v,"threshold")||(field(v.threshold)&&field(v.threshold).unit===output(v.value).unit)),"Invalid visual binding");
+    const ctx=Object.create(null), refs=new Set();
+    for(const f of p.inputs) if(f.id!==v.write) ctx[f.id]=null;
+    ctx[v.value]=null;
+    expr(v.inverse,ctx,refs);
+    must(refs.has(v.value),"Inverse must reference target");
+  }
+  if(own(p,"table")) {
+    const t=p.table;
+    keys(t,["columns","results","sum"]);
+    for(const names of [t.columns,t.results,t.sum]) {
+      strings(names,31);
+      must(names.length<=12 && new Set(names).size===names.length);
+    }
+    must(t.columns.length&&t.columns.every(id=>editable(id)&&input(id).unit!=="%")&&
+      t.results.length&&t.results.every(output)&&t.sum.every(id=>t.results.includes(id)),"Invalid table binding");
+  }
+}
+export function reverseValue(p,values,target) {
+  const v=p.visual;
+  if(!Number.isFinite(target)||target<0||target>v.max) return null;
+  try {
+    const ctx=Object.create(null);
+    for(const f of p.inputs) {
+      const x=values[f.id];
+      if(x==null) continue;
+      const a=decimal(x);
+      ctx[f.id]=f.unit==="%"?fraction(a.n,a.d*100n):a;
+    }
+    ctx[v.value]=decimal(target);
+    const x=moneyExpr(v.inverse,ctx);
+    if(x==null) return null;
+    const f=p.inputs.find(f=>f.id===v.write);
+    const y=numeric(f.unit==="%"?fraction(x.n*100n,x.d):x);
+    const check=solve(p,{...values,[f.id]:y}).ctx[v.value];
+    return check!=null&&Math.abs(check-target)<=1e-9*Math.max(1,Math.abs(target))?y:null;
+  } catch {return null;}
+}
+
+export function solve(p, values, sums={}) {
   const ctx = Object.create(null),
     issues = [],
     given = new Set(),
@@ -92,6 +243,9 @@ export function solve(p, values) {
       ctx[f.id] = f.unit === "%" ? x / 100 : x;
       given.add(f.id);
     }
+  }
+  for (const layer of p.visual?.layers||[]) {
+    if(layer.palette && ctx[layer.edit]!=null && !Number.isInteger(ctx[layer.edit])) issues.push("Invalid palette index");
   }
   if (issues.length) return { ctx, issues, derived };
   for (const f of p.inputs)
@@ -121,8 +275,22 @@ export function solve(p, values) {
       }
     }
   if (issues.length) return { ctx, issues, derived };
+  const exact=Object.create(null);
+  if(p.api===2) for(const f of p.inputs) {
+    if(ctx[f.id]==null) continue;
+    const x=decimal(values[f.id]??ctx[f.id]);
+    exact[f.id]=f.unit==="%"?fraction(x.n,x.d*100n):x;
+  }
   for (const f of p.outputs) {
-    let y = expr(f.expr, ctx, new Set());
+    let y;
+    if(p.api===2) {
+      try {
+        let value=own(sums,f.id) ? (sums[f.id]==null?null:decimal(sums[f.id])) : moneyExpr(f.expr,exact);
+        if(value!=null && f.settle) value=quantize(value,f.settle);
+        y=numeric(value);
+        exact[f.id]=value;
+      } catch {y=NaN;}
+    } else y = expr(f.expr, ctx, new Set());
     if (y != null && !Number.isFinite(y)) {
       issues.push(f.label + " 无法计算，请检查分母或取值范围");
       y = null;
@@ -187,7 +355,7 @@ const metadata = [
 function validateMetadata(p, listing = false) {
   extensions(p,listing);
   must(
-    (listing ? Number.isSafeInteger(p.api) && p.api > 0 : p.api === 1) &&
+    (listing ? Number.isSafeInteger(p.api) && p.api > 0 : compatible(p)) &&
       typeof p.id === "string" && typeof p.version === "string" &&
       !own(Object.prototype, p.id) &&
       /^[a-z][a-z0-9.-]{1,60}$/.test(p.id) &&
@@ -237,7 +405,7 @@ export function validateIndex(index) {
   return index.items;
 }
 export function validate(p) {
-  keys(p, [...metadata, "inputs", "outputs", "tests", "diagram"]);
+  keys(p, [...metadata, "inputs", "outputs", "tests", "diagram",...(p.api===2?["visual","table"]:[])]);
   validateMetadata(p);
   must(
     Array.isArray(p.inputs) &&
@@ -248,7 +416,7 @@ export function validate(p) {
   );
   const ctx = Object.create(null);
   for (const f of [...p.inputs, ...p.outputs]) {
-    keys(f, ["id", "label", "unit", "min", "max", "expr", "digits","units","fixed"]);
+    keys(f, ["id", "label", "unit", "min", "max", "expr", "digits","units","fixed",...(p.api===2&&p.outputs.includes(f)?["settle"]:[])]);
     validateUnits(f,p.spec);
     strings([f.id, f.label], 48);
     must(
@@ -273,6 +441,7 @@ export function validate(p) {
         "反求须使用其余全部输入",
       );
     }
+  if(p.api===2) checkInteraction(p);
   if (p.diagram)
     must(
       p.inputs.map((f) => f.id).join() === "a,b,c" &&
@@ -309,4 +478,19 @@ export function validate(p) {
       );
   }
   return p;
+}
+
+export function sheetTotals(p,rows,shared,run=solve) {
+  const t=p.table;
+  const results=rows.map(r=>run(p,{...shared,...r}).ctx);
+  const included=rows.map((row,i)=>t.columns.some(k=>row[k]!=null)?i:-1).filter(i=>i>=0);
+  const aggregate=(items,key)=>{
+    const xs=included.map(i=>items[i][key]);
+    if(!xs.length||xs.some(x=>!Number.isFinite(x))) return null;
+    try {return decimalSum(xs);} catch {return null;}
+  };
+  const values=Object.fromEntries(t.columns.map(k=>[k,aggregate(results,k)]));
+  const sums=Object.fromEntries(t.sum.map(k=>[k,aggregate(results,k)]));
+  const total=run(p,{...shared,...values},sums).ctx;
+  return {results,total};
 }

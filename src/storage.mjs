@@ -54,11 +54,11 @@ async function restore() {
     if (old) {
       Object.assign(state, old);
       // A cached legacy listing points at packages which have since changed.
-      if(state.feed && state.daily && state.cache.some(p=>!p.spec) &&
-          (state.feed===officialFeed || state.feed===siteFeed()) && !old.checkedSpec2)
+      if(state.feed && state.daily && state.cache.length &&
+          (state.feed===officialFeed || state.feed===siteFeed()) && !old.checked018)
         state.checked=0;
     }
-    state.checkedSpec2=true;
+    state.checked018=true;
     await transaction(true);
   } catch {
     temporary = true;
@@ -151,7 +151,7 @@ function catalog() {
 function newer(p) {
   const old = installed(p.id);
   return (
-    old && p.api === 1 &&
+    old && compatible(p) &&
     state.sources[p.id] === state.feed &&
     compare(p.version, old.version) > 0
   );
@@ -208,7 +208,7 @@ async function transfer(items, update, automatic = false) {
   try {
     for (const item of items) {
       const before = installed(item.id), source = state.feed;
-      const eligible = () => item.api === 1 && installed(item.id) === before &&
+      const eligible = () => compatible(item) && installed(item.id) === before &&
         source && source === state.feed && state.cache.includes(item) &&
         (update ? newer(item) && !pref(item.id).locked &&
           (!automatic || (pref(item.id).auto ?? state.auto)) : !before);

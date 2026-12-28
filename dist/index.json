@@ -25,16 +25,16 @@
           "ROI",
           "Amazon Ads"
         ],
-        "changes": "English labels and selectable units"
+        "changes": "Drag ACOS to solve for spend. Paste rows with shared margin and round profit per row to cents."
       },
       "network": {
         "mode": "offline"
       },
       "id": "amazon-ads",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "name": "广告分析",
       "author": "玲珑工坊",
-      "api": 1,
+      "api": 2,
       "paths": [
         "商业/跨境电商/亚马逊"
       ],
@@ -47,7 +47,7 @@
       ],
       "description": "使用同一周期和币种。贡献利润 = 归因销售额 × 广告前贡献率 − 广告费。ROI 按归因贡献利润估算，不代表增量收益。",
       "icon": "chart",
-      "changes": "双语显示及单位切换",
+      "changes": "拖动 ACOS 反算花费。支持明细粘贴，共用贡献率，利润逐行四舍五入到分。",
       "license": "GPL-3.0-only",
       "labels": [
         "广告花费",
@@ -61,8 +61,8 @@
         "广告 ROI",
         "保本 ACOS"
       ],
-      "size": 2396,
-      "sha256": "954f5fe97444679d19577f3c17a5206cceeaa8b10d6a994bd0ab7a9dac51040e"
+      "size": 2796,
+      "sha256": "548cb8b6a1b05c7bfa6d091526834f3f2125b651ae558c1ed7b6b1588a8dd4be"
     },
     {
       "spec": 2,
@@ -78,16 +78,16 @@
           "Share",
           "Ratio"
         ],
-        "changes": "English labels and selectable units"
+        "changes": "Drag the ring to solve for the part."
       },
       "network": {
         "mode": "offline"
       },
       "id": "percent",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "name": "百分比计算",
       "author": "玲珑工坊",
-      "api": 1,
+      "api": 2,
       "paths": [
         "数学/基础数学"
       ],
@@ -97,15 +97,15 @@
       ],
       "description": "部分 ÷ 总量 × 100%，两项使用相同单位。",
       "icon": "percent",
-      "changes": "双语显示及单位切换",
+      "changes": "拖动圆环，按目标比例反算部分。",
       "license": "GPL-3.0-only",
       "labels": [
         "部分",
         "总量",
         "所占比例"
       ],
-      "size": 1022,
-      "sha256": "bb6cf632ada0d2e1237470025429dd91f20aa9916f64b74e83608ac3834fd5f5"
+      "size": 1137,
+      "sha256": "1cd5992fa5455ddbc28bac0f1bd46e0f07ddd783ac6dd45c90185c8e7c6ac60f"
     },
     {
       "spec": 2,

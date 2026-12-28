@@ -1,7 +1,7 @@
 {
-  "api": 1,
+  "api": 2,
   "id": "percent",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "name": "百分比计算",
   "author": "玲珑工坊",
   "paths": [
@@ -78,7 +78,7 @@
       "error": true
     }
   ],
-  "changes": "双语显示及单位切换",
+  "changes": "拖动圆环，按目标比例反算部分。",
   "license": "GPL-3.0-only",
   "spec": 2,
   "network": {
@@ -96,6 +96,17 @@
       "Share",
       "Ratio"
     ],
-    "changes": "English labels and selectable units"
+    "changes": "Drag the ring to solve for the part."
+  },
+  "visual": {
+    "kind": "ring",
+    "value": "ratio",
+    "write": "part",
+    "inverse": [
+      "*",
+      "ratio",
+      "total"
+    ],
+    "max": 1
   }
 }

@@ -1,0 +1,73 @@
+{
+  "version": "0.1.8",
+  "api": 2,
+  "spec": 2,
+  "accepts": [
+    1,
+    2
+  ],
+  "index": 2,
+  "prompt": "prompts/v3.json",
+  "revision": 3,
+  "examples": [
+    "example.json",
+    "interactive.json",
+    "resistor.json"
+  ],
+  "supported": {
+    "operators": [
+      "+",
+      "-",
+      "*",
+      "/",
+      "sqrt",
+      "abs"
+    ],
+    "visual": [
+      "ring",
+      "gauge",
+      "drawing",
+      "none"
+    ],
+    "shapes": [
+      "rect",
+      "circle",
+      "line",
+      "text",
+      "path"
+    ],
+    "settlement": [
+      "halfUp",
+      "halfEven",
+      "floor",
+      "ceil",
+      "trunc"
+    ],
+    "table": [
+      "columns",
+      "results",
+      "sum"
+    ],
+    "network": [
+      "offline",
+      "optional",
+      "required"
+    ]
+  },
+  "limits": {
+    "bytes": 65536,
+    "inputs": 24,
+    "outputs": 40,
+    "layers": 96,
+    "rows": 200,
+    "columnsPerGroup": 12
+  },
+  "planned": [
+    "waterfall",
+    "time-series",
+    "conditional",
+    "date",
+    "csv-mapping",
+    "formula-allocation"
+  ]
+}

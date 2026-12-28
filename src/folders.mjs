@@ -67,10 +67,10 @@ function openGroup(f, fresh, skip = false) {
   const ids = groupIds(f);
   const blocked = ids.filter(id => !usable(id));
   if (!skip && blocked.length) {
-    const fixable = blocked.some(id => installed(id) || lookup(id)?.api === 1);
+    const fixable = blocked.some(id => installed(id) || compatible(lookup(id)));
     pop(L("部分计算器不可用","Unavailable calculators"), "<p>" + blocked.map(id =>
       esc(local(installed(id))?.name || local(lookup(id))?.name || id) +
-      (installed(id) ? L(" · 已禁用"," · Disabled") : lookup(id)?.api === 1 ? L(" · 未安装"," · Not installed") : L(" · 请先同步市场或本地导入"," · Sync or import first"))
+      (installed(id) ? L(" · 已禁用"," · Disabled") : compatible(lookup(id)) ? L(" · 未安装"," · Not installed") : L(" · 请先同步市场或本地导入"," · Sync or import first"))
     ).join("<br>") + '</p><div class="bar">' +
       (fixable ? btn(fresh?"fixFresh":"fix",L("安装或启用后打开","Install or enable and open"),"","primary",f.key) : "") +
       btn(fresh?"skipFresh":"skip",L("仅打开可用项","Open available only"),"","soft",f.key) + "</div>");
