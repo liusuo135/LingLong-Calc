@@ -23,8 +23,8 @@ function groupInfo(path) {
   const parent=own(taxonomy,a)?taxonomy[a]:taxonomy["其他"];
   return [parent,own(parent.children,b)?parent.children[b]:null];
 }
-function translatedPath(path) {
-  if (!english()) return path;
+function translatedPath(path, asEnglish=english()) {
+  if (!asEnglish) return path;
   const [a,b,...rest]=path.split("/");
   const extra=new Map([["亚马逊","Amazon"],["平面几何","Plane geometry"]]);
   return [taxonomy[a]?.en||a,groupInfo(path)[1]?.en||b,...rest.map(k=>extra.get(k)||k)].filter(Boolean).join("/");

@@ -1,6 +1,6 @@
 const root = self.registration.scope;
 const prefix = "LingLongCalc:" + root;
-const cacheName = prefix + "76e98afcd2c42f72";
+const cacheName = prefix + "d7f5d04b26d3497b";
 const assets = ["./","dist/LingLong-Calc.html","manifest.webmanifest",
   "icon-180.png","icon-192.png","icon-512.png"].map(path => new URL(path,root).href);
 self.addEventListener("install", event => event.waitUntil((async () => {

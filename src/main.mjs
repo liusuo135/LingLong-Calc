@@ -156,13 +156,15 @@ async function dispatch(a, id) {
       theme();
       save();
       break;
-    case "category": {
-      category = id;
-      listing();
-      if (tab === "categories") page.scrollTop = 0;
-      else all(".chips button").find(b=>b.dataset.id===id)?.scrollIntoView({inline:"nearest",block:"nearest"});
+    case "categoryDraft":
+      settings("", "ai");
+      $("#goal").value = L("插件分类","Category") + " · " + category + "\n" + L("计算需求","Requirements") + " · ";
+      renderPrompt();
+      $("#goal").focus();
       break;
-    }
+    case "category":
+      selectCategory(id);
+      break;
     case "home":
       go(a);
       break;
@@ -270,7 +272,8 @@ async function dispatch(a, id) {
       switchTab(id);
       break;
     case "layout":
-      state.layout = id;
+      if (tab === "categories") { state.categoryView = id; categoryScroll.clear(); }
+      else state.layout = id;
       save();
       market();
       break;

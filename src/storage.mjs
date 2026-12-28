@@ -14,7 +14,7 @@ const state = {
   recent: [],
   stars: [],
   history: [],
-  layout: "list", density: "normal",
+  layout: "list", categoryView: "grid", density: "normal",
   theme: "system",
   fold: false,
   feed: "",

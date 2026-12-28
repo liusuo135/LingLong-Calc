@@ -1,3 +1,9 @@
+# v0.1.7 标准版
+
+- 市场支持完整分类、列表总览、中英文搜索、空分类进入 AI 开发和返回时恢复滚动位置。修复全局搜索匹配到插件时局部参数遮蔽翻译函数的问题。插件接口、市场包和安装数据不变。
+- `node tools/build.mjs` 构建成功。运行 `node tools/audit.mjs` 对照注册表核验 22 个一级、113 个二级分类和 452 个候选场景，21 项能力的场景数与覆盖分类数一致。场景表是需求分析，未逐项编写插件。
+- `node --test tests/*.mjs` 通过 23 项。使用 Python Playwright 和 Linux Chromium 149 运行 tests 下的 ui.py、mobile.py、workspace.py、market.py、features.py 和 categories.py，六组通过。新覆盖 320px 英文深色、375px 中文手机、1250px 中文桌面，含未连接源、跨语言查找空分类、目录计数、AI 路径、三级导航及全局搜索。使用本地包和模拟目录，未测试真机 iOS。
+
 # v0.1.6 标准版
 
 - 修复设置残留焦点，增加语言、SVG 分类、字段单位、联网声明和 AI 开发。API 1 旧包可读。三个官方插件更新到 1.0.1。

@@ -15,7 +15,7 @@ const packageSize = p => p.size ?? bytes(p);
 function matches(p, q) {
   return [
     p.name, p.en?.name,...(p.en?.labels||[]),...(p.en?.tags||[]),
-    ...p.paths.map(translatedPath),...p.paths, p.description, p.en?.description,
+    ...p.paths.map(path=>translatedPath(path,true)),...p.paths, p.description, p.en?.description,
     ...p.tags,
     ...labelsOf(p),
   ]
@@ -23,7 +23,7 @@ function matches(p, q) {
     .toLowerCase()
     .includes(q.trim().toLowerCase());
 }
-function result(p, local) {
+function result(p, isLocal) {
   return (
     '<div class="line">' +
     tile(p) +
@@ -32,10 +32,10 @@ function result(p, local) {
     "<br><small>" +
     esc(translatedPath(p.paths[0])) +
     "</small></div>" +
-    (local && openTabs(p.id).length ? iconBtn("newInstance","plus",L("新开独立标签","Open new tab"),p.id) : "") +
+    (isLocal && openTabs(p.id).length ? iconBtn("newInstance","plus",L("新开独立标签","Open new tab"),p.id) : "") +
     btn(
-      local && !pref(p.id).disabled ? "open" : "detail",
-      local ? (pref(p.id).disabled ? L("已禁用","Disabled") : L("打开","Open")) : L("查看","View"),
+      isLocal && !pref(p.id).disabled ? "open" : "detail",
+      isLocal ? (pref(p.id).disabled ? L("已禁用","Disabled") : L("打开","Open")) : L("查看","View"),
       "",
       "soft",
       p.id,
@@ -154,55 +154,122 @@ function market() {
   head(L("插件市场","Marketplace"),iconBtn("marketMenu","dots",L("市场工具","Market tools")));
   const tabs = {browse:L("探索","Explore"),categories:L("分类","Categories"),local:L("已安装","Installed"),updates:L("更新","Updates")};
   const count = updates().length;
+  const categoryTab = tab === "categories";
+  const layout = categoryTab ? state.categoryView : state.layout;
   page.innerHTML = '<div class="wrap shop">' +
     (bulk ? '<div class="row">'+btn("tab",L("返回","Back"),"","soft",tab==="wizard"?"browse":"updates")+
       '<h3>'+(tab==="wizard"?L("安装向导","Setup wizard"):L("批量更新","Bulk updates"))+'</h3>'+
       (tab==="wizard"?btn("wizard",L("方案","Presets"),"","soft"):"<span></span>")+"</div>" :
       '<nav class="shopTabs">'+Object.entries(tabs).map(([k,n])=>
         btn("tab",n+(k==="updates" && count?" "+count:""),"","tab"+(tab===k?" active":""),k)).join("")+"</nav>") +
-    '<div class="tools"><label>'+ico("search")+L('<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="','<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search calculators and categories" value="')+esc(query)+'"></label>'+
+    '<div class="tools'+(categoryTab?" categoryTools":"")+'"><label>'+ico("search")+L('<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="','<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search calculators and categories" value="')+esc(query)+'"></label>'+
     (!bulk ? ["list","grid"].map(k=>iconBtn("layout",k,k==="grid"?L("网格","Grid"):L("列表","List"),k,
-      (state.layout==="grid"?"grid":"list")===k?"view on":"view")).join("") : "")+"</div>"+
+      layout===k?"view on":"view")).join("") : "")+"</div>"+
     (tab==="updates" ? '<div class="bar">'+
       (state.feed?btn("refresh",L("检查更新","Check for updates"),"","soft"):"")+
       (updates().some(p=>!pref(p.id).locked)?btn("tab",L("多选","Select"),"","soft","batchUpdates")+btn("all",L("全部更新","Update all"),"","primary"):"")+"</div>" : "")+
     '<div id="categories"></div><div id="listing"></div></div>';
   listing();
 }
-function categoryNav(items) {
-  if (!items.length || (tab!=="categories" && tab!=="browse")) return "";
-  const deep = tab==="categories";
-  const prefix = deep && category ? category+"/" : "";
-  const map = new Map();
-  for (const p of items) for (const path of p.paths) {
-    if (!path.startsWith(prefix)) continue;
-    const name = path.slice(prefix.length).split("/")[0];
-    if (!map.has(name)) map.set(name,new Set());
-    map.get(name).add(p.id);
+function marketChips(items) {
+  const names = new Set(items.flatMap(p => p.paths.map(path => path.split("/")[0])));
+  if (!names.size) return "";
+  return '<div class="chips">' +
+    btn("category", L("全部","All"), "", category ? "" : "on") +
+    [...names].map(name => btn("category", catLabel(name), "", category === name ? "on" : "", name)).join("") +
+    "</div>";
+}
+
+const categoryScroll = new Map();
+function selectCategory(id) {
+  if (tab !== "categories") {
+    category = id;
+    listing();
+    all(".chips button").find(b => b.dataset.id === id)?.scrollIntoView({inline:"nearest",block:"nearest"});
+    return;
   }
+  // Restore the last group position when returning from a long directory.
+  const up = !id || category.startsWith(id + "/");
+  if (!query) categoryScroll.set(category, page.scrollTop);
+  category = id;
+  query = "";
+  $("#filter").value = "";
+  listing();
+  page.scrollTop = up ? categoryScroll.get(id) || 0 : 0;
+}
+function categoryNav(items) {
+  const index = categoryIndex(taxonomy, items);
   const crumbs = category ? category.split("/") : [];
-  const trail = deep && category ? '<div class="crumbs">'+btn("category",L("全部分类","All categories"))+
-    crumbs.map((n,i)=>ico("more")+btn("category",catLabel(crumbs.slice(0,i+1).join("/")),"","",crumbs.slice(0,i+1).join("/"))).join("")+"</div>" : "";
-  const buttons = [...map].map(([name,ids])=>{
-    const key = prefix+name;
-    return '<button data-do="category" style="--ink:'+groupInfo(key)[0].color+'" data-id="'+esc(key)+'" aria-pressed="'+(category===key)+'">'+
-      (deep?catArt(key):"")+'<span>'+esc(catLabel(key))+'</span>'+(deep?"<small>"+ids.size+L(" 项</small>"," items</small>"):"")+"</button>";
+  const prefix = category ? category + "/" : "";
+  const needle = query.trim().toLowerCase();
+  const overview = state.categoryView === "list";
+  const childrenOf = key => index.get(key)?.children || [];
+  const keys = needle ? [...index.keys()].filter(key => {
+    if (!key || !key.startsWith(prefix)) return false;
+    const name = key.split("/").pop();
+    return (name + " " + translatedPath(key,true).split("/").pop()).toLowerCase().includes(needle);
+  }) : childrenOf(category);
+  const trail = category ? '<nav class="crumbs">'+btn("category",L("全部分类","All categories"))+
+    crumbs.map((n,i)=>{
+      const key = crumbs.slice(0,i+1).join("/");
+      return ico("more") + btn("category",catLabel(key),"","",key);
+    }).join("")+"</nav>" : "";
+  const countText = n => n + L(" 项",n===1?" item":" items");
+  function card(key, compact=false) {
+    const node = index.get(key);
+    const title = needle ? translatedPath(key).split("/").join(" › ") : catLabel(key);
+    const size = node.ids.size;
+    return '<button data-do="category" style="--ink:'+groupInfo(key)[0].color+
+      '" data-id="'+esc(key)+'">'+catArt(key)+'<span>'+esc(title)+'</span><small>'+
+      (compact ? size : countText(size))+'</small></button>';
+  }
+  const rows = overview && !needle && !category;
+  const body = keys.map(key => {
+    if (!rows) return card(key);
+    return '<section>'+card(key)+'<div class="subcats">'+
+      childrenOf(key).map(k=>card(k,true)).join("")+"</div></section>";
   }).join("");
-  return trail + (buttons ? '<div class="'+(deep?"shelves":"chips")+'">'+
-    (deep?"":btn("category",L("全部","All"),"",!category?"on":""))+buttons+"</div>" : "");
+  const n = keys.length;
+  const heading = needle ? L("匹配的分类","Matching categories") :
+    category ? L("下级分类","Subcategories") : L("全部分类","All categories");
+  const total = keys.reduce((sum,k)=>sum+childrenOf(k).length,0);
+  const stats = !category && !needle ?
+    L(n+" 个一级 · "+total+" 个二级", n+" groups · "+total+" subcategories") : String(n);
+  const sourceNote = !state.checked && !items.length && !category && !needle
+    ? '<div class="catalogHint">'+L("未同步市场，当前仅显示分类","Catalog not synced. Showing categories only.")+
+      btn("tab",L("连接市场","Connect"),"","soft","browse")+'</div>' : "";
+  const mode = rows ? "directory" : overview || needle ? "categoryRows" : "shelves";
+  $("#categories").innerHTML = trail + sourceNote + (n ?
+    '<div class="categoryTitle"><h3>'+heading+'</h3><small>'+stats+'</small></div>'+
+    '<div class="'+mode+'">'+body+'</div>' : "");
+  return n;
 }
 function listing() {
   if (!$("#listing")) return;
   const items = marketItems(), bulk = tab==="wizard" || tab==="batchUpdates";
-  const list = items.filter(p=>matches(p,query) && p.paths.some(inCategory));
-  $("#categories").innerHTML = categoryNav(items);
+  const list = items.filter(p=>p.paths.some(inCategory) && (!query || matches(p,query)));
+  const deep = tab === "categories";
+  const groups = deep ? categoryNav(items) : 0;
+  if (!deep) $("#categories").innerHTML = tab === "browse" ? marketChips(items) : "";
   if (sort==="name") list.sort((a,b)=>local(a).name.localeCompare(local(b).name,L("zh","en")));
-  const selected = catalog().filter(p => chosen.has(p.id) && selectable(p));
+  const selected = bulk ? catalog().filter(p => chosen.has(p.id) && selectable(p)) : [];
   const hidden = selected.filter(p=>!list.includes(p)).length;
   const size = selected.reduce((n,p)=>n+packageSize(p),0);
   const collapsed = new Set(all("#listing details:not([open])").map(d=>d.dataset.path));
   let html = "";
-  if (!list.length) {
+  if (!list.length && groups) {
+    $("#listing").replaceChildren();
+    return;
+  }
+  if (!list.length && deep && category && !query.trim()) {
+    const canCreate = validPath(category);
+    html = '<div class="empty box zeroCategory">'+catArt(category)+
+      '<h3>'+esc(catLabel(category))+'</h3><p>'+
+      (state.checked ? L("该分类暂无插件","No plugins in this category yet") :
+        L("同步市场后可查看这里的插件","Sync the catalog to see available plugins"))+'</p>'+
+      (canCreate ? btn("categoryDraft",L("用 AI 开发插件","Create with AI"),"code","primary") : "")+
+      (!state.checked ? btn("tab",L("连接市场","Connect catalog"),"","soft","browse") : "")+"</div>";
+  } else if (!list.length) {
     const empty = query || category ? L("没有匹配的计算器","No results") : tab==="local" ? L("还没有安装插件","No installed plugins") :
       tab==="updates" || tab==="batchUpdates" ? (state.checked?L("暂无可用更新","Up to date"):L("尚未同步市场","Catalog not synced")) :
       state.checked ? L("市场暂无插件","Catalog empty") : L("选择插件来源","Choose a plugin source");
@@ -266,7 +333,7 @@ function detail(id) {
       " · API " + p.api + " · " +
       (packageSize(old||p) / 1024).toFixed(1) +
       " KB<br>" +
-      esc(p.paths.map(translatedPath).join(" / ")) +
+      esc(p.paths.map(path=>translatedPath(path)).join(" / ")) +
       "<br>" +
       esc(p.changes) +
       "</small><p>" +
@@ -404,6 +471,7 @@ function accept() {
 }
 function switchTab(k) {
   dialog.close();
+  categoryScroll.clear();
   tab = k;
   query = "";
   category = "";
