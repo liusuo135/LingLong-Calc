@@ -325,3 +325,8 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 .statusHead small { font-size:13px; background:var(--muted); border-radius:12px; padding:2px 9px }
 .statusHead svg { margin-left:auto; color:var(--sub); width:17px }
 .statusHead [aria-expanded=false] svg { transform:rotate(-90deg) }
+.prefBox .dataAction { padding:14px 0; text-align:left; white-space:normal; height:auto }
+.dataAction > span { min-width:0; overflow-wrap:anywhere; line-height:1.4 }
+.dataAction small { display:block; margin-top:4px; font-size:13px; line-height:1.5; font-weight:400; color:var(--sub) }
+.dataAction svg { flex:none; align-self:flex-start; margin-top:1px }
+.prefBox .dataAction:not([data-do=folder])::after { content:none }

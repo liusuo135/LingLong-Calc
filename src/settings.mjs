@@ -1,3 +1,7 @@
+function dataAction(action,icon,title,description){
+  return '<button class="nav dataAction" data-do="'+action+'">'+ico(icon)+
+    '<span>'+esc(title)+'<small>'+esc(description)+'</small></span></button>';
+}
 const panels = () => [
   ["look",L("外观","Appearance"),"sun"], ["desk",L("工作区","Workspace"),"panel"], ["plugins",L("插件管理","Plugins"),"market"],
   ["files",L("数据管理","Data"),"folder"], ["app",L("应用","App"),"system"], ["ai",L("AI 开发","AI developer"),"code"], ["about",L("关于","About"),"cube"],
@@ -29,11 +33,18 @@ function settings(note = "", key = note ? "plugins" : "look") {
       L("</p><p>已连接时自动刷新目录。每日检查按设置安装更新。本地导入在侧栏。</p>",
         "</p><p>Connected catalogs refresh automatically. Daily checks follow your update settings. Import local files from the sidebar.</p>"),
     files: '<div class="prefBox">' +
-      btn("backup",L("导出备份","Export backup"),"down","nav") + btn("choose",L("导入文件","Import files"),"up","nav") +
-      btn("folder",L("插件文件夹","Plugin folder"),"folder","nav") + btn("portable",L("导出便携版 HTML","Export portable HTML"),"cube","nav") +
+      dataAction("backup","fileExport",L("导出备份 · JSON","Export backup · JSON"),
+        L("保存已安装插件、收藏夹、星标和偏好设置，方便换设备时恢复。","Save installed plugins, folders, stars and preferences for migration.")) +
+      dataAction("choose","fileImport",L("导入插件、收藏夹或备份","Import files"),
+        L("选择插件 .llcalc、收藏夹 .llfolder 或备份 .json，核对后再导入。","Review a plugin (.llcalc), folder (.llfolder) or backup (.json) before importing.")) +
+      dataAction("folder","folderOpen",L("批量导入或导出插件","Import or export plugins in bulk"),
+        window.showDirectoryPicker?L("从文件夹读取 .llcalc，或将每个已安装插件分别保存为文件。","Read .llcalc files from a folder or save each installed plugin separately."):
+        L("当前浏览器不支持文件夹读写。可用上方的导入或备份功能。","Folder access unavailable. Use file import or backup above.")) +
+      dataAction("portable","cube",L("导出便携版 · HTML","Export portable app · HTML"),
+        L("将计算器和备份内容打包成一个网页，可离线打开。修改后需重新导出。","Save the app and backup in one offline page. Export again to keep changes.")) +
       L('</div><p>已安装 ','</div><p>Installed ')+Object.keys(state.installed).length+L(' 个插件 · 插件包共 ',' plugins · Package size ')+
       (Object.values(state.installed).reduce((n,p)=>n+bytes(p),0)/1024).toFixed(1)+
-      L(' KB</p><p>清理网站数据可能导致本地数据丢失。备份包含插件、收藏夹和显示偏好，不含历史、工作区输入或市场地址。</p>',' KB</p><p>Clearing browser data may erase your plugins. Backups include plugins, favorites and preferences, excluding history, inputs and catalog URLs.</p>'),
+      L(' KB</p><p>备份和便携版均不含计算历史、工作区输入或市场地址。清理网站数据前请先备份。</p>',' KB</p><p>Backups and portable copies exclude history, inputs and catalog URLs. Back up before clearing site data.</p>'),
     app: (pwaInfo() || L("<p>下载版可以离线打开。添加到主屏幕请使用在线版。</p>","<p>Downloaded files work offline. Use the online app to add it to your home screen.</p>")) +
       L('<p>当前版本 v0.1.12</p><a href="'+onlineHome+'" target="_blank" rel="noopener">打开最新在线版 ↗</a>','<p>Version v0.1.12</p><a href="'+onlineHome+'" target="_blank" rel="noopener">Open latest online version ↗</a>'),
     ai:key==="ai"?developerPanel():"",

@@ -503,7 +503,7 @@ async function importFiles(files) {
     pop(
       L("确认本地导入","Confirm local import"),
       L("<p>本地包不会自动关联在线市场。","<p>Local packages are independent of online updates. ") +
-        (restoreData ? L("将合并插件并恢复备份偏好。","Merge plugins and restore preferences.") : "") +
+        (restoreData ? L("将合并插件，同 ID 插件会被替换。备份中的收藏夹、星标和显示偏好将覆盖本机对应设置。","Matching plugin IDs will be replaced. Saved folders, stars and display preferences replace local ones when present.") : "") +
         "</p>" +
         pending
           .map(
