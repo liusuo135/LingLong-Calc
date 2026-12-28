@@ -1,11 +1,11 @@
 {
   "api": 3,
   "id": "percent",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "百分比计算",
   "author": "玲珑工坊",
   "paths": [
-    "数学/基础数学"
+    "数学/基础数学/百分比"
   ],
   "icon": "percent",
   "tags": [
@@ -78,7 +78,7 @@
       "error": true
     }
   ],
-  "changes": "迁移到通用绘图与布局协议 API 3",
+  "changes": "归入基础数学下的百分比分类",
   "license": "GPL-3.0-only",
   "spec": 2,
   "network": {
@@ -96,7 +96,7 @@
       "Share",
       "Ratio"
     ],
-    "changes": "Move to the shared API 3 layout and graphics protocol"
+    "changes": "Register under Arithmetic / Percentages"
   },
   "visual": {
     "kind": "ring",

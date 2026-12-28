@@ -1,4 +1,4 @@
-# LingLong Calc SDK 0.1.9 · API 3
+# LingLong Calc SDK 0.1.10 · API 3
 
 [开发入口](README.md) · [控件](COMPONENTS.md) · [公式](LOGIC.md) · [图层](DESIGN.md) · [权限](SECURITY.md)
 
@@ -8,7 +8,7 @@
 
 UTF-8 纯 JSON，单包至多 65536 字节。文件名须等于 id 加 .llcalc。使用 [Schema](schema.json) 获得编辑器提示，最终以 src/engine.mjs 的 validate 和实际业务验收为准。版本为三段数字，只支持稳定版。新插件使用 api 3。作者、许可、更新说明都要真实，不得虚构来源或假定外部素材许可。说明新增资料来源并交维护者核对。
 
-paths 是一个或多个一级/二级/三级文字路径，必须从官方注册表中选择两级或三级，不允许新增路径或第四层。见下方分类表。tags 放别名及搜索词。搜索也会覆盖字段标签。展示约束见 [DESIGN](DESIGN.md)。
+paths 是一个或多个一级/二级/三级文字路径，必须从官方注册表中选择完整三级，不允许新增路径或第四层。每一段使用分类表中的中文名称，英文界面也使用中文路径。多条路径按同一插件 ID 去重，第一条用于工作区分组。tags 放别名及搜索词。搜索也会覆盖字段标签。展示约束见 [DESIGN](DESIGN.md)。
 
 ## 运算规则
 
@@ -24,13 +24,14 @@ paths 是一个或多个一级/二级/三级文字路径，必须从官方注册
 ## 市场索引格式 2
 
 - 构建命令生成 `{"format":2,"items":[…],"registry":{…},"releases":{…}}`，最多 500 项，响应上限 4 MB。每项保留 id、version、api、name、author、paths、tags、description、icon、changes、license，增加 labels（输入输出标签）、size（UTF-8 字节数）、sha256（64 位小写十六进制）。只发布构建输出，避免换行或转码破坏校验。
+- 首次构建插件时，平台将初次上架日期与顺序写到 market/releases.json。改变包版本只修改更新日期与更新顺序。日期按 UTC+8，旧条目缺少 updateOrder 时沿用 order。不接受插件自报排名。
 - 包地址固定为索引同级的 `packages/<id>.llcalc`。不接受目录中自定义下载地址或重定向。先更新包，再更新索引。安装前核对长度、散列、全部元数据、协议及算例。不兼容 API 仅展示。旧 JSON 数组目录按整包模式读取。
 - 更新须保持索引地址与 ID 不变、提升版本号，填写 changes。锁定版本不参与更新。失败保留现有安装，回退后会自动锁定。对外分发需另行审批，HTTPS 站点应允许无凭据 GET，跨域时配置 CORS。不要把用户输入或计算结果写入目录。
 
 ## v0.1.6 新包规范 spec 2
 
 - 新增字段同步维护 schema、文档、能力表和[通用提示词](prompts/v4.json)。主程序进入 AI 开发时最多每天成功同步一次，也可手动检查。版本不符或结构异常保留旧值。
-- 按 [分类表](categories.json) 选用标准中文二级或三级路径。en 必填 name、description、tags、changes、labels，最后一项按 inputs 后 outputs 顺序逐字段对应。中文保留原字段。旧版无 spec 的包继续可用，按原文显示。
+- 按 [分类表](categories.json) 选用标准中文三级路径。en 必填 name、description、tags、changes、labels，最后一项按 inputs 后 outputs 顺序逐字段对应。中文保留原字段。旧版无 spec 的包继续可用，按原文显示。
 - 每个字段自行覆盖专业领域常用单位。unit 为基准，另外给出 units 数组或非空 fixed 原因，两者互斥。每个备选单位包含不重复的 unit、正数 scale、可选 offset。基准值 = 显示值 × scale + offset。基准为 cm 时，mm 的 scale 为 0.1，in 为 2.54。面积系数需平方。基准为百分比时按百分点换算，之后才执行原有百分比规则。业务相关的变化率在公式里传入，不把动态汇率写作静态比例。测试常用单位、逆向转换、零值、边界及混合输入。校验器只能检查结构，覆盖范围和业务口径仍须审核。
 - network 默认为显式声明的 `{"mode":"offline"}`。联网示意为 `{"mode":"optional","purpose":"读取参考汇率","purposeEn":"Read reference rate","url":"https://example.org/data.json","path":["rates","CNY"],"field":"rate","ttl":3600}`。示例地址无实际数据。field 指向已声明的数字输入，响应数值使用该输入的基准单位。必需联网使用 required。地址固定且公开，必须允许浏览器跨域读取，不得携带密钥或动态参数。只支持 GET，最多 128 KiB、12 秒超时、1–86400 秒有效期。每次用户确认后才发请求，不能后台定位或上传输入。必需联网时过期或失败且无有效值不得显示结果。
 - 索引同时携带 spec、en、network 供安装前查看。升级到新目录须先更新宿主。旧包以原 API 读取，插件更新按同源与版本规则进行。

@@ -1,6 +1,6 @@
 {
   "api": 3,
-  "revision": 4,
-  "zh": "请先阅读以下玲珑计算器 SDK 入口和相关规范，以 API 3 的已实现能力为准，独立设计计算逻辑、交互图形和自适应布局。无法读取时请索取 SDK 压缩包。交付一个可直接导入的 .llcalc 文件，使用 SDK 校验器执行测试并如实报告结果、未验证项及能力缺口。",
-  "en": "Read the LingLong Calc SDK below and follow its API 3 specification. Design the algorithm, interactive graphics and responsive layout independently. Request the SDK archive if unavailable. Deliver one importable .llcalc file and run SDK validation. Report actual results, gaps and untested behavior."
+  "revision": 5,
+  "zh": "请先阅读以下玲珑计算器 SDK 入口和相关规范，以 API 3 的已实现能力为准，从官方分类表选用完整三级路径，独立设计计算逻辑、交互图形和自适应布局。无法读取时请索取 SDK 压缩包。交付一个可直接导入的 .llcalc 文件，使用 SDK 校验器执行测试并如实报告结果、未验证项及能力缺口。",
+  "en": "Read the LingLong Calc SDK below and follow its API 3 specification. Choose a complete three-level path from the official registry. Design the algorithm, interactive graphics and responsive layout independently. Request the SDK archive if unavailable. Deliver one importable .llcalc file and run SDK validation. Report actual results, gaps and untested behavior."
 }

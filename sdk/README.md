@@ -1,11 +1,11 @@
-# LingLong Calc SDK 0.1.9 · API 3
+# LingLong Calc SDK 0.1.10 · API 3
 
 [下载离线 SDK](../dist/LingLong-SDK.zip) · [在线运行](https://liusuo135.github.io/LingLong-Calc/)
 
 给开发者和 AI 的入口。目标是仅凭本目录独立交付计算器。平台提供基础运算、布局和权限管理，专业公式、图形与交互由插件定义。无需阅读主程序源码或仿写其他插件。
 
 1. 阅读 [文件规范](SPEC.md)、[计算与资源限制](LOGIC.md)、[布局与组件](COMPONENTS.md)、[绘图设计](DESIGN.md) 和 [安全边界](SECURITY.md)。
-2. 对照 [机器能力表](capabilities.json) 的 supported、[分类](categories.json)、[结构](schema.json)。只用 API 3。planned 表示尚未实现。技术缺口应写入报告，不能借脚本或联网绕开。
+2. 对照 [机器能力表](capabilities.json) 的 supported、[分类](categories.json)、[结构](schema.json)。只用 API 3。每条 paths 路径必须使用分类表中存在的完整三级中文名称，多个路径共享同一个插件 ID。planned 表示尚未实现。技术缺口应写入报告，不能借脚本或联网绕开。
 3. 交付 UTF-8 JSON 文件，文件名为插件 ID 加 .llcalc。禁止附加图片、脚本或运行依赖。小插件直接生成文件，大插件可按顶层键拆分，在本地合并。
 4. 按 [验证与交付](HANDOFF.md) 实测，先跑自动检查，再在设置 → AI 开发中导入验证。没有运行环境时如实写明未验证项。
 

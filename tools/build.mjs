@@ -25,13 +25,24 @@ const plugins = fs
     const raw = read("plugins/" + file);
     if (Buffer.byteLength(raw) > 65536) throw Error(file + " 超过 64 KiB");
     const p = validate(JSON.parse(raw));
-    if(releases[p.id]?.version!==p.version||p.api!==3||p.spec!==2 || !p.paths.every(x=>validPath(x,taxonomy))) throw Error(file+" 需要双语、单位、联网声明及标准分类");
+    if(p.api!==3||p.spec!==2 || !p.paths.every(x=>validPath(x,taxonomy))) throw Error(file+" 需要双语、单位、联网声明及标准分类");
     if (p.tests[0].error) throw Error("首例必须是正常算例");
     if (file !== p.id + ".llcalc") throw Error("文件名须匹配 ID");
     return p;
   });
 if (process.argv.length > 2) throw Error("仅构建标准版，请运行 node tools/build.mjs");
 fs.mkdirSync("dist/packages", { recursive: true });
+// Keep first upload stable. A rebuild without a version change never moves a plugin.
+const today=new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"});
+let changed=false;
+for(const {id,version} of plugins){
+  const last=releases[id];
+  if(last?.version===version)continue;
+  const next=1+Math.max(-1,...Object.values(releases).map(x=>x.updateOrder??x.order));
+  releases[id]={first:last?.first??today,order:last?.order??next,updated:today,updateOrder:next,version};
+  changed=true;
+}
+if(changed)fs.writeFileSync("market/releases.json",JSON.stringify(releases,null,2)+"\n");
 const index = { format: 2, registry:{groups:taxonomy,icons:categoryIcons},releases, items: plugins.map(p => {
   const data = JSON.stringify(p);
   fs.writeFileSync("dist/packages/" + p.id + ".llcalc", data);
@@ -52,7 +63,7 @@ const app =
   ";\nconst licenseText=" +
   JSON.stringify(read("LICENSE")) +
   ";\n" +
-  ["calculator", "engine", "format", "storage","registry","locale","capabilities","developer", "ui", "market", "settings", "layout","visual", "sheet", "plugin", "workspace", "folders", "pwa", "main"]
+  ["calculator", "engine", "format", "storage","registry","locale","capabilities","developer", "ui", "queue", "market", "settings", "layout","visual", "sheet", "plugin", "workspace", "folders", "pwa", "main"]
     .map((f) => read("src/" + f + ".mjs").replace(/^export /gm, ""))
     .join("\n;\n");
 const html = shell.replace("/*APP*/", () => app);

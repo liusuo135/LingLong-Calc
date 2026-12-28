@@ -1,6 +1,6 @@
 export function validPath(path, table=taxonomy) {
   const parts=path.split("/");
-  if(parts.length<2||parts.length>3)return false;
+  if(parts.length!==3)return false;
   for(const name of parts){
     if(!table||!Object.hasOwn(table,name))return false;
     table=table[name].children;

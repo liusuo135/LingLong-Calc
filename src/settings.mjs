@@ -19,7 +19,7 @@ function settings(note = "", key = note ? "plugins" : "look") {
       L('<div class="prefBox"><label class="prefRow">界面密度','<div class="prefBox"><label class="prefRow">Density')+options("density",[["normal",L("标准","Standard")],["compact",L("紧凑","Compact")]])+
        '</label><label class="prefRow">'+L("语言","Language")+options("language",[["system",L("跟随系统","System")],["zh","简体中文"],["en","English"]])+'</label></div><div class="mobilePrefs prefBox">'+menu+'</div>',
     desk: L('<div class="prefBox"><label class="prefRow">已安装分类','<div class="prefBox"><label class="prefRow">Group plugins')+
-      options("grouping",[["auto",L("自动","Auto")],["0",L("平铺","Flat")],["1",L("一级","1 level")],["2",L("二级","2 levels")]]) +
+      options("grouping",[["auto",L("自动","Auto")],["0",L("平铺","Flat")],["1",L("一级","1 level")],["2",L("二级","2 levels")],["3",L("三级","3 levels")]]) +
       '</label>'+toggleRow("resume",L("恢复标签页和输入","Restore tabs and inputs"))+
       L('</div><p>仅保存在此浏览器，不随备份导出。开启后将取消启动收藏夹。</p>','</div><p>Only on this device. Excluded from backups. Enabling this clears the startup folder.</p>'),
     plugins: '<div class="prefBox">' + toggleRow("daily",L("每天检查更新","Check daily")) +
@@ -34,11 +34,11 @@ function settings(note = "", key = note ? "plugins" : "look") {
       (Object.values(state.installed).reduce((n,p)=>n+bytes(p),0)/1024).toFixed(1)+
       L(' KB</p><p>清理网站数据可能导致本地数据丢失。备份包含插件、收藏夹和显示偏好，不含历史、工作区输入或市场地址。</p>',' KB</p><p>Clearing browser data may erase your plugins. Backups include plugins, favorites and preferences, excluding history, inputs and catalog URLs.</p>'),
     app: (pwaInfo() || L("<p>下载版可以离线打开。添加到主屏幕请使用在线版。</p>","<p>Downloaded files work offline. Use the online app to add it to your home screen.</p>")) +
-      L('<p>当前版本 v0.1.9</p><a href="'+onlineHome+'" target="_blank" rel="noopener">打开最新在线版 ↗</a>','<p>Version v0.1.9</p><a href="'+onlineHome+'" target="_blank" rel="noopener">Open latest online version ↗</a>'),
+      L('<p>当前版本 v0.1.10</p><a href="'+onlineHome+'" target="_blank" rel="noopener">打开最新在线版 ↗</a>','<p>Version v0.1.10</p><a href="'+onlineHome+'" target="_blank" rel="noopener">Open latest online version ↗</a>'),
     ai:key==="ai"?developerPanel():"",
     about: '<div class="identity"><div class="logo">'+"<i></i>".repeat(9) +
       L('</div><h2>LingLong Calc</h2><p>小小计算器，计算万物。<br>Small Calculator. Calculate Everything.</p>','</div><h2>LingLong Calc</h2><p>Small Calculator. Calculate Everything.</p>') +
-      L('<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.9 · Designed by 玲珑工坊</p></div>','<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.9 · Designed by LingLong Studio</p></div>') +
+      L('<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.10 · Designed by 玲珑工坊</p></div>','<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.10 · Designed by LingLong Studio</p></div>') +
       '<div class="prefBox"><a href="'+project+L('" target="_blank" rel="noopener">GitHub 仓库 ↗</a>','" target="_blank" rel="noopener">GitHub repository ↗</a>') +
       btn("license",L("开源与商业授权","License and commercial use"),"","nav")+'<a href="'+project+L('/issues" target="_blank" rel="noopener">意见反馈 ↗</a></div>','/issues" target="_blank" rel="noopener">Feedback ↗</a></div>'),
   };

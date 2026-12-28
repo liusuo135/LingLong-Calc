@@ -122,6 +122,7 @@ test("分类 ID 唯一，一级二级路径稳定",()=>{
   const ids=Object.values(cats).flatMap(c=>[c.id,...Object.values(c.children).map(k=>k.id)]);
   assert.equal(ids.length,new Set(ids).size);
   assert.ok(validPath("数学/几何学/平面几何",cats));
+  assert.ok(!validPath("数学/几何学",cats));
   assert.ok(!validPath("数学/空",cats));
 });
 
@@ -130,11 +131,11 @@ test("空市场保留标准分类，过滤未注册路径，跨类按 ID 去重"
   const table = JSON.parse(readFileSync(new URL("../sdk/categories.json",import.meta.url)));
   const empty = categoryIndex(table, []);
   assert.equal(empty.get("").children.length,22);
-  assert.equal(empty.size,1+22+113+3);
+  assert.equal(empty.size,1+22+113+137);
   assert.equal(empty.get("物理/力学").ids.size,0);
   const index = categoryIndex(table, [
-    {id:"a",paths:["物理/力学","物理/光学","额外/光学/示例"]},
-    {id:"b",paths:["物理/光学"]},
+    {id:"a",paths:["物理/力学/运动学","物理/光学/几何光学","额外/光学/示例"]},
+    {id:"b",paths:["物理/光学/几何光学"]},
   ]);
   assert.deepEqual([...index.get("物理").ids],["a","b"]);
   assert.equal(index.has("额外/光学"),false);

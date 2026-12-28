@@ -11,7 +11,7 @@ const sdk=json("sdk/capabilities.json");
 const schema=json("sdk/schema.json");
 const prompt=json("sdk/"+sdk.prompt);
 
-const release="0.1.9";
+const release="0.1.10";
 assert.equal(sdk.version,release);
 for(const path of ["src/settings.mjs","src/developer.mjs","sdk/SPEC.md","sdk/CHANGELOG.md","README.md"])
   assert(read(path).includes(release),"Review SDK version in "+path);

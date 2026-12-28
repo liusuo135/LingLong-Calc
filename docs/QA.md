@@ -1,3 +1,10 @@
+# v0.1.10 标准版
+
+- 三级路径强制校验、22 / 113 / 137 级别计数、分类与 AI 提示词联动、跨视图选择、安装更新队列、探索双榜、工作区三级分组。SDK r5，百分比验证包 1.2.1 仅调整分类和版本信息。
+- node tools/sdk-check.mjs、node tools/build.mjs、node tools/audit.mjs 和 node --test tests/*.mjs 通过，共 33 项单元测试。四个插件通过 Draft 2020-12 Schema 校验与解压后的 SDK 独立校验。
+- Linux Chromium + Playwright 运行 tests 下 ui、mobile、market、workspace、features、categories、interactive、kernel、install_queue 九组通过。覆盖 320 / 375 / 1250 像素分类界面、中英文、明暗主题、空与非空分类、上级路径补齐与选取。模拟多路径、16 项双榜、延迟下载、取消等待、切出市场、失败重试、离线恢复与旧数据校验。
+- 未做真实 iPhone、读屏软件和极限容量测试。队列只在当前网页内运行。三级词表为首批覆盖，仍可按领域扩充。
+
 # v0.1.9 标准版
 
 - 主线更新 SDK、受限语言、布局、控件、通用图层和市场。四个验证包统一迁移到 1.2.0，无新增专业算法。API 1 的旧图形包可继续填表，更新并重开后使用声明式图层。

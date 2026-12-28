@@ -23,7 +23,7 @@ try {
   if(Buffer.byteLength(raw)>65536)throw Error("Package too large");
   const p=validate(data);
   if(file.split(/[\\/]/).pop()!==p.id+".llcalc"||p.api!==3||p.tests[0].error||
-     !p.paths.every(path=>validPath(path,taxonomy))) throw Error("Check filename, API 3, first test and category paths");
+     !p.paths.every(path=>validPath(path,taxonomy))) throw Error("Check filename, API 3, first test and registered three-level category paths");
   const values=!pack&&args.length?read(args[0]):p.tests[0].in;
   if(Object.keys(values).some(k=>!p.inputs.some(f=>f.id===k)))throw Error("Unknown input");
   const {ctx,issues}=solve(p,values);

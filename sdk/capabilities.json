@@ -1,5 +1,5 @@
 {
-  "version": "0.1.9",
+  "version": "0.1.10",
   "api": 3,
   "spec": 2,
   "accepts": [
@@ -9,7 +9,7 @@
   ],
   "index": 2,
   "prompt": "prompts/v4.json",
-  "revision": 4,
+  "revision": 5,
   "supported": {
     "operators": [
       "+",
@@ -103,6 +103,7 @@
     "layoutDepth": 6,
     "layoutNodes": 96,
     "categoryDepth": 3,
+    "requiredCategoryDepth": 3,
     "iterations": 512,
     "expressionCost": 12000,
     "tableExpressionCost": 512

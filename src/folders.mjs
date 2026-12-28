@@ -101,18 +101,18 @@ function renderFolders(parent = "") {
     (state.startFolder === f.key ? L('<small>启动</small>','<small>Startup</small>') : "") + iconBtn("openGroup","play",L("全部打开 ","Open all ")+f.name,f.key) +
     iconBtn("groupMenu","dots",L("管理 ","Manage ")+f.name,f.key), true, true)).join("");
 }
-function categories(list,depth = 0, path = "") {
-  const max = state.grouping === "auto" ? (Object.keys(state.installed).length <= 10 ? 0 : Object.keys(state.installed).length <= 50 ? 1 : 2)
-    : Number(state.grouping);
+function categories(list,depth=0,path="",max=state.grouping === "auto" ?
+  (list.length<=10 ? 0 : list.length<=50 ? 1 : list.length<=150 ? 2 : 3) : Number(state.grouping)) {
   if (depth >= max) return list.map(p => sideItem(p.id)).join("");
-  const groups = new Map();
+  const groups = new Map(), direct=[];
   for (const p of list) {
-    const k = p.paths[0].split("/")[depth] || L("其他","Other");
+    const k = p.paths[0].split("/")[depth];
+    if(!k){ direct.push(sideItem(p.id)); continue; }
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(p);
   }
-  return [...groups].map(([k,items]) => section("cat:"+path+k,catLabel(path+k),
-    categories(items,depth+1,path+k+"/"),
+  return direct.join("") + [...groups].map(([k,items]) => section("cat:"+path+k,catLabel(path+k),
+    categories(items,depth+1,path+k+"/",max),
     "<small>"+items.length+"</small>",true,true)).join("");
 }
 function sidebar() {

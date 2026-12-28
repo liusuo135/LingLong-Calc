@@ -23,6 +23,9 @@ test("cyclic dependencies, duplicate leaves and fake permissions fail",()=>{
     assert.throws(()=>validate({...plugin(),layout}));
   assert.throws(()=>validate({...plugin(),files:["upload"]}));
   assert.throws(()=>validate({...plugin(),paths:["数学/基础数学/新增/第四级"]}));
+  const legacy={...plugin(),paths:["数学/基础数学"]};
+  assert.throws(()=>validate(legacy));
+  assert.equal(validate(legacy,{restoreLegacy:true}).id,"percent");
 });
 test("generic vector protocol and form fallback",()=>{
   const p=validate(file("plugins/pythagoras.llcalc"));

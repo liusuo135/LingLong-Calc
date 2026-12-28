@@ -34,7 +34,7 @@ function transaction(write) {
 }
 async function restore() {
   if (portable) {
-    for (const p of packages(portable.items)) install(p, "local");
+    for (const p of packages(portable.items,true)) install(p, "local");
     state.folders = folderData(portable.folders || []);
     state.stars = portable.stars;
     state.theme = portable.theme;
@@ -57,6 +57,11 @@ async function restore() {
       if(state.feed===previousFeed){state.feed=officialFeed;state.checked=0;}
       for(const [id,url] of Object.entries(state.sources)) if(url===previousFeed)state.sources[id]=officialFeed;
       for(const row of Object.values(state.previous)) if(row.source===previousFeed)row.source=officialFeed;
+      if(state.registry){
+        // A two-level cache must not replace the bundled three-level directory.
+        if(Object.values(state.registry.groups||{}).some(g=>
+          Object.values(g?.children||{}).some(n=>!n?.children)))delete state.registry;
+      }
       if(state.registry){
         try {useRegistry(verifyRegistry(state.registry));} catch {delete state.registry;}
       }
@@ -114,12 +119,12 @@ function portableExport() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-function packages(items) {
+function packages(items,restoreLegacy=false) {
   must(Array.isArray(items) && items.length <= 500, L("目录最多 500 项","Maximum 500 items"));
   const ids = new Set();
   for (const p of items) {
     must(bytes(p) <= 65536 && !ids.has(p.id), L("插件过大或 ID 重复","Oversize plugin or duplicate ID conflict"));
-    validate(p);
+    validate(p,{restoreLegacy});
     ids.add(p.id);
   }
   return items;
@@ -186,10 +191,11 @@ async function fetchBytes(url, limit) {
   return new Uint8Array(await new Blob(chunks).arrayBuffer());
 }
 const decodeJSON = data => JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data));
-async function resolvePackage(entry, source) {
+async function resolvePackage(entry, source, verifying) {
   if (!entry.sha256) return validate(entry); // Legacy directory with complete packages.
   const url = new URL("./packages/" + entry.id + ".llcalc", source);
   const data = await fetchBytes(url, entry.size);
+  verifying?.();
   must(data.length === entry.size, L("大小不符","Size mismatch"));
   must(globalThis.crypto?.subtle, L("请在 HTTPS 或本机环境安装","Install over HTTPS or localhost"));
   const hash = await crypto.subtle.digest("SHA-256", data);
@@ -200,47 +206,6 @@ async function resolvePackage(entry, source) {
   must(Object.keys(actual).every(k => JSON.stringify(actual[k]) ===
     JSON.stringify(entry[k])), L("目录和插件不一致","Catalog mismatch"));
   return p;
-}
-let transferring = false;
-async function transfer(items, update, automatic = false) {
-  if (transferring) return;
-  transferring = true;
-  const failed = [];
-  let count = 0;
-  try {
-    for (const item of items) {
-      const before = installed(item.id), source = state.feed;
-      const eligible = () => compatible(item) && installed(item.id) === before &&
-        source && source === state.feed && state.cache.includes(item) &&
-        (update ? newer(item) && !pref(item.id).locked &&
-          (!automatic || (pref(item.id).auto ?? state.auto)) : !before);
-      if (!eligible()) continue;
-      try {
-        if (item.sha256 && !automatic) toast(L("正在下载 ","Downloading ") + local(item).name);
-        const pkg = await resolvePackage(item, source);
-        if (!eligible()) continue;
-        install(pkg, source);
-        count++;
-      } catch (err) {
-        failed.push(local(item).name + " · " + localError(err.message));
-      }
-    }
-    if (count) await save();
-    return { count, failed };
-  } finally {
-    transferring = false;
-  }
-}
-async function applySelection(items, update = false) {
-  const result = await transfer(items.filter(Boolean), update);
-  if (!result) return toast(L("正在处理其他插件，请稍候","Another transfer is in progress"));
-  const msg = (update ? L("已更新 ","Updated ") : L("已安装 ","Installed ")) + result.count + L(" 项"," items");
-  if (result.failed.length) {
-    sidebar();
-    if (route === "market") listing();
-    pop(L("部分插件未完成","Transfer incomplete"), "<p>" + msg + "</p><p>" +
-      result.failed.map(esc).join("<br>") + L("</p><p>请检查网络或重新同步目录后重试。</p>","</p><p>Check your connection or sync the catalog again.</p>"));
-  } else finish(msg);
 }
 let checking = false;
 const project="https://github.com/"+repository;
@@ -267,13 +232,13 @@ async function refresh(silent = false, catalogOnly=false) {
     if(transferring)return;
     const registry=url===officialFeed&&data.registry?verifyRegistry(data.registry):null;
     const groups=registry?.groups||taxonomy;
-    must(list.every(p=>p.api!==3||p.paths.every(path=>validPath(path,groups))),"Unknown category");
+    must(list.every(p=>!compatible(p)||p.paths.every(path=>validPath(path,groups))),"Unknown category");
     const dates={};
     for(const p of list){
       const d=data.releases?.[p.id];
       if(!d)continue;
       must([d.first,d.updated].every(x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x))&&Number.isSafeInteger(d.order));
-      dates[p.id]={first:d.first,updated:d.updated,order:d.order};
+      dates[p.id]={first:d.first,updated:d.updated,order:d.order,updateOrder:Number.isSafeInteger(d.updateOrder)?d.updateOrder:d.order};
     }
     const changed=JSON.stringify([state.cache,state.registry,state.dates])!==JSON.stringify([list,registry||state.registry,dates]);
     if(registry)useRegistry(registry);
@@ -286,8 +251,7 @@ async function refresh(silent = false, catalogOnly=false) {
       if(changed&&route==="market"){
         const pos=page.scrollTop;
         listing();
-        const label=$('.shopTabs [data-id=updates]');
-        if(label)label.textContent=L("更新","Updates")+(updates().length?" "+updates().length:"");
+        updateCount();
         page.scrollTop=pos;
       }
       return;

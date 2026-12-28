@@ -492,7 +492,7 @@ const metadata = [
   "id", "version", "name", "author", "api", "paths", "tags",
   "description", "icon", "changes", "license",
 ];
-function validateMetadata(p, listing = false) {
+function validateMetadata(p, listing = false, restoreLegacy = false) {
   extensions(p,listing);
   if(own(p,"files")){
     must(p.api===3&&Array.isArray(p.files)&&p.files.length>0&&p.files.length<=4&&new Set(p.files).size===p.files.length&&
@@ -515,9 +515,13 @@ function validateMetadata(p, listing = false) {
   strings(p.tags);
   must(
     p.paths.length &&
-      p.paths.every(
-        (s) => s.split("/").length <= (p.api===3?3:6) && !s.split("/").includes(""),
-      ),
+      p.paths.every(s=>{
+        const parts=s.split("/");
+        if(parts.includes(""))return false;
+        if(p.api!==3)return parts.length<=6;
+        return restoreLegacy?parts.length<=3:parts.length===3;
+      }),
+    "请使用完整三级分类路径 / Use a complete three-level category path",
   );
   must(
     allowed.includes(p.icon) &&
@@ -549,9 +553,9 @@ export function validateIndex(index) {
   }
   return index.items;
 }
-export function validate(p) {
+export function validate(p, {restoreLegacy=false}={}) {
   keys(p, [...metadata, "inputs", "outputs", "tests", "diagram",...(p.api>=2?["visual","table"]:[]),...(p.api===3?["layout"]:[])]);
-  validateMetadata(p);
+  validateMetadata(p,false,restoreLegacy);
   must(
     Array.isArray(p.inputs) &&
       p.inputs.length &&

@@ -35,7 +35,7 @@ function startDeveloper() {
 function renderPrompt() {
   if(!$("#dev")) return;
   const doc=state.rules||builtInPrompt;
-  $("#revision").textContent="SDK 0.1.9 · API 3 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
+  $("#revision").textContent="SDK 0.1.10 · API 3 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
   $("#preview").value=[L(doc.zh,doc.en),sdkHome,$("#goal").value].join("\n");
 }
 async function syncPrompt(manual=false) {
@@ -65,7 +65,7 @@ function checkDraft() {
     must(new TextEncoder().encode(raw).length<=65536,L("文件过大","File too large"));
     const p=local(validate(JSON.parse(raw)));
     must(p.spec===2,L("新插件须使用规范 2","New plugins require spec 2"));
-    must(p.paths.every(path=>validPath(path)),L("请使用标准一级和二级分类","Use standard category paths"));
+    must(p.paths.every(path=>validPath(path)),L("请从分类表选择完整三级路径","Choose a registered three-level path"));
     must(!p.tests[0].error,L("首例须为成功算例","First test must succeed"));
     const {ctx}=solve(p,p.tests[0].in);
     report.innerHTML='<h3>'+esc(p.name)+' · '+p.tests.length+L(" 项通过"," tests passed")+'</h3>'+networkNote(p)+

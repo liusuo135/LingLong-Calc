@@ -157,12 +157,13 @@ async function dispatch(a, id) {
       theme();
       save();
       break;
-    case "categoryDraft":
-      settings("", "ai");
-      $("#goal").value = L("插件分类","Category") + " · " + category + "\n" + L("计算需求","Requirements") + " · ";
-      renderPrompt();
-      $("#goal").focus();
+    case "categoryDraft": categoryDraft(id); break;
+    case "expand": {
+      expanded.has(id)?expanded.delete(id):expanded.add(id);
+      listing();
+      all(".branch button").find(b=>b.dataset.id===id)?.focus({preventScroll:true});
       break;
+    }
     case "category":
       selectCategory(id);
       break;
@@ -170,6 +171,7 @@ async function dispatch(a, id) {
       go(a);
       break;
     case "market":
+      expanded.clear(); selecting=false;chosen.clear();
       switchTab("categories");
       if(state.feed) refresh(true,true);
       break;
@@ -209,6 +211,7 @@ async function dispatch(a, id) {
       }
       const changed = url !== state.feed;
       if (changed) {
+        chosen.clear();expanded.clear();selecting=false;
         state.cache = [];state.dates={};state.synced=0;
         state.checked = 0;
         state.feed = url;
@@ -279,27 +282,35 @@ async function dispatch(a, id) {
       save();
       market();
       break;
-    case "wizard":
-      wizard();
+    case "multi":
+      $("#toast").textContent="";
+      selecting=!selecting;
+      chosen.clear();
+      market();
       break;
-    case "preset":
-      if (id !== "3")
-        chosen = new Set(
-          catalog()
-            .filter(
-              (p) =>
-                compatible(p) && !installed(p.id) &&
-                (id === "2" ||
-                  (id === "1" && p.network?.mode==="offline"&&!p.files?.length)),
-            )
-            .map((p) => p.id),
-        );
-      tab = "wizard";
-      save();
-      query = "";
-      category = "";
-      go("market");
+    case "review": review(); break;
+    case "clearPicks": chosen.clear(); listing(); break;
+    case "unpick": chosen.delete(id);listing();break;
+    case "queue": showQueue();break;
+    case "cancelJob": {
+      const job=jobs.get(id);
+      if(job?.status==="waiting")settle(job,"cancelled");
+      listing();
       break;
+    }
+    case "retryJob": {
+      const job=jobs.get(id);
+      if(job?.status==="failed"){
+        const item=marketMap().get(id);
+        if(item&&job.source===state.feed&&item.version===job.item.version&&item.sha256===job.item.sha256&&
+          (job.update?newer(item)&&!pref(id).locked:!installed(id)))await applySelection([item],job.update);
+        else toast(L("请回到市场重新选择","Select this plugin again in the catalog"));
+      }
+      break;
+    }
+    case "clearJobs":
+      for(const [key,j] of jobs)if(!pendingJob(j))jobs.delete(key);
+      queueStatus();break;
     case "open":
       if (p && !pref(id).disabled) go("plugin", p);
       break;
@@ -310,9 +321,15 @@ async function dispatch(a, id) {
       await applySelection([lookup(id)]);
       break;
     case "batch": {
-      const update = tab === "batchUpdates";
-      const list = update ? updates() : catalog();
-      await applySelection(list.filter(x => chosen.has(x.id)), update);
+      const list=selection(),update=tab==="updates";
+      if(!list.length)break;
+      selecting=false;
+      chosen.clear();
+      dialog.close();
+      market();
+      const work=applySelection(list,update);
+      showQueue();
+      await work;
       break;
     }
     case "update":
@@ -462,7 +479,9 @@ document.addEventListener("change", (e) => {
   if (f.dataset.ids) {
     for (const id of f.dataset.ids.split(","))
       f.checked ? chosen.add(id) : chosen.delete(id);
+    const picks=all(".shop input[data-ids]"),i=picks.indexOf(f);
     listing();
+    all(".shop input[data-ids]")[i]?.focus({preventScroll:true});
   }
   if (f.id === "sort") {
     sort = f.value;
