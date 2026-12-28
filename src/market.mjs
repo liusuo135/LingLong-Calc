@@ -32,6 +32,7 @@ function result(p, local) {
     "<br><small>" +
     esc(p.paths[0]) +
     "</small></div>" +
+    (local && openTabs(p.id).length ? iconBtn("newInstance","plus","新开独立标签",p.id) : "") +
     btn(
       local && !pref(p.id).disabled ? "open" : "detail",
       local ? (pref(p.id).disabled ? "已禁用" : "打开") : "查看",
@@ -219,7 +220,7 @@ function market() {
     (tab === "import"
       ? '<div class="empty box">' +
         ico("cube") +
-        "<h2>导入本地插件</h2><p>拖入 .llcalc 插件或 JSON 备份文件，校验后确认安装。</p>" +
+        "<h2>导入本地插件</h2><p>拖入 .llcalc 插件、.llfolder 收藏夹或 JSON 备份文件，校验后确认安装。</p>" +
         btn("choose", "选择文件", "plus", "primary") +
         "</div>"
       : '<div class="bar"><input id="filter" placeholder="搜索名称、分类或功能" aria-label="筛选插件" value="' +
@@ -418,8 +419,14 @@ function detail(id) {
 function settings(note = "") {
   pop(
     "设置",
-    "<p>LingLong Calc · v0.1.3<br>小小计算器，计算万物。</p><h3>外观</h3>" +
-      themeControls() + "<h3>插件市场</h3><small>" +
+    "<p>LingLong Calc · v0.1.4<br>小小计算器，计算万物。</p><h3>外观</h3>" +
+      themeControls() + '<h3>工作区</h3><label>已安装分类 <select id="grouping">' +
+      ["自动","平铺","一级","二级"].map((n,i) => {
+        const k = ["auto","0","1","2"][i];
+        return '<option value="'+k+'" '+(state.grouping===k?"selected":"")+'>'+n+"</option>";
+      }).join("") + '</select></label><p><label><input type="checkbox" id="resume" ' +
+      (state.resume?"checked":"") + '> 恢复上次的插件标签与输入</label><br><small>仅保存在本机，不随备份导出。与启动收藏夹二选一。</small></p>' +
+      pwaInfo() + "<h3>插件市场</h3><small>" +
       esc(note || "填写可信的 HTTPS 目录地址，保存后立即同步。留空关闭联网市场。") +
       '</small><input id="feed" aria-label="市场地址" placeholder="https://…/index.json" value="' +
       esc(state.feed) +
@@ -452,8 +459,13 @@ async function importFiles(files) {
     for (const file of files) {
       must(file.size < 40000000, "文件过大");
       const obj = JSON.parse(await file.text());
+      if (obj?.format === "llfolder-1") {
+        must(files.length === 1,"请单独导入收藏夹");
+        return importGroup(obj);
+      }
       if (obj?.format === 1) {
         must(files.length === 1 && Array.isArray(obj.items), "单独导入备份");
+        if (obj.folders) obj.folders = folderData(obj.folders);
         restoreData = obj;
         array.push(...obj.items);
       } else array.push(obj);
@@ -501,11 +513,13 @@ function accept() {
           (id) => typeof id === "string" && installed(id),
         )
       : [];
+    if (restoreData.folders) state.folders = restoreData.folders;
     state.theme = restoreData.theme;
     state.layout = restoreData.layout === "tree" ? "tree" : "grid";
     theme();
   }
   save();
+  prune(t => usable(t.pkg.id));
   toast("已导入 " + pending.length + " 个插件");
   switchTab("local");
 }

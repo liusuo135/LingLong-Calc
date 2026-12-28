@@ -10,6 +10,11 @@ const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const shapes = {
+  folder: "M3 6V4h7l2 3h9v13H3Z",
+  folderOpen: "M3 18V5h7l2 3h9v2M3 20l3-9h16l-3 9Z",
+  play: "M7 4v16l13-8Z",
+  up: "M6 14l6-6 6 6",
+  down: "M6 10l6 6 6-6",
   panel: "M3 5Q3 3 5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19ZM9 3V21",
   calc: "M5 4Q5 2 7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20ZM8.5 7H15.5M9 11.5h.1m2.9 0h.1m2.9 0h.1M9 15h.1m2.9 0h.1m2.9 0v3.5M9 18.5h.1m2.9 0h.1",
   star: "M12 2L15 8.4L22 9.3L17 14.3L18.2 21.5L12 18L5.8 21.5L7 14.3L2 9.3L9 8.4Z",
@@ -117,47 +122,6 @@ function theme() {
     b.setAttribute("aria-pressed", b.dataset.id === state.theme));
 }
 darkScheme.addEventListener("change", theme);
-function sidebar() {
-  const nav = (a, n, i) => btn(a, n, i, "nav " + (route === a ? "on" : ""));
-  const items = Object.values(state.installed).filter(
-    (p) => !pref(p.id).disabled,
-  );
-  $("aside").innerHTML =
-    '<div class="brand"><div class="logo">' +
-    "<i></i>".repeat(9) +
-    '</div>LingLong Calc</div><button class="search" data-do="search">' +
-    ico("search") +
-    "搜索插件<kbd>" +
-    (navigator.platform.includes("Mac") ? "⌘ K" : "Ctrl K") +
-    "</kbd></button>" +
-    nav("home", "基础计算器", "calc") +
-    nav("star", "我的收藏", "star") +
-    nav("recent", "最近使用", "recent") +
-    '<div class="label">已安装插件' +
-    iconBtn("market", "plus", "添加插件") +
-    '</div><div class="installed">' +
-    (items.length ? tree(items, 0, true) : "<small>还没有启用插件</small>") +
-    "</div>" +
-    (portable
-      ? "<small>便携模式 · 更改后请重新导出</small>"
-      : temporary
-        ? "<small>临时模式 · 请备份</small>"
-        : "") +
-    '<div class="foot">' +
-    nav("market", "插件中心", "market") +
-    nav("settings", "设置", "settings") +
-    "</div>";
-}
-function head(title, actions = "") {
-  $("header").innerHTML =
-    iconBtn("toggle", "panel", "切换侧栏") +
-    "<b>" +
-    esc(title) +
-    '</b><div class="spacer"></div>' +
-    actions +
-    themeControls();
-  theme();
-}
 function home() {
   head("基础计算器", iconBtn("history", "history", "计算历史"));
   page.innerHTML =
@@ -238,43 +202,4 @@ function historyList() {
           .join("") + btn("clear", "清空历史", "", "soft")
       : "<p>完成一次计算后，结果会显示在这里。</p>",
   );
-}
-function go(next, p) {
-  dialog.close();
-  $("#shell").classList.remove("open");
-  route = next;
-  active = p || null;
-  page.className = route;
-  page.scrollTop = 0;
-  if (p) {
-    state.recent = [p.id, ...state.recent.filter((id) => id !== p.id)].slice(
-      0,
-      20,
-    );
-    save();
-  }
-  sidebar();
-  if (next === "home") home();
-  else if (next === "market") market();
-  else if (next === "plugin") plugin();
-  else {
-    head(next === "star" ? "我的收藏" : "最近使用");
-    const list = (next === "star" ? state.stars : state.recent)
-      .map((id) => state.installed[id])
-      .filter(Boolean);
-    page.innerHTML =
-      '<div class="wrap">' +
-      (list.length
-        ? list.map((p) => result(p, true)).join("")
-        : '<div class="empty">' +
-          ico(next) +
-          "<p>" +
-          (next === "star"
-            ? "点击插件右上角的星标，即可在这里找到它。"
-            : "打开插件后，它会出现在这里。") +
-          "</p>" +
-          btn("market", "浏览插件中心", "market", "primary") +
-          "</div>") +
-      "</div>";
-  }
 }

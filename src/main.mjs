@@ -8,9 +8,123 @@ function finish(msg) {
 }
 async function dispatch(a, id) {
   const p = installed(id);
+  const t = desk.find(x => x.key === id), group = folderBy(id);
   switch (a) {
+    case "installApp":
+      await installPrompt?.prompt();
+      installPrompt = null;
+      break;
+    case "switch": activate(t); break;
+    case "tabs": tabList(); break;
+    case "dismiss": prune(x => x !== t); break;
+    case "options": tabOptions(t); break;
+    case "newInstance": activate(createTab(id,true)); break;
+    case "duplicate": activate(createTab(t.pkg.id,true)); break;
+    case "rename":
+      t.name = $("#newTitle").value.trim();
+      activate(t);
+      break;
+    case "others": prune(x => x === t); break;
+    case "right": {
+      const end = desk.indexOf(t);
+      prune((x,i) => i <= end);
+      break;
+    }
+    case "recentList":
+      pop("最近使用",state.recent.map(sideItem).join(""));
+      break;
+    case "newGroup": editGroup(null,"",id); break;
+    case "child": editGroup(null,id); break;
+    case "editGroup": editGroup(group); break;
+    case "cancelFolder": dialog.close(); break;
+    case "up":
+    case "down": {
+      const i = draft.ids.indexOf(id);
+      draft.ids.splice(i + (a==="up"?-1:1),0,draft.ids.splice(i,1)[0]);
+      members();
+      break;
+    }
+    case "saveFolder": {
+      draft.name = $("#folderName").value.trim();
+      if (!draft.name) { $("#folderName").focus(); break; }
+      const rows = state.folders.filter(f => f.key !== draft.key);
+      if (rows.some(f => f.parent === draft.parent && f.name === draft.name)) {
+        $("#folderName").setCustomValidity("同级名称重复");
+        $("#folderName").reportValidity();
+        break;
+      }
+      const old = folderBy(draft.key);
+      try {
+        if (old) Object.assign(old,draft);
+        else state.folders = folderData([...rows,draft]);
+      } catch (err) { pop("无法保存",esc(err.message)); break; }
+      state.sections.favorites = true;
+      if (draft.parent) state.sections["group:"+draft.parent] = true;
+      storeFolders("收藏夹已保存");
+      break;
+    }
+    case "groupMenu": groupMenu(group); break;
+    case "startup":
+      state.startFolder = state.startFolder === id ? "" : id;
+      if (state.startFolder) { state.resume = false; state.session = null; }
+      storeFolders(state.startFolder ? "启动时将打开此收藏夹" : "已取消");
+      break;
+    case "removeGroup":
+      pop("删除收藏夹？","<p>将删除此目录及其子目录，保留插件和已打开的标签。</p>" +
+        btn("deleteGroup","确认删除","","primary",id));
+      break;
+    case "deleteGroup": {
+      const gone = new Set(descendants(group));
+      state.folders = state.folders.filter(x => !gone.has(x));
+      if (!folderBy(state.startFolder)) state.startFolder = "";
+      storeFolders("已删除收藏夹");
+      break;
+    }
+    case "exportGroup":
+      download(group.name.replace(/[^\w\u4e00-\u9fff-]/g,"_")+".llfolder",
+        {format:"llfolder-1",folders:[{...group,parent:""},...descendants(group).slice(1)]});
+      break;
+    case "confirmFolders":
+      state.folders.push(...pendingFolders);
+      state.sections.favorites = true;
+      storeFolders("已导入收藏夹");
+      break;
+    case "openGroup":
+    case "freshGroup":
+    case "skip":
+    case "skipFresh":
+      openGroup(group,a==="freshGroup" || a==="skipFresh",a.startsWith("skip"));
+      break;
+    case "fix":
+    case "fixFresh": {
+      const ids = groupIds(group);
+      const res = await transfer(ids.filter(x => !installed(x)).map(lookup).filter(Boolean),false);
+      if (!res) break;
+      ids.filter(installed).forEach(x => setting(x,{disabled:false}));
+      sidebar();
+      save();
+      openGroup(group,a==="fixFresh",true);
+      if (ids.some(x => !usable(x))) toast("部分插件仍不可用，可在插件中心重试");
+      break;
+    }
+    case "assign":
+      pop("加入收藏夹",state.folders.map(f =>
+        '<label class="nav"><input type="checkbox" data-assign="'+f.key+'" '+
+        (f.ids.includes(id)?"checked":"")+"> "+esc(f.name)+"</label>").join("") +
+        btn("newGroup","新建收藏夹","plus","nav",id) +
+        btn("assignSave","完成","","primary",id));
+      break;
+    case "assignSave":
+      all("[data-assign]").forEach(el => {
+        const f = folderBy(el.dataset.assign);
+        if (el.checked && !f.ids.includes(id)) f.ids.push(id);
+        if (!el.checked) f.ids = f.ids.filter(x => x !== id);
+      });
+      storeFolders("收藏夹已更新");
+      break;
+
     case "toggle":
-      if (mobile.matches) $("#shell").classList.toggle("open");
+      if (mobile.matches) drawer(!$("#shell").classList.contains("open"));
       else {
         state.fold = !state.fold;
         theme();
@@ -33,14 +147,13 @@ async function dispatch(a, id) {
       break;
     }
     case "home":
-    case "star":
-    case "recent":
       go(a);
       break;
     case "market":
       switchTab("browse");
       break;
     case "settings":
+      drawer(false);
       settings();
       break;
     case "license":
@@ -129,6 +242,7 @@ async function dispatch(a, id) {
       historyList();
       break;
     case "search":
+      drawer(false);
       pop(
         "搜索插件",
         '<input id="global" placeholder="名称、功能、分类或关键词"><div id="matches"></div>',
@@ -201,11 +315,12 @@ async function dispatch(a, id) {
       break;
     case "enable":
     case "disable":
+      const leaving = active?.id === id;
       setting(id, { disabled: a === "disable" });
+      if (a === "disable") prune(x => x.pkg.id !== id);
       finish();
       if (
-        (route === "plugin" && active.id === id) ||
-        ["star", "recent"].includes(route)
+        leaving
       )
         switchTab("local");
       break;
@@ -217,6 +332,7 @@ async function dispatch(a, id) {
       );
       break;
     case "confirmRemove":
+      prune(x => x.pkg.id !== id);
       for (const m of ["installed", "sources", "prefs", "previous"])
         delete state[m][id];
       for (const m of ["stars", "recent"])
@@ -243,7 +359,7 @@ async function dispatch(a, id) {
       const input = document.createElement("input");
       input.type = "file";
       input.multiple = true;
-      input.accept = ".llcalc,.json";
+      input.accept = ".llcalc,.json,.llfolder";
       input.onchange = () => importFiles([...input.files]);
       input.click();
       break;
@@ -256,6 +372,7 @@ async function dispatch(a, id) {
         ? state.stars.filter((x) => x !== id)
         : [id, ...state.stars];
       save();
+      sidebar();
       $('[data-do="favorite"]').classList.toggle(
         "on",
         state.stars.includes(id),
@@ -270,6 +387,7 @@ async function dispatch(a, id) {
             a === "reset" ? "" : (active.tests[0].in[f.dataset.field] ?? "")),
       );
       recompute();
+      remember();
       break;
     case "focus":
       $('[data-edge="' + id + '"]').focus();
@@ -278,10 +396,25 @@ async function dispatch(a, id) {
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-do]");
-  if (b) dispatch(b.dataset.do, b.dataset.id);
+  if (b) {
+    if (b.closest("summary")) e.preventDefault();
+    dispatch(b.dataset.do, b.dataset.id);
+  }
 });
 document.addEventListener("change", (e) => {
   const f = e.target;
+  if (f.dataset.member) {
+    const id = f.dataset.member;
+    draft.ids = f.checked ? [...draft.ids,id] : draft.ids.filter(x => x !== id);
+    members();
+  }
+  if (f.id === "grouping") { state.grouping = f.value; sidebar(); save(); }
+  if (f.id === "resume") {
+    state.resume = f.checked;
+    if (!state.resume) state.session = null;
+    else { state.startFolder = ""; remember(); }
+    save();
+  }
   if (f.dataset.ids) {
     for (const id of f.dataset.ids.split(","))
       f.checked ? chosen.add(id) : chosen.delete(id);
@@ -302,6 +435,7 @@ document.addEventListener("change", (e) => {
   }
 });
 document.addEventListener("input", (e) => {
+  e.target.setCustomValidity?.("");
   if (e.target.id === "global") searchResults();
   if (e.target.id === "filter") {
     query = e.target.value;
@@ -312,20 +446,26 @@ document.addEventListener("input", (e) => {
     const attr = edge ? "field" : "edge";
     $('[data-' + attr + '="' + (field || edge) + '"]').value = e.target.value;
   }
-  if (field || edge) recompute();
+  if (field || edge) { recompute(); remember(); }
 });
 document.addEventListener("focusin", (e) => {
   if (active?.diagram && e.target.matches("[data-field], [data-edge]")) recompute();
 });
 document.addEventListener("keydown", (e) => {
-  if (dialog.open) return;
+  if (dialog.open) {
+    if (e.key === "Enter" && !e.isComposing && ["newTitle","folderName"].includes(e.target.id)) {
+      e.preventDefault();
+      $("dialog [data-do=" + (e.target.id === "newTitle" ? "rename" : "saveFolder") + "]")?.click();
+    }
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
     dispatch("search");
     return;
   }
   if (e.key === "Escape" && $("#shell").classList.contains("open")) {
-    $("#shell").classList.remove("open");
+    drawer(false);
     return;
   }
   if (
@@ -366,6 +506,9 @@ window.addEventListener("resize", () => {
 });
 await restore();
 theme();
-go("home");
+home();
+sidebar();
+bootDesk();
+setupPWA();
 if (state.feed && state.daily && Date.now() - state.checked > 86400000)
   refresh(true);

@@ -8,7 +8,7 @@ function plugin() {
       "切换收藏",
       p.id,
       state.stars.includes(p.id) ? "on" : "",
-    ) + iconBtn("detail", "more", "插件信息", p.id),
+    ) + iconBtn("assign","folder","加入收藏夹",p.id) + iconBtn("options","dots","标签操作",current.key) + iconBtn("detail", "more", "插件信息", p.id),
   );
   page.innerHTML =
     '<div class="wrap"><div class="box"><div class="row"><h2>' +

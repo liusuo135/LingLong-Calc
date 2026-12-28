@@ -5,6 +5,7 @@ const appSource = document.querySelector("script[type=module]").textContent;
 let db,
   temporary = false;
 const state = {
+  folders: [], sections: {}, grouping: "auto", startFolder: "", resume: false, session: null,
   installed: {},
   previous: {},
   sources: {},
@@ -33,6 +34,7 @@ function transaction(write) {
 async function restore() {
   if (portable) {
     for (const p of packages(portable.items)) install(p, "local");
+    state.folders = folderData(portable.folders || []);
     state.stars = portable.stars;
     state.theme = portable.theme;
     state.layout = portable.layout;
@@ -77,6 +79,7 @@ function snapshot() {
   return {
     format: 1,
     items,
+    folders: state.folders,
     stars: state.stars,
     theme: state.theme,
     layout: state.layout,

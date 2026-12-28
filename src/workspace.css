@@ -1,0 +1,117 @@
+aside {
+  width: 278px;
+  min-height: 0;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) 14px max(10px, env(safe-area-inset-bottom));
+}
+.brand { padding:20px 10px; font-size:18px; flex:none }
+.brand .logo { transform:scale(.87) }
+.search { margin-bottom:8px; border:1px solid var(--border) }
+#sideScroll {
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  min-height:0;
+  flex:1;
+  scrollbar-width:thin;
+  padding:6px 0 18px;
+}
+#sideScroll summary {
+  display:flex;
+  align-items:center;
+  min-height:42px;
+  padding:2px 6px;
+  border-radius:9px;
+  gap:6px;
+  list-style:none;
+  font-size:13px;
+  font-weight:600;
+}
+#sideScroll summary::-webkit-details-marker { display:none }
+#sideScroll summary:hover, .sheet:hover { background:var(--muted) }
+#sideScroll summary span, .grow, .tabname {
+  flex:1;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#sideScroll summary > svg:first-child { width:14px; transition:transform .16s }
+#sideScroll details[open] > summary > svg:first-child { transform:rotate(90deg) }
+#sideScroll summary > svg:nth-child(3),
+#sideScroll details[open] > summary > svg:nth-child(2) { display:none }
+#sideScroll details[open] > summary > svg:nth-child(3) { display:block }
+#sideScroll details > div { padding:0; margin:0; border:0 }
+#sideScroll details details > div { margin-left:12px }
+#sideScroll details details summary { color:var(--text); font-weight:500; font-size:14px }
+#sideScroll details details .icon { width:30px; color:var(--green) }
+#sideScroll small { padding:4px 10px; font-weight:400 }
+#sideScroll > details { border-top:1px solid var(--border); padding:5px 0 }
+#sideScroll .nav { height:auto; min-height:40px; text-align:left; overflow-wrap:anywhere }
+#sideScroll .item svg { width:18px; color:var(--green) }
+.foot { flex:none; margin:0; padding:6px 0 0; background:var(--side) }
+.foot .row .nav { flex:1; min-width:0; gap:8px; padding:0 8px }
+.foot .modes button { width:34px; height:34px }
+#members { margin:14px 0; max-height:40dvh; overflow:auto }
+#members .row { min-height:44px; gap:4px }
+#members label { padding:8px 0 }
+dialog .nav { overflow-wrap:anywhere; text-align:left; white-space:normal; height:auto; min-height:44px }
+dialog .row .nav { flex:1 }
+.danger { color:#da483a }
+header { height:66px; padding:0 16px; gap:4px }
+#rail {
+  display:flex;
+  flex:1;
+  min-width:0;
+  gap:4px;
+  overflow-x:auto;
+  scrollbar-width:thin;
+  padding:4px 0;
+}
+.sheet {
+  display:flex;
+  align-items:center;
+  flex:none;
+  padding:0 4px 0 12px;
+  height:40px;
+  border:1px solid transparent;
+  border-radius:11px;
+}
+.sheet.selected { background:var(--card); border-color:var(--border); color:var(--green); box-shadow:0 2px 5px var(--shadow) }
+.sheet .tabname { display:block; color:inherit; font-size:14px; max-width:166px; height:100%; padding-right:6px }
+.sheet .tabname:hover { background:transparent }
+.sheet .tabname svg { width:17px; vertical-align:middle; margin-right:8px }
+.sheet .icon { width:28px; height:28px }
+.sheet .icon svg { width:14px }
+.phoneClose, .phoneTitle { display:none }
+#count { font-size:12px; font-weight:600; width:26px; height:26px; border:1.7px solid currentColor; border-radius:7px; margin:0 6px; flex:none }
+#shell { padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left) }
+#page:not(.home) { padding-bottom:env(safe-area-inset-bottom) }
+@media(max-width:760px) {
+  #rail, .desktopAdd, header [data-do=options] { display:none }
+  .phoneTitle { display:block; flex:1; min-width:0 }
+  .phoneClose { display:inline-flex; margin-left:auto }
+  header { padding:0 10px; height:54px; gap:3px }
+  aside { width:min(330px,88vw); border-radius:0 20px 20px 0; box-shadow:8px 0 32px #0002 }
+  .brand { padding:10px 4px; gap:8px }
+  .open aside { animation:reveal .18s ease-out }
+  #sideScroll summary, #sideScroll .nav { min-height:44px }
+  .foot .modes button { height:38px }
+  dialog input:not([type=checkbox]) { font-size:16px }
+}
+@keyframes reveal { from { transform:translateX(-100%) } }
+@media(max-height:490px) {
+  aside { overflow-y:auto }
+  #sideScroll { flex:none; overflow:visible }
+  .brand { padding:4px }
+}
+@media(prefers-reduced-motion:reduce) { .open aside { animation:none } }
+#toast { pointer-events:none }
+#shell.open ~ #toast:not(:empty) { bottom:calc(120px + env(safe-area-inset-bottom)) }
+#sideScroll summary .icon { flex:none }
+#sideScroll .nav.item svg { flex:none }
+@media(max-width:760px) {
+  #sideScroll details details .icon { width:36px; height:42px }
+  #sideScroll summary span { font-size:14px }
+  #sideScroll .item { font-size:15px }
+  .phoneTitle { font-size:16px }
+}

@@ -25,7 +25,7 @@ validateIndex(index);
 if (Buffer.byteLength(JSON.stringify(index)) > 4000000) throw Error("目录超过 4 MB");
 fs.writeFileSync("dist/index.json", JSON.stringify(index, null, 2) + "\n");
 const shell = read("src/index.html").replace("/*STYLE*/", () =>
-  read("src/style.css"),
+  read("src/style.css") + "\n" + read("src/workspace.css"),
 );
 const app =
   "const shell=" +
@@ -33,7 +33,7 @@ const app =
   ";\nconst licenseText=" +
   JSON.stringify(read("LICENSE")) +
   ";\n" +
-  ["calculator", "engine", "format", "storage", "ui", "market", "plugin", "main"]
+  ["calculator", "engine", "format", "storage", "ui", "market", "plugin", "workspace", "folders", "pwa", "main"]
     .map((f) => read("src/" + f + ".mjs").replace(/^export /gm, ""))
     .join("\n;\n");
 const html = shell.replace("/*APP*/", () => app);
@@ -41,3 +41,8 @@ fs.writeFileSync("dist/LingLong-Calc.html", html);
 console.log(
   plugins.length + " plugins OK, HTML " + Buffer.byteLength(html) + " bytes",
 );
+const worker = read("src/worker.js");
+const hash = createHash("sha256").update(html).update(worker);
+for (const file of ["index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"])
+  hash.update(fs.readFileSync(file));
+fs.writeFileSync("sw.js",worker.replace("BUILD_ID",hash.digest("hex").slice(0,16)));
