@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 table = json.loads((root / "sdk/categories.json").read_text())
 expected = {a + "/" + b for a,v in table.items() for b in v["children"]}
 catalog = json.loads((root / "dist/index.json").read_text())
-rules = json.loads((root / "sdk/prompts/v3.json").read_text())
+rules = json.loads((root / "sdk/prompts/v4.json").read_text())
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     for locale, width in [("zh-CN",375),("en-US",320),("zh-CN",1250)]:
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
             assert loc("#categories button span").evaluate_all("els=>els.every(e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().right<=e.parentElement.getBoundingClientRect().right+1)")
         if width<760: click('header [data-do=toggle]')
         click('aside [data-do=market]')
-        click('[data-do=tab][data-id=categories]')
+        expect(loc(".shopTabs button").first).to_have_attribute("data-id","categories")
         assert loc('.shelves button').count()==len(table)
         assert all(x.startswith("0 ") for x in loc(".shelves small").all_text_contents())
         assert not requests
@@ -63,9 +63,9 @@ with sync_playwright() as pw:
         expect(loc(".categoryRows button")).to_have_count(len(table["数学"]["children"]))
         category("")
         click('[data-do=layout][data-id=grid]')
-        click(".catalogHint button")
         click('[data-do=officialFeed]')
         expect(loc("article")).to_have_count(4)
+        click('[data-do=tab][data-id=browse]')
         expect(loc(".chips button")).to_have_count(4)
         click('[data-do=tab][data-id=categories]')
         expect(loc('.shelves [data-id=数学] small')).to_contain_text("2 ")

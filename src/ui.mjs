@@ -43,6 +43,7 @@ const shapes = {
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   tree: "M4 3v15h5M4 7h5M12 4h9v6h-9zM12 15h9v6h-9z",
   cube: "M2 7l10-5 10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10",
+  document: "M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h8",
   bolt: "M14 2 4 14h7l-1 8 10-12h-7Z",
   circle: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 12h10",
   coin: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 8l4 4 4-4m-4 4v6m-4-4h8",

@@ -25,15 +25,19 @@ function groupInfo(path) {
 }
 function translatedPath(path, asEnglish=english()) {
   if (!asEnglish) return path;
-  const [a,b,...rest]=path.split("/");
-  const extra=new Map([["亚马逊","Amazon"],["平面几何","Plane geometry"]]);
-  return [taxonomy[a]?.en||a,groupInfo(path)[1]?.en||b,...rest.map(k=>extra.get(k)||k)].filter(Boolean).join("/");
+  let table=taxonomy;
+  return path.split("/").map(name=>{
+    const n=table&&own(table,name)?table[name]:null;
+    table=n?.children;
+    return n?.en||name;
+  }).join("/");
 }
 function catLabel(key) {return translatedPath(key).split("/").pop();}
 function catArt(path) {
   const [parent,child]=groupInfo(path);
+  const leaf=child?.children?.[path.split("/")[2]];
   return '<svg class="catArt" aria-hidden="true" style="color:'+parent.color+
-    '" viewBox="0 0 24 24"><path d="'+categoryIcons[child?.icon||parent.icon]+'"/></svg>';
+    '" viewBox="0 0 24 24"><path d="'+categoryIcons[leaf?.icon||child?.icon||parent.icon]+'"/></svg>';
 }
 function localError(msg) {
   if (!english()) return msg;

@@ -24,7 +24,8 @@ with sync_playwright() as pw:
             p.fill("#draftJSON",(root/"plugins"/(package+".llcalc")).read_text())
             do("validatePlugin")
         else:
-            click("#tryDrawing")
+            p.fill("#draftJSON",(root/"plugins/example-resistor.llcalc").read_text())
+            do("validatePlugin")
         do("installDraft")
         do("accept")
         id=package or "example-resistor"

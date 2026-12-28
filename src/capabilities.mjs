@@ -3,6 +3,7 @@ function selectedUnit(f) {return unitChoice(f,current.units[f.id]);}
 const baseUnit = f=>unitChoice(f,f.unit);
 function unitText(u) {return u==="倍" ? L("倍","×") : u;}
 function picker(f) {
+  if(f.unitFrom)return '<span data-linked-unit="'+f.unitFrom+'"></span>';
   if (!f.units) return esc(unitText(f.unit));
   return '<select class="unit" data-unit="'+f.id+'" aria-label="'+esc(f.label+L(" 单位"," unit"))+'">'+
     [baseUnit(f),...f.units].map(u=>'<option value="'+esc(u.unit)+'" '+
@@ -80,4 +81,13 @@ async function networkAction(confirm) {
     recompute();remember();
     setTimeout(()=>{if(current===t && active===p) recompute();},n.ttl*1000+50);
   } catch {toast(L("数据获取失败，保留原值","Could not fetch data. Previous value kept."));}
+}
+
+function fileInfo(p,detail=false) {
+  if(!p.files?.length)return "";
+  const types={paste:L("表格粘贴","Paste cells"),import:L("文件导入","Import"),
+    template:L("模板下载","Template"),export:L("结果导出","Export")};
+  const label=p.files.map(k=>types[k]+(k==="paste"?"":L("（待支持）"," (planned)"))).join(" · ");
+  const badge='<span class="fileBadge" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+ico("document")+'</span>';
+  return detail?"<p>"+badge+" "+esc(label)+"</p>":badge;
 }

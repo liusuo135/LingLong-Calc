@@ -1,30 +1,23 @@
-const promptURL="https://raw.githubusercontent.com/liusuo135/LingLong-Calc/main/sdk/prompts/v3.json";
+const sdkHome=project+"/tree/main/sdk";
+const promptURL=new URL("../sdk/prompts/v4.json",officialFeed).href;
 let syncingPrompt=false;
 function developerPanel() {
-  const modes=L(["新建","修改","修复","审核","贡献"],["Create","Modify","Repair","Review","Contribute"]);
   return '<div id="dev"><div class="row"><small id="revision"></small>'+
     btn("promptSync",L("检查更新","Check updates"),"recent","soft")+'</div>'+
-    '<label>'+L("任务","Task")+'<select id="task">'+modes.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join("")+'</select></label>'+
-    '<select id="sample" aria-label="'+L("参考插件","Reference plugin")+'"><option value="">'+L("使用最小样板","Minimal example")+'</option>'+
-    Object.values(state.installed).map(p=>'<option value="'+p.id+'">'+esc(local(p).name)+'</option>').join("")+'</select>'+
-    '<textarea id="goal" rows="3" placeholder="'+L("描述需求或粘贴错误报告","Requirements or error report")+'"></textarea>'+
-    btn("copyPrompt",L("复制完整提示词","Copy prompt"),"copy","primary")+
-    '<details><summary>'+L("预览提示词","Preview prompt")+'</summary><textarea id="preview" rows="9" readonly></textarea></details>'+
-    '<p>'+L("规则来自 GitHub，每天首次进入时检查。需求和插件仅在本机拼接。复制前请检查敏感信息。","Rules sync from GitHub once daily on entry. Prompts are assembled locally. Review before sharing.")+'</p>'+
+    '<p>'+L("复制通用提示词给 AI，再告诉它你要计算什么。","Copy the prompt into your AI and describe the calculation.")+'</p>'+
+    '<p><a target="_blank" rel="noopener noreferrer" href="'+sdkHome+'">'+L("阅读 SDK","Read SDK")+
+    ' ↗</a>　<a href="'+new URL("./LingLong-SDK.zip",officialFeed).href+'">'+L("下载完整 SDK","Download SDK")+' ↓</a></p>'+
+    '<textarea id="goal" rows="2" placeholder="'+L("可选 · 描述需求","Optional requirements")+'"></textarea>'+
+    btn("copyPrompt",L("复制通用提示词","Copy prompt"),"copy","primary")+
+    '<details><summary>'+L("预览提示词","Preview prompt")+'</summary><textarea id="preview" rows="8" readonly></textarea></details>'+
+    '<p>'+L("每天检查一次 GitHub 规则，需求只在本机拼接。","Rules sync daily. Requirements stay on this device.")+'</p>'+
     '<h3>'+L("本地验证","Local validation")+'</h3><input type="file" id="draftFile" accept=".llcalc,.json">'+
     '<textarea id="draftJSON" rows="4" placeholder="'+L("或粘贴插件 JSON","Or paste plugin JSON")+'"></textarea>'+
-    '<button class="soft" id="tryDrawing">'+L("载入电阻绘图样板","Load resistor example")+'</button> '+
     btn("validatePlugin",L("校验并预览","Validate and preview"),"code","soft")+'<div id="report"></div><small id="feedback" role="status"></small></div>';
 }
 function startDeveloper() {
-  if(state.rules?.revision<builtInPrompt.revision) {state.rules=null;state.promptTime=0;}
+  if(state.rules?.api!==3||state.rules.revision<builtInPrompt.revision){state.rules=null;state.promptTime=0;}
   const dev=$("#dev");
-  $("#tryDrawing").onclick=()=>{
-    if($("#draftJSON").value.trim()&&!confirm(L("替换当前草稿？","Replace the current draft?"))) return;
-    $("#draftJSON").value=JSON.stringify(resistorDemo,null,2);
-    checkDraft();
-    $("#report").scrollIntoView({block:"nearest"});
-  };
   dev.addEventListener("input",e=>{
     if(e.target.id==="draftJSON") $("#report").replaceChildren();
     renderPrompt();
@@ -42,14 +35,8 @@ function startDeveloper() {
 function renderPrompt() {
   if(!$("#dev")) return;
   const doc=state.rules||builtInPrompt;
-  const rules=L(doc.zh,doc.en);
-  $("#revision").textContent="SDK 0.1.8 · API 2 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
-  const paths=Object.entries(taxonomy).map(([k,v])=>k+"/"+Object.keys(v.children).join("|"));
-  const example=installed($("#sample").value);
-  const reference=example ? ["Reference plugin:",JSON.stringify(example)]:[];
-  $("#preview").value=[rules[4+Number($("#task").value)],...rules.slice(0,4),
-    "Icons: "+allowed.join(", "),"Categories (parent/child|child):",...paths,
-    "API 2 · Spec 2 example:",JSON.stringify(samplePlugin),...reference,L("用户需求","Requirements"),$("#goal").value].join("\n");
+  $("#revision").textContent="SDK 0.1.9 · API 3 · r"+doc.revision+" · "+(state.rules?"GitHub":L("内置","Built-in"));
+  $("#preview").value=[L(doc.zh,doc.en),sdkHome,$("#goal").value].join("\n");
 }
 async function syncPrompt(manual=false) {
   if(syncingPrompt) return;
@@ -57,9 +44,9 @@ async function syncPrompt(manual=false) {
   const node=$("#feedback");
   try {
     const d=decodeJSON(await fetchBytes(promptURL,48000));
-    keys(d,["revision","spec","zh","en"]);
-    must(d.spec===2 && Number.isSafeInteger(d.revision) && d.revision>=(state.rules||builtInPrompt).revision);
-    for(const rows of [d.zh,d.en]) {strings(rows,4000);must(rows.length===9);}
+    keys(d,["revision","api","zh","en"]);
+    must(d.api===3&&Number.isSafeInteger(d.revision)&&d.revision>=(state.rules||builtInPrompt).revision);
+    strings([d.zh,d.en],4000);
     state.rules=d;state.promptTime=Date.now();await save();renderPrompt();
     if(manual) node.textContent=L("规则已同步","Rules synced");
   } catch {node.textContent=L("未能同步，继续使用本机规则","Sync unavailable. Using local rules.");}

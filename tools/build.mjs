@@ -1,9 +1,12 @@
 import "./sdk-check.mjs";
+import {execFileSync} from "node:child_process";
+const repository=process.env.GITHUB_REPOSITORY||"liusuo135/LingLong-Calc";
+if(!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repository))throw Error("Invalid repository");
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { validate, indexEntry, validateIndex } from "../src/engine.mjs";
 const read = (f) => fs.readFileSync(f, "utf8");
-import {validPath} from "../src/registry.mjs";
+import {validPath,verifyRegistry} from "../src/registry.mjs";
 const taxonomy=JSON.parse(read("sdk/categories.json"));
 const categoryIcons=JSON.parse(read("sdk/icons.json"));
 for(const item of Object.values(taxonomy)) {
@@ -12,9 +15,9 @@ for(const item of Object.values(taxonomy)) {
     if(!/^M[0-9a-zA-Z., -]+$/.test(categoryIcons[row.icon])) throw Error(row.id);
   }
 }
-const builtInPrompt=JSON.parse(read("sdk/prompts/v3.json"));
-const samplePlugin=validate(JSON.parse(read("sdk/interactive.json")));
-const resistorDemo=validate(JSON.parse(read("sdk/resistor.json")));
+const builtInPrompt=JSON.parse(read("sdk/prompts/v4.json"));
+const releases=JSON.parse(read("market/releases.json"));
+verifyRegistry({groups:taxonomy,icons:categoryIcons});
 const plugins = fs
   .readdirSync("plugins")
   .filter((f) => f.endsWith(".llcalc"))
@@ -22,14 +25,14 @@ const plugins = fs
     const raw = read("plugins/" + file);
     if (Buffer.byteLength(raw) > 65536) throw Error(file + " 超过 64 KiB");
     const p = validate(JSON.parse(raw));
-    if(p.spec!==2 || !p.paths.every(x=>validPath(x,taxonomy))) throw Error(file+" 需要双语、单位、联网声明及标准分类");
+    if(releases[p.id]?.version!==p.version||p.api!==3||p.spec!==2 || !p.paths.every(x=>validPath(x,taxonomy))) throw Error(file+" 需要双语、单位、联网声明及标准分类");
     if (p.tests[0].error) throw Error("首例必须是正常算例");
     if (file !== p.id + ".llcalc") throw Error("文件名须匹配 ID");
     return p;
   });
 if (process.argv.length > 2) throw Error("仅构建标准版，请运行 node tools/build.mjs");
 fs.mkdirSync("dist/packages", { recursive: true });
-const index = { format: 2, items: plugins.map(p => {
+const index = { format: 2, registry:{groups:taxonomy,icons:categoryIcons},releases, items: plugins.map(p => {
   const data = JSON.stringify(p);
   fs.writeFileSync("dist/packages/" + p.id + ".llcalc", data);
   return indexEntry(p, Buffer.byteLength(data),
@@ -42,13 +45,14 @@ const shell = read("src/index.html").replace("/*STYLE*/", () =>
   read("src/style.css") + "\n" + read("src/workspace.css") + "\n" + read("src/shop.css") + "\n" + read("src/visual.css"),
 );
 const app =
-  "const {taxonomy,categoryIcons,builtInPrompt,samplePlugin,resistorDemo}="+JSON.stringify({taxonomy,categoryIcons,builtInPrompt,samplePlugin,resistorDemo}).replaceAll("<","\\u003c")+";\n"+
+  "const repository="+JSON.stringify(repository)+";\n"+
+  "let {taxonomy,categoryIcons,builtInPrompt}="+JSON.stringify({taxonomy,categoryIcons,builtInPrompt}).replaceAll("<","\\u003c")+";\n"+
   "const shell=" +
   JSON.stringify(shell).replaceAll("<", "\\u003c") +
   ";\nconst licenseText=" +
   JSON.stringify(read("LICENSE")) +
   ";\n" +
-  ["calculator", "engine", "format", "storage","registry","locale","capabilities","developer", "ui", "market", "settings", "visual", "sheet", "plugin", "workspace", "folders", "pwa", "main"]
+  ["calculator", "engine", "format", "storage","registry","locale","capabilities","developer", "ui", "market", "settings", "layout","visual", "sheet", "plugin", "workspace", "folders", "pwa", "main"]
     .map((f) => read("src/" + f + ".mjs").replace(/^export /gm, ""))
     .join("\n;\n");
 const html = shell.replace("/*APP*/", () => app);
@@ -61,3 +65,5 @@ const hash = createHash("sha256").update(html).update(worker);
 for (const file of ["index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"])
   hash.update(fs.readFileSync(file));
 fs.writeFileSync("sw.js",worker.replace("BUILD_ID",hash.digest("hex").slice(0,16)));
+
+execFileSync("python3",["tools/pack-sdk.py"],{stdio:"inherit"});

@@ -38,7 +38,7 @@ function editGroup(f, parent = "", add = "") {
   draft = f ? {...f,ids:[...f.ids]} : {key:newKey(),parent,name:"",ids:[]};
   if (add && !draft.ids.includes(add)) draft.ids.push(add);
   pop(f ? L("管理收藏夹","Manage folder") : L("新建收藏夹","New folder"),
-    L('<input id="folderName" aria-label="收藏夹名称" maxlength="40" placeholder="例如：亚马逊运营" value="','<input id="folderName" aria-label="Folder name" maxlength="40" placeholder="e.g. Amazon operations" value="') +
+    L('<input id="folderName" aria-label="收藏夹名称" maxlength="40" placeholder="例如：常用计算" value="','<input id="folderName" aria-label="Folder name" maxlength="40" placeholder="e.g. Daily tools" value="') +
     esc(draft.name) + '"><div id="members"></div><div class="bar">' +
     btn("saveFolder",L("保存","Save"),"","primary") + btn("cancelFolder",L("取消","Cancel"),"","soft") + "</div>");
   members();

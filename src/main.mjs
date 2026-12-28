@@ -14,14 +14,15 @@ async function dispatch(a, id) {
     case "promptSync": await syncPrompt(true);break;
     case "copyPrompt": case "copyReport": await copyDeveloper(a);break;
     case "validatePlugin": checkDraft();break;
-    case "installDraft": await importFiles([new File([$("#draftJSON").value],"draft.llcalc")]);break;
+    case "installDraft": checkDraft(); if(!$("#report [data-do=installDraft]"))break; await importFiles([new File([$("#draftJSON").value],"draft.llcalc")]);break;
     case "panel": settings("",id); break;
     case "source": sourcePanel(); break;
     case "pickSource":
-      $("#feed").value = id==="github" ? officialFeed : id==="site" ? siteFeed() : "";
+      $("#feed").value = id==="github" ? officialFeed : "";
       $("#feed").setCustomValidity("");
       break;
     case "marketMenu": marketMenu(); break;
+    case "timeline": timeline=id;listing();break;
     case "sortBy":
       dialog.close();
       sort = sort === "name" ? "default" : "name";
@@ -169,7 +170,8 @@ async function dispatch(a, id) {
       go(a);
       break;
     case "market":
-      switchTab("browse");
+      switchTab("categories");
+      if(state.feed) refresh(true,true);
       break;
     case "settings":
       drawer(false);
@@ -178,7 +180,7 @@ async function dispatch(a, id) {
     case "license":
       pop(
         L("许可与源码","License and source"),
-        L('<p>LingLong Calc · 玲珑工坊</p><p>项目自身代码按 GPL-3.0-only 提供，无担保。遵守 GPL 可商用。闭源分发等其他安排须由相关权利人另行书面授权。</p><a href="https://github.com/liusuo135/LingLong-Calc" target="_blank" rel="noreferrer">源码与商业授权说明</a><pre style="white-space:pre-wrap">','<p>LingLong Calc · LingLong Studio</p><p>is licensed under GPL-3.0-only without warranty. Under GPL commercial use is permitted. Contact the rights holders for other arrangements.</p><a href="https://github.com/liusuo135/LingLong-Calc" target="_blank" rel="noreferrer">Source and licensing</a><pre style="white-space:pre-wrap">') +
+        L('<p>LingLong Calc · 玲珑工坊</p><p>项目自身代码按 GPL-3.0-only 提供，无担保。遵守 GPL 可商用。闭源分发等其他安排须由相关权利人另行书面授权。</p><a href="'+project+'" target="_blank" rel="noreferrer">源码与商业授权说明</a><pre style="white-space:pre-wrap">','<p>LingLong Calc · LingLong Studio</p><p>is licensed under GPL-3.0-only without warranty. Under GPL commercial use is permitted. Contact the rights holders for other arrangements.</p><a href="'+project+'" target="_blank" rel="noreferrer">Source and licensing</a><pre style="white-space:pre-wrap">') +
           esc(licenseText) +
           "</pre>",
       );
@@ -207,7 +209,7 @@ async function dispatch(a, id) {
       }
       const changed = url !== state.feed;
       if (changed) {
-        state.cache = [];
+        state.cache = [];state.dates={};state.synced=0;
         state.checked = 0;
         state.feed = url;
       }
@@ -288,7 +290,7 @@ async function dispatch(a, id) {
               (p) =>
                 compatible(p) && !installed(p.id) &&
                 (id === "2" ||
-                  (id === "1" && ["percent", "pythagoras"].includes(p.id))),
+                  (id === "1" && p.network?.mode==="offline"&&!p.files?.length)),
             )
             .map((p) => p.id),
         );
@@ -318,8 +320,8 @@ async function dispatch(a, id) {
       await applySelection(updates().filter(x => a === "all" || x.id === id), true);
       break;
     case "officialFeed":
-    case "siteFeed": {
-      const url = a === "officialFeed" ? officialFeed : siteFeed();
+    {
+      const url = officialFeed;
       if (!state.feed && url && !checking && !transferring) {
         state.feed = url;
         await refresh();
@@ -401,6 +403,10 @@ async function dispatch(a, id) {
     case "example":
     case "reset":
       current.request=null;current.fetched=null;
+      current.touched={};
+      for(const input of all(".proxy input[type=text]"))input.value="";
+      current.notes={};
+      for(const input of all("[data-field]")) input.autoFill=false;
       if(a==="reset" && active.table) {
         current.book=newBook();sheetRender(local(active));
       }
@@ -480,18 +486,24 @@ document.addEventListener("input", (e) => {
     listing();
   }
   const { field, edge } = e.target.dataset;
-  if (edge || (field && active?.diagram)) {
+  if (edge || (field && $("[data-edge="+field+"]"))) {
     const attr = edge ? "field" : "edge";
     $('[data-' + attr + '="' + (field || edge) + '"]').value = e.target.value;
   }
   if (field || edge) {
     delete current.exact[field||edge];
+    const f=inputBy(field||edge);
+    (current.touched??={})[f.id]=true;
+    if(f.control?.remember){
+      setting(active.id,{defaults:{...pref(active.id).defaults,[f.id]:e.target.value}});
+      save();
+    }
     if (active.network?.field===(field||edge)) {current.request=null;current.fetched=null;}
     recompute(); remember();
   }
 });
 document.addEventListener("focusin", (e) => {
-  if (active?.diagram && e.target.matches("[data-field], [data-edge]")) recompute();
+  if (active?.visual?.pins && e.target.matches("[data-field], [data-edge]")) recompute();
 });
 document.addEventListener("keydown", (e) => {
   if (dialog.open) {

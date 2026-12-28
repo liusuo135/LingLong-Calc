@@ -53,12 +53,14 @@ async function restore() {
     const old = await transaction(false);
     if (old) {
       Object.assign(state, old);
-      // A cached legacy listing points at packages which have since changed.
-      if(state.feed && state.daily && state.cache.length &&
-          (state.feed===officialFeed || state.feed===siteFeed()) && !old.checked018)
-        state.checked=0;
+      const previousFeed="https://liusuo135.github.io/LingLong-Calc/dist/index.json";
+      if(state.feed===previousFeed){state.feed=officialFeed;state.checked=0;}
+      for(const [id,url] of Object.entries(state.sources)) if(url===previousFeed)state.sources[id]=officialFeed;
+      for(const row of Object.values(state.previous)) if(row.source===previousFeed)row.source=officialFeed;
+      if(state.registry){
+        try {useRegistry(verifyRegistry(state.registry));} catch {delete state.registry;}
+      }
     }
-    state.checked018=true;
     await transaction(true);
   } catch {
     temporary = true;
@@ -241,14 +243,15 @@ async function applySelection(items, update = false) {
   } else finish(msg);
 }
 let checking = false;
-const officialFeed = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/main/dist/index.json";
-function siteFeed() {
-  if (location.protocol === "https:" ||
-      (location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)))
-    return new URL("./index.json", location.href).href;
-  return "";
+const project="https://github.com/"+repository;
+const onlineHome="https://"+repository.split("/")[0].toLowerCase()+".github.io/"+repository.split("/")[1]+"/";
+const officialFeed = "https://raw.githubusercontent.com/"+repository+"/main/dist/index.json";
+function useRegistry(reg){
+  taxonomy=reg.groups;
+  categoryIcons=reg.icons;
+  state.registry=reg;
 }
-async function refresh(silent = false) {
+async function refresh(silent = false, catalogOnly=false) {
   if (checking || transferring) return;
   if (!state.feed) {
     if (!silent) settings(L("请输入可信市场地址，或通过本地安装导入 .llcalc 文件。","Enter a trusted catalog URL or import a .llcalc file."));
@@ -261,9 +264,35 @@ async function refresh(silent = false) {
     const data = decodeJSON(await fetchBytes(url, 4000000));
     const list = Array.isArray(data) ? packages(data) : validateIndex(data);
     must(url === state.feed, L("市场地址已更改","Source changed"));
-    state.cache = list;
-    state.checked = Date.now();
+    if(transferring)return;
+    const registry=url===officialFeed&&data.registry?verifyRegistry(data.registry):null;
+    const groups=registry?.groups||taxonomy;
+    must(list.every(p=>p.api!==3||p.paths.every(path=>validPath(path,groups))),"Unknown category");
+    const dates={};
+    for(const p of list){
+      const d=data.releases?.[p.id];
+      if(!d)continue;
+      must([d.first,d.updated].every(x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x))&&Number.isSafeInteger(d.order));
+      dates[p.id]={first:d.first,updated:d.updated,order:d.order};
+    }
+    const changed=JSON.stringify([state.cache,state.registry,state.dates])!==JSON.stringify([list,registry||state.registry,dates]);
+    if(registry)useRegistry(registry);
+    state.dates=dates;
+    if(changed)state.cache = list;
+    if(!catalogOnly)state.checked = Date.now();
+    state.synced=Date.now();
     await save();
+    if(catalogOnly){
+      if(changed&&route==="market"){
+        const pos=page.scrollTop;
+        listing();
+        const label=$('.shopTabs [data-id=updates]');
+        if(label)label.textContent=L("更新","Updates")+(updates().length?" "+updates().length:"");
+        page.scrollTop=pos;
+      }
+      return;
+    }
+    if(url!==state.feed)return;
     const result = await transfer(updates(), true, true);
     if (result?.failed.length) toast(L("部分更新失败，请前往「更新」页面重试","Some updates failed. Retry in Updates."));
     else if (!silent || result?.count)

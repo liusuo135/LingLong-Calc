@@ -1,7 +1,7 @@
 {
-  "api": 2,
+  "api": 3,
   "id": "amazon-ads",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "广告分析",
   "author": "玲珑工坊",
   "paths": [
@@ -203,7 +203,7 @@
       "error": true
     }
   ],
-  "changes": "拖动 ACOS 反算花费。支持明细粘贴，共用贡献率，利润逐行四舍五入到分。",
+  "changes": "迁移到通用绘图与布局协议 API 3",
   "license": "GPL-3.0-only",
   "spec": 2,
   "network": {
@@ -231,7 +231,7 @@
       "ROI",
       "Amazon Ads"
     ],
-    "changes": "Drag ACOS to solve for spend. Paste rows with shared margin and round profit per row to cents."
+    "changes": "Move to the shared API 3 layout and graphics protocol"
   },
   "visual": {
     "kind": "gauge",
@@ -260,5 +260,30 @@
     "sum": [
       "profit"
     ]
-  }
+  },
+  "layout": {
+    "kind": "stack",
+    "children": [
+      {
+        "kind": "split",
+        "children": [
+          {
+            "kind": "stack",
+            "children": [
+              "cost",
+              "sales",
+              "total",
+              "margin"
+            ]
+          },
+          "@visual"
+        ]
+      },
+      "@results",
+      "@table"
+    ]
+  },
+  "files": [
+    "paste"
+  ]
 }

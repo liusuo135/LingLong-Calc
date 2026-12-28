@@ -44,5 +44,8 @@
   "agriculture": "M12 22V11C12 4 16 3 22 3c0 7-3 10-10 10C12 7 7 6 2 6c0 7 4 10 10 10",
   "earth-space": "M12 2a10 10 0 1 0 .01 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
   "education": "M1 9 12 3l11 6-11 6ZM5 11v6q7 6 14 0v-6M22 10v8",
-  "other": "M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17h7M17 14v7"
+  "other": "M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17h7M17 14v7",
+  "business.e-commerce.amazon": "M3 6h17l-2 9H6L3 3H1M8 20h1M16 20h1M9 10h6",
+  "math.geometry.plane": "M3 21L8 4l13 17ZM5 16h5v5M15 4h6v6",
+  "engineering.electronics.resistor": "M1 12h4m14 0h4M5 8h14v8H5ZM9 8v8m3-8v8m4-8v8"
 }

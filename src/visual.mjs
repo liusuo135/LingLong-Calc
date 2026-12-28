@@ -2,7 +2,7 @@
 function inputBy(id) {return active.inputs.find(f=>f.id===id);}
 function fieldBy(p,id) {return [...p.inputs,...p.outputs].find(f=>f.id===id);}
 function caption(f,x) {
-  return x==null?"—":measure(x,f).text+" "+unitText(selectedUnit(f).unit);
+  return x==null?"—":measure(x,f).text+" "+(f.unitFrom?linkedUnit(f.unitFrom):unitText(selectedUnit(f).unit));
 }
 function setBound(id,value) {
   putBase(inputBy(id),value);
@@ -11,7 +11,7 @@ function setBound(id,value) {
 }
 function drawLayers(p,ctx) {
   const v=p.visual, ns="http://www.w3.org/2000/svg";
-  const host=$("#artboard"), svg=document.createElementNS(ns,"svg");
+  const host=$("#artboard")||$(".sketch"), svg=document.createElementNS(ns,"svg");
   svg.setAttribute("viewBox","0 0 "+v.width+" "+v.height);
   svg.setAttribute("aria-label",p.name);
   const attributes={line:["x1","y1","x2","y2"],rect:["x","y","width","height","rx"],
@@ -19,13 +19,17 @@ function drawLayers(p,ctx) {
   const controls=document.createElement("div");
   for(const s of v.layers) {
     const el=document.createElementNS(ns,s.shape);
-    const args=[...s.args];
+    const args=s.coords?s.coords.map((x,i)=>{
+      const n=graphNumber(x,ctx);
+      return n==null?s.args[i]:Math.max(-10000,Math.min(10000,n));
+    }):[...s.args];
     if(s.bind) {
       const b=s.bind,x=ctx[b.field];
       if(x==null) continue;
       args[b.index]=Math.min(10000,Math.max(-10000,x*b.scale+b.offset));
     }
-    args.forEach((x,i)=>{
+    if(s.shape==="polygon") el.setAttribute("points",args.join(" "));
+    else args.forEach((x,i)=>{
       const key=attributes[s.shape][i];
       el.setAttribute(key,["width","height","r","rx"].includes(key)?Math.max(0,x):x);
     });
@@ -33,6 +37,8 @@ function drawLayers(p,ctx) {
     el.setAttribute("fill",s.palette?.[ctx[s.edit]]??s.fill??"none");
     el.setAttribute("stroke",s.stroke??"none");
     el.setAttribute("stroke-width",s.weight??1);
+    if(s.opacity!=null)el.setAttribute("opacity",s.opacity);
+    if(s.dash)el.setAttribute("stroke-dasharray","3 4");
     if(s.shape==="text") {
       el.textContent=(s.text||"")+(s.field?caption(fieldBy(p,s.field),ctx[s.field]):"");
       if(!s.fill) el.setAttribute("fill","currentColor");
@@ -45,7 +51,7 @@ function drawLayers(p,ctx) {
       el.style.cursor="pointer";
       const change=()=>{
         if(s.palette) setBound(f.id,((ctx[f.id]??-1)+1)%s.palette.length);
-        else $("#value-"+f.id).focus();
+        else ($("[data-edge="+f.id+"]")||$("#value-"+f.id)).focus();
       };
       el.onclick=change;
       el.onkeydown=e=>{
@@ -77,13 +83,18 @@ function drawLayers(p,ctx) {
         controls.append(row);
       }
     }
+    if(s.edit && v.pins) {
+      if(current.inferred?.has(s.edit)) el.setAttribute("stroke-dasharray","6 4");
+      if([document.activeElement.dataset.edge,document.activeElement.dataset.field].includes(s.edit))
+        el.setAttribute("stroke-width",Math.min(64,(s.weight||1)+2));
+    }
     svg.append(el);
   }
   host.replaceChildren(svg,controls);
 }
-function hasPlot(p) {return p.diagram || (p.visual && p.visual.kind!=="none");}
+function hasPlot(p) {return (p.visual && p.visual.kind!=="none");}
 function plotMarkup(p) {
-  if(p.diagram) return diagramInputs(p);
+  if(p.visual?.pins?.length) return diagramInputs(p);
   if(!hasPlot(p)) return "";
   const v=p.visual;
   if(v.kind==="drawing") return '<div class="plot" id="artboard"></div>';
@@ -137,7 +148,7 @@ function writeTarget(p,x) {
   setBound(v.write,value);
 }
 function updatePlot(p,ctx) {
-  if(!hasPlot(p)||p.diagram) return;
+  if(!hasPlot(p)) return;
   current.solved=ctx;
   const v=p.visual;
   if(v.kind==="drawing") return drawLayers(p,ctx);

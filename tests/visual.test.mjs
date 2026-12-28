@@ -11,7 +11,7 @@ test("SDK reference packages and old API",()=>{
   assert.throws(()=>validate({...ad,api:1}));
   assert.throws(()=>validate({...ad,visual:undefined}));
   assert.throws(()=>validate({...ad,visual:{kind:"none",reason:" "}}));
-  validate({...ad,visual:{kind:"none",reason:"text only"}});
+  const simple=structuredClone(ad);delete simple.layout;validate({...simple,visual:{kind:"none",reason:"text only"}});
 });
 test("typed drawing, no image or handlers, palette and numeric bindings",()=>{
   const layer={shape:"circle",args:[90,80,40],edit:"a",bind:{index:2,field:"a",scale:2,offset:5}};

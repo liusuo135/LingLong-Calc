@@ -1,16 +1,16 @@
 {
-  "api": 2,
+  "api": 3,
   "spec": 2,
-  "version": "1.0.0",
+  "version": "1.2.0",
   "id": "example-resistor",
   "author": "玲珑工坊",
   "license": "GPL-3.0-only",
   "name": "色环电阻（验证版）",
   "description": "点击前两条色环或选择下方数字。棕环固定 ×10，金环固定 ±5%。",
-  "changes": "初版",
+  "changes": "迁移到通用绘图与布局协议 API 3",
   "icon": "bolt",
   "paths": [
-    "工程/电子"
+    "工程/电子/电阻"
   ],
   "tags": [
     "色环",
@@ -19,7 +19,7 @@
   "en": {
     "name": "Resistor bands (Demo)",
     "description": "Tap the first two bands or choose digits below. Brown ×10 and gold ±5% are fixed.",
-    "changes": "Initial",
+    "changes": "Move to the shared API 3 layout and graphics protocol",
     "tags": [
       "Resistance"
     ],
@@ -248,6 +248,25 @@
         ],
         "field": "r"
       }
+    ]
+  },
+  "layout": {
+    "kind": "stack",
+    "children": [
+      {
+        "kind": "split",
+        "children": [
+          {
+            "kind": "stack",
+            "children": [
+              "a",
+              "b"
+            ]
+          },
+          "@visual"
+        ]
+      },
+      "@results"
     ]
   }
 }

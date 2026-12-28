@@ -1,5 +1,848 @@
 {
   "format": 2,
+  "registry": {
+    "groups": {
+      "商业": {
+        "id": "business",
+        "en": "Business",
+        "color": "#8654d9",
+        "icon": "business",
+        "children": {
+          "跨境电商": {
+            "id": "business.e-commerce",
+            "en": "E-commerce",
+            "icon": "business.e-commerce",
+            "children": {
+              "亚马逊": {
+                "id": "business.e-commerce.amazon",
+                "en": "Amazon",
+                "icon": "business.e-commerce.amazon"
+              }
+            }
+          },
+          "广告营销": {
+            "id": "business.marketing",
+            "en": "Marketing",
+            "icon": "business.marketing"
+          },
+          "成本核算": {
+            "id": "business.costing",
+            "en": "Costing",
+            "icon": "trending"
+          },
+          "定价策略": {
+            "id": "business.pricing",
+            "en": "Pricing",
+            "icon": "tag"
+          },
+          "供应链": {
+            "id": "business.supply-chain",
+            "en": "Supply chain",
+            "icon": "boxes"
+          },
+          "经营分析": {
+            "id": "business.analytics",
+            "en": "Analytics",
+            "icon": "trending"
+          }
+        }
+      },
+      "数学": {
+        "id": "math",
+        "en": "Math",
+        "color": "#2774dc",
+        "icon": "math",
+        "children": {
+          "基础数学": {
+            "id": "math.arithmetic",
+            "en": "Arithmetic",
+            "icon": "math.arithmetic"
+          },
+          "代数": {
+            "id": "math.algebra",
+            "en": "Algebra",
+            "icon": "algebra"
+          },
+          "几何学": {
+            "id": "math.geometry",
+            "en": "Geometry",
+            "icon": "math.geometry",
+            "children": {
+              "平面几何": {
+                "id": "math.geometry.plane",
+                "en": "Plane geometry",
+                "icon": "math.geometry.plane"
+              }
+            }
+          },
+          "三角函数": {
+            "id": "math.trigonometry",
+            "en": "Trigonometry",
+            "icon": "sine"
+          },
+          "微积分": {
+            "id": "math.calculus",
+            "en": "Calculus",
+            "icon": "algebra"
+          },
+          "概率统计": {
+            "id": "math.statistics",
+            "en": "Statistics",
+            "icon": "trending"
+          },
+          "数论": {
+            "id": "math.number-theory",
+            "en": "Number theory",
+            "icon": "algebra"
+          },
+          "线性代数": {
+            "id": "math.linear-algebra",
+            "en": "Linear algebra",
+            "icon": "matrix"
+          }
+        }
+      },
+      "物理": {
+        "id": "physics",
+        "en": "Physics",
+        "color": "#535dcc",
+        "icon": "physics",
+        "children": {
+          "力学": {
+            "id": "physics.mechanics",
+            "en": "Mechanics",
+            "icon": "swap"
+          },
+          "电磁学": {
+            "id": "physics.electromagnetism",
+            "en": "Electromagnetism",
+            "icon": "sine"
+          },
+          "热力学": {
+            "id": "physics.thermodynamics",
+            "en": "Thermodynamics",
+            "icon": "thermometer"
+          },
+          "光学": {
+            "id": "physics.optics",
+            "en": "Optics",
+            "icon": "target"
+          },
+          "声学": {
+            "id": "physics.acoustics",
+            "en": "Acoustics",
+            "icon": "sine"
+          },
+          "量子物理": {
+            "id": "physics.quantum-physics",
+            "en": "Quantum physics",
+            "icon": "target"
+          }
+        }
+      },
+      "化学": {
+        "id": "chemistry",
+        "en": "Chemistry",
+        "color": "#0a927f",
+        "icon": "chemistry",
+        "children": {
+          "化学计量": {
+            "id": "chemistry.stoichiometry",
+            "en": "Stoichiometry",
+            "icon": "scale"
+          },
+          "溶液": {
+            "id": "chemistry.solutions",
+            "en": "Solutions",
+            "icon": "drop"
+          },
+          "反应动力学": {
+            "id": "chemistry.kinetics",
+            "en": "Kinetics",
+            "icon": "trending"
+          },
+          "气体": {
+            "id": "chemistry.gases",
+            "en": "Gases",
+            "icon": "drop"
+          },
+          "电化学": {
+            "id": "chemistry.electrochemistry",
+            "en": "Electrochemistry",
+            "icon": "bolt"
+          }
+        }
+      },
+      "生物": {
+        "id": "biology",
+        "en": "Biology",
+        "color": "#359759",
+        "icon": "biology.genetics",
+        "children": {
+          "遗传学": {
+            "id": "biology.genetics",
+            "en": "Genetics",
+            "icon": "biology.genetics"
+          },
+          "生态学": {
+            "id": "biology.ecology",
+            "en": "Ecology",
+            "icon": "leaf"
+          },
+          "生物统计": {
+            "id": "biology.biostatistics",
+            "en": "Biostatistics",
+            "icon": "trending"
+          }
+        }
+      },
+      "金融": {
+        "id": "finance",
+        "en": "Finance",
+        "color": "#c68412",
+        "icon": "finance",
+        "children": {
+          "存贷款": {
+            "id": "finance.banking",
+            "en": "Banking",
+            "icon": "receipt"
+          },
+          "投资理财": {
+            "id": "finance.investing",
+            "en": "Investing",
+            "icon": "trending"
+          },
+          "股票": {
+            "id": "finance.stocks",
+            "en": "Stocks",
+            "icon": "trending"
+          },
+          "基金": {
+            "id": "finance.funds",
+            "en": "Funds",
+            "icon": "trending"
+          },
+          "保险": {
+            "id": "finance.insurance",
+            "en": "Insurance",
+            "icon": "tag"
+          },
+          "汇率": {
+            "id": "finance.exchange-rates",
+            "en": "Exchange rates",
+            "icon": "swap"
+          },
+          "复利": {
+            "id": "finance.compound-interest",
+            "en": "Compound interest",
+            "icon": "trending"
+          }
+        }
+      },
+      "财税": {
+        "id": "tax",
+        "en": "Tax",
+        "color": "#287f84",
+        "icon": "receipt",
+        "children": {
+          "个人所得税": {
+            "id": "tax.income-tax",
+            "en": "Income tax",
+            "icon": "scale"
+          },
+          "企业税务": {
+            "id": "tax.corporate-tax",
+            "en": "Corporate tax",
+            "icon": "house"
+          },
+          "增值税": {
+            "id": "tax.vat",
+            "en": "VAT",
+            "icon": "tag"
+          },
+          "会计": {
+            "id": "tax.accounting",
+            "en": "Accounting",
+            "icon": "receipt"
+          },
+          "折旧": {
+            "id": "tax.depreciation",
+            "en": "Depreciation",
+            "icon": "tag"
+          }
+        }
+      },
+      "工程": {
+        "id": "engineering",
+        "en": "Engineering",
+        "color": "#5375a0",
+        "icon": "engineering",
+        "children": {
+          "机械": {
+            "id": "engineering.mechanical",
+            "en": "Mechanical",
+            "icon": "target"
+          },
+          "电气": {
+            "id": "engineering.electrical",
+            "en": "Electrical",
+            "icon": "bolt"
+          },
+          "电子": {
+            "id": "engineering.electronics",
+            "en": "Electronics",
+            "icon": "bolt",
+            "children": {
+              "电阻": {
+                "id": "engineering.electronics.resistor",
+                "en": "Resistors",
+                "icon": "engineering.electronics.resistor"
+              }
+            }
+          },
+          "建筑": {
+            "id": "engineering.construction",
+            "en": "Construction",
+            "icon": "house"
+          },
+          "材料": {
+            "id": "engineering.materials",
+            "en": "Materials",
+            "icon": "boxes"
+          },
+          "自动化": {
+            "id": "engineering.automation",
+            "en": "Automation",
+            "icon": "target"
+          }
+        }
+      },
+      "计算机": {
+        "id": "computing",
+        "en": "Computing",
+        "color": "#4661d3",
+        "icon": "computing",
+        "children": {
+          "进制转换": {
+            "id": "computing.number-bases",
+            "en": "Number bases",
+            "icon": "algebra"
+          },
+          "网络": {
+            "id": "computing.networking",
+            "en": "Networking",
+            "icon": "matrix"
+          },
+          "数据存储": {
+            "id": "computing.storage",
+            "en": "Storage",
+            "icon": "boxes"
+          },
+          "算法": {
+            "id": "computing.algorithms",
+            "en": "Algorithms",
+            "icon": "algebra"
+          },
+          "人工智能": {
+            "id": "computing.ai",
+            "en": "AI",
+            "icon": "matrix"
+          }
+        }
+      },
+      "单位换算": {
+        "id": "conversion",
+        "en": "Conversion",
+        "color": "#0a9198",
+        "icon": "swap",
+        "children": {
+          "长度": {
+            "id": "conversion.length",
+            "en": "Length",
+            "icon": "swap"
+          },
+          "面积": {
+            "id": "conversion.area",
+            "en": "Area",
+            "icon": "house"
+          },
+          "体积": {
+            "id": "conversion.volume",
+            "en": "Volume",
+            "icon": "drop"
+          },
+          "质量": {
+            "id": "conversion.mass",
+            "en": "Mass",
+            "icon": "scale"
+          },
+          "温度": {
+            "id": "conversion.temperature",
+            "en": "Temperature",
+            "icon": "thermometer"
+          },
+          "速度": {
+            "id": "conversion.speed",
+            "en": "Speed",
+            "icon": "sine"
+          },
+          "压力": {
+            "id": "conversion.pressure",
+            "en": "Pressure",
+            "icon": "scale"
+          },
+          "能量": {
+            "id": "conversion.energy",
+            "en": "Energy",
+            "icon": "bolt"
+          },
+          "功率": {
+            "id": "conversion.power",
+            "en": "Power",
+            "icon": "bolt"
+          }
+        }
+      },
+      "时间日期": {
+        "id": "time",
+        "en": "Time",
+        "color": "#cf4d58",
+        "icon": "time.duration",
+        "children": {
+          "日期": {
+            "id": "time.dates",
+            "en": "Dates",
+            "icon": "calendar"
+          },
+          "时间": {
+            "id": "time.duration",
+            "en": "Duration",
+            "icon": "time.duration"
+          },
+          "时区": {
+            "id": "time.time-zones",
+            "en": "Time zones",
+            "icon": "moon"
+          },
+          "年龄": {
+            "id": "time.age",
+            "en": "Age",
+            "icon": "calendar"
+          },
+          "倒计时": {
+            "id": "time.countdown",
+            "en": "Countdown",
+            "icon": "time.countdown"
+          },
+          "工作日": {
+            "id": "time.workdays",
+            "en": "Workdays",
+            "icon": "calendar"
+          }
+        }
+      },
+      "健康": {
+        "id": "health",
+        "en": "Health",
+        "color": "#da547f",
+        "icon": "health",
+        "children": {
+          "身体指标": {
+            "id": "health.body-metrics",
+            "en": "Body metrics",
+            "icon": "thermometer"
+          },
+          "营养": {
+            "id": "health.nutrition",
+            "en": "Nutrition",
+            "icon": "scale"
+          },
+          "运动": {
+            "id": "health.exercise",
+            "en": "Exercise",
+            "icon": "play"
+          },
+          "睡眠": {
+            "id": "health.sleep",
+            "en": "Sleep",
+            "icon": "moon"
+          }
+        }
+      },
+      "生活": {
+        "id": "everyday",
+        "en": "Everyday",
+        "color": "#d27535",
+        "icon": "house",
+        "children": {
+          "水电费用": {
+            "id": "everyday.utilities",
+            "en": "Utilities",
+            "icon": "receipt"
+          },
+          "购物": {
+            "id": "everyday.shopping",
+            "en": "Shopping",
+            "icon": "tag"
+          },
+          "烹饪": {
+            "id": "everyday.cooking",
+            "en": "Cooking",
+            "icon": "everyday.cooking"
+          },
+          "家庭预算": {
+            "id": "everyday.budget",
+            "en": "Budget",
+            "icon": "receipt"
+          },
+          "日常消费": {
+            "id": "everyday.spending",
+            "en": "Spending",
+            "icon": "receipt"
+          }
+        }
+      },
+      "房产": {
+        "id": "property",
+        "en": "Property",
+        "color": "#3a8cbd",
+        "icon": "property",
+        "children": {
+          "房贷": {
+            "id": "property.mortgage",
+            "en": "Mortgage",
+            "icon": "house"
+          },
+          "租赁": {
+            "id": "property.rent",
+            "en": "Rent",
+            "icon": "receipt"
+          },
+          "装修": {
+            "id": "property.renovation",
+            "en": "Renovation",
+            "icon": "house"
+          },
+          "房产投资": {
+            "id": "property.real-estate",
+            "en": "Real estate",
+            "icon": "trending"
+          }
+        }
+      },
+      "交通": {
+        "id": "transport",
+        "en": "Transport",
+        "color": "#278477",
+        "icon": "transport.cars",
+        "children": {
+          "汽车": {
+            "id": "transport.cars",
+            "en": "Cars",
+            "icon": "transport.cars"
+          },
+          "油耗": {
+            "id": "transport.fuel",
+            "en": "Fuel",
+            "icon": "drop"
+          },
+          "电耗": {
+            "id": "transport.electricity",
+            "en": "Electricity",
+            "icon": "sine"
+          },
+          "充电": {
+            "id": "transport.charging",
+            "en": "Charging",
+            "icon": "bolt"
+          },
+          "出行成本": {
+            "id": "transport.travel-cost",
+            "en": "Travel cost",
+            "icon": "receipt"
+          }
+        }
+      },
+      "摄影": {
+        "id": "photography",
+        "en": "Photography",
+        "color": "#7464b8",
+        "icon": "photography",
+        "children": {
+          "曝光": {
+            "id": "photography.exposure",
+            "en": "Exposure",
+            "icon": "sine"
+          },
+          "景深": {
+            "id": "photography.depth-of-field",
+            "en": "Depth of field",
+            "icon": "target"
+          },
+          "焦距": {
+            "id": "photography.focal-length",
+            "en": "Focal length",
+            "icon": "target"
+          },
+          "画幅": {
+            "id": "photography.format",
+            "en": "Format",
+            "icon": "matrix"
+          },
+          "视频": {
+            "id": "photography.video",
+            "en": "Video",
+            "icon": "play"
+          },
+          "存储容量": {
+            "id": "photography.media-storage",
+            "en": "Media storage",
+            "icon": "boxes"
+          }
+        }
+      },
+      "制造": {
+        "id": "manufacturing",
+        "en": "Manufacturing",
+        "color": "#59748c",
+        "icon": "manufacturing",
+        "children": {
+          "3D 打印": {
+            "id": "manufacturing.3d-printing",
+            "en": "3D printing",
+            "icon": "boxes"
+          },
+          "CNC": {
+            "id": "manufacturing.cnc",
+            "en": "CNC",
+            "icon": "manufacturing.cnc"
+          },
+          "激光加工": {
+            "id": "manufacturing.laser",
+            "en": "Laser",
+            "icon": "target"
+          },
+          "材料用量": {
+            "id": "manufacturing.material-usage",
+            "en": "Material usage",
+            "icon": "boxes"
+          },
+          "生产成本": {
+            "id": "manufacturing.production-cost",
+            "en": "Production cost",
+            "icon": "trending"
+          }
+        }
+      },
+      "农业": {
+        "id": "agriculture",
+        "en": "Agriculture",
+        "color": "#739332",
+        "icon": "agriculture",
+        "children": {
+          "种植": {
+            "id": "agriculture.crops",
+            "en": "Crops",
+            "icon": "leaf"
+          },
+          "养殖": {
+            "id": "agriculture.livestock",
+            "en": "Livestock",
+            "icon": "leaf"
+          },
+          "灌溉": {
+            "id": "agriculture.irrigation",
+            "en": "Irrigation",
+            "icon": "drop"
+          },
+          "土地": {
+            "id": "agriculture.land",
+            "en": "Land",
+            "icon": "house"
+          }
+        }
+      },
+      "天文地理": {
+        "id": "earth-space",
+        "en": "Earth & space",
+        "color": "#5558bc",
+        "icon": "earth-space",
+        "children": {
+          "天文": {
+            "id": "earth-space.astronomy",
+            "en": "Astronomy",
+            "icon": "moon"
+          },
+          "坐标": {
+            "id": "earth-space.coordinates",
+            "en": "Coordinates",
+            "icon": "matrix"
+          },
+          "距离": {
+            "id": "earth-space.distance",
+            "en": "Distance",
+            "icon": "swap"
+          },
+          "地理测量": {
+            "id": "earth-space.surveying",
+            "en": "Surveying",
+            "icon": "target"
+          }
+        }
+      },
+      "教育": {
+        "id": "education",
+        "en": "Education",
+        "color": "#4287cb",
+        "icon": "education",
+        "children": {
+          "成绩": {
+            "id": "education.grades",
+            "en": "Grades",
+            "icon": "trending"
+          },
+          "学分": {
+            "id": "education.credits",
+            "en": "Credits",
+            "icon": "tag"
+          },
+          "考试": {
+            "id": "education.exams",
+            "en": "Exams",
+            "icon": "calendar"
+          },
+          "学习规划": {
+            "id": "education.study-plans",
+            "en": "Study plans",
+            "icon": "calendar"
+          }
+        }
+      },
+      "娱乐": {
+        "id": "recreation",
+        "en": "Recreation",
+        "color": "#a653bd",
+        "icon": "recreation.odds",
+        "children": {
+          "游戏": {
+            "id": "recreation.gaming",
+            "en": "Gaming",
+            "icon": "play"
+          },
+          "抽奖概率": {
+            "id": "recreation.odds",
+            "en": "Odds",
+            "icon": "recreation.odds"
+          },
+          "桌游": {
+            "id": "recreation.board-games",
+            "en": "Board games",
+            "icon": "matrix"
+          },
+          "趣味计算": {
+            "id": "recreation.fun",
+            "en": "Fun",
+            "icon": "algebra"
+          }
+        }
+      },
+      "其他": {
+        "id": "other",
+        "en": "Other",
+        "color": "#738091",
+        "icon": "other",
+        "children": {
+          "暂未归类": {
+            "id": "other.unsorted",
+            "en": "Unsorted",
+            "icon": "other.unsorted"
+          },
+          "自定义": {
+            "id": "other.custom",
+            "en": "Custom",
+            "icon": "other.custom"
+          }
+        }
+      }
+    },
+    "icons": {
+      "trending": "M3 19 10 12l4 3 7-10M15 5h6v6",
+      "receipt": "M5 2h14v20l-4-2-3 2-3-2-4 2ZM8 7h8M8 11h8M8 15h4",
+      "tag": "M3 3h9l10 10-9 9L3 12ZM8 8h.1",
+      "boxes": "M8 3h8v8H8ZM3 13h8v8H3ZM13 13h8v8h-8Z",
+      "algebra": "M3 6h4l5 13L19 3h3M13 10h7M15 7v6",
+      "sine": "M2 12h20M12 3v18M2 12C7-9 17 33 22 12",
+      "matrix": "M7 3H3v18h4M17 3h4v18h-4M8 8h1M15 8h1M8 16h1M15 16h1",
+      "bolt": "M14 2 3 14h8l-1 8 11-13h-8Z",
+      "drop": "M12 2Q4 12 5 16a7 7 0 0 0 14 0Q20 12 12 2M9 15l2 3",
+      "thermometer": "M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 11v7M18 6h3M18 10h2",
+      "target": "M12 4a8 8 0 1 0 .01 0M12 1v6M12 17v6M1 12h6M17 12h6M12 11v2",
+      "swap": "M2 7h19l-5-5M22 17H3l5 5",
+      "scale": "M12 2v19M3 6h18M7 21h10M5 6l-4 9h8ZM19 6l-4 9h8Z",
+      "house": "M2 11 12 2l10 9M5 9v12h14V9M10 21v-7h4v7",
+      "calendar": "M3 5h18v16H3ZM3 10h18M8 2v6M16 2v6M8 15h2M14 15h2",
+      "moon": "M19 17A9 9 0 0 1 8 4a9 9 0 1 0 11 13Z",
+      "play": "M4 3h16v18H4ZM10 8l6 4-6 4Z",
+      "leaf": "M5 19Q1 4 21 3Q22 23 5 19ZM3 21 15 10",
+      "business.e-commerce": "M2 4h3l3 12h11l3-9H6M9 20h1M17 20h1M13 2v9M10 5h6",
+      "business.marketing": "M3 9l17-6v18L3 15ZM6 16l2 5h4l-2-4",
+      "math.arithmetic": "M3 6h7M6.5 2.5v7M14 6h7M4 14l6 6M10 14l-6 6M14 17h7M17 14h.1M17 20h.1",
+      "math.geometry": "M3 21 12 3l9 18ZM12 11a3 3 0 1 0 .01 0",
+      "biology.genetics": "M6 2c0 10 12 10 12 20M18 2C18 12 6 12 6 22M7 5h10M9 9h6M9 15h6M7 19h10",
+      "time.duration": "M12 2a10 10 0 1 0 .01 0M12 6v6l4 3",
+      "time.countdown": "M6 2h12M6 22h12M7 2v5l10 10v5M17 2v5L7 17v5",
+      "everyday.cooking": "M2 11h20q-2 9-10 9T2 11M7 7V4M12 7V2M17 7V4",
+      "transport.cars": "M3 16v-5l3-6h12l3 6v6H3ZM3 11h18M6 14h2M16 14h2M5 17v3M19 17v3",
+      "manufacturing.cnc": "M8 2h8v6l-4 6-4-6ZM3 17h18v5H3ZM12 14v3",
+      "recreation.odds": "M4 4h16v16H4ZM8 8h1M15 8h1M12 12h.1M8 16h1M15 16h1",
+      "other.unsorted": "M2 5h8l2 3h10v12H2Z",
+      "other.custom": "M12 3v18M3 12h18",
+      "business": "M4 20V9h4v11m3 0V5h4v15m3 0V2h3v18M2 20h21",
+      "math": "M4 18 10 5l10 13ZM3 5h5M16 4a4 4 0 1 0 .01 0M6 15h3v3",
+      "physics": "M3 4C-3 10 16 26 21 20S8 -1 3 4ZM21 4C27 10 8 26 3 20S16 -1 21 4ZM12 11v2",
+      "chemistry": "M8 3h8M10 3v7L3 21h18L14 10V3M7 15h10M12 18h1",
+      "finance": "M12 2a10 10 0 1 0 .01 0M16 8H10a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8M12 6v12",
+      "engineering": "M3 21 21 3v18ZM10 18l8-8v8ZM7 17l2 2M11 13l2 2",
+      "computing": "M2 4h20v13H2ZM8 21h8M12 17v4M9 8l-3 3 3 3M15 8l3 3-3 3",
+      "health": "M12 21 3 12C-2 4 7 0 12 6c5-6 14-2 9 6ZM4 12h5l2-4 2 8 2-4h5",
+      "property": "M3 21V3h11v18M14 9h7v12H2M7 7h3M7 11h3M7 15h3M17 13h1",
+      "photography": "M2 7h5l2-3h6l2 3h5v13H2ZM12 9a4 4 0 1 0 .01 0M18 10h1",
+      "manufacturing": "M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10M8 5l9 5v5",
+      "agriculture": "M12 22V11C12 4 16 3 22 3c0 7-3 10-10 10C12 7 7 6 2 6c0 7 4 10 10 10",
+      "earth-space": "M12 2a10 10 0 1 0 .01 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
+      "education": "M1 9 12 3l11 6-11 6ZM5 11v6q7 6 14 0v-6M22 10v8",
+      "other": "M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17h7M17 14v7",
+      "business.e-commerce.amazon": "M3 6h17l-2 9H6L3 3H1M8 20h1M16 20h1M9 10h6",
+      "math.geometry.plane": "M3 21L8 4l13 17ZM5 16h5v5M15 4h6v6",
+      "engineering.electronics.resistor": "M1 12h4m14 0h4M5 8h14v8H5ZM9 8v8m3-8v8m4-8v8"
+    }
+  },
+  "releases": {
+    "amazon-ads": {
+      "first": "2026-12-28",
+      "order": 0,
+      "updated": "2026-12-28",
+      "version": "1.2.0"
+    },
+    "percent": {
+      "first": "2026-12-28",
+      "order": 1,
+      "updated": "2026-12-28",
+      "version": "1.2.0"
+    },
+    "pythagoras": {
+      "first": "2026-12-28",
+      "order": 2,
+      "updated": "2026-12-28",
+      "version": "1.2.0"
+    },
+    "example-resistor": {
+      "first": "2026-12-28",
+      "order": 3,
+      "updated": "2026-12-28",
+      "version": "1.2.0"
+    }
+  },
   "items": [
     {
       "spec": 2,
@@ -25,16 +868,19 @@
           "ROI",
           "Amazon Ads"
         ],
-        "changes": "Drag ACOS to solve for spend. Paste rows with shared margin and round profit per row to cents."
+        "changes": "Move to the shared API 3 layout and graphics protocol"
       },
       "network": {
         "mode": "offline"
       },
+      "files": [
+        "paste"
+      ],
       "id": "amazon-ads",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "广告分析",
       "author": "玲珑工坊",
-      "api": 2,
+      "api": 3,
       "paths": [
         "商业/跨境电商/亚马逊"
       ],
@@ -47,7 +893,7 @@
       ],
       "description": "使用同一周期和币种。贡献利润 = 归因销售额 × 广告前贡献率 − 广告费。ROI 按归因贡献利润估算，不代表增量收益。",
       "icon": "chart",
-      "changes": "拖动 ACOS 反算花费。支持明细粘贴，共用贡献率，利润逐行四舍五入到分。",
+      "changes": "迁移到通用绘图与布局协议 API 3",
       "license": "GPL-3.0-only",
       "labels": [
         "广告花费",
@@ -61,15 +907,15 @@
         "广告 ROI",
         "保本 ACOS"
       ],
-      "size": 2796,
-      "sha256": "548cb8b6a1b05c7bfa6d091526834f3f2125b651ae558c1ed7b6b1588a8dd4be"
+      "size": 2877,
+      "sha256": "1a2edbc95f158c70b172b67cb92928aa27cdd9f4eee6bc8d581e3d7f2481a495"
     },
     {
       "spec": 2,
       "en": {
         "name": "Resistor bands (Demo)",
         "description": "Tap the first two bands or choose digits below. Brown ×10 and gold ±5% are fixed.",
-        "changes": "Initial",
+        "changes": "Move to the shared API 3 layout and graphics protocol",
         "tags": [
           "Resistance"
         ],
@@ -83,12 +929,12 @@
         "mode": "offline"
       },
       "id": "example-resistor",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "name": "色环电阻（验证版）",
       "author": "玲珑工坊",
-      "api": 2,
+      "api": 3,
       "paths": [
-        "工程/电子"
+        "工程/电子/电阻"
       ],
       "tags": [
         "色环",
@@ -96,15 +942,15 @@
       ],
       "description": "点击前两条色环或选择下方数字。棕环固定 ×10，金环固定 ±5%。",
       "icon": "bolt",
-      "changes": "初版",
+      "changes": "迁移到通用绘图与布局协议 API 3",
       "license": "GPL-3.0-only",
       "labels": [
         "第一位",
         "第二位",
         "标称电阻"
       ],
-      "size": 2177,
-      "sha256": "f2db5d823532913f42d1fa75c5e6dd747c414806edd534e5e2223a20d5b2d433"
+      "size": 2394,
+      "sha256": "eb9d154831e8b1d2b99c45472adb34609de570c07cb8adfe4fde92e4cc949fd8"
     },
     {
       "spec": 2,
@@ -120,16 +966,16 @@
           "Share",
           "Ratio"
         ],
-        "changes": "Drag the ring to solve for the part."
+        "changes": "Move to the shared API 3 layout and graphics protocol"
       },
       "network": {
         "mode": "offline"
       },
       "id": "percent",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "百分比计算",
       "author": "玲珑工坊",
-      "api": 2,
+      "api": 3,
       "paths": [
         "数学/基础数学"
       ],
@@ -139,15 +985,15 @@
       ],
       "description": "部分 ÷ 总量 × 100%，两项使用相同单位。",
       "icon": "percent",
-      "changes": "拖动圆环，按目标比例反算部分。",
+      "changes": "迁移到通用绘图与布局协议 API 3",
       "license": "GPL-3.0-only",
       "labels": [
         "部分",
         "总量",
         "所占比例"
       ],
-      "size": 1137,
-      "sha256": "1cd5992fa5455ddbc28bac0f1bd46e0f07ddd783ac6dd45c90185c8e7c6ac60f"
+      "size": 1286,
+      "sha256": "4fee7ce5cfb1bc64f9536cb3d93ad9f51cb2f4d4927e3966c049322b83d7d385"
     },
     {
       "spec": 2,
@@ -165,16 +1011,16 @@
           "Hypotenuse",
           "Solve"
         ],
-        "changes": "English labels and selectable units"
+        "changes": "Move to the shared API 3 layout and graphics protocol"
       },
       "network": {
         "mode": "offline"
       },
       "id": "pythagoras",
-      "version": "1.0.1",
+      "version": "1.2.0",
       "name": "勾股定理",
       "author": "玲珑工坊",
-      "api": 1,
+      "api": 3,
       "paths": [
         "数学/几何学/平面几何"
       ],
@@ -185,7 +1031,7 @@
       ],
       "description": "填写任意两条边，留空的一边会自动推算。三边都填写时校验 a² + b² = c²。",
       "icon": "triangle",
-      "changes": "双语显示及单位切换",
+      "changes": "迁移到通用绘图与布局协议 API 3",
       "license": "GPL-3.0-only",
       "labels": [
         "直角边 a",
@@ -193,8 +1039,8 @@
         "斜边 c",
         "三角形面积"
       ],
-      "size": 2200,
-      "sha256": "081f8b20dd4f1bcf01c9c54e7ef8ab0d20a4bf5fcdd86b57591c359d6fbb87aa"
+      "size": 4450,
+      "sha256": "f99f293d03a5bf5d6c6f10dc0cb270cf8757b1b42a0c53653119ce44551a2b72"
     }
   ]
 }

@@ -24,7 +24,7 @@ function sheetRender(p) {
   const book=current.book, t=p.table;
   const shown=t.results.filter(k=>!book.hidden.includes(k));
   const label=k=>esc(fieldBy(p,k).label);
-  const title=k=>label(k)+" "+esc(unitText(fieldBy(p,k).unit));
+  const title=k=>label(k)+" "+'<span data-column-unit="'+k+'">'+esc(unitText(fieldBy(p,k).unit))+'</span>';
   const header=[...t.columns,...shown].map(k=>"<th>"+title(k)+"</th>").join("");
   const choose=t.results.map(k=>'<label><input type="checkbox" data-column="'+k+'" '+
     (shown.includes(k)?"checked":"")+">"+label(k)+"</label>").join("");
@@ -103,6 +103,10 @@ function pickRow(p,i) {
 }
 function updateSheet(p,values,valid) {
   if(!p.table)return;
+  for(const node of all("[data-column-unit]")){
+    const col=fieldBy(p,node.dataset.columnUnit);
+    if(col.unitFrom)node.textContent=linkedUnit(col.unitFrom);
+  }
   const t=p.table,b=current.book,shared={...values},r=b.rows[b.index];
   for(const k of t.columns) {
     r[k]=values[k]??null;
@@ -129,7 +133,7 @@ function updateSheet(p,values,valid) {
   if(!bar||b.rows.length<2||current.noPlot){host.replaceChildren();return;}
   const max=Math.max(...results.map(c=>Math.abs(c[bar]||0)))||1;
   const f=fieldBy(p,bar);
-  host.innerHTML='<h4>'+esc(f.label+" "+unitText(f.unit))+'</h4>'+results.map((c,i)=>
+  host.innerHTML='<h4>'+esc(f.label+" "+(f.unitFrom?linkedUnit(f.unitFrom):unitText(f.unit)))+'</h4>'+results.map((c,i)=>
     '<button data-pick="'+i+'" aria-pressed="'+(b.index===i)+'"><span>#'+(i+1)+'</span>'+
     '<i><b style="width:'+(Math.abs(c[bar]||0)/max*100)+'%;background:'+(c[bar]<0?"#da715f":"var(--accent)")+'"></b></i>'+
     '<span>'+esc(formatMeasure(c[bar],f).text)+'</span></button>').join("");

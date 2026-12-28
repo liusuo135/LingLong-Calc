@@ -6,7 +6,8 @@
     "api": {
       "enum": [
         1,
-        2
+        2,
+        3
       ]
     },
     "id": {
@@ -139,6 +140,86 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300
+          },
+          "unitFrom": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$"
+          },
+          "control": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "number",
+                  "select",
+                  "search",
+                  "radio",
+                  "segments",
+                  "switch",
+                  "range",
+                  "stepper",
+                  "multi",
+                  "date",
+                  "time",
+                  "color",
+                  "text"
+                ]
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "en": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "when": {
+                      "$ref": "#/$defs/formula"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "en"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 100
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "remember": {
+                "type": "boolean"
+              },
+              "visible": {
+                "$ref": "#/$defs/formula"
+              },
+              "enabled": {
+                "$ref": "#/$defs/formula"
+              },
+              "initial": {
+                "$ref": "#/$defs/formula"
+              },
+              "lower": {
+                "$ref": "#/$defs/formula"
+              },
+              "upper": {
+                "$ref": "#/$defs/formula"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -180,7 +261,7 @@
             "maximum": 10
           },
           "expr": {
-            "$ref": "#/$defs/expr"
+            "$ref": "#/$defs/formula"
           },
           "units": {
             "type": "array",
@@ -237,6 +318,10 @@
               "digits",
               "mode"
             ]
+          },
+          "unitFrom": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$"
           }
         },
         "required": [
@@ -483,6 +568,36 @@
               },
               "minItems": 1,
               "maxItems": 96
+            },
+            "pins": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,30}$"
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "field",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 12
             }
           },
           "required": [
@@ -534,6 +649,23 @@
         "results",
         "sum"
       ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "paste",
+          "import",
+          "template",
+          "export"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "layout": {
+      "$ref": "#/$defs/layout"
     }
   },
   "required": [
@@ -612,7 +744,8 @@
             "circle",
             "line",
             "text",
-            "path"
+            "path",
+            "polygon"
           ]
         },
         "args": {
@@ -623,7 +756,7 @@
             "maximum": 10000
           },
           "minItems": 0,
-          "maxItems": 5
+          "maxItems": 20
         },
         "fill": {
           "type": "string",
@@ -671,7 +804,7 @@
             "index": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 4
+              "maximum": 19
             },
             "field": {
               "type": "string",
@@ -694,6 +827,22 @@
             "scale",
             "offset"
           ]
+        },
+        "coords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formula"
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "dash": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -787,6 +936,173 @@
           "required": [
             "path"
           ]
+        },
+        {
+          "properties": {
+            "shape": {
+              "const": "polygon"
+            },
+            "args": {
+              "minItems": 6,
+              "maxItems": 20
+            },
+            "path": false,
+            "field": false,
+            "text": false
+          }
+        }
+      ]
+    },
+    "formula": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 31
+        },
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "enum": [
+                "abs",
+                "sqrt",
+                "ceil",
+                "floor",
+                "sin",
+                "cos"
+              ]
+            },
+            {
+              "$ref": "#/$defs/formula"
+            }
+          ]
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "enum": [
+                "+",
+                "-",
+                "*",
+                "/",
+                "pow",
+                "min",
+                "max",
+                "lt",
+                "eq"
+              ]
+            },
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "$ref": "#/$defs/formula"
+            }
+          ]
+        },
+        {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "enum": [
+                "if"
+              ]
+            },
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "$ref": "#/$defs/formula"
+            }
+          ]
+        },
+        {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "enum": [
+                "fold"
+              ]
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 512
+            },
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "$ref": "#/$defs/formula"
+            }
+          ]
+        }
+      ]
+    },
+    "layout": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 31
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "stack",
+                "row",
+                "grid",
+                "split",
+                "card",
+                "group",
+                "fold",
+                "tabs",
+                "steps",
+                "note",
+                "warning"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/layout"
+              },
+              "minItems": 1,
+              "maxItems": 96
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
         }
       ]
     }
@@ -851,7 +1167,10 @@
       "if": {
         "properties": {
           "api": {
-            "const": 2
+            "enum": [
+              2,
+              3
+            ]
           }
         }
       },
@@ -872,6 +1191,36 @@
             "items": {
               "properties": {
                 "settle": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "api": {
+            "const": 3
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "files": false,
+          "layout": false,
+          "inputs": {
+            "items": {
+              "properties": {
+                "control": false,
+                "unitFrom": false
+              }
+            }
+          },
+          "outputs": {
+            "items": {
+              "properties": {
+                "unitFrom": false
               }
             }
           }

@@ -1,3 +1,10 @@
+# v0.1.9 标准版
+
+- 主线更新 SDK、受限语言、布局、控件、通用图层和市场。四个验证包统一迁移到 1.2.0，无新增专业算法。API 1 的旧图形包可继续填表，更新并重开后使用声明式图层。
+- node tools/sdk-check.mjs、node tools/build.mjs、node tools/audit.mjs 通过。node --test tests/*.mjs 通过 33 项。Python jsonschema Draft202012Validator 校验四个插件均通过。在临时目录解压 SDK，把每个插件分成两份 JSON，再执行 node sdk/check.mjs --pack 和独立校验，共通过 14 个插件算例。
+- Python Playwright + Linux Chromium 运行 tests 下的 ui、mobile、market、workspace、features、categories、interactive、kernel 共八组通过。覆盖键盘、表单、声明式图形、明细、单位、动态范围、条件显示、切换币种、离线缓存、市场目录刷新和恶意图标回退。模拟旧版 Pages 站点安装并收藏插件，再切换新版同地址、通过 Raw 索引更新，收藏保留，图形可用。
+- 未做真机 iOS、完整读屏、外部 AI 盲测和极限负载测试。资源控制以静态校验和执行规模限制为主。未实现 Excel 文件读写。尚未系统梳理全领域三级分类。
+
 # v0.1.8 市场验证追加
 
 色环电阻验证版上架工程/电子，保留 SDK 样板 ID。主程序和其他三个插件未变。node tools/build.mjs、node tools/audit.mjs、node --test tests/*.mjs 及以下七组 Chromium 测试通过，未验证真机 iOS。

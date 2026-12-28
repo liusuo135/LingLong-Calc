@@ -26,6 +26,8 @@ function createTab(id, fresh = false) {
   if (!fresh && old.length) return old.includes(current) ? current : old[0];
   const pkg = installed(id);
   const t = { key: String(++serial), pkg, name: "", values: {}, units:{...pref(id).units}, exact:{} };
+  for(const f of pkg.inputs) if(f.control?.remember && own(pref(id).defaults||{},f.id))
+    t.values[f.id]=pref(id).defaults[f.id];
   if (old.length) {
     let n = 2;
     do t.name = local(pkg).name + " " + n++;

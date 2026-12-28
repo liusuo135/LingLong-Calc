@@ -1,7 +1,7 @@
 {
-  "api": 2,
+  "api": 3,
   "id": "percent",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "百分比计算",
   "author": "玲珑工坊",
   "paths": [
@@ -78,7 +78,7 @@
       "error": true
     }
   ],
-  "changes": "拖动圆环，按目标比例反算部分。",
+  "changes": "迁移到通用绘图与布局协议 API 3",
   "license": "GPL-3.0-only",
   "spec": 2,
   "network": {
@@ -96,7 +96,7 @@
       "Share",
       "Ratio"
     ],
-    "changes": "Drag the ring to solve for the part."
+    "changes": "Move to the shared API 3 layout and graphics protocol"
   },
   "visual": {
     "kind": "ring",
@@ -108,5 +108,24 @@
       "total"
     ],
     "max": 1
+  },
+  "layout": {
+    "kind": "stack",
+    "children": [
+      {
+        "kind": "split",
+        "children": [
+          {
+            "kind": "stack",
+            "children": [
+              "part",
+              "total"
+            ]
+          },
+          "@visual"
+        ]
+      },
+      "@results"
+    ]
   }
 }

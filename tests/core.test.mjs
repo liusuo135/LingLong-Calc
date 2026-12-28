@@ -104,7 +104,7 @@ test("新规范禁止漏报单位和翻译，兼容旧包",()=>{
   p.inputs[0].fixed="quantity";
   p.en.labels.pop();
   assert.throws(()=>validate(p));
-  p.api=1; delete p.visual;delete p.table;delete p.spec;delete p.en;delete p.network;
+  p.api=1; delete p.layout;delete p.visual;delete p.table;delete p.spec;delete p.en;delete p.network;
   for(const f of [...p.inputs,...p.outputs]) {delete f.units;delete f.fixed;}
   assert.equal(validate(p).id,"percent");
 });
@@ -126,18 +126,17 @@ test("分类 ID 唯一，一级二级路径稳定",()=>{
 });
 
 import { categoryIndex } from "../src/registry.mjs";
-test("空市场保留标准分类，第三方路径可以补充，跨类按 ID 去重", () => {
+test("空市场保留标准分类，过滤未注册路径，跨类按 ID 去重", () => {
   const table = JSON.parse(readFileSync(new URL("../sdk/categories.json",import.meta.url)));
   const empty = categoryIndex(table, []);
   assert.equal(empty.get("").children.length,22);
-  assert.equal(empty.size,1+22+113);
+  assert.equal(empty.size,1+22+113+3);
   assert.equal(empty.get("物理/力学").ids.size,0);
   const index = categoryIndex(table, [
     {id:"a",paths:["物理/力学","物理/光学","额外/光学/示例"]},
     {id:"b",paths:["物理/光学"]},
   ]);
   assert.deepEqual([...index.get("物理").ids],["a","b"]);
-  assert.deepEqual(index.get("额外/光学").children,["额外/光学/示例"]);
-  assert.equal(index.get("额外/光学").ids.size,1);
+  assert.equal(index.has("额外/光学"),false);
   assert.equal(index.get("物理/光学").ids.size,2);
 });

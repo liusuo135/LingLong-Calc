@@ -73,7 +73,7 @@ function expr(x, ctx, refs, depth = 0) {
             ? Math.sqrt(a)
             : Math.abs(a);
 }
-export const compatible = p => p?.api===1 || p?.api===2;
+export const compatible = p => [1,2,3].includes(p?.api);
 
 // API 2 keeps decimal literals as bounded fractions until a settlement or UI boundary.
 const roundingModes = ["halfUp","halfEven","floor","ceil","trunc"];
@@ -108,15 +108,146 @@ function quantize(a,{digits,mode}) {
   if(q>9007199254740991n) throw RangeError();
   return fraction(neg?-q:q,scale);
 }
+// The checker walks every branch. No dynamic property access or JS evaluation.
+export const operations=["+","-","*","/","sqrt","abs","min","max","lt","eq","if","fold","floor","ceil","sin","cos","pow"];
+function checkFormula(x,scope,depth=0,loop=false) {
+  must(depth<14,"公式嵌套过深");
+  if(Number.isFinite(x)) return 1;
+  if(typeof x==="string") {
+    must(scope.has(x)||(loop&&["$i","$acc"].includes(x)),"未知变量 "+x);
+    return 1;
+  }
+  must(Array.isArray(x)&&operations.includes(x[0]),"不支持的运算");
+  const op=x[0];
+  const arity=["abs","sqrt","floor","ceil","sin","cos"].includes(op)?1:["if","fold"].includes(op)?3:2;
+  must(x.length===arity+1);
+  if(op==="fold") {
+    must(!loop&&Number.isInteger(x[1])&&x[1]>0&&x[1]<=512,"Invalid iteration count");
+    return 1+checkFormula(x[2],scope,depth+1)+x[1]*checkFormula(x[3],scope,depth+1,true);
+  }
+  return 1+x.slice(1).reduce((n,y)=>n+checkFormula(y,scope,depth+1,loop),0);
+}
+export function graphNumber(x,ctx) {
+  try {
+    const values=Object.create(null);
+    for(const [k,v] of Object.entries(ctx)) if(Number.isFinite(v)) values[k]=decimal(v);
+    return numeric(moneyExpr(x,values));
+  } catch {return null;}
+}
+function checkUI(p) {
+  const earlier=new Set(), names=new Set(p.inputs.map(f=>f.id));
+  let cost=0;
+  for(const f of p.inputs) {
+    const c=f.control;
+    if(c!==undefined) {
+      keys(c,["kind","options","step","remember","visible","enabled","initial","lower","upper"]);
+      must(["number","select","search","radio","segments","switch","range","stepper","multi","date","time","color","text"].includes(c.kind));
+      must(!f.units && f.unit!=="%" && !f.expr && f.id!==p.network.field && !p.table?.columns.includes(f.id));
+      if(own(c,"remember"))must(typeof c.remember==="boolean"&&(!c.remember||["select","radio","segments","search","multi","switch"].includes(c.kind)));
+      if(c.kind==="text")must(!own(c,"initial"));
+      if(own(c,"step"))must(Number.isFinite(c.step)&&c.step>0);
+      if(c.kind==="range")must(Number.isFinite(f.min)&&f.max>f.min);
+      if(["select","search","radio","segments","multi"].includes(c.kind)) {
+        must(Array.isArray(c.options)&&c.options.length>0&&c.options.length<=(c.kind==="multi"?20:100));
+        for(const o of c.options) {
+          keys(o,["label","en","when"]);
+          strings([o.label,o.en],60);
+          if(own(o,"when")) cost+=checkFormula(o.when,earlier);
+        }
+      } else must(!own(c,"options"));
+      for(const key of ["visible","enabled","initial","lower","upper"]) if(own(c,key)) cost+=checkFormula(c[key],earlier);
+    }
+    earlier.add(f.id);
+  }
+  for(const f of [...p.inputs,...p.outputs]) if(f.unitFrom!==undefined) {
+    const source=p.inputs.find(i=>i.id===f.unitFrom);
+    must(["select","search","radio","segments"].includes(source?.control?.kind)&&!f.units&&f.unit===""&&!!f.fixed);
+  }
+  for(const f of p.outputs) {
+    cost+=checkFormula(f.expr,names);
+    names.add(f.id);
+  }
+  if(p.visual.kind==="drawing") {
+    const pins=p.visual.pins??[];
+    if(pins.length)must(p.visual.width/p.visual.height<=2&&p.visual.height/p.visual.width<=2);
+    must(!own(p.visual,"pins")||Array.isArray(p.visual.pins));
+    must(Array.isArray(pins)&&pins.length<=12&&new Set(pins.map(x=>x.field)).size===pins.length);
+    for(const pin of pins) {
+      keys(pin,["field","x","y"]);
+      must(p.inputs.some(f=>f.id===pin.field&&!f.control)&&[pin.x,pin.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100));
+    }
+    for(const s of p.visual.layers) if(s.coords!==undefined) {
+      must(Array.isArray(s.coords)&&s.coords.length===s.args.length);
+      for(const x of s.coords) cost+=checkFormula(x,names);
+    }
+  }
+  must(cost<=(p.table?512:12000),"Expression budget exceeded");
+  if(p.table)must(![...p.inputs,...p.outputs].some(f=>f.unitFrom&&[...p.table.columns,...p.table.results].includes(f.id)&&p.table.columns.includes(f.unitFrom)));
+  if(own(p,"layout")) {
+    const required=new Set([...earlier,"@results"]);
+    if(p.visual.kind!=="none") required.add("@visual");
+    if(p.table) required.add("@table");
+    let nodes=0;
+    function walk(x,d=0) {
+      must(++nodes<=96&&d<=6,"Layout limit");
+      if(typeof x==="string")return must(required.delete(x),"Invalid layout reference");
+      keys(x,["kind","title","en","children"]);
+      must(["stack","row","grid","split","card","group","fold","tabs","steps","note","warning"].includes(x.kind));
+      if(x.title!==undefined||x.en!==undefined||["fold","note","warning"].includes(x.kind)) strings([x.title,x.en],180);
+      if(["note","warning"].includes(x.kind))return must(!own(x,"children"));
+      must(Array.isArray(x.children)&&x.children.length>0);
+      if(["tabs","steps"].includes(x.kind))must(x.children.every(y=>y.title&&y.en));
+      x.children.forEach(y=>walk(y,d+1));
+    }
+    walk(p.layout);must(!required.size,"Missing layout fields");
+  }
+}
+function controlState(f,ctx) {
+  const c=f.control;
+  const get=(k,otherwise)=>own(c,k)?graphNumber(c[k],ctx):otherwise;
+  return {visible:!!get("visible",1),enabled:!!get("enabled",1),initial:get("initial",null),
+    min:Math.max(f.min??-Infinity,get("lower",null)??-Infinity),
+    max:Math.min(f.max??Infinity,get("upper",null)??Infinity),
+    options:c.options?.map(o=>!own(o,"when")||!!graphNumber(o.when,ctx))};
+}
+function allowedChoice(c,state,x) {
+  if(c.kind==="text")return false;
+  if(c.kind==="date")return Number.isInteger(x)&&x>=-719162&&x<=2932896;
+  if(c.kind==="time")return Number.isInteger(x)&&x>=0&&x<86400;
+  if(c.kind==="color")return Number.isInteger(x)&&x>=0&&x<=16777215;
+  if(c.kind==="switch")return x===0||x===1;
+  if(!state.options)return true;
+  if(!Number.isInteger(x)||x<0)return false;
+  if(c.kind==="multi")return x<2**state.options.length&&state.options.every((yes,i)=>yes||!(x&(1<<i)));
+  return !!state.options[x];
+}
+
 function moneyExpr(x,ctx) {
   if(typeof x==="number") return decimal(x);
   if(typeof x==="string") return ctx[x];
-  const [op,l,r]=x, a=moneyExpr(l,ctx);
+  const [op,l,r]=x;
+  if(op==="fold") {
+    let acc=moneyExpr(r,ctx);
+    const scope={...ctx};
+    for(let i=0;i<l&&acc!=null;i++){
+      scope.$acc=acc;scope.$i=decimal(i);acc=moneyExpr(x[3],scope);
+    }
+    return acc;
+  }
+  const a=moneyExpr(l,ctx);
   if(a==null) return null;
+  if(op==="if")return moneyExpr(a.n?x[2]:x[3],ctx);
+  if(["floor","ceil","sin","cos"].includes(op)) return decimal(Math[op](numeric(a)));
   if(op==="abs") return fraction(a.n<0n?-a.n:a.n,a.d);
   if(op==="sqrt") return decimal(Math.sqrt(numeric(a)));
   const b=moneyExpr(r,ctx);
   if(b==null) return null;
+  if(op==="pow")return decimal(Math.pow(numeric(a),numeric(b)));
+  const diff=a.n*b.d-b.n*a.d;
+  if(op==="lt")return decimal(diff<0n?1:0);
+  if(op==="eq")return decimal(diff===0n?1:0);
+  if(op==="max")return diff>0n?a:b;
+  if(op==="min")return diff<0n?a:b;
   if(op==="*") return fraction(a.n*b.n,a.d*b.d);
   if(op==="/") return fraction(a.n*b.d,a.d*b.n);
   if(op==="+" || op==="-") return fraction(a.n*b.d+(op==="+"?1n:-1n)*b.n*a.d,a.d*b.d);
@@ -142,7 +273,7 @@ function checkInteraction(p) {
   const input=id=>p.inputs.find(f=>f.id===id);
   const output=id=>p.outputs.find(f=>f.id===id);
   const field=id=>input(id)||output(id);
-  const editable=id=>input(id) && id!==p.network?.field;
+  const editable=id=>input(id) && !input(id).control && id!==p.network?.field;
   const bounded=x=>Number.isFinite(x)&&Math.abs(x)<=10000;
   const v=p.visual;
   must(p.spec===2 && !p.diagram && v && typeof v==="object","API 2 requires visual");
@@ -154,16 +285,18 @@ function checkInteraction(p) {
   if(v.kind==="none") {
     keys(v,["kind","reason"]);strings([v.reason],300);
   } else if(v.kind==="drawing") {
-    keys(v,["kind","width","height","layers"]);
+    keys(v,["kind","width","height","layers",...(p.api===3?["pins"]:[])]);
     must([v.width,v.height].every(x=>bounded(x)&&x>=32));
     must(Array.isArray(v.layers)&&v.layers.length>0&&v.layers.length<=96);
     for(const layer of v.layers) {
-      keys(layer,["shape","args","fill","stroke","weight","path","text","field","edit","palette","bind"]);
-      const shapes={rect:[4,5],line:[4],circle:[3],path:[0],text:[2]};
+      keys(layer,["shape","args","fill","stroke","weight","path","text","field","edit","palette","bind",...(p.api===3?["coords","opacity","dash"]:[])]);
+      const shapes={rect:[4,5],line:[4],circle:[3],path:[0],text:[2],...(p.api===3?{polygon:[6,8,10,12,14,16,18,20]}:{})};
       must(own(shapes,layer.shape)&&typeof layer.shape==="string"&&Array.isArray(layer.args)&&
         shapes[layer.shape].includes(layer.args.length)&&layer.args.every(bounded),"Invalid vector");
       const color=x=>typeof x==="string"&&/^(#[a-fA-F0-9]{6}|none|currentColor)$/.test(x);
       for(const k of ["fill","stroke"]) if(own(layer,k)) must(color(layer[k]),"Invalid color");
+      if(own(layer,"opacity"))must(Number.isFinite(layer.opacity)&&layer.opacity>=0&&layer.opacity<=1);
+      if(own(layer,"dash"))must(typeof layer.dash==="boolean");
       if(own(layer,"weight")) must(bounded(layer.weight)&&layer.weight>=0&&layer.weight<=64);
       if(layer.shape==="path") must(typeof layer.path==="string"&&/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,1000}$/.test(layer.path),"Invalid path");
       else must(!own(layer,"path"));
@@ -231,6 +364,13 @@ export function solve(p, values, sums={}) {
     derived = new Set();
   for (const f of p.inputs) {
     let x = values[f.id];
+    if(f.control){
+      const s=controlState(f,ctx);
+      if(!s.visible||!s.enabled)x=null;
+      else if(x!=null&&x!==""&&(x<s.min||x>s.max||!allowedChoice(f.control,s,x))) {
+        issues.push(f.label+" 超出范围");x=null;
+      }
+    }
     ctx[f.id] = null;
     if (x == null || x === "") continue;
     must(
@@ -276,14 +416,14 @@ export function solve(p, values, sums={}) {
     }
   if (issues.length) return { ctx, issues, derived };
   const exact=Object.create(null);
-  if(p.api===2) for(const f of p.inputs) {
+  if(p.api>=2) for(const f of p.inputs) {
     if(ctx[f.id]==null) continue;
     const x=decimal(values[f.id]??ctx[f.id]);
     exact[f.id]=f.unit==="%"?fraction(x.n,x.d*100n):x;
   }
   for (const f of p.outputs) {
     let y;
-    if(p.api===2) {
+    if(p.api>=2) {
       try {
         let value=own(sums,f.id) ? (sums[f.id]==null?null:decimal(sums[f.id])) : moneyExpr(f.expr,exact);
         if(value!=null && f.settle) value=quantize(value,f.settle);
@@ -348,12 +488,17 @@ export function convertUnit(x, from, to) {
 }
 
 const metadata = [
-  "spec","en","network",
+  "spec","en","network","files",
   "id", "version", "name", "author", "api", "paths", "tags",
   "description", "icon", "changes", "license",
 ];
 function validateMetadata(p, listing = false) {
   extensions(p,listing);
+  if(own(p,"files")){
+    must(p.api===3&&Array.isArray(p.files)&&p.files.length>0&&p.files.length<=4&&new Set(p.files).size===p.files.length&&
+      p.files.every(k=>["paste","import","export","template"].includes(k)),"Invalid file capability");
+    if(!listing)must(!!p.table,"Table required");
+  }
   must(
     (listing ? Number.isSafeInteger(p.api) && p.api > 0 : compatible(p)) &&
       typeof p.id === "string" && typeof p.version === "string" &&
@@ -371,12 +516,12 @@ function validateMetadata(p, listing = false) {
   must(
     p.paths.length &&
       p.paths.every(
-        (s) => s.split("/").length <= 6 && !s.split("/").includes(""),
+        (s) => s.split("/").length <= (p.api===3?3:6) && !s.split("/").includes(""),
       ),
   );
   must(
     allowed.includes(p.icon) &&
-      (!own(p, "diagram") || p.diagram === "triangle"),
+      (!own(p,"diagram") || (p.api===1&&typeof p.diagram==="string")),
   );
 }
 
@@ -389,7 +534,7 @@ export function indexEntry(p, size, sha256) {
   };
 }
 export function validateIndex(index) {
-  keys(index, ["format", "items"]);
+  keys(index, ["format", "items","registry","releases"]);
   must(index.format === 2 && Array.isArray(index.items) && index.items.length <= 500);
   const ids = new Set();
   for (const p of index.items) {
@@ -405,7 +550,7 @@ export function validateIndex(index) {
   return index.items;
 }
 export function validate(p) {
-  keys(p, [...metadata, "inputs", "outputs", "tests", "diagram",...(p.api===2?["visual","table"]:[])]);
+  keys(p, [...metadata, "inputs", "outputs", "tests", "diagram",...(p.api>=2?["visual","table"]:[]),...(p.api===3?["layout"]:[])]);
   validateMetadata(p);
   must(
     Array.isArray(p.inputs) &&
@@ -416,11 +561,11 @@ export function validate(p) {
   );
   const ctx = Object.create(null);
   for (const f of [...p.inputs, ...p.outputs]) {
-    keys(f, ["id", "label", "unit", "min", "max", "expr", "digits","units","fixed",...(p.api===2&&p.outputs.includes(f)?["settle"]:[])]);
+    keys(f, ["id", "label", "unit", "min", "max", "expr", "digits","units","fixed",...(p.api>=2&&p.outputs.includes(f)?["settle"]:[]),...(p.api===3?(p.inputs.includes(f)?["control","unitFrom"]:["unitFrom"]):[])]);
     validateUnits(f,p.spec);
     strings([f.id, f.label], 48);
     must(
-      ident.test(f.id) &&
+      ident.test(f.id) && !own(Object.prototype,f.id) &&
         !own(ctx, f.id) &&
         typeof f.unit === "string" &&
         f.unit.length <= 10,
@@ -441,14 +586,10 @@ export function validate(p) {
         "反求须使用其余全部输入",
       );
     }
-  if(p.api===2) checkInteraction(p);
-  if (p.diagram)
-    must(
-      p.inputs.map((f) => f.id).join() === "a,b,c" &&
-        p.inputs.every((f) => f.unit === "cm"),
-    );
+  if(p.api>=2) checkInteraction(p);
+  if(p.api===3) checkUI(p);
   for (const f of p.outputs) {
-    expr(f.expr, ctx, new Set());
+    if(p.api!==3) expr(f.expr, ctx, new Set());
     ctx[f.id] = null;
   }
   must(

@@ -8,7 +8,14 @@
       "跨境电商": {
         "id": "business.e-commerce",
         "en": "E-commerce",
-        "icon": "business.e-commerce"
+        "icon": "business.e-commerce",
+        "children": {
+          "亚马逊": {
+            "id": "business.e-commerce.amazon",
+            "en": "Amazon",
+            "icon": "business.e-commerce.amazon"
+          }
+        }
       },
       "广告营销": {
         "id": "business.marketing",
@@ -56,7 +63,14 @@
       "几何学": {
         "id": "math.geometry",
         "en": "Geometry",
-        "icon": "math.geometry"
+        "icon": "math.geometry",
+        "children": {
+          "平面几何": {
+            "id": "math.geometry.plane",
+            "en": "Plane geometry",
+            "icon": "math.geometry.plane"
+          }
+        }
       },
       "三角函数": {
         "id": "math.trigonometry",
@@ -274,7 +288,14 @@
       "电子": {
         "id": "engineering.electronics",
         "en": "Electronics",
-        "icon": "bolt"
+        "icon": "bolt",
+        "children": {
+          "电阻": {
+            "id": "engineering.electronics.resistor",
+            "en": "Resistors",
+            "icon": "engineering.electronics.resistor"
+          }
+        }
       },
       "建筑": {
         "id": "engineering.construction",

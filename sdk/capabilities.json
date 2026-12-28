@@ -1,19 +1,15 @@
 {
-  "version": "0.1.8",
-  "api": 2,
+  "version": "0.1.9",
+  "api": 3,
   "spec": 2,
   "accepts": [
     1,
-    2
+    2,
+    3
   ],
   "index": 2,
-  "prompt": "prompts/v3.json",
-  "revision": 3,
-  "examples": [
-    "example.json",
-    "interactive.json",
-    "resistor.json"
-  ],
+  "prompt": "prompts/v4.json",
+  "revision": 4,
   "supported": {
     "operators": [
       "+",
@@ -21,7 +17,18 @@
       "*",
       "/",
       "sqrt",
-      "abs"
+      "abs",
+      "min",
+      "max",
+      "lt",
+      "eq",
+      "if",
+      "fold",
+      "floor",
+      "ceil",
+      "sin",
+      "cos",
+      "pow"
     ],
     "visual": [
       "ring",
@@ -34,7 +41,8 @@
       "circle",
       "line",
       "text",
-      "path"
+      "path",
+      "polygon"
     ],
     "settlement": [
       "halfUp",
@@ -52,6 +60,37 @@
       "offline",
       "optional",
       "required"
+    ],
+    "controls": [
+      "number",
+      "select",
+      "search",
+      "radio",
+      "segments",
+      "switch",
+      "range",
+      "stepper",
+      "multi",
+      "date",
+      "time",
+      "color",
+      "text"
+    ],
+    "layouts": [
+      "stack",
+      "row",
+      "grid",
+      "split",
+      "card",
+      "group",
+      "fold",
+      "tabs",
+      "steps",
+      "note",
+      "warning"
+    ],
+    "files": [
+      "paste"
     ]
   },
   "limits": {
@@ -60,13 +99,21 @@
     "outputs": 40,
     "layers": 96,
     "rows": 200,
-    "columnsPerGroup": 12
+    "columnsPerGroup": 12,
+    "layoutDepth": 6,
+    "layoutNodes": 96,
+    "categoryDepth": 3,
+    "iterations": 512,
+    "expressionCost": 12000,
+    "tableExpressionCost": 512
   },
   "planned": [
+    "file-import",
+    "template-download",
+    "file-export",
     "waterfall",
     "time-series",
-    "conditional",
-    "date",
+    "date-arithmetic",
     "csv-mapping",
     "formula-allocation"
   ]

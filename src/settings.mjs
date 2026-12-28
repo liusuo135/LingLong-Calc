@@ -2,7 +2,7 @@ const panels = () => [
   ["look",L("外观","Appearance"),"sun"], ["desk",L("工作区","Workspace"),"panel"], ["plugins",L("插件管理","Plugins"),"market"],
   ["files",L("数据管理","Data"),"folder"], ["app",L("应用","App"),"system"], ["ai",L("AI 开发","AI developer"),"code"], ["about",L("关于","About"),"cube"],
 ];
-const project = "https://github.com/liusuo135/LingLong-Calc";
+
 function toggleRow(id,label) {
   return '<label class="prefRow">' + label + '<input type="checkbox" role="switch" id="' +
     id + '" ' + (state[id] ? "checked" : "") + "></label>";
@@ -34,11 +34,11 @@ function settings(note = "", key = note ? "plugins" : "look") {
       (Object.values(state.installed).reduce((n,p)=>n+bytes(p),0)/1024).toFixed(1)+
       L(' KB</p><p>清理网站数据可能导致本地数据丢失。备份包含插件、收藏夹和显示偏好，不含历史、工作区输入或市场地址。</p>',' KB</p><p>Clearing browser data may erase your plugins. Backups include plugins, favorites and preferences, excluding history, inputs and catalog URLs.</p>'),
     app: (pwaInfo() || L("<p>下载版可以离线打开。添加到主屏幕请使用在线版。</p>","<p>Downloaded files work offline. Use the online app to add it to your home screen.</p>")) +
-      L('<p>当前版本 v0.1.8</p><a href="https://liusuo135.github.io/LingLong-Calc/" target="_blank" rel="noopener">打开最新在线版 ↗</a>','<p>Version v0.1.8</p><a href="https://liusuo135.github.io/LingLong-Calc/" target="_blank" rel="noopener">Open latest online version ↗</a>'),
+      L('<p>当前版本 v0.1.9</p><a href="'+onlineHome+'" target="_blank" rel="noopener">打开最新在线版 ↗</a>','<p>Version v0.1.9</p><a href="'+onlineHome+'" target="_blank" rel="noopener">Open latest online version ↗</a>'),
     ai:key==="ai"?developerPanel():"",
     about: '<div class="identity"><div class="logo">'+"<i></i>".repeat(9) +
       L('</div><h2>LingLong Calc</h2><p>小小计算器，计算万物。<br>Small Calculator. Calculate Everything.</p>','</div><h2>LingLong Calc</h2><p>Small Calculator. Calculate Everything.</p>') +
-      L('<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.8 · Designed by 玲珑工坊</p></div>','<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.8 · Designed by LingLong Studio</p></div>') +
+      L('<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.9 · Designed by 玲珑工坊</p></div>','<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>v0.1.9 · Designed by LingLong Studio</p></div>') +
       '<div class="prefBox"><a href="'+project+L('" target="_blank" rel="noopener">GitHub 仓库 ↗</a>','" target="_blank" rel="noopener">GitHub repository ↗</a>') +
       btn("license",L("开源与商业授权","License and commercial use"),"","nav")+'<a href="'+project+L('/issues" target="_blank" rel="noopener">意见反馈 ↗</a></div>','/issues" target="_blank" rel="noopener">Feedback ↗</a></div>'),
   };
@@ -53,6 +53,6 @@ function sourcePanel() {
   pop(L("市场来源","Catalog source"),L('<p>使用可信的 HTTPS 索引。留空可断开连接，已安装的插件会保留。</p>','<p>Enter a trusted HTTPS index. Leave blank to disconnect and keep installed plugins.</p>') +
     L('<input id="feed" aria-label="市场地址" placeholder="https://…/index.json" value="','<input id="feed" aria-label="Index URL" placeholder="https://…/index.json" value="')+esc(state.feed)+'">' +
     '<div class="bar sources">'+btn("pickSource","GitHub","","soft","github")+
-    (siteFeed()?btn("pickSource",L("本站","This site"),"","soft","site"):"")+btn("pickSource",L("清空","Clear"),"","soft","none")+
+    btn("pickSource",L("清空","Clear"),"","soft","none")+
     '</div>'+btn("saveSettings",L("保存来源","Save source"),"","primary"));
 }
