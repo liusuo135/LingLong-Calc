@@ -225,7 +225,7 @@ function playStartup(){
   splash.innerHTML='<div class="logo">'+"<i></i>".repeat(9)+'</div><strong>LingLong Calc</strong><span>'+
     L("小小计算器，计算万物。","Small Calculator. Calculate Everything.")+'</span>';
   const events=new AbortController();
-  const timer=setTimeout(dismiss,1600);
+  const timer=setTimeout(dismiss,3400);
   function dismiss(){
     clearTimeout(timer);
     events.abort();
