@@ -1,3 +1,7 @@
+# v0.1.8 市场验证追加
+
+色环电阻验证版上架工程/电子，保留 SDK 样板 ID。主程序和其他三个插件未变。node tools/build.mjs、node tools/audit.mjs、node --test tests/*.mjs 及以下七组 Chromium 测试通过，未验证真机 iOS。
+
 # v0.1.8 标准版
 
 - API 2 增加自定义矢量图层、反算、明细、公式结算和 SDK 构建检查。广告分析与百分比计算升级为 1.1.0。勾股定理保留 1.0.1，电阻仅在 SDK 演示。

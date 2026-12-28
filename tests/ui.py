@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     click('.nav[data-do=market]')
     assert not fetched
     click('[data-do=officialFeed]')
-    expect(el('article')).to_have_count(3)
+    expect(el('article')).to_have_count(4)
     assert fetched == ["index.json"]
     click('[data-id="数学"]')
     expect(el('article')).to_have_count(2)

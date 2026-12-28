@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     click("aside [data-do=market]")
     shot("connect")
     click("[data-do=officialFeed]")
-    expect(p.locator("article")).to_have_count(3)
+    expect(p.locator("article")).to_have_count(4)
     shot("shop")
     click("header [data-do=toggle]")
     click("aside [data-do=settings]")

@@ -37,7 +37,7 @@ def exercise(pw, root, base):
     click(".nav[data-do=market]")
     assert "/index.json" not in requests
     click("[data-do=siteFeed]")
-    expect(el("article")).to_have_count(3)
+    expect(el("article")).to_have_count(4)
     assert requests.count("/index.json") == 1
     assert not any("/packages/" in r for r in requests)
     click('[data-do=install][data-id=pythagoras]')

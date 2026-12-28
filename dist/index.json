@@ -67,6 +67,48 @@
     {
       "spec": 2,
       "en": {
+        "name": "Resistor bands (Demo)",
+        "description": "Tap the first two bands or choose digits below. Brown ×10 and gold ±5% are fixed.",
+        "changes": "Initial",
+        "tags": [
+          "Resistance"
+        ],
+        "labels": [
+          "First digit",
+          "Second digit",
+          "Resistance"
+        ]
+      },
+      "network": {
+        "mode": "offline"
+      },
+      "id": "example-resistor",
+      "version": "1.0.0",
+      "name": "色环电阻（验证版）",
+      "author": "玲珑工坊",
+      "api": 2,
+      "paths": [
+        "工程/电子"
+      ],
+      "tags": [
+        "色环",
+        "电阻"
+      ],
+      "description": "点击前两条色环或选择下方数字。棕环固定 ×10，金环固定 ±5%。",
+      "icon": "bolt",
+      "changes": "初版",
+      "license": "GPL-3.0-only",
+      "labels": [
+        "第一位",
+        "第二位",
+        "标称电阻"
+      ],
+      "size": 2177,
+      "sha256": "f2db5d823532913f42d1fa75c5e6dd747c414806edd534e5e2223a20d5b2d433"
+    },
+    {
+      "spec": 2,
+      "en": {
         "name": "Percentage",
         "description": "Divide the part by the total. Use matching units.",
         "labels": [

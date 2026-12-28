@@ -1,0 +1,253 @@
+{
+  "api": 2,
+  "spec": 2,
+  "version": "1.0.0",
+  "id": "example-resistor",
+  "author": "玲珑工坊",
+  "license": "GPL-3.0-only",
+  "name": "色环电阻（验证版）",
+  "description": "点击前两条色环或选择下方数字。棕环固定 ×10，金环固定 ±5%。",
+  "changes": "初版",
+  "icon": "bolt",
+  "paths": [
+    "工程/电子"
+  ],
+  "tags": [
+    "色环",
+    "电阻"
+  ],
+  "en": {
+    "name": "Resistor bands (Demo)",
+    "description": "Tap the first two bands or choose digits below. Brown ×10 and gold ±5% are fixed.",
+    "changes": "Initial",
+    "tags": [
+      "Resistance"
+    ],
+    "labels": [
+      "First digit",
+      "Second digit",
+      "Resistance"
+    ]
+  },
+  "network": {
+    "mode": "offline"
+  },
+  "inputs": [
+    {
+      "id": "a",
+      "label": "第一位",
+      "min": 0,
+      "max": 9,
+      "unit": "",
+      "fixed": "色码数字"
+    },
+    {
+      "id": "b",
+      "label": "第二位",
+      "min": 0,
+      "max": 9,
+      "unit": "",
+      "fixed": "色码数字"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "r",
+      "label": "标称电阻",
+      "unit": "Ω",
+      "expr": [
+        "*",
+        [
+          "+",
+          [
+            "*",
+            "a",
+            10
+          ],
+          "b"
+        ],
+        10
+      ],
+      "units": [
+        {
+          "unit": "kΩ",
+          "scale": 1000
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "in": {
+        "a": 4,
+        "b": 7
+      },
+      "out": {
+        "r": 470
+      }
+    },
+    {
+      "in": {
+        "a": 1,
+        "b": 0
+      },
+      "out": {
+        "r": 100
+      }
+    },
+    {
+      "in": {
+        "a": 1.2,
+        "b": 0
+      },
+      "error": true
+    }
+  ],
+  "visual": {
+    "kind": "drawing",
+    "width": 360,
+    "height": 168,
+    "layers": [
+      {
+        "shape": "line",
+        "args": [
+          8,
+          64,
+          352,
+          64
+        ],
+        "stroke": "#89959e",
+        "weight": 7
+      },
+      {
+        "shape": "line",
+        "args": [
+          8,
+          62,
+          352,
+          62
+        ],
+        "stroke": "#c0cad0",
+        "weight": 2
+      },
+      {
+        "shape": "path",
+        "args": [],
+        "path": "M62 44 Q62 26 80 26 H108 Q120 26 132 34 H228 Q240 26 252 26 H280 Q298 26 298 44 V84 Q298 102 280 102 H252 Q240 102 228 94 H132 Q120 102 108 102 H80 Q62 102 62 84 Z",
+        "fill": "#e8cda3",
+        "stroke": "#ac885c",
+        "weight": 2
+      },
+      {
+        "shape": "rect",
+        "args": [
+          90,
+          26,
+          24,
+          76,
+          2
+        ],
+        "edit": "a",
+        "palette": [
+          "#202126",
+          "#86441e",
+          "#dc3031",
+          "#f68216",
+          "#facc15",
+          "#108144",
+          "#2265c9",
+          "#8646ba",
+          "#858687",
+          "#ffffff"
+        ],
+        "fill": "#baa888"
+      },
+      {
+        "shape": "text",
+        "args": [
+          97,
+          17
+        ],
+        "field": "a"
+      },
+      {
+        "shape": "rect",
+        "args": [
+          142,
+          34,
+          24,
+          60,
+          2
+        ],
+        "edit": "b",
+        "palette": [
+          "#202126",
+          "#86441e",
+          "#dc3031",
+          "#f68216",
+          "#facc15",
+          "#108144",
+          "#2265c9",
+          "#8646ba",
+          "#858687",
+          "#ffffff"
+        ],
+        "fill": "#baa888"
+      },
+      {
+        "shape": "text",
+        "args": [
+          149,
+          17
+        ],
+        "field": "b"
+      },
+      {
+        "shape": "rect",
+        "args": [
+          193,
+          34,
+          21,
+          60,
+          2
+        ],
+        "fill": "#86441e"
+      },
+      {
+        "shape": "rect",
+        "args": [
+          254,
+          26,
+          16,
+          76,
+          2
+        ],
+        "fill": "#c19622"
+      },
+      {
+        "shape": "text",
+        "args": [
+          188,
+          122
+        ],
+        "text": "×10"
+      },
+      {
+        "shape": "text",
+        "args": [
+          244,
+          122
+        ],
+        "text": "±5%"
+      },
+      {
+        "shape": "text",
+        "args": [
+          134,
+          154
+        ],
+        "field": "r"
+      }
+    ]
+  }
+}
