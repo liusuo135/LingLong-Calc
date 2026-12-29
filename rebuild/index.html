@@ -1,0 +1,2155 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="玲珑计算器">
+<title>玲珑计算器 · LingLong Calc</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --bg: #f6f7f9;
+  --side: #fff;
+  --card: #fff;
+  --text: #1a222b;
+  --sub: #6b7482;
+  --border: #e5e8ec;
+  --muted: #edf0f3;
+  --green: #08794c;
+  --mint: #dff6e9;
+  --accent: #13b870;
+  --shadow: #1327390d;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #141719;
+  --side: #191d20;
+  --card: #24292d;
+  --text: #f3f5f6;
+  --sub: #acb6bc;
+  --border: #333a40;
+  --muted: #30363b;
+  --green: #64e4aa;
+  --mint: #183e31;
+  --accent: #129960;
+  --shadow: #0002;
+  color-scheme: dark;
+}
+body,
+button,
+input,
+select {
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    sans-serif;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+}
+button,
+input,
+select {
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  background: transparent;
+}
+button,
+summary,
+label:has(input[type="checkbox"]) {
+  cursor: pointer;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition:
+    background 0.15s,
+    filter 0.15s;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:hover:not(:disabled) {
+  background: var(--muted);
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  font-size: 16px;
+}
+p,
+small {
+  color: var(--sub);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+small {
+  font-size: 13px;
+}
+#shell {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  overflow: hidden;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 250px;
+  background: var(--side);
+  border-right: 1px solid var(--border);
+  padding: 0 16px 18px;
+  overflow: auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.55px;
+  padding: 24px 10px 26px;
+}
+.logo {
+  display: grid;
+  grid-template-columns: repeat(3, 7.5px);
+  gap: 3px;
+}
+.logo i {
+  height: 7.5px;
+  border-radius: 2px;
+  background: var(--text);
+}
+.logo i:nth-child(5) {
+  background: #22c55e;
+}
+.search,
+.nav {
+  width: 100%;
+  height: 43px;
+  flex: none;
+  justify-content: flex-start;
+  padding: 0 13px;
+  gap: 13px;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 2px 0;
+}
+.search {
+  background: var(--bg);
+  color: var(--sub);
+  margin: 0 0 18px;
+  height: 40px;
+  gap: 9px;
+  font-weight: 400;
+}
+.search svg {
+  width: 17px;
+}
+kbd {
+  margin-left: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font: 12px/20px inherit;
+  padding: 0 4px;
+  font-size: 11px;
+}
+.nav svg,
+.icon {
+  color: var(--sub);
+}
+.on,
+.nav.on:hover,
+.on svg {
+  color: var(--green);
+  background: var(--mint);
+  font-weight: 600;
+}
+.foot {
+  border-top: 1px solid var(--border);
+  margin-top: 19px;
+  padding-top: 13px;
+}
+main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 76px;
+  padding: 0 28px;
+  flex: none;
+}
+header b {
+  font-size: 16px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.icon {
+  height: 38px;
+  width: 38px;
+  flex: none;
+}
+.icon.on {
+  color: var(--green);
+}
+#page {
+  flex: 1;
+  overflow: auto;
+}
+.home {
+  display: flex;
+  padding: 0 28px clamp(18px, 6vh, 76px);
+}
+.pad {
+  margin: auto;
+  width: min(100%, 620px, 78vh);
+  display: flex;
+  flex-direction: column;
+  height: min(100%, 720px);
+  min-height: 430px;
+}
+.display {
+  flex: none;
+  text-align: right;
+  letter-spacing: -0.02em;
+  padding: 0 10px;
+}
+#expression {
+  color: var(--sub);
+  font-size: clamp(16px, 2.6vh, 24px);
+  height: 1.6em;
+}
+output {
+  display: block;
+  font:
+    500 clamp(50px, 10vh, 100px)/1.18 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  overflow: hidden;
+  padding-right: 3px;
+}
+.edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: clamp(4px, 1.6vh, 20px) 0 clamp(10px, 2vh, 24px);
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.edit svg {
+  width: 21px;
+  height: 21px;
+}
+.keys {
+  display: grid;
+  gap: clamp(9px, 1.65vh, 16px);
+  grid-template: repeat(5, 1fr) / repeat(4, 1fr);
+  flex: 1;
+}
+.keys button {
+  font-size: clamp(22px, 3.6vh, 36px);
+  font-weight: 480;
+  letter-spacing: -0.025em;
+  border-radius: clamp(14px, 2.4vh, 24px);
+  background: var(--card);
+  box-shadow:
+    0 2px 3px var(--shadow),
+    0 0 0 1px var(--shadow);
+  touch-action: manipulation;
+  user-select: none;
+}
+.keys .aux {
+  background: var(--muted);
+  font-size: clamp(20px, 3.1vh, 30px);
+}
+.keys .op,
+.keys .equal {
+  background: var(--mint);
+  color: var(--green);
+  font-size: clamp(27px, 4.2vh, 42px);
+}
+.keys .equal,
+.primary,
+.primary:hover:not(:disabled) {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+}
+.keys button:hover:not(:disabled) {
+  background-color: var(--card);
+  filter: brightness(0.95);
+}
+.keys .op:hover:not(:disabled) {
+  background: var(--mint);
+}
+.keys .equal:hover:not(:disabled) {
+  background: var(--accent);
+}
+#shade {
+  display: none;
+}
+@media (min-width: 761px) {
+  .fold aside {
+    display: none;
+  }
+}
+.wrap {
+  max-width: 1060px;
+  margin: auto;
+  padding: 10px 32px 50px;
+}
+.row,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row {
+  justify-content: space-between;
+}
+.bar {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.primary,
+.soft,
+.tab,
+select {
+  padding: 9px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.primary {
+  background: #087f51;
+}
+.soft,
+select {
+  background: var(--muted);
+}
+.primary:hover:not(:disabled) {
+  background: #086c48;
+}
+.tab {
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--sub);
+}
+.tab.active {
+  color: var(--green);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.box,
+dialog {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.tile {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 17px;
+  background: var(--mint);
+  color: var(--green);
+  flex: none;
+}
+.tile svg {
+  width: 55%;
+  height: 55%;
+}
+dialog {
+  width: min(480px, 92vw);
+  max-height: 85dvh;
+  padding: 22px;
+  box-shadow: 0 15px 55px #0002;
+}
+dialog::backdrop,
+#shade {
+  background: #07152355;
+}
+dialog > .row:first-child {
+  margin-bottom: 16px;
+}
+dialog p,
+dialog h3,
+.box p {
+  margin: 12px 0;
+}
+input:not([type="checkbox"]),
+select {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 10px;
+  padding: 11px;
+  min-width: 0;
+  max-width: 100%;
+}
+input:not([type="checkbox"]) {
+  width: 100%;
+}
+input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+  vertical-align: middle;
+  cursor: pointer;
+  flex: none;
+}
+summary {
+  padding: 9px 5px;
+  font-size: 14px;
+  color: var(--sub);
+}
+details > div {
+  margin-left: 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+.empty {
+  text-align: center;
+  padding: 10vh 12px;
+}
+.empty > svg {
+  width: 42px;
+  height: 42px;
+  color: var(--green);
+}
+#toast:not(:empty) {
+  width: max-content;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 18px;
+  border-radius: 12px;
+  z-index: 9;
+  max-width: 95vw;
+}
+.batch {
+  position: sticky;
+  bottom: 0;
+  background: var(--card);
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 0 16px var(--shadow);
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.modes {
+  display: inline-flex;
+  background: var(--muted);
+  border-radius: 12px;
+  padding: 3px;
+}
+.modes button[aria-pressed=true] {
+  background: var(--card);
+  color: var(--green);
+  box-shadow: 0 1px 4px var(--shadow);
+}
+@media (max-width: 760px) {
+  aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 4;
+    display: none;
+    width: min(290px, 85vw);
+  }
+  .open aside {
+    display: flex;
+  }
+  .open #shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border-radius: 0;
+    z-index: 3;
+  }
+  header {
+    height: 60px;
+    padding: 0 12px;
+    gap: 4px;
+  }
+  .home {
+    padding: 0 15px max(20px, env(safe-area-inset-bottom));
+  }
+  .pad {
+    height: min(100%, 154vw);
+    width: min(100%, 520px);
+  }
+  .keys {
+    gap: 11px;
+  }
+  .keys button {
+    border-radius: 18px;
+  }
+  .wrap {
+    padding: 12px 15px 32px;
+  }
+  .box {
+    padding: 16px;
+  }
+  .bar {
+    gap: 6px;
+  }
+  .tab,
+  .soft,
+  .primary,
+  select {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .modes .icon { width: 32px }
+  header .icon { width: 32px }
+  kbd {
+    display: none;
+  }
+}
+@media (max-height: 580px) {
+  .pad {
+    min-height: 335px;
+  }
+  .keys {
+    gap: 6px;
+  }
+  .edit {
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    height: 44px;
+  }
+  output {
+    font-size: 40px;
+  }
+}
+
+a {
+  color: var(--green);
+}
+
+.empty button { margin: 4px }
+
+/* LingLong Workshop's green tile makes one circuit and settles in the center. */
+#calcIntro {
+  position:fixed; inset:0; z-index:1000; pointer-events:none; user-select:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:var(--bg); color:var(--text); animation:calcReveal 3s ease both;
+}
+#calcIntro .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
+#calcIntro .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
+#calcIntro .logo i:nth-child(5) {
+  z-index:1; background:#22c55e; animation:calcOrbit .88s linear both;
+}
+#calcIntro strong { font-size:clamp(25px,7vw,32px); letter-spacing:-.045em; animation:calcTile .36s ease-out .32s both }
+#calcIntro span { font-size:14px; margin-top:8px; color:var(--sub); animation:calcTile .34s ease-out .47s both }
+@keyframes calcTile { from { opacity:0; transform:translateY(7px) scale(.92) } }
+@keyframes calcReveal { 0%,90% {opacity:1} 100% {opacity:0} }
+@keyframes calcOrbit {
+  0% {transform:scale(.45)}
+  12%,82% {transform:translateY(-23px)}
+  21% {transform:translate(23px,-23px)}
+  38% {transform:translate(23px,23px)}
+  56% {transform:translate(-23px,23px)}
+  73% {transform:translate(-23px,-23px)}
+  94% {transform:scale(1.14)}
+  100% {transform:scale(1)}
+}
+@media (prefers-reduced-motion:reduce) { #calcIntro {display:none} }
+
+aside {
+  width: 278px;
+  min-height: 0;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) 14px max(10px, env(safe-area-inset-bottom));
+}
+.brand { padding:20px 10px; font-size:18px; flex:none }
+.brand .logo { transform:scale(.87) }
+.search { margin-bottom:8px; border:1px solid var(--border) }
+#sideScroll {
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  min-height:0;
+  flex:1;
+  scrollbar-width:thin;
+  padding:6px 0 18px;
+}
+#sideScroll summary {
+  display:flex;
+  align-items:center;
+  min-height:42px;
+  padding:2px 6px;
+  border-radius:9px;
+  gap:6px;
+  list-style:none;
+  font-size:13px;
+  font-weight:600;
+}
+#sideScroll summary::-webkit-details-marker { display:none }
+#sideScroll summary:hover, .sheet:hover { background:var(--muted) }
+#sideScroll summary span, .grow, .tabname {
+  flex:1;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#sideScroll summary > svg:first-child { width:14px; transition:transform .16s }
+#sideScroll details[open] > summary > svg:first-child { transform:rotate(90deg) }
+#sideScroll summary > svg:nth-child(3),
+#sideScroll details[open] > summary > svg:nth-child(2) { display:none }
+#sideScroll details[open] > summary > svg:nth-child(3) { display:block }
+#sideScroll details > div { padding:0; margin:0; border:0 }
+#sideScroll details details > div { margin-left:12px }
+#sideScroll details details summary { color:var(--text); font-weight:500; font-size:14px }
+#sideScroll details details .icon { width:30px; color:var(--green) }
+#sideScroll small { padding:4px 10px; font-weight:400 }
+#sideScroll > details { border-top:1px solid var(--border); padding:5px 0 }
+#sideScroll .nav { height:auto; min-height:40px; text-align:left; overflow-wrap:anywhere }
+.foot { flex:none; margin:0; padding:6px 0 0; background:var(--side) }
+.foot .row .nav { flex:1; min-width:0; gap:8px; padding:0 8px }
+.foot .modes button { width:34px; height:34px }
+dialog .nav { overflow-wrap:anywhere; text-align:left; white-space:normal; height:auto; min-height:44px }
+dialog .row .nav { flex:1 }
+.danger { color:#da483a }
+header { height:66px; padding:0 16px; gap:4px }
+#rail {
+  display:flex;
+  flex:1;
+  min-width:0;
+  gap:4px;
+  overflow-x:auto;
+  scrollbar-width:thin;
+  padding:4px 0;
+}
+.sheet {
+  display:flex;
+  align-items:center;
+  flex:none;
+  padding:0 4px 0 12px;
+  height:40px;
+  border:1px solid transparent;
+  border-radius:11px;
+}
+.sheet.selected { background:var(--card); border-color:var(--border); color:var(--green); box-shadow:0 2px 5px var(--shadow) }
+.sheet .tabname { display:block; color:inherit; font-size:14px; max-width:166px; height:100%; padding-right:6px }
+.sheet .tabname:hover { background:transparent }
+.sheet .tabname svg { width:17px; vertical-align:middle; margin-right:8px }
+.sheet .icon { width:28px; height:28px }
+.sheet .icon svg { width:14px }
+.phoneClose, .phoneTitle { display:none }
+#count { font-size:12px; font-weight:600; width:26px; height:26px; border:1.7px solid currentColor; border-radius:7px; margin:0 6px; flex:none }
+#shell { padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left) }
+#page:not(.home) { padding-bottom:env(safe-area-inset-bottom) }
+@media(max-width:760px) {
+  #rail, .desktopAdd { display:none }
+  .phoneTitle { display:block; flex:1; min-width:0 }
+  .phoneClose { display:inline-flex; margin-left:auto }
+  header { padding:0 10px; height:54px; gap:3px }
+  aside { width:min(330px,88vw); border-radius:0 20px 20px 0; box-shadow:8px 0 32px #0002 }
+  .brand { padding:10px 4px; gap:8px }
+  .open aside { animation:reveal .18s ease-out }
+  #sideScroll summary, #sideScroll .nav { min-height:44px }
+  .foot .modes button { height:38px }
+  dialog input:not([type=checkbox]) { font-size:16px }
+}
+@keyframes reveal { from { transform:translateX(-100%) } }
+@media(max-height:490px) {
+  aside { overflow-y:auto }
+  #sideScroll { flex:none; overflow:visible }
+  .brand { padding:4px }
+}
+@media(prefers-reduced-motion:reduce) { .open aside { animation:none } }
+#toast { pointer-events:none }
+#shell.open ~ #toast:not(:empty) { bottom:calc(120px + env(safe-area-inset-bottom)) }
+#sideScroll summary .icon { flex:none }
+@media(max-width:760px) {
+  #sideScroll details details .icon { width:36px; height:42px }
+  #sideScroll summary span { font-size:14px }
+  .phoneTitle { font-size:16px }
+}
+
+/* Settings */
+dialog:has(.prefs) {
+  width:min(780px,94vw); max-width:none; padding:0; overflow:hidden;
+  background:var(--bg); color:var(--text);
+}
+dialog:has(.prefs) > .row {
+  padding:12px 22px; margin:0; background:var(--card); border-bottom:1px solid var(--border);
+}
+.prefs { display:grid; grid-template-columns:180px minmax(0,1fr); height:min(480px,68dvh) }
+.prefs nav { padding:16px 10px; background:var(--card); overflow-y:auto }
+.prefs section { padding:14px 26px 30px; min-width:0; overflow-y:auto; overscroll-behavior:contain }
+.prefs section > h3 { font-size:18px; margin:10px 0 20px }
+.prefs p { font-size:13px; margin:10px 4px 20px }
+.prefBox { margin:14px 0; background:var(--card); border-radius:16px; padding:0 16px; border:1px solid var(--border) }
+.prefBox > * + * { border-top:1px solid var(--border) }
+.prefBox .nav, .prefBox a, .prefRow {
+  min-height:52px; display:flex; width:100%; padding:6px 0; gap:10px; margin:0;
+  align-items:center; border-radius:0; font-size:15px; color:var(--text); text-decoration:none;
+}
+.prefBox .nav::after,.prefBox a::after { margin-left:auto; content:"›"; color:var(--sub); font-size:20px }
+.prefRow { justify-content:space-between }
+.prefRow select { padding:7px; color:var(--green); font-size:14px }
+.prefRow input[role=switch] {
+  appearance:none; -webkit-appearance:none; border:0; background:#939aa780; margin:0; border-radius:20px;
+  width:46px; height:28px; padding:3px; cursor:pointer;
+}
+.prefRow input[role=switch]:checked { background:#13985a }
+.prefRow input[role=switch]::before {
+  display:block; content:""; background:white; border-radius:100%; width:22px;height:22px;
+  box-shadow:0 1px 4px #0002; transition:transform .15s;
+}
+.prefRow input[role=switch]:checked::before { transform:translateX(18px) }
+.prefs .previews {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
+  background:none; padding:0; width:100%; margin:0 0 20px;
+}
+dialog .previews button {
+  display:flex; flex-direction:column; padding:6px 6px 10px; gap:10px; min-width:0;
+  width:100%; font-size:13px; color:var(--text); border-radius:14px; background:var(--card);
+  border:2px solid transparent;
+}
+dialog .previews button[aria-pressed=true] { border-color:var(--accent); color:var(--green); font-weight:600 }
+.previews button > span:last-child { white-space:nowrap; display:flex; align-items:center; gap:5px }
+.previews svg { width:16px; height:16px }
+.mini {
+  display:block; width:100%; aspect-ratio:1.38; background:#edf1f5; border-radius:8px; overflow:hidden;
+  position:relative; --key:#fff; --line:#253447;
+}
+.mini.dark { background:#1b222b; --key:#475465; --line:#fff }
+.mini.system { background:linear-gradient(90deg,#edf1f5 50%,#1b222b 50%); --key:#9aabba; --line:#fff }
+.mini i { position:absolute; right:12%; top:14%; height:9%; width:32%; background:var(--line); border-radius:6px }
+.mini i + i { width:76%; height:16%; top:37%; background:linear-gradient(90deg,var(--key) 72%,#1db673 72%); box-shadow:0 1em 0 var(--key); border-radius:4px }
+.mobilePrefs,.backPref { display:none }
+.identity { text-align:center; padding:6px 0 }
+.identity .logo { width:max-content; margin:10px auto 22px; transform:scale(1.4) }
+.identity small { font-size:10px; letter-spacing:1px; color:var(--green); font-weight:600 }
+/* Store */
+.shop { max-width:980px; padding-top:0 }
+.shopTabs,.tools,.crumbs,.product,.productActions,.products article { display:flex; align-items:center }
+.shopTabs { border-bottom:1px solid var(--border); gap:18px; margin-bottom:16px }
+.shopTabs .tab { padding:10px 6px; font-size:16px; font-weight:550 }
+.tools { gap:6px; margin-bottom:14px }
+.tools label {
+  display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border);
+  padding:0 14px; border-radius:14px; color:var(--sub); flex:1; min-width:0;
+}
+.tools label:focus-within { border-color:var(--accent) }
+.tools #filter { padding:0; height:44px; border:0; outline:0; font-size:16px; background:transparent }
+.crumbs { gap:6px; overflow:auto; scrollbar-width:none; margin-bottom:18px }
+.crumbs button {
+  flex:none; padding:7px 16px; border-radius:30px; color:var(--sub); font-size:14px;
+}
+.crumbs button { padding:6px; color:var(--green) }
+.crumbs svg { width:14px }
+.shelves { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(211px,100%),1fr)); gap:12px; margin:0 0 24px }
+.shelves button {
+  padding:15px; background:var(--card); align-items:flex-start; flex-direction:column;
+  border:1px solid var(--border); border-radius:16px; font-weight:600; text-align:left; overflow-wrap:anywhere;
+}
+.shelves svg { width:26px; height:26px; color:var(--green) }
+.shelves small { font-weight:400 }
+.shop h3 { margin:14px 0 }
+.shop .empty button { display:flex; margin:10px auto; min-width:170px; min-height:44px }
+.products { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:0 18px }
+.products article { gap:12px; padding:16px 0; min-width:0 }
+.products article + article { border-top:1px solid var(--border) }
+.product { flex:1; min-width:0; text-align:left; justify-content:flex-start; gap:14px }
+.productText { display:grid; gap:4px; min-width:0 }
+.productText strong,.productText small { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; line-height:1.45 }
+.productText strong { font-size:16px; font-weight:600 }
+.productText small { font-size:14px }
+.products .tile { width:56px; height:56px; border-radius:15px }
+.tile { background:linear-gradient(145deg,#25c994,#008261); color:white; box-shadow:inset 0 1px 1px #ffffff47 }
+.productActions { gap:6px; flex-wrap:wrap; justify-content:flex-end }
+.productActions button { background:var(--mint); color:var(--green); border-radius:24px; font-weight:600; padding:8px 18px }
+.productActions button:hover:not(:disabled) { background:#087e50; color:white }
+.products.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(288px,100%),1fr)); gap:14px; padding:0; background:none; border:none }
+.products.cards article { flex-direction:column; align-items:stretch; padding:18px; background:var(--card); border-radius:18px; border:1px solid var(--border) }
+.products.cards .productText small { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
+[data-density=compact] .products:not(.cards) article { padding:9px 0 }
+[data-density=compact] .products .tile { width:42px; height:42px; border-radius:12px }
+[data-density=compact] #sideScroll .nav { min-height:34px }
+@media(max-width:760px) {
+  dialog[open]:has(.prefs) {
+    position:fixed; inset:0; margin:0; width:100%; height:100dvh; max-height:100dvh; border:none;
+    border-radius:0; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top);
+  }
+  dialog:has(.prefs) > .row { padding:9px 18px; flex:none }
+  .prefs { display:block; flex:1; min-height:0; height:auto }
+  .prefs section { padding:8px 16px max(24px,env(safe-area-inset-bottom)); height:100% }
+  .prefs nav,.mobilePrefs [data-id=look],.tools .view { display:none }
+  .mobilePrefs { display:block }
+  .backPref { display:flex; font-size:14px; color:var(--green); padding:8px 0 }
+  .prefs .previews { gap:6px }
+  dialog .previews button { padding:5px 4px 9px; font-size:13px }
+  .previews button > span:last-child { gap:3px }
+  .shopTabs { gap:0; justify-content:space-around; margin-bottom:12px }
+  .shopTabs .tab { font-size:15px; flex:1; padding:9px 2px }
+  .products,.products.cards { display:block; border-radius:16px; padding:0 12px; border:1px solid var(--border); background:var(--card) }
+  .products article,.products.cards article { flex-direction:row; align-items:center; gap:8px; padding:13px 0; border:none; border-radius:0 }
+  .products article + article,.products.cards article + article { border-top:1px solid var(--border) }
+  .product { gap:10px }
+  .productText strong { font-size:15px }
+  .productText small,.products.cards .productText small { font-size:13px; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere }
+  .products .tile { width:50px; height:50px; border-radius:13px }
+  .productActions { flex-direction:column; gap:4px }
+  .productActions button { min-height:38px; min-width:62px; padding:7px 12px; font-size:14px }
+}
+@media(max-width:355px) {
+  .previews svg { display:none }
+  .productActions { max-width:70px }
+  .shopTabs .tab { font-size:14px }
+}
+.shelves button {
+  position:relative; isolation:isolate; overflow:hidden; min-height:110px; justify-content:center;
+  background:linear-gradient(120deg,var(--card) 22%,color-mix(in srgb,var(--ink,var(--green)) 13%,var(--card)));
+  border:1px solid color-mix(in srgb,var(--ink,var(--green)) 16%,var(--card)); gap:6px;
+}
+.shelves .catArt {
+  position:absolute; right:0; bottom:2px; z-index:-1; width:min(39%,90px); height:auto;
+  opacity:.77; stroke-width:1.35; fill:color-mix(in srgb,currentColor 15%,transparent);
+  transform:rotate(-10deg); transition:transform .2s;
+}
+.shelves button:hover .catArt { transform:translateY(-6px) rotate(-4deg) }
+.shelves span { width:62%; overflow-wrap:anywhere; font-size:18px; line-height:1.25 }
+.shelves small { font-size:13px }
+@media(max-width:760px) {
+  .shelves {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .shelves button {padding:12px}
+  :lang(en) .shopTabs .tab {font-size:13px; white-space:normal}
+  :lang(en) .previews svg {display:none}
+  :lang(en) .productActions button {font-size:13px;padding:6px 9px}
+}
+
+.categoryTitle,.directory button,.categoryRows button { display:flex; align-items:center; gap:10px }
+.categoryTitle { justify-content:space-between }
+.categoryTitle h3 { margin:4px 0 12px; font-size:16px }
+.categoryTitle small { margin-bottom:8px; font-size:13px }
+.categoryTools .view { display:flex; flex:none }
+.categoryTools label { overflow:hidden }
+.categoryTools #filter { min-width:0 }
+.crumbs { flex-wrap:wrap; gap:2px; margin-bottom:12px }
+.crumbs button { max-width:100%; min-height:38px; word-break:break-word }
+.crumbs button:last-child { color:var(--text); font-weight:600 }
+.directory,.categoryRows { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr)); gap:12px; margin-bottom:22px }
+.directory section,.categoryRows button { min-width:0; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px 14px }
+.directory button,.categoryRows button { min-height:44px; width:100%; justify-content:flex-start; text-align:left; font-size:15px }
+.directory span,.categoryRows span { overflow-wrap:anywhere; flex:1 }
+.directory .catArt,.categoryRows .catArt { width:23px; height:23px; flex:none }
+.directory .subcats button { font-size:14px; padding:0 6px; min-height:40px }
+.subcats .catArt { width:17px; height:17px }
+.directory button:hover,.categoryRows button:hover { background:color-mix(in srgb,var(--ink,var(--green)) 8%,var(--card)) }
+.shelves button { min-width:0 }
+@media(max-width:760px) {
+  .shelves .catArt { width:47%; right:-3%; bottom:-2px }
+  .shelves span { width:100%; font-size:16px }
+  .shelves button {justify-content:flex-start; min-height:108px}
+  :lang(en) .shelves span { font-size:14px }
+  :lang(en) .shelves .catArt { width:40%; bottom:-4px }
+  .categoryTools {gap:2px}
+  .categoryTools .view { width:36px; height:42px }
+}
+
+/* Each checkbox is a sibling of its navigation button. */
+.tools [data-do=multi] { flex:none; min-height:40px; padding:0 14px; font-weight:600 }
+.choice { position:relative; min-width:0 }
+.choice button { width:100%; height:100% }
+.pick { display:flex; align-items:center; justify-content:center; min-width:36px; min-height:42px; flex:none }
+.pick input[type=checkbox] { width:19px; height:19px; margin:0; border-radius:5px }
+.pick:has(:disabled) { opacity:.4; cursor:default }
+.choice .pick { position:absolute; z-index:1; top:0; right:2px; width:42px }
+.choice:has(:checked,:indeterminate) button, .directory section:has(:checked,:indeterminate) { border-color:var(--green) }
+.categoryRows .choice:has(.pick) button { padding-right:46px }
+.directory { align-items:start }
+.directory section { padding:6px 10px }
+.branch { display:flex; align-items:center }
+.branch button { min-width:0; gap:9px; padding:0 6px }
+.branch button > svg:first-child { width:16px; color:var(--sub); transition:transform .15s }
+.branch button[aria-expanded=true] > svg:first-child { transform:rotate(90deg) }
+section > .branch button { font-weight:600; min-height:50px }
+.subcats { padding:4px 0 4px 10px; border-left:1px solid var(--border); margin-left:14px }
+section > .subcats { border-left:none; border-top:1px solid var(--border); margin:0; padding-top:6px }
+.subcats .products { border:0; background:none; padding:0 }
+.directory .products .tile{ width:40px; height:40px; border-radius:12px }
+.directory .product{ gap:9px }
+.directory .productText strong,.directory .productText small { white-space:normal; font-size:14px }
+.directory .productActions button { width:auto; justify-content:center; padding:4px 12px; min-height:34px }
+.directory .products article,.picking .products article { gap:4px; padding:8px 0 }
+.categoryTitle { flex-wrap:wrap; gap:4px; margin:8px 0 }
+.categoryTitle h3,.categoryTitle small { margin:0 }
+#tray { position:sticky; bottom:8px; z-index:2 }
+#tray .batch { display:flex; align-items:center; gap:8px; padding:8px; border:1px solid var(--border); border-radius:16px; margin-top:14px; box-shadow:0 6px 24px #0002 }
+.trayText { flex:1; display:grid; min-width:0 }
+@media(max-width:760px) {
+  .tools [data-do=multi] { font-size:14px; padding:0 9px; margin-left:4px }
+  .tools label { padding:0 8px }
+  .picking .shelves span { width:calc(100% - 26px) }
+  .directory section { padding:4px 6px }
+  .subcats { margin-left:6px; padding-left:5px }
+  .picking .products { padding:0 6px }
+  .picking .products .tile { width:34px; height:34px; border-radius:10px }
+  .picking .product { gap:6px }
+  .picking .productText strong{ font-size:14px; white-space:normal; overflow-wrap:anywhere }
+  #tray .batch { gap:4px; padding:5px }
+}
+.directory { grid-template-columns:minmax(0,1fr) }
+.directory:has(.stacked) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.stacked { display:grid; gap:12px; min-width:0 }
+body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-bottom)) }
+.picking .branch:has(input:checked) .catArt { stroke-width:2 }
+.picking .products article:has(input:checked) strong { color:var(--green) }
+
+/* Batch actions */
+.management { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; min-width:0 }
+.management button { min-height:42px; font-size:14px; background:var(--muted); gap:6px; padding:0 10px; font-weight:550 }
+@media(max-width:1050px) {
+  #tray .management { flex-basis:100%; margin-top:2px }
+}
+@media(max-width:540px) {
+  .management { gap:4px }
+  .management button { padding:0 2px; font-size:13px; gap:3px; flex-wrap:wrap }
+  body:has(#tray .management) #toast:not(:empty) { bottom:calc(145px + env(safe-area-inset-bottom)) }
+}
+@media(max-width:380px) {
+  :lang(en) .management button { flex-direction:column; gap:0; line-height:1.3; min-height:46px }
+}
+.management:has(> :only-child) { grid-template-columns:auto }
+.management button:disabled { cursor:default }
+.shopHeader { position:sticky; top:0; z-index:1; background:var(--bg); padding-bottom:1px }
+</style></head>
+<body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
+<dialog></dialog><div role="status" id="toast"></div>
+<script type="module">// This namespace is independent of all released versions.
+const slot = "linglong-calc-ui:" + location.pathname;
+function restore() {
+  const data = {
+    language: "system",
+    theme: "system",
+    density: "normal",
+    startupMotion: true,
+    fold: false,
+    resume: false,
+    folders: [],
+    sections: {},
+    categoryView: "grid",
+    layout: "list",
+    tabs: [],
+    selected: 0,
+  };
+  try {
+    const raw = JSON.parse(localStorage.getItem(slot));
+    if (!raw || typeof raw !== "object") return data;
+    for (const key of ["fold", "startupMotion", "resume"])
+      if (typeof raw[key] === "boolean") data[key] = raw[key];
+    for (const [key, allowed] of Object.entries({
+      theme: ["light", "dark", "system"],
+      density: ["normal", "compact"],
+      language: ["zh", "en", "system"],
+      layout: ["list", "grid"],
+      categoryView: ["grid", "list"],
+    }))
+      if (allowed.includes(raw[key])) data[key] = raw[key];
+    if (data.resume && Array.isArray(raw.tabs)) {
+      data.tabs = raw.tabs.filter((n) => typeof n === "string" && n.trim() && n.length <= 40);
+      if (Number.isInteger(raw.selected)) data.selected = raw.selected;
+    }
+    const seen = new Set([""]);
+    if (Array.isArray(raw.folders))
+      for (const f of raw.folders) {
+        if (
+          !f ||
+          typeof f.key !== "string" ||
+          !/^[a-f0-9-]{1,50}$/.test(f.key) ||
+          seen.has(f.key) ||
+          !seen.has(f.parent) ||
+          typeof f.name !== "string" ||
+          !f.name.trim() ||
+          f.name.length > 40
+        )
+          continue;
+        data.folders.push({ key: f.key, parent: f.parent, name: f.name });
+        seen.add(f.key);
+        if (data.folders.length === 500) break;
+      }
+    for (const k of ["favorites", "installed", ...data.folders.map((f) => "group:" + f.key)])
+      if (typeof raw.sections?.[k] === "boolean") data.sections[k] = raw.sections[k];
+  } catch {
+    /* Invalid or unavailable storage leaves the shell usable in memory. */
+  }
+  return data;
+}
+const state = restore();
+let warned = false;
+function save() {
+  try {
+    localStorage.setItem(slot, JSON.stringify(state));
+  } catch {
+    if (!warned) toast(L("偏好设置仅在本次打开期间生效", "Preferences are temporary"));
+    warned = true;
+  }
+}
+
+const english = () =>
+  state.language === "en" || (state.language === "system" && !/^zh/i.test(navigator.language));
+function L(zh, en) {
+  return english() ? en : zh;
+}
+function applyLanguage() {
+  document.documentElement.lang = L("zh-CN", "en");
+  $("#toast").textContent = "";
+  document.title = L("玲珑计算器 · LingLong Calc", "LingLong Calc");
+  $("#shade").setAttribute("aria-label", L("收起导航", "Close navigation"));
+  desk[0].name = L("基础计算器", "Calculator");
+}
+
+const $ = (s) => document.querySelector(s),
+  all = (s) => [...document.querySelectorAll(s)];
+const page = $("#page"),
+  dialog = $("dialog");
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const shapes = {
+  fileImport:
+    "M6 9V4a2 2 0 0 1 2-2h7l6 6v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-1M15 2v6h6M2 14h12m-4-4 4 4-4 4",
+  queue: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  folder: "M3 6V4h7l2 3h9v13H3Z",
+  folderOpen: "M3 18V5h7l2 3h9v2M3 20l3-9h16l-3 9Z",
+  up: "M6 14l6-6 6 6",
+  down: "M6 10l6 6 6-6",
+  list: "M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11",
+  panel: "M3 5Q3 3 5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19ZM9 3V21",
+  calc: "M5 4Q5 2 7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20ZM8.5 7H15.5M9 11.5h.1m2.9 0h.1m2.9 0h.1M9 15h.1m2.9 0h.1m2.9 0v3.5M9 18.5h.1m2.9 0h.1",
+  history: "M3 4v6h6M3.6 9a9 9 0 1 1 .5 7M12 7v5l3 2",
+  refresh: "M21 3v6h-6M3 21v-6h6M20 9A8.5 8.5 0 0 0 4 8M4 15a8.5 8.5 0 0 0 16 1",
+  market: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17.5h7M17.5 14v7",
+  search: "M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6",
+  settings:
+    "M10 2h4l.6 2.6 2 .9L19 4.3l2.6 3.9-1.9 2 .1 3.2 1.8 2-2.5 4-2.7-1.1-1.9 1L14 22h-4l-.7-2.7-2-.9L5 19.6l-2.6-4 1.9-2v-3.3l-1.9-2 2.5-4 2.6 1.2 2-1ZM15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0",
+  system: "M3 4h18v13H3zM12 17v4M8 21h8",
+  moon: "M21 14A9.4 9.4 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z",
+  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
+  copy: "M9 9h12v12H9zM5 15H3V3h12v2",
+  back: "M2 12l6-8h14v16H8ZM11 9l6 6m0-6-6 6",
+  close: "M5 5l14 14M19 5L5 19",
+  dots: "M5 12h.1M12 12h.1M19 12h.1",
+  more: "M9 5l7 7-7 7",
+  plus: "M12 4v16M4 12h16",
+  grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  cube: "M2 7l10-5 10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10",
+};
+function ico(k) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + shapes[k] + '"/></svg>';
+}
+function btn(action, label, icon = "", cls = "", id = "", disabled = false) {
+  return (
+    "<button " +
+    (disabled ? "disabled " : "") +
+    'class="' +
+    cls +
+    '" data-do="' +
+    action +
+    '" data-id="' +
+    esc(id) +
+    '">' +
+    (icon ? ico(icon) : "") +
+    esc(label) +
+    "</button>"
+  );
+}
+function iconBtn(a, i, label, id = "", cls = "") {
+  return (
+    '<button class="icon ' +
+    cls +
+    '" data-do="' +
+    a +
+    '" data-id="' +
+    esc(id) +
+    '" title="' +
+    esc(label) +
+    '" aria-label="' +
+    esc(label) +
+    '">' +
+    ico(i) +
+    "</button>"
+  );
+}
+let timer;
+function toast(msg) {
+  clearTimeout(timer);
+  $("#toast").textContent = msg;
+  timer = setTimeout(() => ($("#toast").textContent = ""), 2800);
+}
+function pop(title, html) {
+  dialog.innerHTML =
+    '<div class="row"><h2>' +
+    esc(title) +
+    "</h2>" +
+    iconBtn("close", "close", L("关闭", "Close")) +
+    "</div>" +
+    html;
+  if (!dialog.open) dialog.showModal();
+}
+const mobile = matchMedia("(max-width: 760px)");
+let route = "home";
+const darkScheme = matchMedia("(prefers-color-scheme: dark)");
+const modes = () => [
+  ["light", "sun", L("浅色", "Light")],
+  ["dark", "moon", L("深色", "Dark")],
+  ["system", "system", L("跟随系统", "System")],
+];
+function themeControls() {
+  return (
+    L(
+      '<div class="modes" role="group" aria-label="外观">',
+      '<div class="modes" role="group" aria-label="Appearance">',
+    ) +
+    modes()
+      .map(([id, icon, label]) => iconBtn("theme", icon, label, id))
+      .join("") +
+    "</div>"
+  );
+}
+function theme() {
+  if (!modes().some(([id]) => id === state.theme)) state.theme = "system";
+  document.documentElement.dataset.density = state.density;
+  document.documentElement.dataset.theme =
+    state.theme === "system" ? (darkScheme.matches ? "dark" : "light") : state.theme;
+  $("#shell").classList.toggle("fold", state.fold);
+  all(".modes button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === state.theme));
+}
+darkScheme.addEventListener("change", theme);
+function home() {
+  head(tabName(current), iconBtn("history", "history", L("计算历史", "History")));
+  page.innerHTML =
+    '<div class="pad"><div class="display"><div id="expression"></div><output aria-live="polite"></output></div><div class="edit">' +
+    iconBtn("copy", "copy", L("复制结果", "Copy result")) +
+    iconBtn("back", "back", L("退格", "Backspace")) +
+    '</div><div class="keys">' +
+    ["AC", "±", "%", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "0", "00", ".", "="]
+      .map((k, i) => btn("key", k, "", k === "=" ? "equal" : i % 4 === 3 ? "op" : i < 3 ? "aux" : "", k))
+      .join("") +
+    "</div></div>";
+  display();
+}
+function playStartup() {
+  if (!state.startupMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const splash = document.createElement("div");
+  splash.id = "calcIntro";
+  splash.setAttribute("aria-hidden", "true");
+  splash.innerHTML =
+    '<div class="logo">' +
+    "<i></i>".repeat(9) +
+    "</div><strong>LingLong Calc</strong><span>" +
+    L("小小计算器，计算万物。", "Small Calculator. Calculate Everything.") +
+    "</span>";
+  const events = new AbortController();
+  const timer = setTimeout(dismiss, 3400);
+  function dismiss() {
+    clearTimeout(timer);
+    events.abort();
+    splash.remove();
+  }
+  for (const type of ["pointerdown", "keydown", "wheel", "pagehide"])
+    window.addEventListener(type, dismiss, { capture: true, passive: true, signal: events.signal });
+  splash.onanimationend = (e) => {
+    if (e.target === splash) dismiss();
+  };
+  document.body.append(splash);
+}
+
+// Edit the displayed text only. No expression, result or calculation history.
+function display() {
+  const out = $("output");
+  out.textContent = (current.input || "0").replace(/^\d+/, (n) => n.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+  out.style.fontSize = "";
+  if (out.clientWidth && out.scrollWidth > out.clientWidth)
+    out.style.fontSize =
+      Math.floor(
+        ((parseFloat(getComputedStyle(out).fontSize) * out.clientWidth) / out.scrollWidth) * 0.98,
+      ) + "px";
+}
+function press(k) {
+  if (document.activeElement.matches("button:not([data-do=key])")) {
+    $("output").tabIndex = -1;
+    $("output").focus({ preventScroll: true });
+  }
+  if (k === "AC") current.input = "";
+  else if (k === "back") current.input = current.input.slice(0, -1);
+  else if (/^\d+$/.test(k)) current.input = (current.input + k).replace(/^0+(?=\d)/, "").slice(0, 24);
+  else if (k === ".") {
+    if (!current.input.includes(".") && current.input.length < 24)
+      current.input = (current.input || "0") + ".";
+  } else toast(L("界面预览，暂不支持运算", "Interface preview · Calculations unavailable"));
+  display();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    all(".keys button")
+      .find((b) => b.dataset.id === k)
+      ?.animate([{ transform: "scale(.96)" }, { transform: "none" }], 120);
+}
+
+const desk = [{ key: "0", name: "", input: "" }];
+let serial = 0,
+  current = desk[0];
+const tabName = (t) => t.name;
+
+function remember() {
+  state.tabs = state.resume ? desk.slice(1).map((t) => t.name) : [];
+  state.selected = state.resume ? desk.indexOf(current) : 0;
+  save();
+}
+function addTab(name) {
+  const key = String(++serial);
+  const t = { key, name: name || desk[0].name + " " + (serial + 1), input: "" };
+  desk.push(t);
+  return t;
+}
+function navigate(next) {
+  dialog.close();
+  drawer(false);
+  route = next;
+  page.className = next;
+  page.scrollTop = 0;
+  sidebar();
+  if (next === "market") market();
+  else home();
+}
+function activate(t) {
+  if (!t) return;
+  current = t;
+  navigate("home");
+  remember();
+}
+function bootDesk() {
+  for (const name of state.tabs) addTab(name);
+  activate(desk[state.selected] || desk[0]);
+}
+function prune(keep) {
+  const index = desk.indexOf(current);
+  for (let i = desk.length - 1; i > 0; i--) if (!keep(desk[i], i)) desk.splice(i, 1);
+  if (!desk.includes(current)) {
+    if (route !== "market") return activate(desk[Math.min(index, desk.length - 1)]);
+    current = desk[0];
+  }
+  dialog.close();
+  renderTabs();
+  remember();
+}
+function renderTabs() {
+  const rail = $("#rail");
+  if (!rail) return;
+  rail.innerHTML = desk
+    .map(
+      (t) =>
+        '<div class="sheet' +
+        (current === t && route !== "market" ? " selected" : "") +
+        '" data-key="' +
+        t.key +
+        '" draggable="' +
+        (t !== desk[0]) +
+        '">' +
+        btn("switch", tabName(t), "calc", "tabname", t.key) +
+        (t !== desk[0] ? iconBtn("dismiss", "close", L("关闭 ", "Close ") + tabName(t), t.key) : "") +
+        "</div>",
+    )
+    .join("");
+  $("#count").textContent = desk.length;
+  $("#rail .selected")?.scrollIntoView({ inline: "nearest", block: "nearest" });
+}
+function head(title, actions = "") {
+  $("header").innerHTML =
+    iconBtn("toggle", "panel", L("切换侧栏", "Toggle sidebar")) +
+    L(
+      '<nav id="rail" aria-label="已打开的计算器"></nav><b class="phoneTitle">',
+      '<nav id="rail" aria-label="Open calculators"></nav><b class="phoneTitle">',
+    ) +
+    esc(title) +
+    "</b>" +
+    iconBtn("search", "plus", L("打开计算器", "Open calculator"), "", "desktopAdd") +
+    L(
+      '<button id="count" data-do="tabs" aria-label="标签页"></button>',
+      '<button id="count" data-do="tabs" aria-label="Tabs"></button>',
+    ) +
+    actions;
+  renderTabs();
+}
+function tabList() {
+  pop(
+    L("已打开的计算器", "Open calculators"),
+    desk
+      .map(
+        (t) =>
+          '<div class="row">' +
+          btn(
+            "switch",
+            tabName(t),
+            "calc",
+            "nav grow" + (t === current && route !== "market" ? " on" : ""),
+            t.key,
+          ) +
+          (t !== desk[0]
+            ? iconBtn("options", "dots", L("标签操作", "Tab options"), t.key) +
+              iconBtn("dismiss", "close", L("关闭 ", "Close ") + tabName(t), t.key)
+            : "") +
+          "</div>",
+      )
+      .join("") + btn("search", L("打开计算器", "Open calculator"), "plus", "nav"),
+  );
+}
+function tabOptions(t) {
+  pop(
+    L("标签页", "Tabs"),
+    (t !== desk[0]
+      ? L(
+          '<input id="newTitle" maxlength="40" aria-label="标签名" value="',
+          '<input id="newTitle" maxlength="40" aria-label="Tab name" value="',
+        ) +
+        esc(tabName(t)) +
+        '">' +
+        btn("rename", L("重命名", "Rename"), "", "nav", t.key) +
+        btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key)
+      : "") +
+      btn("others", L("关闭其他标签页", "Close other tabs"), "", "nav", t.key) +
+      btn("right", L("关闭右侧标签页", "Close tabs to the right"), "", "nav", t.key),
+  );
+}
+function drawer(open) {
+  $("#shell").classList.toggle("open", open);
+  $("main").inert = open && mobile.matches;
+  if (open) $("aside .search")?.focus();
+}
+mobile.addEventListener("change", () => drawer(false));
+let dragging, touch;
+document.addEventListener("dragstart", (e) => {
+  dragging = e.target.closest(".sheet")?.dataset.key;
+  if (dragging) e.dataTransfer.setData("text/plain", dragging);
+});
+document.addEventListener("dragend", () => (dragging = null));
+document.addEventListener("drop", (e) => {
+  const dest = e.target.closest(".sheet")?.dataset.key;
+  if (dragging && dest) e.preventDefault();
+  const i = desk.findIndex((t) => t.key === dragging),
+    j = desk.findIndex((t) => t.key === dest);
+  if (i > 0 && j > 0) {
+    desk.splice(j, 0, desk.splice(i, 1)[0]);
+    renderTabs();
+    remember();
+  }
+});
+document.addEventListener("auxclick", (e) => {
+  const k = e.target.closest(".sheet")?.dataset.key;
+  if (e.button === 1 && k && k !== "0") prune((t) => t.key !== k);
+});
+document.addEventListener("contextmenu", (e) => {
+  const k = e.target.closest(".sheet")?.dataset.key;
+  if (k) {
+    e.preventDefault();
+    tabOptions(desk.find((t) => t.key === k));
+  }
+});
+document.addEventListener(
+  "touchstart",
+  (e) => {
+    touch =
+      mobile.matches && !dialog.open && e.touches.length === 1 && !e.target.closest("input,select,dialog")
+        ? e.touches[0]
+        : null;
+  },
+  { passive: true },
+);
+document.addEventListener(
+  "touchend",
+  (e) => {
+    if (!touch || dialog.open) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) < 75 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    if ($("#shell").classList.contains("open")) {
+      if (dx < 0) drawer(false);
+    } else if (route !== "market") activate(desk[desk.indexOf(current) - Math.sign(dx)]);
+  },
+  { passive: true },
+);
+document.addEventListener("dragover", (e) => {
+  if (dragging && e.target.closest(".sheet")) e.preventDefault();
+});
+
+const folderBy = (key) => state.folders.find((f) => f.key === key);
+const children = (key) => state.folders.filter((f) => f.parent === key);
+const descendants = (f) => [f, ...children(f.key).flatMap(descendants)];
+const newKey = () =>
+  crypto.randomUUID?.() ||
+  [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
+let draft;
+function storeFolders(msg) {
+  dialog.close();
+  sidebar();
+  save();
+  if (msg) toast(msg);
+}
+function editGroup(f, parent = "") {
+  draft = f ? { ...f } : { key: newKey(), parent, name: "" };
+  pop(
+    f ? L("管理收藏夹", "Manage folder") : L("新建收藏夹", "New folder"),
+    L(
+      '<input id="folderName" aria-label="收藏夹名称" maxlength="40" placeholder="例如：常用计算" value="',
+      '<input id="folderName" aria-label="Folder name" maxlength="40" placeholder="e.g. Daily tools" value="',
+    ) +
+      esc(draft.name) +
+      '"><div class="bar">' +
+      btn("saveFolder", L("保存", "Save"), "", "primary") +
+      btn("close", L("取消", "Cancel"), "", "soft") +
+      "</div>",
+  );
+  $("#folderName").focus();
+}
+function saveFolder() {
+  const field = $("#folderName");
+  const name = field.value.trim();
+  const duplicate = children(draft.parent).some((f) => f.key !== draft.key && f.name === name);
+  if (!name || duplicate) {
+    field.setCustomValidity(
+      duplicate ? L("同级名称重复", "Duplicate folder name") : L("请输入名称", "Enter a name"),
+    );
+    field.reportValidity();
+    return;
+  }
+  const existing = folderBy(draft.key);
+  if (existing) existing.name = name;
+  else {
+    if (state.folders.length >= 500)
+      return pop(L("无法保存", "Save failed"), L("收藏夹已满", "Folder limit reached"));
+    state.folders.push({ ...draft, name });
+  }
+  state.sections.favorites = true;
+  if (draft.parent) state.sections["group:" + draft.parent] = true;
+  storeFolders(L("收藏夹已保存", "Folder saved"));
+}
+function groupMenu(f) {
+  const peers = children(f.parent),
+    i = peers.indexOf(f);
+  pop(
+    f.name,
+    btn("editGroup", L("重命名", "Rename"), "settings", "nav", f.key) +
+      btn("child", L("新建子文件夹", "New subfolder"), "folder", "nav", f.key) +
+      (i > 0 ? btn("up", L("上移", "Move up"), "up", "nav", f.key) : "") +
+      (i < peers.length - 1 ? btn("down", L("下移", "Move down"), "down", "nav", f.key) : "") +
+      btn("removeGroup", L("删除收藏夹", "Delete folder"), "", "nav danger", f.key),
+  );
+}
+function moveGroup(f, step) {
+  const rows = state.folders,
+    peers = children(f.parent);
+  const other = peers[peers.indexOf(f) + step];
+  if (!other) return;
+  const i = rows.indexOf(f),
+    j = rows.indexOf(other);
+  [rows[i], rows[j]] = [other, f];
+  state.folders = children("").flatMap(descendants);
+  storeFolders();
+}
+function deleteGroup(f) {
+  const removed = new Set(descendants(f));
+  for (const row of removed) delete state.sections["group:" + row.key];
+  state.folders = state.folders.filter((row) => !removed.has(row));
+  storeFolders();
+}
+function section(key, name, inner, extra = "", folder = false, collapsed = false) {
+  const open = Object.hasOwn(state.sections, key) ? state.sections[key] : !collapsed;
+  return (
+    '<details data-initial="' +
+    open +
+    '" data-section="' +
+    esc(key) +
+    '" ' +
+    (open ? "open" : "") +
+    "><summary>" +
+    ico("more") +
+    (folder ? ico("folder") + ico("folderOpen") : "") +
+    "<span>" +
+    esc(name) +
+    "</span>" +
+    extra +
+    "</summary><div>" +
+    inner +
+    "</div></details>"
+  );
+}
+function renderFolders(parent = "") {
+  return children(parent)
+    .map((f) =>
+      section(
+        "group:" + f.key,
+        f.name,
+        renderFolders(f.key) || L("<small>空收藏夹</small>", "<small>Empty folder</small>"),
+        iconBtn("groupMenu", "dots", L("管理 ", "Manage ") + f.name, f.key),
+        true,
+        true,
+      ),
+    )
+    .join("");
+}
+function sidebar() {
+  const scroll = $("#sideScroll")?.scrollTop || 0;
+  const nav = (a, n, i) => btn(a, n, i, "nav " + (route === a ? "on" : ""));
+  $("aside").innerHTML =
+    '<div class="brand"><div class="logo">' +
+    "<i></i>".repeat(9) +
+    "</div>LingLong Calc" +
+    iconBtn("toggle", "close", L("关闭侧栏", "Close sidebar"), "", "phoneClose") +
+    '</div><button class="search" data-do="search">' +
+    ico("search") +
+    L("搜索计算器<kbd>", "Search<kbd>") +
+    (navigator.platform.includes("Mac") ? "⌘ K" : "Ctrl K") +
+    "</kbd></button>" +
+    nav("home", L("基础计算器", "Calculator"), "calc") +
+    '<div id="sideScroll">' +
+    section(
+      "favorites",
+      L("我的收藏", "Favorites"),
+      renderFolders() || L("<small>新建收藏夹</small>", "<small>Create a folder</small>"),
+      iconBtn("newGroup", "plus", L("新建收藏夹", "New folder")),
+    ) +
+    section(
+      "installed",
+      L("已安装", "Installed"),
+      L("<small>还没有安装插件</small>", "<small>No installed plugins</small>"),
+      "<small>0</small>",
+    ) +
+    '</div><div class="foot">' +
+    nav("market", L("插件市场", "Marketplace"), "market") +
+    btn("choose", L("本地导入", "Local import"), "fileImport", "nav", "", true) +
+    '<div class="row">' +
+    nav("settings", L("设置", "Settings"), "settings") +
+    themeControls() +
+    "</div></div>";
+  $("#sideScroll").scrollTop = scroll;
+  theme();
+}
+$("aside").addEventListener(
+  "toggle",
+  (e) => {
+    if (!e.target.isConnected || !e.target.dataset.section) return;
+    if ((state.sections[e.target.dataset.section] ?? e.target.dataset.initial === "true") === e.target.open)
+      return;
+    state.sections[e.target.dataset.section] = e.target.open;
+    save();
+  },
+  true,
+);
+
+const noSource = () => L("暂未配置插件源", "No plugin source configured");
+let tab = "categories",
+  selecting = false;
+const filters = new Map();
+const layoutKey = () => (tab === "categories" ? "categoryView" : "layout");
+
+function market() {
+  head(
+    L("插件市场", "Marketplace"),
+    iconBtn("queue", "queue", L("安装队列", "Install queue")) +
+      iconBtn("marketMenu", "dots", L("市场工具", "Market tools")),
+  );
+  const tabs = {
+    categories: L("分类", "Categories"),
+    browse: L("探索", "Explore"),
+    local: L("已安装", "Installed"),
+    updates: L("更新", "Updates"),
+  };
+  const categoryTab = tab === "categories";
+  const layout = state[layoutKey()];
+  const query = filters.get(tab) || "";
+  page.innerHTML =
+    '<div class="wrap shop' +
+    (selecting ? " picking" : "") +
+    '">' +
+    '<div class="shopHeader"><nav class="shopTabs">' +
+    Object.entries(tabs)
+      .map(([k, n]) => btn("tab", n, "", "tab" + (tab === k ? " active" : ""), k))
+      .join("") +
+    "</nav>" +
+    '<div class="tools' +
+    (categoryTab ? " categoryTools" : "") +
+    '"><label>' +
+    ico("search") +
+    L(
+      '<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="',
+      '<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search calculators and categories" value="',
+    ) +
+    esc(query) +
+    '"></label>' +
+    (tab === "browse"
+      ? ""
+      : ["grid", "list"]
+          .map((k) =>
+            iconBtn(
+              "layout",
+              k,
+              k === "grid" ? L("平铺", "Grid") : L("列表", "List"),
+              k,
+              layout === k ? "view on" : "view",
+            ),
+          )
+          .join("")) +
+    btn(
+      "multi",
+      selecting ? L("取消", "Cancel") : L("多选", "Select"),
+      "",
+      selecting ? "primary" : "soft",
+    ) +
+    "</div></div>" +
+    '<div id="categories"></div><div id="listing" aria-live="polite"></div><div id="tray"></div></div>';
+  for (const button of all(".tools .view,.shopTabs button"))
+    button.setAttribute("aria-pressed", button.dataset.id === (button.dataset.do === "tab" ? tab : layout));
+  listing();
+  if (selecting) selectionTray();
+}
+function listing() {
+  const local = tab === "local";
+  const empty = local ? L("还没有安装插件", "No installed plugins") : noSource();
+  $("#listing").innerHTML =
+    '<div class="empty box">' +
+    ico("market") +
+    "<h3>" +
+    empty +
+    "</h3>" +
+    (local
+      ? btn("tab", L("浏览市场", "Browse plugins"), "", "soft", "categories")
+      : btn("refresh", L("刷新", "Refresh"), "refresh", "soft")) +
+    "</div>";
+}
+function selectionTray() {
+  const actions =
+    tab === "local"
+      ? [L("升级", "Update"), L("启用", "Enable"), L("禁用", "Disable"), L("卸载", "Uninstall")]
+      : [tab === "updates" ? L("更新", "Update") : L("安装", "Install")];
+  $("#tray").innerHTML =
+    '<div class="batch"><label class="pick"><input type="checkbox" disabled aria-label="' +
+    L("全选", "Select all") +
+    '"></label><div class="trayText">' +
+    L("已选 0 项", "0 selected") +
+    "</div>" +
+    '<div class="management">' +
+    actions.map((label) => "<button disabled>" + label + "</button>").join("") +
+    "</div></div>";
+}
+function marketMenu() {
+  pop(
+    L("市场工具", "Market tools"),
+    "<p>" + noSource() + "</p>" + btn("refresh", L("刷新", "Refresh"), "refresh", "nav"),
+  );
+}
+function showQueue() {
+  pop(
+    L("安装队列", "Install queue"),
+    '<div id="jobs"><p>' + L("暂无安装或更新任务", "No installations or updates") + "</p></div>",
+  );
+}
+
+const panels = () => [
+  ["look", L("外观", "Appearance"), "sun"],
+  ["desk", L("工作区", "Workspace"), "panel"],
+  ["plugins", L("插件管理", "Plugins"), "market"],
+  ["app", L("应用", "App"), "system"],
+  ["about", L("关于", "About"), "cube"],
+];
+
+function toggleRow(id, label) {
+  return (
+    '<label class="prefRow">' +
+    label +
+    '<input type="checkbox" role="switch" id="' +
+    id +
+    '" ' +
+    (state[id] ? "checked" : "") +
+    "></label>"
+  );
+}
+function settings(key = "look") {
+  const menu = panels()
+    .map(([k, n, i]) => btn("panel", n, i, "nav" + (key === k ? " on" : ""), k))
+    .join("");
+  const options = (key, rows) =>
+    '<select id="' +
+    key +
+    '">' +
+    rows
+      .map(
+        ([v, n]) =>
+          '<option value="' + v + '" ' + (state[key] === v ? "selected" : "") + ">" + n + "</option>",
+      )
+      .join("") +
+    "</select>";
+  const blocks = {
+    look:
+      '<div class="previews modes">' +
+      modes()
+        .map(
+          ([k, i, n]) =>
+            '<button data-do="theme" data-id="' +
+            k +
+            '"><span class="mini ' +
+            k +
+            '"><i></i><i></i></span>' +
+            "<span>" +
+            ico(i) +
+            n +
+            "</span></button>",
+        )
+        .join("") +
+      "</div>" +
+      L(
+        '<div class="prefBox"><label class="prefRow">界面密度',
+        '<div class="prefBox"><label class="prefRow">Density',
+      ) +
+      options("density", [
+        ["normal", L("标准", "Standard")],
+        ["compact", L("紧凑", "Compact")],
+      ]) +
+      '</label><label class="prefRow">' +
+      L("语言", "Language") +
+      options("language", [
+        ["system", L("跟随系统", "System")],
+        ["zh", "简体中文"],
+        ["en", "English"],
+      ]) +
+      "</label>" +
+      toggleRow("startupMotion", L("启动动画", "Startup animation")) +
+      '</div><div class="mobilePrefs prefBox">' +
+      menu +
+      "</div>",
+    desk:
+      '<div class="prefBox">' +
+      toggleRow("resume", L("恢复标签页", "Restore tabs")) +
+      "</div>" +
+      L(
+        "<p>只保存标签名称和顺序，不保存输入。</p>",
+        "<p>Only tab names and order are saved. Inputs are never stored.</p>",
+      ),
+    plugins:
+      '<div class="prefBox">' +
+      btn("market", L("插件市场", "Marketplace"), "market", "nav") +
+      "</div><p>" +
+      noSource() +
+      "</p>",
+    app:
+      (pwaInfo() ||
+        L(
+          "<p>下载版可以离线打开。添加到主屏幕请使用在线版。</p>",
+          "<p>Downloaded files work offline. Use the online app to add it to your home screen.</p>",
+        )) +
+      "<p>" +
+      L("当前版本 ", "Version ") +
+      version +
+      "</p>",
+    about:
+      '<div class="identity"><div class="logo">' +
+      "<i></i>".repeat(9) +
+      L(
+        "</div><h2>LingLong Calc</h2><p>小小计算器，计算万物。<br>Small Calculator. Calculate Everything.</p>",
+        "</div><h2>LingLong Calc</h2><p>Small Calculator. Calculate Everything.</p>",
+      ) +
+      L(
+        "<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>" +
+          version +
+          " · Designed by 玲珑工坊</p></div>",
+        "<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>" +
+          version +
+          " · Designed by LingLong Studio</p></div>",
+      ) +
+      '<div class="prefBox"><a href="' +
+      project +
+      L(
+        '" target="_blank" rel="noopener">GitHub 仓库 ↗</a>',
+        '" target="_blank" rel="noopener">GitHub repository ↗</a>',
+      ) +
+      btn("license", L("开源与商业授权", "License and commercial use"), "", "nav") +
+      '<a href="' +
+      project +
+      L(
+        '/issues" target="_blank" rel="noopener">意见反馈 ↗</a></div>',
+        '/issues" target="_blank" rel="noopener">Feedback ↗</a></div>',
+      ),
+  };
+  pop(
+    L("设置", "Settings"),
+    '<div class="prefs"><nav>' +
+      menu +
+      "</nav><section>" +
+      (key === "look" ? "" : btn("panel", L("返回设置", "Back to settings"), "panel", "backPref", "look")) +
+      "<h3>" +
+      panels().find((p) => p[0] === key)[1] +
+      "</h3>" +
+      blocks[key] +
+      "</section></div>",
+  );
+  theme();
+  dialog.scrollTop = 0;
+}
+
+let installPrompt;
+function pwaInfo() {
+  if (location.protocol === "file:") return "";
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  return (
+    L("<h3>主屏幕应用</h3><small>", "<h3>Home screen</h3><small>") +
+    (standalone
+      ? L("正在独立窗口运行。", "Running standalone.")
+      : L(
+          "iPhone 请在 Safari 中打开，点分享 → 添加到主屏幕。",
+          "On iPhone open Safari, tap Share → Add to Home Screen.",
+        )) +
+    '<br><span id="cacheStatus">' +
+    offlineNote() +
+    "</span></small>" +
+    (installPrompt && !standalone ? btn("installApp", L("安装应用", "Install app"), "", "nav") : "")
+  );
+}
+let offlineNote = () => L("正在准备离线界面。", "Preparing offline access.");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+});
+function setupPWA() {
+  if (location.protocol === "file:" || !location.pathname.endsWith("/dist/LingLong-Calc.html")) return;
+  for (const [rel, href] of [
+    ["manifest", "../manifest.webmanifest"],
+    ["apple-touch-icon", "../icon-180.png"],
+  ]) {
+    const link = document.createElement("link");
+    link.rel = rel;
+    link.href = href;
+    document.head.append(link);
+  }
+  const status = (msg) => {
+    offlineNote = msg;
+    if ($("#cacheStatus")) $("#cacheStatus").textContent = msg();
+  };
+  if (!navigator.serviceWorker)
+    return status(() => L("当前环境不支持离线启动。", "Offline launch unavailable."));
+  navigator.serviceWorker
+    .register("../sw.js", { updateViaCache: "none" })
+    .then(() => navigator.serviceWorker.ready)
+    .then(() =>
+      status(() =>
+        L(
+          "离线启动已就绪。联网打开时优先加载新版。",
+          "Offline ready. Checks for the latest version when online.",
+        ),
+      ),
+    )
+    .catch(() =>
+      status(() =>
+        L("离线缓存暂不可用，请检查网络后刷新。", "Offline cache unavailable. Reconnect and refresh."),
+      ),
+    );
+}
+
+const version = "v0.2.0-alpha.0";
+const project = "https://github.com/liusuo135/LingLong-Calc";
+
+function searchResults() {
+  const q = $("#global").value.trim().toLowerCase();
+  const rows = desk.filter((t) => tabName(t).toLowerCase().includes(q));
+  $("#matches").innerHTML =
+    rows.map((t) => btn("switch", tabName(t), "calc", "nav", t.key)).join("") +
+    (desk[0].name.toLowerCase().includes(q)
+      ? btn("newTab", L("新建标签页", "New tab"), "plus", "nav")
+      : "") +
+    (rows.length ? "" : L("<p>没有匹配的标签页</p>", "<p>No matching tabs</p>"));
+}
+function search() {
+  drawer(false);
+  pop(
+    L("搜索计算器", "Search calculators"),
+    '<input type="search" id="global" aria-label="' +
+      L("搜索标签页", "Search tabs") +
+      '" placeholder="' +
+      L("输入标签页名称", "Enter tab name") +
+      '"><div id="matches"></div>',
+  );
+  $("#global").focus();
+  searchResults();
+}
+async function dispatch(action, id) {
+  const t = desk.find((item) => item.key === id),
+    f = folderBy(id);
+  switch (action) {
+    case "home":
+      return activate(desk[0]);
+    case "market":
+      return navigate("market");
+    case "search":
+      return search();
+    case "toggle":
+      if (mobile.matches) return drawer(!$("#shell").classList.contains("open"));
+      state.fold = !state.fold;
+      theme();
+      return save();
+    case "close":
+      return dialog.close();
+    case "theme":
+      state.theme = id;
+      theme();
+      return save();
+    case "settings":
+      drawer(false);
+      return settings();
+    case "panel":
+      return settings(id);
+    case "license":
+      return pop(
+        L("开源与商业授权", "Licensing"),
+        '<p><a target="_blank" rel="noopener" href="' +
+          project +
+          '/blob/rebuild/LICENSE">GPL-3.0-only ↗</a></p>' +
+          '<a target="_blank" rel="noopener" href="' +
+          project +
+          '/blob/rebuild/COMMERCIAL.md">' +
+          L("商业授权", "Commercial licensing") +
+          " ↗</a>",
+      );
+    case "installApp":
+      if (!installPrompt) return;
+      await installPrompt.prompt();
+      installPrompt = null;
+      return settings("app");
+    case "key":
+      return press(id);
+    case "back":
+      return press("back");
+    case "copy":
+      try {
+        await navigator.clipboard.writeText(current.input || "0");
+        toast(L("已复制", "Copied"));
+      } catch {
+        toast(L("无法访问剪贴板", "Clipboard unavailable"));
+      }
+      return;
+    case "history":
+      return pop(L("计算历史", "History"), L("<p>暂无计算记录</p>", "<p>No calculations yet</p>"));
+    case "tabs":
+      return tabList();
+    case "newTab":
+      return activate(addTab());
+    case "switch":
+      return activate(t);
+    case "options":
+      return tabOptions(t);
+    case "duplicate":
+      return activate(addTab((t.name.slice(0, 32) + " " + (serial + 2)).slice(0, 40)));
+    case "rename":
+      if (!$("#newTitle").value.trim()) return $("#newTitle").focus();
+      t.name = $("#newTitle").value.trim();
+      dialog.close();
+      headForTabs();
+      return remember();
+    case "dismiss":
+      return prune((row) => row !== t);
+    case "others":
+      return prune((row) => row === t);
+    case "right":
+      return prune((row, i) => i <= desk.indexOf(t));
+    case "newGroup":
+      return editGroup();
+    case "saveFolder":
+      return saveFolder();
+    case "groupMenu":
+      return groupMenu(f);
+    case "child":
+      return editGroup(null, id);
+    case "editGroup":
+      return editGroup(f);
+    case "up":
+    case "down":
+      return moveGroup(f, action === "up" ? -1 : 1);
+    case "removeGroup":
+      return pop(
+        L("删除收藏夹？", "Delete folder?"),
+        "<p>" +
+          esc(f.name) +
+          L(" 及其子文件夹将被删除。</p>", " and all subfolders will be deleted.</p>") +
+          btn("deleteGroup", L("确认删除", "Delete"), "", "primary", id),
+      );
+    case "deleteGroup":
+      return deleteGroup(f);
+    case "queue":
+      return showQueue();
+    case "marketMenu":
+      return marketMenu();
+    case "refresh":
+      dialog.close();
+      return toast(noSource());
+    case "tab":
+      tab = id;
+      selecting = false;
+      page.scrollTop = 0;
+      return market();
+    case "layout":
+      state[layoutKey()] = id;
+      save();
+      return market();
+    case "multi":
+      selecting = !selecting;
+      return market();
+  }
+}
+function headForTabs() {
+  renderTabs();
+  if (route === "home") $(".phoneTitle").textContent = tabName(current);
+}
+// Expand existing markup without requiring a category model or a fixed depth.
+function toggleBranch(button) {
+  const panel = button.closest(".branch")?.nextElementSibling;
+  if (!panel?.classList.contains("subcats")) return;
+  panel.hidden = button.getAttribute("aria-expanded") === "true";
+  button.setAttribute("aria-expanded", String(!panel.hidden));
+}
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("button[data-do]");
+  if (!button || button.disabled) return;
+  e.preventDefault();
+  if (button.dataset.do === "expand" && button.closest("#categories")) return toggleBranch(button);
+  dispatch(button.dataset.do, button.dataset.id);
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "global") searchResults();
+  if (e.target.id === "folderName") e.target.setCustomValidity("");
+  if (e.target.id === "filter") filters.set(tab, e.target.value);
+});
+document.addEventListener("change", (e) => {
+  const field = e.target;
+  switch (field.id) {
+    case "startupMotion":
+      state.startupMotion = field.checked;
+      break;
+    case "resume":
+      state.resume = field.checked;
+      return remember();
+    case "density":
+      state.density = field.value;
+      theme();
+      break;
+    case "language":
+      state.language = field.value;
+      applyLanguage();
+      sidebar();
+      if (route === "market") market();
+      else home();
+      settings();
+      break;
+    default:
+      return;
+  }
+  save();
+});
+document.addEventListener("keydown", (e) => {
+  if (dialog.open) {
+    if (e.key === "Enter" && !e.isComposing && ["newTitle", "folderName"].includes(e.target.id)) {
+      e.preventDefault();
+      $("dialog [data-do=" + (e.target.id === "newTitle" ? "rename" : "saveFolder") + "]")?.click();
+    }
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    dispatch("search");
+    return;
+  }
+  if (e.key === "Escape" && $("#shell").classList.contains("open")) {
+    drawer(false);
+    return;
+  }
+  if (e.key === "Enter" && e.target.matches("button:focus-visible:not([data-do=key])")) return;
+  if (
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    route !== "home" ||
+    $("#shell").classList.contains("open") ||
+    e.target.matches("input,select")
+  )
+    return;
+  const k =
+    {
+      "/": "÷",
+      "*": "×",
+      "-": "−",
+      Enter: "=",
+      Backspace: "back",
+      Escape: "AC",
+      Delete: "AC",
+    }[e.key] || e.key;
+  if (/^[0-9.+%=×÷−]$/.test(k) || k === "AC" || k === "back") {
+    e.preventDefault();
+    press(k);
+  }
+});
+window.addEventListener("resize", () => {
+  if (route === "home") display();
+});
+applyLanguage();
+theme();
+bootDesk();
+playStartup();
+setupPWA();
+</script></body></html>
