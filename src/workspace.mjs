@@ -1,4 +1,4 @@
-const desk = [{ key: "0", name: "", input: "" }];
+const desk = [{ key: "0", name: "", calc: new Calculator() }];
 let serial = 0,
   current = desk[0];
 const tabName = (t) => t.name;
@@ -10,7 +10,7 @@ function remember() {
 }
 function addTab(name) {
   const key = String(++serial);
-  const t = { key, name: name || desk[0].name + " " + (serial + 1), input: "" };
+  const t = { key, name: name || desk[0].name + " " + (serial + 1), calc: new Calculator() };
   desk.push(t);
   return t;
 }

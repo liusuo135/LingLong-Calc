@@ -157,10 +157,19 @@ function playStartup() {
   document.body.append(splash);
 }
 
-// Edit the displayed text only. No expression, result or calculation history.
+const historyRows = [];
+function historyList() {
+  pop(L("计算历史","History"), historyRows.length
+    ? historyRows.map((row,i)=>btn("reuse",row.line,"","nav",i)).join("") +
+      btn("clearHistory",L("清空历史","Clear history"),"","soft")
+    : L("<p>暂无计算记录</p>", "<p>No calculations yet</p>"));
+}
 function display() {
-  const out = $("output");
-  out.textContent = (current.input || "0").replace(/^\d+/, (n) => n.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+  const out = $("output"), calc = current.calc;
+  $("#expression").textContent = calc.op ? calc.left+" "+calc.op : calc.equation;
+  out.textContent = calc.value==="错误" ? L("错误","Error") :
+    calc.value.includes("e") ? calc.value :
+    calc.value.replace(/^-?\d+/, n=>n.replace(/\B(?=(\d{3})+(?!\d))/g,","));
   out.style.fontSize = "";
   if (out.clientWidth && out.scrollWidth > out.clientWidth)
     out.style.fontSize =
@@ -173,13 +182,11 @@ function press(k) {
     $("output").tabIndex = -1;
     $("output").focus({ preventScroll: true });
   }
-  if (k === "AC") current.input = "";
-  else if (k === "back") current.input = current.input.slice(0, -1);
-  else if (/^\d+$/.test(k)) current.input = (current.input + k).replace(/^0+(?=\d)/, "").slice(0, 24);
-  else if (k === ".") {
-    if (!current.input.includes(".") && current.input.length < 24)
-      current.input = (current.input || "0") + ".";
-  } else toast(L("界面预览，暂不支持运算", "Interface preview · Calculations unavailable"));
+  const line=current.calc.press(k);
+  if (line) {
+    historyRows.unshift({line,value:current.calc.value});
+    if (historyRows.length>50) historyRows.pop();
+  }
   display();
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
     all(".keys button")

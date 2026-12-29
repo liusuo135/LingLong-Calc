@@ -1,10 +1,10 @@
 # 玲珑计算器 · LingLong Calc
 
-**v0.2.0-alpha.0 · 界面预览**　[English](README.en.md)
+**v0.2.0-alpha.1 · 界面预览**　[English](README.en.md)
 
-本分支从 v0.1.12 提取界面和操作逻辑。下载 [LingLong-Calc.html](dist/LingLong-Calc.html) 后可以直接用浏览器打开。需要实际计算时，请使用 main 分支。
+本分支从 v0.1.12 提取界面和操作逻辑。下载 [LingLong-Calc.html](dist/LingLong-Calc.html) 后可以直接用浏览器打开。
 
-- 数字、退格、清空和复制用于体验输入。运算键只提示当前处于预览阶段。
+- 基础计算器常驻，支持四则运算、百分比和正负切换。关闭弹窗后按 Enter 计算。每个标签独立运算，最近 50 条记录仅保留在当前页面内。
 - 按 Ctrl / ⌘ + K 搜索标签页或新建标签页。可切换、重命名、拖动排序和关闭。首页常驻。
 - 收藏夹支持新建、嵌套、改名、同级排序和删除。设置可调整主题、语言、密度、启动动画和标签恢复。
 - 市场没有配置来源，不提供分类或样例。保留搜索框、视图切换、多选面板和空队列。刷新仅提示未配置来源。本地导入及批量操作禁用。
@@ -17,6 +17,7 @@
 ```sh
 node tools/build.mjs
 node tests/audit.mjs
+node tests/calculator.mjs
 python tests/ui.py
 ```
 

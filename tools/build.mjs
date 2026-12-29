@@ -6,7 +6,7 @@ const read = (path) => readFileSync(path, "utf8");
 const bundle = (files) => files.map((file) => read("src/" + file)).join("\n");
 const css = bundle(["style.css", "workspace.css", "shop.css"]);
 const js = bundle(
-  ["storage", "locale", "ui", "workspace", "folders", "market", "settings", "pwa", "main"].map(
+  ["storage", "locale", "calculator", "ui", "workspace", "folders", "market", "settings", "pwa", "main"].map(
     (f) => f + ".mjs",
   ),
 );

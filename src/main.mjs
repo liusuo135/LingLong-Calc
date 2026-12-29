@@ -1,4 +1,4 @@
-const version = "v0.2.0-alpha.0";
+const version = "v0.2.0-alpha.1";
 const project = "https://github.com/liusuo135/LingLong-Calc";
 
 function searchResults() {
@@ -73,14 +73,22 @@ async function dispatch(action, id) {
       return press("back");
     case "copy":
       try {
-        await navigator.clipboard.writeText(current.input || "0");
+        await navigator.clipboard.writeText(current.calc.value);
         toast(L("已复制", "Copied"));
       } catch {
         toast(L("无法访问剪贴板", "Clipboard unavailable"));
       }
       return;
-    case "history":
-      return pop(L("计算历史", "History"), L("<p>暂无计算记录</p>", "<p>No calculations yet</p>"));
+    case "history": return historyList();
+    case "clearHistory":
+      historyRows.length=0;
+      return historyList();
+    case "reuse":
+      current.calc.reset();
+      current.calc.value=historyRows[id].value;
+      current.calc.fresh=true;
+      dialog.close();
+      return display();
     case "tabs":
       return tabList();
     case "newTab":
@@ -196,7 +204,20 @@ document.addEventListener("change", (e) => {
   }
   save();
 });
+// A dialog restores its opener. Only explicit Tab navigation should activate
+// that button with Enter. Pointer focus and restored focus belong to the keypad.
+let tabNavigation=false;
+document.addEventListener("pointerdown",()=>{tabNavigation=false;},true);
+dialog.addEventListener("close",()=>{
+  tabNavigation=false;
+  if (!dialog.open && route==="home" && !$("#shell").classList.contains("open")) {
+    $("output").tabIndex=-1;
+    $("output").focus({preventScroll:true});
+  }
+});
 document.addEventListener("keydown", (e) => {
+  if (e.isComposing || e.defaultPrevented) return;
+  if (e.key==="Tab") {tabNavigation=true;return;}
   if (dialog.open) {
     if (e.key === "Enter" && !e.isComposing && ["newTitle", "folderName"].includes(e.target.id)) {
       e.preventDefault();
@@ -213,7 +234,7 @@ document.addEventListener("keydown", (e) => {
     drawer(false);
     return;
   }
-  if (e.key === "Enter" && e.target.matches("button:focus-visible:not([data-do=key])")) return;
+  if (e.key==="Enter" && tabNavigation && e.target.matches("button,summary,a")) return;
   if (
     e.ctrlKey ||
     e.metaKey ||
@@ -235,7 +256,8 @@ document.addEventListener("keydown", (e) => {
     }[e.key] || e.key;
   if (/^[0-9.+%=×÷−]$/.test(k) || k === "AC" || k === "back") {
     e.preventDefault();
-    press(k);
+    tabNavigation=false;
+    if (!(k==="=" && e.repeat)) press(k);
   }
 });
 window.addEventListener("resize", () => {

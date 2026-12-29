@@ -44,8 +44,31 @@ def exercise(browser, width, height, locale, scheme):
     fits()
     click("key", "1")
     click("key", "+")
+    click("key", "2")
     click("key", "=")
-    assert loc("output").text_content() == "1"
+    assert loc("output").text_content() == "3"
+    for action in ("settings", "market", "history", "search", "tabs"):
+        page.keyboard.press("Escape")
+        page.keyboard.type("12+7")
+        if action == "market":
+            side("market")
+            side("home")
+        elif action == "settings":
+            side("settings")
+            click("close", parent="dialog")
+        else:
+            if action == "search":
+                page.keyboard.press("Control+k")
+            else:
+                click(action)
+            page.keyboard.press("Escape")
+        page.keyboard.press("Enter")
+        assert not loc("dialog[open]").count(), action
+        assert loc("output").text_content() == "19", action
+        page.keyboard.press("NumpadEnter")
+        assert loc("output").text_content() == "26", action
+    click("key", "AC")
+    click("key", "4")
     click("back")
     assert loc("output").text_content() == "0"
     page.keyboard.press("Control+k")

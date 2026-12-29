@@ -1,8 +1,8 @@
 # LingLong Calc
 
-**v0.2.0-alpha.0 · UI preview**　[简体中文](README.md)
+**v0.2.0-alpha.1 · UI preview**　[简体中文](README.md)
 
-Open [LingLong-Calc.html](dist/LingLong-Calc.html) locally. This branch preserves the v0.1.12 interface. The keypad edits text only. Use main for calculations.
+Open [LingLong-Calc.html](dist/LingLong-Calc.html) locally. This branch preserves the v0.1.12 interface. The built-in calculator supports arithmetic, percentages and sign changes. Press Enter to calculate after closing a dialog. History lasts for the current page session.
 
 Try tabs, folders, appearance and language settings. The marketplace has no source or categories. Refresh stays offline. Installation and import are unavailable. Preferences use separate local storage. Numeric inputs are never persisted.
 
