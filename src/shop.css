@@ -247,3 +247,28 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 .management:has(> :only-child) { grid-template-columns:auto }
 .management button:disabled { cursor:default }
 .shopHeader { position:sticky; top:0; z-index:1; background:var(--bg); padding-bottom:1px }
+.directory { grid-template-columns:repeat(auto-fit,minmax(min(358px,100%),1fr)) }
+.directory .branch button[data-do=category] > svg:first-child { color:inherit; width:19px }
+.directory small { font-size:12px; min-width:20px; text-align:center }
+.crumbs { display:flex; align-items:center }
+.crumbs button { text-align:left; white-space:normal }
+.leaf .catArt { height:62px; width:62px; stroke-width:1.4 }
+.categoryRows button { min-height:55px; gap:12px }
+.categoryRows button > svg:last-child { color:var(--sub); width:15px }
+.categoryTitle small { font-variant-numeric:tabular-nums }
+#matches .categoryRows { margin-top:14px; gap:6px }
+.cached { color:var(--sub); font-size:13px }
+.shelves button { justify-content:center }
+@media(max-width:760px) {
+  .shelves button { justify-content:flex-start }
+  .shelves span { width:88% }
+  .shelves small { font-size:12px }
+  .shelves .catArt { max-height:65px; width:42%; right:0; bottom:-4px }
+  .categoryTitle small { font-size:12px }
+}
+[data-theme=dark] .catArt { filter:brightness(1.4) saturate(.88) }
+.shelves button:focus-visible { outline-offset:-3px }
+.shelves .catArt { pointer-events:none }
+@media(max-width:760px) {
+  .categoryTools #filter:placeholder-shown { text-overflow:ellipsis }
+}

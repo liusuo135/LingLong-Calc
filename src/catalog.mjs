@@ -1,0 +1,266 @@
+// Load the public directory independently of the host. Never send search terms.
+const catalogBase = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/";
+const catalogCache = "ll-directory-1:" + catalogBase;
+let directory,
+  loading = false,
+  offline = false,
+  selectedPath = "",
+  lastSync = 0;
+const expanded = new Set();
+const labelOf = (node) => L(node.name, node.en);
+const pathOf = (node) => node.line.map(labelOf).join(" › ");
+const normalize = (text) => text.normalize("NFKC").toLowerCase().trim();
+function parseDirectory([groups, paths]) {
+  const allNodes = new Map(),
+    counts = [0, 0, 0];
+  function walk(group, line = []) {
+    if (!group || typeof group !== "object" || Array.isArray(group) || !Object.keys(group).length)
+      throw Error("Empty level");
+    return Object.entries(group).map(([name, row]) => {
+      const { id, en, icon, keywords = [] } = row;
+      const ink = line[0]?.ink || row.color;
+      const d = paths[icon];
+      if (
+        !/^[a-z0-9_.-]+$/.test(id) ||
+        typeof id !== "string" ||
+        allNodes.has(id) ||
+        !name.trim() ||
+        typeof en !== "string" ||
+        !en.trim() ||
+        !Array.isArray(keywords) ||
+        !keywords.every((k) => typeof k === "string") ||
+        !/^#[a-f0-9]{6}$/i.test(ink) ||
+        typeof d !== "string" ||
+        !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(d)
+      )
+        throw Error("Invalid directory entry");
+      const node = { name, en, id, ink, d };
+      node.line = [...line, node];
+      node.terms = normalize([name, en, ...keywords].join(" "));
+      allNodes.set(id, node);
+      counts[line.length]++;
+      if (line.length < 2) node.children = walk(row.children, node.line);
+      else if (row.children) throw Error("More than three levels");
+      return node;
+    });
+  }
+  const roots = walk(groups);
+  roots.sort((a, b) => Number(a.id === "other") - Number(b.id === "other"));
+  return { roots, allNodes, counts };
+}
+try {
+  const stored = localStorage.getItem(catalogCache);
+  if (stored) directory = parseDirectory(JSON.parse(stored));
+} catch {
+  /* A failed read never blocks the calculator. */
+}
+
+async function loadDirectory(force = false) {
+  if (loading || (!force && Date.now() - lastSync < 60000)) return;
+  loading = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const data = await Promise.all(
+      ["categories", "icons"].map(async (name) => {
+        const res = await fetch(catalogBase + name + ".json", {
+          signal: controller.signal,
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          cache: "no-cache",
+        });
+        if (!res.ok) throw Error("Catalog unavailable");
+        return res.json();
+      }),
+    );
+    directory = parseDirectory(data);
+    if (!directory.allNodes.has(selectedPath)) selectedPath = "";
+    lastSync = Date.now();
+    offline = false;
+    try {
+      localStorage.setItem(catalogCache, JSON.stringify(data));
+    } catch {
+      /* memory only */
+    }
+    if (force) toast(L("分类已刷新", "Categories refreshed"));
+  } catch {
+    offline = true;
+  } finally {
+    clearTimeout(timeout);
+    loading = false;
+    if (route === "market" && tab === "categories") showDirectory();
+    if (dialog.open && $("#global")) searchResults();
+  }
+}
+function art(n) {
+  return (
+    '<svg class="catArt" aria-hidden="true" style="color:' +
+    n.ink +
+    '" viewBox="0 0 24 24"><path d="' +
+    n.d +
+    '"/></svg>'
+  );
+}
+function categoryMatches(q) {
+  if (!directory || !q.trim()) return [];
+  const terms = normalize(q).split(/\s+/);
+  return [...directory.allNodes.values()]
+    .filter(
+      (n) =>
+        terms.every((t) => n.line.some((p) => p.terms.includes(t))) && terms.some((t) => n.terms.includes(t)),
+    )
+    .sort((a, b) => a.line.length - b.line.length);
+}
+function categoryLinks(rows) {
+  return (
+    '<div class="categoryRows">' +
+    rows
+      .map(
+        (n) =>
+          '<button data-do="category" data-id="' +
+          n.id +
+          '">' +
+          art(n) +
+          "<span>" +
+          esc(pathOf(n)) +
+          "</span>" +
+          ico("more") +
+          "</button>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function childrenCount(n) {
+  if (!n.children) return L("0 个插件", "0 plugins");
+  return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
+}
+function treeRow(n) {
+  const open = expanded.has(n.id);
+  const attrs = n.children ? 'data-do="expand" aria-expanded="' + open + '"' : 'data-do="category"';
+  return (
+    '<div class="branch"><button ' +
+    attrs +
+    ' data-id="' +
+    n.id +
+    '">' +
+    (n.children ? ico("more") : "") +
+    art(n) +
+    "<span>" +
+    esc(labelOf(n)) +
+    "</span><small>" +
+    (n.children?.length ?? 0) +
+    "</small></button></div>" +
+    (n.children
+      ? '<div class="subcats" ' +
+        (open ? "" : "hidden") +
+        ">" +
+        (open ? n.children.map(treeRow).join("") : "") +
+        "</div>"
+      : "")
+  );
+}
+function showDirectory() {
+  const box = $("#categories"),
+    listing = $("#listing");
+  listing.innerHTML = "";
+  if (!directory) {
+    box.innerHTML =
+      '<div class="empty box">' +
+      ico("market") +
+      "<h3>" +
+      (loading ? L("正在读取分类…", "Loading categories…") : L("无法获取分类", "Categories unavailable")) +
+      "</h3>" +
+      (loading ? "" : btn("refresh", L("重试", "Retry"), "refresh", "soft")) +
+      "</div>";
+    return;
+  }
+  const query = ($("#filter").value || "").trim();
+  const n = directory.allNodes.get(selectedPath);
+  const nodes = n?.children || directory.roots;
+  const [a, b, c] = directory.counts;
+  const crumb =
+    n && !query
+      ? '<nav class="crumbs">' +
+        btn("category", L("全部分类", "All categories")) +
+        n.line.map((p) => ico("more") + btn("category", labelOf(p), "", "", p.id)).join("") +
+        "</nav>"
+      : "";
+  const note = offline
+    ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"
+    : "";
+  if (n && !n.children && !query) {
+    box.innerHTML =
+      note +
+      crumb +
+      '<div class="empty box leaf">' +
+      art(n) +
+      "<h3>" +
+      esc(labelOf(n)) +
+      "</h3><p>" +
+      L("该分类暂无插件", "No plugins in this category") +
+      "</p>" +
+      btn("category", L("返回上级", "Back"), "", "soft", n.line[1].id) +
+      "</div>";
+    return;
+  }
+  const results = query ? categoryMatches(query) : nodes;
+  const title = query
+    ? L("匹配的分类", "Matching categories")
+    : n
+      ? L("下级分类", "Subcategories")
+      : L("全部分类", "All categories");
+  const count =
+    query || n
+      ? results.length
+      : L(
+          a + " 个一级 · " + b + " 个二级 · " + c + " 个三级",
+          a + " groups · " + b + " subgroups · " + c + " topics",
+        );
+  let content;
+  if (query)
+    content = results.length
+      ? categoryLinks(results)
+      : L("<p>没有匹配的分类</p>", "<p>No matching categories</p>");
+  else if (state.categoryView === "list") {
+    content =
+      '<div class="directory">' +
+      nodes.map((p) => "<section>" + treeRow(p) + "</section>").join("") +
+      "</div>";
+  } else
+    content =
+      '<div class="shelves">' +
+      nodes
+        .map(
+          (p) =>
+            '<div class="choice"><button data-do="category" style="--ink:' +
+            p.ink +
+            '" data-id="' +
+            p.id +
+            '">' +
+            art(p) +
+            "<span>" +
+            esc(labelOf(p)) +
+            "</span><small>" +
+            childrenCount(p) +
+            "</small></button></div>",
+        )
+        .join("") +
+      "</div>";
+  box.innerHTML =
+    note +
+    crumb +
+    '<div class="categoryTitle"><h3>' +
+    title +
+    "</h3><small>" +
+    count +
+    "</small></div>" +
+    content;
+}
+function openCategory(id) {
+  selectedPath = id;
+  tab = "categories";
+  selecting = false;
+  filters.delete(tab);
+  navigate("market");
+}

@@ -1,0 +1,5746 @@
+{
+  "商业": {
+    "id": "business",
+    "en": "Business",
+    "color": "#8654d9",
+    "icon": "business",
+    "children": {
+      "跨境电商": {
+        "id": "business.e-commerce",
+        "en": "E-commerce",
+        "icon": "business.e-commerce",
+        "children": {
+          "亚马逊": {
+            "id": "business.e-commerce.amazon",
+            "en": "Amazon",
+            "icon": "business.e-commerce.amazon"
+          },
+          "独立站": {
+            "id": "business.e-commerce.independent-stores",
+            "en": "Independent stores",
+            "icon": "shop"
+          },
+          "交易平台": {
+            "id": "business.e-commerce.marketplaces",
+            "en": "Marketplaces",
+            "icon": "network"
+          },
+          "FBA配送费": {
+            "id": "business.e-commerce.fba-fees",
+            "en": "FBA fees",
+            "icon": "truck",
+            "keywords": [
+              "FBA",
+              "配送计费"
+            ]
+          },
+          "跨境结算": {
+            "id": "business.e-commerce.settlements",
+            "en": "Settlements",
+            "icon": "swap",
+            "keywords": [
+              "回款",
+              "换汇"
+            ]
+          },
+          "平台佣金": {
+            "id": "business.e-commerce.marketplace-fees",
+            "en": "Marketplace fees",
+            "icon": "receipt",
+            "keywords": [
+              "抽成",
+              "销售佣金"
+            ]
+          },
+          "站点合规费用": {
+            "id": "business.e-commerce.compliance-costs",
+            "en": "Compliance costs",
+            "icon": "shield",
+            "keywords": [
+              "EPR",
+              "回收费"
+            ]
+          },
+          "多站点比价": {
+            "id": "business.e-commerce.price-comparison",
+            "en": "Price comparison",
+            "icon": "scale",
+            "keywords": [
+              "跨站定价"
+            ]
+          }
+        }
+      },
+      "广告营销": {
+        "id": "business.marketing",
+        "en": "Marketing",
+        "icon": "business.marketing",
+        "children": {
+          "广告投放": {
+            "id": "business.marketing.ad-campaigns",
+            "en": "Ad campaigns",
+            "icon": "business.marketing"
+          },
+          "转化分析": {
+            "id": "business.marketing.conversion-analytics",
+            "en": "Conversion analytics",
+            "icon": "filter"
+          },
+          "归因与获客": {
+            "id": "business.marketing.attribution",
+            "en": "Attribution",
+            "icon": "target",
+            "keywords": [
+              "CAC",
+              "LTV"
+            ]
+          },
+          "广告预算": {
+            "id": "business.marketing.ad-budget",
+            "en": "Ad budget",
+            "icon": "wallet",
+            "keywords": [
+              "竞价",
+              "预算分配"
+            ]
+          }
+        }
+      },
+      "成本核算": {
+        "id": "business.costing",
+        "en": "Costing",
+        "icon": "receipt",
+        "children": {
+          "采购成本": {
+            "id": "business.costing.procurement-costs",
+            "en": "Procurement costs",
+            "icon": "business.e-commerce.amazon"
+          },
+          "生产核算": {
+            "id": "business.costing.production-accounting",
+            "en": "Production accounting",
+            "icon": "manufacturing"
+          }
+        }
+      },
+      "定价策略": {
+        "id": "business.pricing",
+        "en": "Pricing",
+        "icon": "tag",
+        "children": {
+          "毛利定价": {
+            "id": "business.pricing.margin-pricing",
+            "en": "Margin pricing",
+            "icon": "tag"
+          },
+          "促销折扣": {
+            "id": "business.pricing.discounts",
+            "en": "Discounts",
+            "icon": "percent"
+          }
+        }
+      },
+      "供应链": {
+        "id": "business.supply-chain",
+        "en": "Supply chain",
+        "icon": "boxes",
+        "children": {
+          "库存与补货": {
+            "id": "business.supply-chain.inventory-planning",
+            "en": "Inventory planning",
+            "icon": "boxes"
+          },
+          "物流配送": {
+            "id": "business.supply-chain.logistics",
+            "en": "Logistics",
+            "icon": "truck"
+          },
+          "装箱与装柜": {
+            "id": "business.supply-chain.container-loading",
+            "en": "Container loading",
+            "icon": "manufacturing",
+            "keywords": [
+              "装柜率",
+              "尾箱"
+            ]
+          },
+          "采购交期": {
+            "id": "business.supply-chain.lead-time",
+            "en": "Lead time",
+            "icon": "time.duration",
+            "keywords": [
+              "交货日",
+              "提前期"
+            ]
+          },
+          "仓储费用": {
+            "id": "business.supply-chain.storage-fees",
+            "en": "Storage fees",
+            "icon": "warehouse",
+            "keywords": [
+              "库龄",
+              "仓租"
+            ]
+          },
+          "包装与计费重": {
+            "id": "business.supply-chain.billable-weight",
+            "en": "Billable weight",
+            "icon": "scale",
+            "keywords": [
+              "抛重",
+              "体积重"
+            ]
+          }
+        }
+      },
+      "经营分析": {
+        "id": "business.analytics",
+        "en": "Analytics",
+        "icon": "trending",
+        "children": {
+          "增长与趋势": {
+            "id": "business.analytics.growth-trends",
+            "en": "Growth trends",
+            "icon": "curve"
+          },
+          "绩效指标": {
+            "id": "business.analytics.performance",
+            "en": "Performance",
+            "icon": "target"
+          }
+        }
+      },
+      "零售运营": {
+        "id": "business.retail",
+        "en": "Retail",
+        "icon": "shop",
+        "children": {
+          "客单与连带": {
+            "id": "business.retail.basket-size",
+            "en": "Basket size",
+            "icon": "business.e-commerce.amazon",
+            "keywords": [
+              "客单价",
+              "连带率"
+            ]
+          },
+          "门店选址": {
+            "id": "business.retail.site-selection",
+            "en": "Site selection",
+            "icon": "pin",
+            "keywords": [
+              "坪效",
+              "客流"
+            ]
+          },
+          "会员运营": {
+            "id": "business.retail.loyalty",
+            "en": "Loyalty",
+            "icon": "users",
+            "keywords": [
+              "留存",
+              "复购"
+            ]
+          }
+        }
+      },
+      "项目管理": {
+        "id": "business.projects",
+        "en": "Projects",
+        "icon": "gantt",
+        "children": {
+          "工期排程": {
+            "id": "business.projects.scheduling",
+            "en": "Scheduling",
+            "icon": "calendar",
+            "keywords": [
+              "甘特图",
+              "关键路径"
+            ]
+          },
+          "资源负荷": {
+            "id": "business.projects.resources",
+            "en": "Resources",
+            "icon": "users",
+            "keywords": [
+              "人天",
+              "人力"
+            ]
+          },
+          "预算偏差": {
+            "id": "business.projects.budget-variance",
+            "en": "Budget variance",
+            "icon": "trending",
+            "keywords": [
+              "挣值",
+              "进度"
+            ]
+          }
+        }
+      },
+      "人力资源": {
+        "id": "business.workforce",
+        "en": "Workforce",
+        "icon": "users",
+        "children": {
+          "考勤与排班": {
+            "id": "business.workforce.shifts",
+            "en": "Shifts",
+            "icon": "time.duration",
+            "keywords": [
+              "轮班",
+              "加班"
+            ]
+          },
+          "薪酬与提成": {
+            "id": "business.workforce.compensation",
+            "en": "Compensation",
+            "icon": "wallet",
+            "keywords": [
+              "计件",
+              "佣金"
+            ]
+          },
+          "人员流动": {
+            "id": "business.workforce.turnover",
+            "en": "Turnover",
+            "icon": "swap",
+            "keywords": [
+              "离职率"
+            ]
+          }
+        }
+      },
+      "仓储作业": {
+        "id": "business.warehousing",
+        "en": "Warehousing",
+        "icon": "warehouse",
+        "children": {
+          "库位管理": {
+            "id": "business.warehousing.bin-locations",
+            "en": "Bin locations",
+            "icon": "boxes",
+            "keywords": [
+              "库位图",
+              "货架"
+            ]
+          },
+          "盘点与差异": {
+            "id": "business.warehousing.stocktaking",
+            "en": "Stocktaking",
+            "icon": "check",
+            "keywords": [
+              "实盘",
+              "账实"
+            ]
+          },
+          "拣货与波次": {
+            "id": "business.warehousing.picking",
+            "en": "Picking",
+            "icon": "business.e-commerce.amazon",
+            "keywords": [
+              "拣货单"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "数学": {
+    "id": "math",
+    "en": "Math",
+    "color": "#2774dc",
+    "icon": "math",
+    "children": {
+      "基础数学": {
+        "id": "math.arithmetic",
+        "en": "Arithmetic",
+        "icon": "math.arithmetic",
+        "children": {
+          "百分比": {
+            "id": "math.arithmetic.percentages",
+            "en": "Percentages",
+            "icon": "percent"
+          },
+          "比例与平均数": {
+            "id": "math.arithmetic.ratios-and-averages",
+            "en": "Ratios and averages",
+            "icon": "scale"
+          },
+          "整数与分数": {
+            "id": "math.arithmetic.integers-and-fractions",
+            "en": "Integers and fractions",
+            "icon": "split"
+          },
+          "口算与四则": {
+            "id": "math.arithmetic.arithmetic",
+            "en": "Arithmetic",
+            "icon": "math.arithmetic",
+            "keywords": [
+              "小数",
+              "算术"
+            ]
+          },
+          "幂与对数": {
+            "id": "math.arithmetic.powers-and-logs",
+            "en": "Powers and logs",
+            "icon": "algebra",
+            "keywords": [
+              "开方",
+              "指数"
+            ]
+          },
+          "有效数字": {
+            "id": "math.arithmetic.significant-figures",
+            "en": "Significant figures",
+            "icon": "hash",
+            "keywords": [
+              "舍入",
+              "科学计数"
+            ]
+          }
+        }
+      },
+      "代数": {
+        "id": "math.algebra",
+        "en": "Algebra",
+        "icon": "algebra",
+        "children": {
+          "方程": {
+            "id": "math.algebra.equations",
+            "en": "Equations",
+            "icon": "equation"
+          },
+          "数列": {
+            "id": "math.algebra.sequences",
+            "en": "Sequences",
+            "icon": "list"
+          },
+          "不等式": {
+            "id": "math.algebra.inequalities",
+            "en": "Inequalities",
+            "icon": "compare",
+            "keywords": [
+              "区间"
+            ]
+          },
+          "多项式": {
+            "id": "math.algebra.polynomials",
+            "en": "Polynomials",
+            "icon": "curve",
+            "keywords": [
+              "因式分解"
+            ]
+          },
+          "复数": {
+            "id": "math.algebra.complex-numbers",
+            "en": "Complex numbers",
+            "icon": "axis",
+            "keywords": [
+              "极坐标",
+              "虚数"
+            ]
+          }
+        }
+      },
+      "几何学": {
+        "id": "math.geometry",
+        "en": "Geometry",
+        "icon": "math.geometry",
+        "children": {
+          "平面几何": {
+            "id": "math.geometry.plane",
+            "en": "Plane geometry",
+            "icon": "math.geometry.plane"
+          },
+          "立体几何": {
+            "id": "math.geometry.solid-geometry",
+            "en": "Solid geometry",
+            "icon": "manufacturing"
+          },
+          "解析几何": {
+            "id": "math.geometry.analytic-geometry",
+            "en": "Analytic geometry",
+            "icon": "axis"
+          }
+        }
+      },
+      "三角函数": {
+        "id": "math.trigonometry",
+        "en": "Trigonometry",
+        "icon": "sine",
+        "children": {
+          "角度与弧度": {
+            "id": "math.trigonometry.angles-and-radians",
+            "en": "Angles and radians",
+            "icon": "angle"
+          },
+          "解三角形": {
+            "id": "math.trigonometry.solving-triangles",
+            "en": "Solving triangles",
+            "icon": "math.geometry"
+          }
+        }
+      },
+      "微积分": {
+        "id": "math.calculus",
+        "en": "Calculus",
+        "icon": "integral",
+        "children": {
+          "微分": {
+            "id": "math.calculus.differentiation",
+            "en": "Differentiation",
+            "icon": "tangent"
+          },
+          "积分": {
+            "id": "math.calculus.integration",
+            "en": "Integration",
+            "icon": "integral"
+          },
+          "极限与级数": {
+            "id": "math.calculus.limits-and-series",
+            "en": "Limits and series",
+            "icon": "curve",
+            "keywords": [
+              "收敛"
+            ]
+          },
+          "微分方程": {
+            "id": "math.calculus.differential-equations",
+            "en": "Differential equations",
+            "icon": "equation",
+            "keywords": [
+              "ODE"
+            ]
+          }
+        }
+      },
+      "概率统计": {
+        "id": "math.statistics",
+        "en": "Statistics",
+        "icon": "bell",
+        "children": {
+          "概率分布": {
+            "id": "math.statistics.distributions",
+            "en": "Distributions",
+            "icon": "bell"
+          },
+          "描述统计": {
+            "id": "math.statistics.descriptive-statistics",
+            "en": "Descriptive statistics",
+            "icon": "business"
+          },
+          "排列组合": {
+            "id": "math.statistics.combinations",
+            "en": "Combinations",
+            "icon": "tree",
+            "keywords": [
+              "组合数"
+            ]
+          },
+          "假设检验": {
+            "id": "math.statistics.hypothesis-tests",
+            "en": "Hypothesis tests",
+            "icon": "check",
+            "keywords": [
+              "显著性"
+            ]
+          },
+          "回归与相关": {
+            "id": "math.statistics.correlation",
+            "en": "Correlation",
+            "icon": "scatter",
+            "keywords": [
+              "拟合"
+            ]
+          },
+          "抽样与区间": {
+            "id": "math.statistics.sampling",
+            "en": "Sampling",
+            "icon": "target",
+            "keywords": [
+              "置信区间"
+            ]
+          }
+        }
+      },
+      "数论": {
+        "id": "math.number-theory",
+        "en": "Number theory",
+        "icon": "hash",
+        "children": {
+          "整除与余数": {
+            "id": "math.number-theory.divisibility",
+            "en": "Divisibility",
+            "icon": "hash"
+          }
+        }
+      },
+      "线性代数": {
+        "id": "math.linear-algebra",
+        "en": "Linear algebra",
+        "icon": "matrix",
+        "children": {
+          "向量": {
+            "id": "math.linear-algebra.vectors",
+            "en": "Vectors",
+            "icon": "force"
+          },
+          "矩阵": {
+            "id": "math.linear-algebra.matrices",
+            "en": "Matrices",
+            "icon": "matrix"
+          }
+        }
+      },
+      "离散数学": {
+        "id": "math.discrete-math",
+        "en": "Discrete math",
+        "icon": "venn",
+        "children": {
+          "集合与逻辑": {
+            "id": "math.discrete-math.sets-and-logic",
+            "en": "Sets and logic",
+            "icon": "venn",
+            "keywords": [
+              "真值表"
+            ]
+          },
+          "图论": {
+            "id": "math.discrete-math.graph-theory",
+            "en": "Graph theory",
+            "icon": "network",
+            "keywords": [
+              "最短路"
+            ]
+          }
+        }
+      },
+      "数值计算": {
+        "id": "math.numerical-methods",
+        "en": "Numerical methods",
+        "icon": "curve",
+        "children": {
+          "插值与逼近": {
+            "id": "math.numerical-methods.interpolation",
+            "en": "Interpolation",
+            "icon": "scatter",
+            "keywords": [
+              "样条"
+            ]
+          },
+          "数值求根": {
+            "id": "math.numerical-methods.root-finding",
+            "en": "Root finding",
+            "icon": "axis",
+            "keywords": [
+              "迭代"
+            ]
+          },
+          "优化求解": {
+            "id": "math.numerical-methods.optimization",
+            "en": "Optimization",
+            "icon": "target",
+            "keywords": [
+              "规划"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "物理": {
+    "id": "physics",
+    "en": "Physics",
+    "color": "#535dcc",
+    "icon": "physics",
+    "children": {
+      "力学": {
+        "id": "physics.mechanics",
+        "en": "Mechanics",
+        "icon": "force",
+        "children": {
+          "运动学": {
+            "id": "physics.mechanics.kinematics",
+            "en": "Kinematics",
+            "icon": "route"
+          },
+          "动力学": {
+            "id": "physics.mechanics.dynamics",
+            "en": "Dynamics",
+            "icon": "gauge"
+          },
+          "静力平衡": {
+            "id": "physics.mechanics.statics",
+            "en": "Statics",
+            "icon": "scale",
+            "keywords": [
+              "杠杆",
+              "力矩"
+            ]
+          },
+          "功与动量": {
+            "id": "physics.mechanics.work-and-momentum",
+            "en": "Work and momentum",
+            "icon": "bolt",
+            "keywords": [
+              "碰撞",
+              "动能"
+            ]
+          },
+          "振动与波": {
+            "id": "physics.mechanics.waves",
+            "en": "Waves",
+            "icon": "sine",
+            "keywords": [
+              "振幅",
+              "周期"
+            ]
+          }
+        }
+      },
+      "电磁学": {
+        "id": "physics.electromagnetism",
+        "en": "Electromagnetism",
+        "icon": "magnet",
+        "children": {
+          "直流电路": {
+            "id": "physics.electromagnetism.dc-circuits",
+            "en": "DC circuits",
+            "icon": "bolt"
+          },
+          "电场与磁场": {
+            "id": "physics.electromagnetism.electric-and-magnetic-fields",
+            "en": "Electric and magnetic fields",
+            "icon": "magnet"
+          },
+          "交流电路": {
+            "id": "physics.electromagnetism.ac-circuits",
+            "en": "AC circuits",
+            "icon": "sine",
+            "keywords": [
+              "阻抗"
+            ]
+          },
+          "感应与磁通": {
+            "id": "physics.electromagnetism.induction",
+            "en": "Induction",
+            "icon": "coil",
+            "keywords": [
+              "电磁感应"
+            ]
+          }
+        }
+      },
+      "热力学": {
+        "id": "physics.thermodynamics",
+        "en": "Thermodynamics",
+        "icon": "thermometer",
+        "children": {
+          "热量与比热": {
+            "id": "physics.thermodynamics.heat-and-specific-heat",
+            "en": "Heat and specific heat",
+            "icon": "thermometer"
+          },
+          "气体状态": {
+            "id": "physics.thermodynamics.gas-states",
+            "en": "Gas states",
+            "icon": "gas"
+          },
+          "传热与热阻": {
+            "id": "physics.thermodynamics.heat-transfer",
+            "en": "Heat transfer",
+            "icon": "heat",
+            "keywords": [
+              "热传导"
+            ]
+          },
+          "热膨胀": {
+            "id": "physics.thermodynamics.expansion",
+            "en": "Expansion",
+            "icon": "expand",
+            "keywords": [
+              "线膨胀"
+            ]
+          }
+        }
+      },
+      "光学": {
+        "id": "physics.optics",
+        "en": "Optics",
+        "icon": "prism",
+        "children": {
+          "几何光学": {
+            "id": "physics.optics.geometrical-optics",
+            "en": "Geometrical optics",
+            "icon": "prism"
+          },
+          "波动光学": {
+            "id": "physics.optics.wave-optics",
+            "en": "Wave optics",
+            "icon": "sine"
+          }
+        }
+      },
+      "声学": {
+        "id": "physics.acoustics",
+        "en": "Acoustics",
+        "icon": "audio",
+        "children": {
+          "声音传播": {
+            "id": "physics.acoustics.sound-propagation",
+            "en": "Sound propagation",
+            "icon": "echo"
+          },
+          "声级计算": {
+            "id": "physics.acoustics.sound-levels",
+            "en": "Sound levels",
+            "icon": "gauge",
+            "keywords": [
+              "分贝叠加",
+              "dB"
+            ]
+          },
+          "共振与频率": {
+            "id": "physics.acoustics.resonance",
+            "en": "Resonance",
+            "icon": "audio",
+            "keywords": [
+              "谐波"
+            ]
+          }
+        }
+      },
+      "量子物理": {
+        "id": "physics.quantum-physics",
+        "en": "Quantum physics",
+        "icon": "physics",
+        "children": {
+          "光子与能级": {
+            "id": "physics.quantum-physics.photons-and-energy-levels",
+            "en": "Photons and energy levels",
+            "icon": "physics"
+          }
+        }
+      },
+      "流体力学": {
+        "id": "physics.fluids",
+        "en": "Fluids",
+        "icon": "water",
+        "children": {
+          "浮力与压强": {
+            "id": "physics.fluids.buoyancy",
+            "en": "Buoyancy",
+            "icon": "water",
+            "keywords": [
+              "液柱"
+            ]
+          },
+          "流量与流速": {
+            "id": "physics.fluids.flow-rate",
+            "en": "Flow rate",
+            "icon": "pipe",
+            "keywords": [
+              "连续性"
+            ]
+          },
+          "流动阻力": {
+            "id": "physics.fluids.flow-resistance",
+            "en": "Flow resistance",
+            "icon": "filter",
+            "keywords": [
+              "雷诺数"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "化学": {
+    "id": "chemistry",
+    "en": "Chemistry",
+    "color": "#0a927f",
+    "icon": "chemistry",
+    "children": {
+      "化学计量": {
+        "id": "chemistry.stoichiometry",
+        "en": "Stoichiometry",
+        "icon": "scale",
+        "children": {
+          "物质的量": {
+            "id": "chemistry.stoichiometry.amount-of-substance",
+            "en": "Amount of substance",
+            "icon": "scale"
+          },
+          "反应配平": {
+            "id": "chemistry.stoichiometry.balancing-equations",
+            "en": "Balancing equations",
+            "icon": "equation",
+            "keywords": [
+              "化学方程式"
+            ]
+          },
+          "摩尔质量": {
+            "id": "chemistry.stoichiometry.molar-mass",
+            "en": "Molar mass",
+            "icon": "weight",
+            "keywords": [
+              "分子量"
+            ]
+          }
+        }
+      },
+      "溶液": {
+        "id": "chemistry.solutions",
+        "en": "Solutions",
+        "icon": "drop",
+        "children": {
+          "浓度与稀释": {
+            "id": "chemistry.solutions.concentration-and-dilution",
+            "en": "Concentration and dilution",
+            "icon": "drop"
+          },
+          "酸碱平衡": {
+            "id": "chemistry.solutions.acid-base-balance",
+            "en": "Acid base balance",
+            "icon": "scale",
+            "keywords": [
+              "pH"
+            ]
+          },
+          "溶解度": {
+            "id": "chemistry.solutions.solubility",
+            "en": "Solubility",
+            "icon": "chemistry",
+            "keywords": [
+              "饱和度"
+            ]
+          }
+        }
+      },
+      "反应动力学": {
+        "id": "chemistry.kinetics",
+        "en": "Kinetics",
+        "icon": "time.duration",
+        "children": {
+          "速率与时间": {
+            "id": "chemistry.kinetics.rate-and-time",
+            "en": "Rate and time",
+            "icon": "time.duration"
+          }
+        }
+      },
+      "气体": {
+        "id": "chemistry.gases",
+        "en": "Gases",
+        "icon": "gas",
+        "children": {
+          "气体定律": {
+            "id": "chemistry.gases.gas-laws",
+            "en": "Gas laws",
+            "icon": "gas"
+          }
+        }
+      },
+      "电化学": {
+        "id": "chemistry.electrochemistry",
+        "en": "Electrochemistry",
+        "icon": "bolt",
+        "children": {
+          "电量与电势": {
+            "id": "chemistry.electrochemistry.charge-and-potential",
+            "en": "Charge and potential",
+            "icon": "bolt"
+          }
+        }
+      },
+      "元素与物性": {
+        "id": "chemistry.elements-and-properties",
+        "en": "Elements and properties",
+        "icon": "elements",
+        "children": {
+          "元素周期表": {
+            "id": "chemistry.elements-and-properties.periodic-table",
+            "en": "Periodic table",
+            "icon": "elements",
+            "keywords": [
+              "原子序数"
+            ]
+          },
+          "物性查询": {
+            "id": "chemistry.elements-and-properties.property-lookup",
+            "en": "Property lookup",
+            "icon": "search",
+            "keywords": [
+              "密度",
+              "熔点"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "生物": {
+    "id": "biology",
+    "en": "Biology",
+    "color": "#359759",
+    "icon": "biology.genetics",
+    "children": {
+      "遗传学": {
+        "id": "biology.genetics",
+        "en": "Genetics",
+        "icon": "biology.genetics",
+        "children": {
+          "遗传概率": {
+            "id": "biology.genetics.inheritance-probability",
+            "en": "Inheritance probability",
+            "icon": "biology.genetics"
+          }
+        }
+      },
+      "生态学": {
+        "id": "biology.ecology",
+        "en": "Ecology",
+        "icon": "leaf",
+        "children": {
+          "种群数量": {
+            "id": "biology.ecology.population-size",
+            "en": "Population size",
+            "icon": "leaf"
+          },
+          "生态多样性": {
+            "id": "biology.ecology.biodiversity",
+            "en": "Biodiversity",
+            "icon": "tree",
+            "keywords": [
+              "丰富度"
+            ]
+          },
+          "观测记录": {
+            "id": "biology.ecology.field-notes",
+            "en": "Field notes",
+            "icon": "book",
+            "keywords": [
+              "物候"
+            ]
+          }
+        }
+      },
+      "生物统计": {
+        "id": "biology.biostatistics",
+        "en": "Biostatistics",
+        "icon": "business",
+        "children": {
+          "样本统计": {
+            "id": "biology.biostatistics.sample-statistics",
+            "en": "Sample statistics",
+            "icon": "business"
+          }
+        }
+      },
+      "分类识别": {
+        "id": "biology.identification",
+        "en": "Identification",
+        "icon": "search",
+        "children": {
+          "植物图鉴": {
+            "id": "biology.identification.plants",
+            "en": "Plants",
+            "icon": "leaf",
+            "keywords": [
+              "花草"
+            ]
+          },
+          "动物图鉴": {
+            "id": "biology.identification.animals",
+            "en": "Animals",
+            "icon": "paw",
+            "keywords": [
+              "鸟类"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "金融": {
+    "id": "finance",
+    "en": "Finance",
+    "color": "#c68412",
+    "icon": "finance",
+    "children": {
+      "存贷款": {
+        "id": "finance.banking",
+        "en": "Banking",
+        "icon": "bank",
+        "children": {
+          "存款利息": {
+            "id": "finance.banking.deposit-interest",
+            "en": "Deposit interest",
+            "icon": "coins"
+          },
+          "贷款还款": {
+            "id": "finance.banking.repayment",
+            "en": "Repayment",
+            "icon": "receipt"
+          },
+          "提前还款": {
+            "id": "finance.banking.prepayment",
+            "en": "Prepayment",
+            "icon": "calendar",
+            "keywords": [
+              "还贷"
+            ]
+          },
+          "年化成本": {
+            "id": "finance.banking.annual-cost",
+            "en": "Annual cost",
+            "icon": "percent",
+            "keywords": [
+              "APR"
+            ]
+          }
+        }
+      },
+      "投资理财": {
+        "id": "finance.investing",
+        "en": "Investing",
+        "icon": "trending",
+        "children": {
+          "投资回报": {
+            "id": "finance.investing.investment-returns",
+            "en": "Investment returns",
+            "icon": "trending"
+          },
+          "现金流折现": {
+            "id": "finance.investing.discounted-cash-flow",
+            "en": "Discounted cash flow",
+            "icon": "coins",
+            "keywords": [
+              "IRR",
+              "NPV"
+            ]
+          },
+          "定投计划": {
+            "id": "finance.investing.regular-investment",
+            "en": "Regular investment",
+            "icon": "calendar",
+            "keywords": [
+              "分期投入"
+            ]
+          },
+          "风险度量": {
+            "id": "finance.investing.risk",
+            "en": "Risk",
+            "icon": "shield",
+            "keywords": [
+              "波动率",
+              "回撤"
+            ]
+          }
+        }
+      },
+      "股票": {
+        "id": "finance.stocks",
+        "en": "Stocks",
+        "icon": "stock",
+        "children": {
+          "交易成本": {
+            "id": "finance.stocks.trading-costs",
+            "en": "Trading costs",
+            "icon": "receipt"
+          },
+          "估值指标": {
+            "id": "finance.stocks.valuation",
+            "en": "Valuation",
+            "icon": "scale",
+            "keywords": [
+              "市盈率",
+              "市净率"
+            ]
+          },
+          "股息与分红": {
+            "id": "finance.stocks.dividends",
+            "en": "Dividends",
+            "icon": "coins",
+            "keywords": [
+              "除权"
+            ]
+          }
+        }
+      },
+      "基金": {
+        "id": "finance.funds",
+        "en": "Funds",
+        "icon": "pie",
+        "children": {
+          "净值与收益": {
+            "id": "finance.funds.net-asset-value",
+            "en": "Net asset value",
+            "icon": "trending"
+          }
+        }
+      },
+      "保险": {
+        "id": "finance.insurance",
+        "en": "Insurance",
+        "icon": "shield",
+        "children": {
+          "保费与保额": {
+            "id": "finance.insurance.premium-and-coverage",
+            "en": "Premium and coverage",
+            "icon": "umbrella"
+          }
+        }
+      },
+      "汇率": {
+        "id": "finance.exchange-rates",
+        "en": "Exchange rates",
+        "icon": "swap",
+        "children": {
+          "货币兑换": {
+            "id": "finance.exchange-rates.currency-exchange",
+            "en": "Currency exchange",
+            "icon": "swap"
+          }
+        }
+      },
+      "复利": {
+        "id": "finance.compound-interest",
+        "en": "Compound interest",
+        "icon": "coins",
+        "children": {
+          "终值与现值": {
+            "id": "finance.compound-interest.future-and-present-value",
+            "en": "Future and present value",
+            "icon": "trending"
+          }
+        }
+      },
+      "债券": {
+        "id": "finance.bonds",
+        "en": "Bonds",
+        "icon": "certificate",
+        "children": {
+          "到期收益": {
+            "id": "finance.bonds.yield",
+            "en": "Yield",
+            "icon": "percent",
+            "keywords": [
+              "YTM"
+            ]
+          },
+          "价格与久期": {
+            "id": "finance.bonds.price-and-duration",
+            "en": "Price and duration",
+            "icon": "time.duration",
+            "keywords": [
+              "票息"
+            ]
+          }
+        }
+      },
+      "退休规划": {
+        "id": "finance.retirement",
+        "en": "Retirement",
+        "icon": "umbrella",
+        "children": {
+          "养老金估算": {
+            "id": "finance.retirement.pension",
+            "en": "Pension",
+            "icon": "wallet",
+            "keywords": [
+              "退休金"
+            ]
+          },
+          "储蓄目标": {
+            "id": "finance.retirement.savings-goals",
+            "en": "Savings goals",
+            "icon": "target",
+            "keywords": [
+              "退休储备"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "财税": {
+    "id": "tax",
+    "en": "Tax",
+    "color": "#287f84",
+    "icon": "receipt",
+    "children": {
+      "个人所得税": {
+        "id": "tax.income-tax",
+        "en": "Income tax",
+        "icon": "scale",
+        "children": {
+          "工资薪金": {
+            "id": "tax.income-tax.employment-income",
+            "en": "Employment income",
+            "icon": "scale"
+          }
+        }
+      },
+      "企业税务": {
+        "id": "tax.corporate-tax",
+        "en": "Corporate tax",
+        "icon": "property",
+        "children": {
+          "企业所得税": {
+            "id": "tax.corporate-tax.corporate-income-tax",
+            "en": "Corporate income tax",
+            "icon": "property"
+          }
+        }
+      },
+      "增值税": {
+        "id": "tax.vat",
+        "en": "VAT",
+        "icon": "percent",
+        "children": {
+          "价税分离": {
+            "id": "tax.vat.vat-breakdown",
+            "en": "VAT breakdown",
+            "icon": "percent"
+          }
+        }
+      },
+      "会计": {
+        "id": "tax.accounting",
+        "en": "Accounting",
+        "icon": "receipt",
+        "children": {
+          "账务与报表": {
+            "id": "tax.accounting.financial-statements",
+            "en": "Financial statements",
+            "icon": "receipt"
+          },
+          "现金流量": {
+            "id": "tax.accounting.cash-flow",
+            "en": "Cash flow",
+            "icon": "swap",
+            "keywords": [
+              "资金周转"
+            ]
+          },
+          "应收应付": {
+            "id": "tax.accounting.receivables-and-payables",
+            "en": "Receivables and payables",
+            "icon": "wallet",
+            "keywords": [
+              "账期",
+              "账龄"
+            ]
+          },
+          "盈亏平衡": {
+            "id": "tax.accounting.break-even",
+            "en": "Break even",
+            "icon": "scale",
+            "keywords": [
+              "保本点"
+            ]
+          }
+        }
+      },
+      "折旧": {
+        "id": "tax.depreciation",
+        "en": "Depreciation",
+        "icon": "decline",
+        "children": {
+          "资产折旧": {
+            "id": "tax.depreciation.asset-depreciation",
+            "en": "Asset depreciation",
+            "icon": "decline"
+          }
+        }
+      },
+      "贸易税费": {
+        "id": "tax.customs",
+        "en": "Customs",
+        "icon": "ship",
+        "children": {
+          "关税估算": {
+            "id": "tax.customs.import-duty",
+            "en": "Import duty",
+            "icon": "receipt",
+            "keywords": [
+              "进口税"
+            ]
+          },
+          "到岸成本": {
+            "id": "tax.customs.landed-cost",
+            "en": "Landed cost",
+            "icon": "ship",
+            "keywords": [
+              "完税成本"
+            ]
+          }
+        }
+      },
+      "薪资扣缴": {
+        "id": "tax.payroll",
+        "en": "Payroll",
+        "icon": "wallet",
+        "children": {
+          "社会保险": {
+            "id": "tax.payroll.social-insurance",
+            "en": "Social insurance",
+            "icon": "shield",
+            "keywords": [
+              "社保"
+            ]
+          },
+          "公积金": {
+            "id": "tax.payroll.housing-fund",
+            "en": "Housing fund",
+            "icon": "house",
+            "keywords": [
+              "住房缴存"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "工程": {
+    "id": "engineering",
+    "en": "Engineering",
+    "color": "#5375a0",
+    "icon": "engineering",
+    "children": {
+      "机械": {
+        "id": "engineering.mechanical",
+        "en": "Mechanical",
+        "icon": "wrench",
+        "children": {
+          "传动与扭矩": {
+            "id": "engineering.mechanical.transmission-and-torque",
+            "en": "Transmission and torque",
+            "icon": "rotate"
+          },
+          "螺纹与紧固": {
+            "id": "engineering.mechanical.fasteners",
+            "en": "Fasteners",
+            "icon": "screw",
+            "keywords": [
+              "螺距",
+              "螺栓"
+            ]
+          },
+          "轴承与寿命": {
+            "id": "engineering.mechanical.bearings",
+            "en": "Bearings",
+            "icon": "bearing",
+            "keywords": [
+              "轴承型号"
+            ]
+          },
+          "弹簧与弹力": {
+            "id": "engineering.mechanical.springs",
+            "en": "Springs",
+            "icon": "spring",
+            "keywords": [
+              "刚度"
+            ]
+          },
+          "公差与配合": {
+            "id": "engineering.mechanical.tolerances",
+            "en": "Tolerances",
+            "icon": "caliper",
+            "keywords": [
+              "尺寸链"
+            ]
+          }
+        }
+      },
+      "电气": {
+        "id": "engineering.electrical",
+        "en": "Electrical",
+        "icon": "bolt",
+        "children": {
+          "配电与负载": {
+            "id": "engineering.electrical.power-distribution",
+            "en": "Power distribution",
+            "icon": "bolt"
+          },
+          "线径与压降": {
+            "id": "engineering.electrical.voltage-drop",
+            "en": "Voltage drop",
+            "icon": "wire",
+            "keywords": [
+              "电缆"
+            ]
+          },
+          "三相电力": {
+            "id": "engineering.electrical.three-phase",
+            "en": "Three phase",
+            "icon": "sine",
+            "keywords": [
+              "功率因数"
+            ]
+          },
+          "电机选型": {
+            "id": "engineering.electrical.motors",
+            "en": "Motors",
+            "icon": "motor",
+            "keywords": [
+              "转速",
+              "极数"
+            ]
+          }
+        }
+      },
+      "电子": {
+        "id": "engineering.electronics",
+        "en": "Electronics",
+        "icon": "chip",
+        "children": {
+          "电阻": {
+            "id": "engineering.electronics.resistor",
+            "en": "Resistors",
+            "icon": "engineering.electronics.resistor"
+          },
+          "电容": {
+            "id": "engineering.electronics.capacitors",
+            "en": "Capacitors",
+            "icon": "cap"
+          },
+          "电感": {
+            "id": "engineering.electronics.inductors",
+            "en": "Inductors",
+            "icon": "coil"
+          },
+          "二极管与LED": {
+            "id": "engineering.electronics.diodes-and-leds",
+            "en": "Diodes and LEDs",
+            "icon": "diode",
+            "keywords": [
+              "发光管",
+              "限流"
+            ]
+          },
+          "晶体管": {
+            "id": "engineering.electronics.transistors",
+            "en": "Transistors",
+            "icon": "transistor",
+            "keywords": [
+              "MOS管"
+            ]
+          },
+          "运放与放大": {
+            "id": "engineering.electronics.amplifiers",
+            "en": "Amplifiers",
+            "icon": "amp",
+            "keywords": [
+              "增益"
+            ]
+          },
+          "滤波与振荡": {
+            "id": "engineering.electronics.filters",
+            "en": "Filters",
+            "icon": "sine",
+            "keywords": [
+              "RC",
+              "截止频率"
+            ]
+          },
+          "电源变换": {
+            "id": "engineering.electronics.power-conversion",
+            "en": "Power conversion",
+            "icon": "bolt",
+            "keywords": [
+              "稳压",
+              "DC-DC"
+            ]
+          },
+          "数字逻辑": {
+            "id": "engineering.electronics.logic-gates",
+            "en": "Logic gates",
+            "icon": "gate",
+            "keywords": [
+              "逻辑门"
+            ]
+          },
+          "元件标识": {
+            "id": "engineering.electronics.components",
+            "en": "Components",
+            "icon": "chip",
+            "keywords": [
+              "贴片代码",
+              "丝印"
+            ]
+          },
+          "定时电路": {
+            "id": "engineering.electronics.timers",
+            "en": "Timers",
+            "icon": "time.duration",
+            "keywords": [
+              "555",
+              "脉宽"
+            ]
+          }
+        }
+      },
+      "建筑": {
+        "id": "engineering.construction",
+        "en": "Construction",
+        "icon": "house",
+        "children": {
+          "尺寸与工程量": {
+            "id": "engineering.construction.dimensions-and-quantities",
+            "en": "Dimensions and quantities",
+            "icon": "house"
+          },
+          "混凝土与配筋": {
+            "id": "engineering.construction.reinforced-concrete",
+            "en": "Reinforced concrete",
+            "icon": "grid",
+            "keywords": [
+              "钢筋"
+            ]
+          },
+          "楼梯与坡道": {
+            "id": "engineering.construction.stairs-and-ramps",
+            "en": "Stairs and ramps",
+            "icon": "stairs",
+            "keywords": [
+              "踏步"
+            ]
+          },
+          "土方与开挖": {
+            "id": "engineering.construction.earthworks",
+            "en": "Earthworks",
+            "icon": "mountain",
+            "keywords": [
+              "填方"
+            ]
+          }
+        }
+      },
+      "材料": {
+        "id": "engineering.materials",
+        "en": "Materials",
+        "icon": "layers",
+        "children": {
+          "强度与应力": {
+            "id": "engineering.materials.strength-and-stress",
+            "en": "Strength and stress",
+            "icon": "pressure"
+          },
+          "截面特性": {
+            "id": "engineering.materials.cross-sections",
+            "en": "Cross sections",
+            "icon": "beam",
+            "keywords": [
+              "惯性矩"
+            ]
+          },
+          "疲劳寿命": {
+            "id": "engineering.materials.fatigue",
+            "en": "Fatigue",
+            "icon": "sine",
+            "keywords": [
+              "循环载荷"
+            ]
+          }
+        }
+      },
+      "自动化": {
+        "id": "engineering.automation",
+        "en": "Automation",
+        "icon": "sliders",
+        "children": {
+          "控制参数": {
+            "id": "engineering.automation.control-parameters",
+            "en": "Control parameters",
+            "icon": "sliders"
+          },
+          "仪表信号": {
+            "id": "engineering.automation.signals",
+            "en": "Signals",
+            "icon": "sine",
+            "keywords": [
+              "4-20mA",
+              "量程"
+            ]
+          },
+          "编码器": {
+            "id": "engineering.automation.encoders",
+            "en": "Encoders",
+            "icon": "bearing",
+            "keywords": [
+              "脉冲",
+              "分辨率"
+            ]
+          }
+        }
+      },
+      "电路板": {
+        "id": "engineering.circuit-boards",
+        "en": "Circuit boards",
+        "icon": "pcb",
+        "children": {
+          "走线与载流": {
+            "id": "engineering.circuit-boards.traces",
+            "en": "Traces",
+            "icon": "wire",
+            "keywords": [
+              "PCB"
+            ]
+          },
+          "叠层与阻抗": {
+            "id": "engineering.circuit-boards.layer-stack",
+            "en": "Layer stack",
+            "icon": "layers",
+            "keywords": [
+              "差分线"
+            ]
+          },
+          "过孔与焊盘": {
+            "id": "engineering.circuit-boards.vias",
+            "en": "Vias",
+            "icon": "pads",
+            "keywords": [
+              "钻孔"
+            ]
+          }
+        }
+      },
+      "通信射频": {
+        "id": "engineering.rf-and-telecom",
+        "en": "RF and telecom",
+        "icon": "antenna",
+        "children": {
+          "天线尺寸": {
+            "id": "engineering.rf-and-telecom.antennas",
+            "en": "Antennas",
+            "icon": "antenna",
+            "keywords": [
+              "波长"
+            ]
+          },
+          "链路预算": {
+            "id": "engineering.rf-and-telecom.link-budget",
+            "en": "Link budget",
+            "icon": "network",
+            "keywords": [
+              "路径损耗"
+            ]
+          },
+          "驻波与匹配": {
+            "id": "engineering.rf-and-telecom.standing-waves",
+            "en": "Standing waves",
+            "icon": "sine",
+            "keywords": [
+              "VSWR"
+            ]
+          },
+          "光纤损耗": {
+            "id": "engineering.rf-and-telecom.fiber-optics",
+            "en": "Fiber optics",
+            "icon": "wire",
+            "keywords": [
+              "光功率"
+            ]
+          },
+          "无线覆盖": {
+            "id": "engineering.rf-and-telecom.coverage",
+            "en": "Coverage",
+            "icon": "wifi",
+            "keywords": [
+              "信号衰减"
+            ]
+          }
+        }
+      },
+      "储能电池": {
+        "id": "engineering.batteries",
+        "en": "Batteries",
+        "icon": "battery",
+        "children": {
+          "电芯组配": {
+            "id": "engineering.batteries.cell-arrays",
+            "en": "Cell arrays",
+            "icon": "layers",
+            "keywords": [
+              "串并联"
+            ]
+          },
+          "电池容量": {
+            "id": "engineering.batteries.capacity",
+            "en": "Capacity",
+            "icon": "battery",
+            "keywords": [
+              "安时",
+              "瓦时"
+            ]
+          },
+          "放电与续航": {
+            "id": "engineering.batteries.runtime",
+            "en": "Runtime",
+            "icon": "time.duration",
+            "keywords": [
+              "倍率",
+              "运行时长"
+            ]
+          }
+        }
+      },
+      "暖通给排水": {
+        "id": "engineering.hvac-and-plumbing",
+        "en": "HVAC and plumbing",
+        "icon": "fan",
+        "children": {
+          "冷热负荷": {
+            "id": "engineering.hvac-and-plumbing.thermal-load",
+            "en": "Thermal load",
+            "icon": "heat",
+            "keywords": [
+              "空调"
+            ]
+          },
+          "风量与风管": {
+            "id": "engineering.hvac-and-plumbing.airflow",
+            "en": "Airflow",
+            "icon": "fan",
+            "keywords": [
+              "通风"
+            ]
+          },
+          "管网与泵扬程": {
+            "id": "engineering.hvac-and-plumbing.pumps",
+            "en": "Pumps",
+            "icon": "pipe",
+            "keywords": [
+              "水泵"
+            ]
+          }
+        }
+      },
+      "可再生能源": {
+        "id": "engineering.renewables",
+        "en": "Renewables",
+        "icon": "solar",
+        "children": {
+          "光伏发电": {
+            "id": "engineering.renewables.solar-power",
+            "en": "Solar power",
+            "icon": "solar",
+            "keywords": [
+              "太阳能板"
+            ]
+          },
+          "风力发电": {
+            "id": "engineering.renewables.wind-power",
+            "en": "Wind power",
+            "icon": "turbine",
+            "keywords": [
+              "风机"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "计算机": {
+    "id": "computing",
+    "en": "Computing",
+    "color": "#4661d3",
+    "icon": "computing",
+    "children": {
+      "进制转换": {
+        "id": "computing.number-bases",
+        "en": "Number bases",
+        "icon": "binary",
+        "children": {
+          "整数进制": {
+            "id": "computing.number-bases.integer-bases",
+            "en": "Integer bases",
+            "icon": "binary"
+          },
+          "浮点表示": {
+            "id": "computing.number-bases.floating-point",
+            "en": "Floating point",
+            "icon": "hash",
+            "keywords": [
+              "IEEE754"
+            ]
+          },
+          "位运算": {
+            "id": "computing.number-bases.bitwise-logic",
+            "en": "Bitwise logic",
+            "icon": "gate",
+            "keywords": [
+              "移位",
+              "掩码"
+            ]
+          }
+        }
+      },
+      "网络": {
+        "id": "computing.networking",
+        "en": "Networking",
+        "icon": "network",
+        "children": {
+          "带宽与传输": {
+            "id": "computing.networking.bandwidth-and-transfer",
+            "en": "Bandwidth and transfer",
+            "icon": "wifi"
+          },
+          "地址与子网": {
+            "id": "computing.networking.ip-and-subnets",
+            "en": "IP and subnets",
+            "icon": "network",
+            "keywords": [
+              "IP",
+              "CIDR"
+            ]
+          },
+          "网络时延": {
+            "id": "computing.networking.latency",
+            "en": "Latency",
+            "icon": "time.duration",
+            "keywords": [
+              "延迟",
+              "抖动"
+            ]
+          }
+        }
+      },
+      "数据存储": {
+        "id": "computing.storage",
+        "en": "Storage",
+        "icon": "server",
+        "children": {
+          "容量与编码": {
+            "id": "computing.storage.capacity-and-encoding",
+            "en": "Capacity and encoding",
+            "icon": "database"
+          },
+          "数据压缩率": {
+            "id": "computing.storage.compression-ratio",
+            "en": "Compression ratio",
+            "icon": "compress",
+            "keywords": [
+              "压缩比"
+            ]
+          },
+          "磁盘阵列": {
+            "id": "computing.storage.raid",
+            "en": "RAID",
+            "icon": "server",
+            "keywords": [
+              "RAID"
+            ]
+          }
+        }
+      },
+      "算法": {
+        "id": "computing.algorithms",
+        "en": "Algorithms",
+        "icon": "tree",
+        "children": {
+          "时间与空间复杂度": {
+            "id": "computing.algorithms.time-and-space-complexity",
+            "en": "Time and space complexity",
+            "icon": "tree"
+          }
+        }
+      },
+      "人工智能": {
+        "id": "computing.ai",
+        "en": "AI",
+        "icon": "brain",
+        "children": {
+          "模型资源": {
+            "id": "computing.ai.model-resources",
+            "en": "Model resources",
+            "icon": "brain"
+          },
+          "词元与上下文": {
+            "id": "computing.ai.tokens",
+            "en": "Tokens",
+            "icon": "chat",
+            "keywords": [
+              "Token"
+            ]
+          },
+          "推理成本": {
+            "id": "computing.ai.inference-cost",
+            "en": "Inference cost",
+            "icon": "coins",
+            "keywords": [
+              "API计费"
+            ]
+          },
+          "文本分块": {
+            "id": "computing.ai.text-chunks",
+            "en": "Text chunks",
+            "icon": "split",
+            "keywords": [
+              "上下文切分"
+            ]
+          },
+          "向量存储": {
+            "id": "computing.ai.vector-storage",
+            "en": "Vector storage",
+            "icon": "database",
+            "keywords": [
+              "嵌入容量"
+            ]
+          }
+        }
+      },
+      "开发辅助": {
+        "id": "computing.developer-tools",
+        "en": "Developer tools",
+        "icon": "computing",
+        "children": {
+          "数据格式化": {
+            "id": "computing.developer-tools.data-formatting",
+            "en": "Data formatting",
+            "icon": "list",
+            "keywords": [
+              "JSON",
+              "XML"
+            ]
+          },
+          "正则表达式": {
+            "id": "computing.developer-tools.regex",
+            "en": "Regex",
+            "icon": "search",
+            "keywords": [
+              "Regex"
+            ]
+          },
+          "代码差异": {
+            "id": "computing.developer-tools.code-diff",
+            "en": "Code diff",
+            "icon": "compare",
+            "keywords": [
+              "Diff"
+            ]
+          },
+          "字符转义": {
+            "id": "computing.developer-tools.escaping",
+            "en": "Escaping",
+            "icon": "code",
+            "keywords": [
+              "URL",
+              "Unicode"
+            ]
+          },
+          "时间戳": {
+            "id": "computing.developer-tools.timestamps",
+            "en": "Timestamps",
+            "icon": "time.duration",
+            "keywords": [
+              "Unix"
+            ]
+          },
+          "颜色代码": {
+            "id": "computing.developer-tools.color-codes",
+            "en": "Color codes",
+            "icon": "palette",
+            "keywords": [
+              "HEX",
+              "RGB"
+            ]
+          }
+        }
+      },
+      "数据库": {
+        "id": "computing.databases",
+        "en": "Databases",
+        "icon": "database",
+        "children": {
+          "查询排版": {
+            "id": "computing.databases.sql-formatting",
+            "en": "SQL formatting",
+            "icon": "code",
+            "keywords": [
+              "SQL"
+            ]
+          },
+          "表结构转换": {
+            "id": "computing.databases.schema-conversion",
+            "en": "Schema conversion",
+            "icon": "table",
+            "keywords": [
+              "字段映射"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "单位换算": {
+    "id": "conversion",
+    "en": "Conversion",
+    "color": "#0a9198",
+    "icon": "swap",
+    "children": {
+      "长度": {
+        "id": "conversion.length",
+        "en": "Length",
+        "icon": "ruler",
+        "children": {
+          "公英制长度": {
+            "id": "conversion.length.metric-and-imperial-lengths",
+            "en": "Metric and imperial lengths",
+            "icon": "ruler"
+          }
+        }
+      },
+      "面积": {
+        "id": "conversion.area",
+        "en": "Area",
+        "icon": "area",
+        "children": {
+          "平面面积": {
+            "id": "conversion.area.surface-areas",
+            "en": "Surface areas",
+            "icon": "area"
+          }
+        }
+      },
+      "体积": {
+        "id": "conversion.volume",
+        "en": "Volume",
+        "icon": "manufacturing",
+        "children": {
+          "容积": {
+            "id": "conversion.volume.volume-and-capacity",
+            "en": "Volume and capacity",
+            "icon": "manufacturing"
+          }
+        }
+      },
+      "质量": {
+        "id": "conversion.mass",
+        "en": "Mass",
+        "icon": "weight",
+        "children": {
+          "重量单位": {
+            "id": "conversion.mass.mass-units",
+            "en": "Mass units",
+            "icon": "weight"
+          }
+        }
+      },
+      "温度": {
+        "id": "conversion.temperature",
+        "en": "Temperature",
+        "icon": "thermometer",
+        "children": {
+          "温标": {
+            "id": "conversion.temperature.temperature-scales",
+            "en": "Temperature scales",
+            "icon": "thermometer"
+          }
+        }
+      },
+      "速度": {
+        "id": "conversion.speed",
+        "en": "Speed",
+        "icon": "gauge",
+        "children": {
+          "速率单位": {
+            "id": "conversion.speed.speed-units",
+            "en": "Speed units",
+            "icon": "gauge"
+          }
+        }
+      },
+      "压力": {
+        "id": "conversion.pressure",
+        "en": "Pressure",
+        "icon": "pressure",
+        "children": {
+          "压强单位": {
+            "id": "conversion.pressure.pressure-units",
+            "en": "Pressure units",
+            "icon": "pressure"
+          }
+        }
+      },
+      "能量": {
+        "id": "conversion.energy",
+        "en": "Energy",
+        "icon": "bolt",
+        "children": {
+          "功与热量": {
+            "id": "conversion.energy.work-and-heat",
+            "en": "Work and heat",
+            "icon": "bolt"
+          }
+        }
+      },
+      "功率": {
+        "id": "conversion.power",
+        "en": "Power",
+        "icon": "plug",
+        "children": {
+          "功率单位": {
+            "id": "conversion.power.power-units",
+            "en": "Power units",
+            "icon": "plug"
+          }
+        }
+      },
+      "力与力矩": {
+        "id": "conversion.force-and-torque",
+        "en": "Force and torque",
+        "icon": "force",
+        "children": {
+          "力单位": {
+            "id": "conversion.force-and-torque.force",
+            "en": "Force",
+            "icon": "force",
+            "keywords": [
+              "牛顿"
+            ]
+          },
+          "力矩单位": {
+            "id": "conversion.force-and-torque.torque",
+            "en": "Torque",
+            "icon": "rotate",
+            "keywords": [
+              "扭力"
+            ]
+          }
+        }
+      },
+      "电磁单位": {
+        "id": "conversion.electromagnetic-units",
+        "en": "Electromagnetic units",
+        "icon": "magnet",
+        "children": {
+          "电量单位": {
+            "id": "conversion.electromagnetic-units.charge",
+            "en": "Charge",
+            "icon": "battery",
+            "keywords": [
+              "库仑"
+            ]
+          },
+          "电学量纲": {
+            "id": "conversion.electromagnetic-units.electrical-units",
+            "en": "Electrical units",
+            "icon": "bolt",
+            "keywords": [
+              "伏特",
+              "安培"
+            ]
+          },
+          "磁感应强度": {
+            "id": "conversion.electromagnetic-units.magnetic-flux-density",
+            "en": "Magnetic flux density",
+            "icon": "magnet",
+            "keywords": [
+              "高斯",
+              "特斯拉"
+            ]
+          }
+        }
+      },
+      "频率与周期": {
+        "id": "conversion.frequency-and-period",
+        "en": "Frequency and period",
+        "icon": "sine",
+        "children": {
+          "频率单位": {
+            "id": "conversion.frequency-and-period.frequency",
+            "en": "Frequency",
+            "icon": "sine",
+            "keywords": [
+              "赫兹"
+            ]
+          },
+          "周期互换": {
+            "id": "conversion.frequency-and-period.period",
+            "en": "Period",
+            "icon": "time.duration",
+            "keywords": [
+              "Hz",
+              "秒"
+            ]
+          }
+        }
+      },
+      "流量": {
+        "id": "conversion.flow",
+        "en": "Flow",
+        "icon": "pipe",
+        "children": {
+          "体积流量": {
+            "id": "conversion.flow.volume-flow",
+            "en": "Volume flow",
+            "icon": "drop",
+            "keywords": [
+              "升每分"
+            ]
+          },
+          "质量流量": {
+            "id": "conversion.flow.mass-flow",
+            "en": "Mass flow",
+            "icon": "weight",
+            "keywords": [
+              "千克每秒"
+            ]
+          }
+        }
+      },
+      "工程量": {
+        "id": "conversion.engineering-units",
+        "en": "Engineering units",
+        "icon": "engineering",
+        "children": {
+          "密度单位": {
+            "id": "conversion.engineering-units.density",
+            "en": "Density",
+            "icon": "manufacturing",
+            "keywords": [
+              "比重"
+            ]
+          },
+          "黏度单位": {
+            "id": "conversion.engineering-units.viscosity",
+            "en": "Viscosity",
+            "icon": "drop",
+            "keywords": [
+              "厘泊"
+            ]
+          },
+          "应力单位": {
+            "id": "conversion.engineering-units.stress",
+            "en": "Stress",
+            "icon": "beam",
+            "keywords": [
+              "兆帕"
+            ]
+          }
+        }
+      },
+      "数字信息": {
+        "id": "conversion.data-units",
+        "en": "Data units",
+        "icon": "database",
+        "children": {
+          "容量单位": {
+            "id": "conversion.data-units.capacity",
+            "en": "Capacity",
+            "icon": "database",
+            "keywords": [
+              "GiB",
+              "GB"
+            ]
+          },
+          "传输速率": {
+            "id": "conversion.data-units.transfer-rate",
+            "en": "Transfer rate",
+            "icon": "network",
+            "keywords": [
+              "Mbps"
+            ]
+          }
+        }
+      },
+      "角度": {
+        "id": "conversion.angles",
+        "en": "Angles",
+        "icon": "angle",
+        "children": {
+          "角度格式": {
+            "id": "conversion.angles.angle-formats",
+            "en": "Angle formats",
+            "icon": "angle",
+            "keywords": [
+              "度分秒",
+              "十进制度"
+            ]
+          }
+        }
+      },
+      "时间单位": {
+        "id": "conversion.time-units",
+        "en": "Time units",
+        "icon": "time.duration",
+        "children": {
+          "时长单位": {
+            "id": "conversion.time-units.duration",
+            "en": "Duration",
+            "icon": "time.duration",
+            "keywords": [
+              "秒",
+              "分",
+              "小时"
+            ]
+          }
+        }
+      },
+      "能耗效率": {
+        "id": "conversion.energy-efficiency",
+        "en": "Energy efficiency",
+        "icon": "leaf",
+        "children": {
+          "燃油经济性": {
+            "id": "conversion.energy-efficiency.fuel-economy",
+            "en": "Fuel economy",
+            "icon": "fuel",
+            "keywords": [
+              "MPG",
+              "百公里油耗"
+            ]
+          },
+          "电能效率": {
+            "id": "conversion.energy-efficiency.electric-efficiency",
+            "en": "Electric efficiency",
+            "icon": "battery",
+            "keywords": [
+              "公里每度"
+            ]
+          }
+        }
+      },
+      "光学单位": {
+        "id": "conversion.photometry",
+        "en": "Photometry",
+        "icon": "bulb",
+        "children": {
+          "照度单位": {
+            "id": "conversion.photometry.illuminance",
+            "en": "Illuminance",
+            "icon": "bulb",
+            "keywords": [
+              "勒克斯",
+              "英尺烛光"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "时间日期": {
+    "id": "time",
+    "en": "Time",
+    "color": "#cf4d58",
+    "icon": "time.duration",
+    "children": {
+      "日期": {
+        "id": "time.dates",
+        "en": "Dates",
+        "icon": "calendar",
+        "children": {
+          "日期间隔": {
+            "id": "time.dates.date-intervals",
+            "en": "Date intervals",
+            "icon": "time.duration"
+          },
+          "日期推算": {
+            "id": "time.dates.date-arithmetic",
+            "en": "Date arithmetic",
+            "icon": "calendar"
+          },
+          "阴阳历转换": {
+            "id": "time.dates.lunar-calendar",
+            "en": "Lunar calendar",
+            "icon": "moon",
+            "keywords": [
+              "农历",
+              "公历"
+            ]
+          },
+          "周次与季度": {
+            "id": "time.dates.weeks-and-quarters",
+            "en": "Weeks and quarters",
+            "icon": "grid",
+            "keywords": [
+              "ISO周"
+            ]
+          },
+          "节假日历": {
+            "id": "time.dates.holidays",
+            "en": "Holidays",
+            "icon": "flag",
+            "keywords": [
+              "放假"
+            ]
+          }
+        }
+      },
+      "时间": {
+        "id": "time.duration",
+        "en": "Duration",
+        "icon": "time.duration",
+        "children": {
+          "时长": {
+            "id": "time.duration.duration",
+            "en": "Duration",
+            "icon": "time.duration"
+          },
+          "秒表计圈": {
+            "id": "time.duration.lap-timer",
+            "en": "Lap timer",
+            "icon": "stop",
+            "keywords": [
+              "秒表",
+              "分段"
+            ]
+          },
+          "多段计时": {
+            "id": "time.duration.intervals",
+            "en": "Intervals",
+            "icon": "time.countdown",
+            "keywords": [
+              "计时器"
+            ]
+          }
+        }
+      },
+      "时区": {
+        "id": "time.time-zones",
+        "en": "Time zones",
+        "icon": "earth-space",
+        "children": {
+          "跨区时间": {
+            "id": "time.time-zones.time-conversion",
+            "en": "Time conversion",
+            "icon": "earth-space"
+          },
+          "世界时钟": {
+            "id": "time.time-zones.world-clock",
+            "en": "World clock",
+            "icon": "time.duration",
+            "keywords": [
+              "多地时间"
+            ]
+          },
+          "会议排期": {
+            "id": "time.time-zones.meeting-planner",
+            "en": "Meeting planner",
+            "icon": "calendar",
+            "keywords": [
+              "时差",
+              "夏令时"
+            ]
+          }
+        }
+      },
+      "年龄": {
+        "id": "time.age",
+        "en": "Age",
+        "icon": "cake",
+        "children": {
+          "周岁与月龄": {
+            "id": "time.age.years-and-months",
+            "en": "Years and months",
+            "icon": "cake"
+          }
+        }
+      },
+      "倒计时": {
+        "id": "time.countdown",
+        "en": "Countdown",
+        "icon": "time.countdown",
+        "children": {
+          "事件倒计时": {
+            "id": "time.countdown.event-countdown",
+            "en": "Event countdown",
+            "icon": "time.countdown"
+          }
+        }
+      },
+      "工作日": {
+        "id": "time.workdays",
+        "en": "Workdays",
+        "icon": "bag",
+        "children": {
+          "工作日推算": {
+            "id": "time.workdays.business-day-arithmetic",
+            "en": "Business day arithmetic",
+            "icon": "calendar"
+          }
+        }
+      },
+      "专注管理": {
+        "id": "time.focus",
+        "en": "Focus",
+        "icon": "target",
+        "children": {
+          "番茄钟": {
+            "id": "time.focus.pomodoro",
+            "en": "Pomodoro",
+            "icon": "time.countdown",
+            "keywords": [
+              "专注计时"
+            ]
+          },
+          "习惯打卡": {
+            "id": "time.focus.habit-tracker",
+            "en": "Habit tracker",
+            "icon": "check",
+            "keywords": [
+              "连续天数"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "健康": {
+    "id": "health",
+    "en": "Health",
+    "color": "#da547f",
+    "icon": "health",
+    "children": {
+      "身体指标": {
+        "id": "health.body-metrics",
+        "en": "Body metrics",
+        "icon": "body",
+        "children": {
+          "身高与体重": {
+            "id": "health.body-metrics.height-and-weight",
+            "en": "Height and weight",
+            "icon": "body"
+          },
+          "身体围度": {
+            "id": "health.body-metrics.circumference",
+            "en": "Circumference",
+            "icon": "ruler",
+            "keywords": [
+              "腰臀比"
+            ]
+          },
+          "体成分记录": {
+            "id": "health.body-metrics.body-composition",
+            "en": "Body composition",
+            "icon": "pie",
+            "keywords": [
+              "体脂"
+            ]
+          }
+        }
+      },
+      "营养": {
+        "id": "health.nutrition",
+        "en": "Nutrition",
+        "icon": "apple",
+        "children": {
+          "营养成分": {
+            "id": "health.nutrition.nutrients",
+            "en": "Nutrients",
+            "icon": "apple"
+          }
+        }
+      },
+      "运动": {
+        "id": "health.exercise",
+        "en": "Exercise",
+        "icon": "sport",
+        "children": {
+          "运动强度": {
+            "id": "health.exercise.exercise-intensity",
+            "en": "Exercise intensity",
+            "icon": "sport"
+          },
+          "步数与步频": {
+            "id": "health.exercise.steps-and-cadence",
+            "en": "Steps and cadence",
+            "icon": "foot",
+            "keywords": [
+              "计步器",
+              "运动传感器"
+            ]
+          },
+          "心率记录": {
+            "id": "health.exercise.heart-rate",
+            "en": "Heart rate",
+            "icon": "health",
+            "keywords": [
+              "运动心率"
+            ]
+          }
+        }
+      },
+      "睡眠": {
+        "id": "health.sleep",
+        "en": "Sleep",
+        "icon": "moon",
+        "children": {
+          "睡眠时长": {
+            "id": "health.sleep.sleep-duration",
+            "en": "Sleep duration",
+            "icon": "moon"
+          }
+        }
+      },
+      "日常记录": {
+        "id": "health.daily-logs",
+        "en": "Daily logs",
+        "icon": "journal",
+        "children": {
+          "饮水记录": {
+            "id": "health.daily-logs.water-intake",
+            "en": "Water intake",
+            "icon": "drop",
+            "keywords": [
+              "喝水"
+            ]
+          },
+          "睡眠日志": {
+            "id": "health.daily-logs.sleep-log",
+            "en": "Sleep log",
+            "icon": "moon",
+            "keywords": [
+              "作息"
+            ]
+          },
+          "生理周期": {
+            "id": "health.daily-logs.cycle-log",
+            "en": "Cycle log",
+            "icon": "calendar",
+            "keywords": [
+              "经期"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "生活": {
+    "id": "everyday",
+    "en": "Everyday",
+    "color": "#d27535",
+    "icon": "house",
+    "children": {
+      "水电费用": {
+        "id": "everyday.utilities",
+        "en": "Utilities",
+        "icon": "receipt",
+        "children": {
+          "阶梯计费": {
+            "id": "everyday.utilities.tiered-billing",
+            "en": "Tiered billing",
+            "icon": "receipt"
+          }
+        }
+      },
+      "购物": {
+        "id": "everyday.shopping",
+        "en": "Shopping",
+        "icon": "business.e-commerce.amazon",
+        "children": {
+          "优惠比价": {
+            "id": "everyday.shopping.price-comparison",
+            "en": "Price comparison",
+            "icon": "scale"
+          },
+          "服装尺码": {
+            "id": "everyday.shopping.clothing-sizes",
+            "en": "Clothing sizes",
+            "icon": "shirt",
+            "keywords": [
+              "鞋码",
+              "衣码"
+            ]
+          },
+          "包装单价": {
+            "id": "everyday.shopping.unit-price",
+            "en": "Unit price",
+            "icon": "tag",
+            "keywords": [
+              "每百克"
+            ]
+          }
+        }
+      },
+      "烹饪": {
+        "id": "everyday.cooking",
+        "en": "Cooking",
+        "icon": "everyday.cooking",
+        "children": {
+          "配方比例": {
+            "id": "everyday.cooking.recipe-scaling",
+            "en": "Recipe scaling",
+            "icon": "everyday.cooking"
+          },
+          "食材份量": {
+            "id": "everyday.cooking.portions",
+            "en": "Portions",
+            "icon": "scale",
+            "keywords": [
+              "杯勺",
+              "克数"
+            ]
+          },
+          "烘焙参数": {
+            "id": "everyday.cooking.baking",
+            "en": "Baking",
+            "icon": "heat",
+            "keywords": [
+              "模具",
+              "含水率"
+            ]
+          }
+        }
+      },
+      "家庭预算": {
+        "id": "everyday.budget",
+        "en": "Budget",
+        "icon": "wallet",
+        "children": {
+          "收支分配": {
+            "id": "everyday.budget.budget-allocation",
+            "en": "Budget allocation",
+            "icon": "wallet"
+          }
+        }
+      },
+      "日常消费": {
+        "id": "everyday.spending",
+        "en": "Spending",
+        "icon": "coins",
+        "children": {
+          "费用分摊": {
+            "id": "everyday.spending.cost-sharing",
+            "en": "Cost sharing",
+            "icon": "split"
+          }
+        }
+      },
+      "家庭事务": {
+        "id": "everyday.household",
+        "en": "Household",
+        "icon": "house",
+        "children": {
+          "家务清单": {
+            "id": "everyday.household.chores",
+            "en": "Chores",
+            "icon": "check",
+            "keywords": [
+              "轮值"
+            ]
+          },
+          "物品保质期": {
+            "id": "everyday.household.expiry-dates",
+            "en": "Expiry dates",
+            "icon": "calendar",
+            "keywords": [
+              "过期提醒"
+            ]
+          },
+          "家庭物品": {
+            "id": "everyday.household.inventory",
+            "en": "Inventory",
+            "icon": "boxes",
+            "keywords": [
+              "收纳",
+              "清点"
+            ]
+          }
+        }
+      },
+      "宠物": {
+        "id": "everyday.pets",
+        "en": "Pets",
+        "icon": "paw",
+        "children": {
+          "年龄换算": {
+            "id": "everyday.pets.pet-age",
+            "en": "Pet age",
+            "icon": "time.duration",
+            "keywords": [
+              "猫龄",
+              "犬龄"
+            ]
+          },
+          "喂养记录": {
+            "id": "everyday.pets.feeding",
+            "en": "Feeding",
+            "icon": "paw",
+            "keywords": [
+              "宠粮"
+            ]
+          }
+        }
+      },
+      "用电管理": {
+        "id": "everyday.electricity",
+        "en": "Electricity",
+        "icon": "plug",
+        "children": {
+          "电器耗电": {
+            "id": "everyday.electricity.appliances",
+            "en": "Appliances",
+            "icon": "plug",
+            "keywords": [
+              "电费估算"
+            ]
+          },
+          "待机成本": {
+            "id": "everyday.electricity.standby-cost",
+            "en": "Standby cost",
+            "icon": "coins",
+            "keywords": [
+              "待机功率"
+            ]
+          }
+        }
+      },
+      "出行准备": {
+        "id": "everyday.travel-prep",
+        "en": "Travel prep",
+        "icon": "bag",
+        "children": {
+          "行李清单": {
+            "id": "everyday.travel-prep.packing-list",
+            "en": "Packing list",
+            "icon": "check",
+            "keywords": [
+              "打包清单"
+            ]
+          },
+          "旅行预算": {
+            "id": "everyday.travel-prep.travel-budget",
+            "en": "Travel budget",
+            "icon": "wallet",
+            "keywords": [
+              "旅费"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "房产": {
+    "id": "property",
+    "en": "Property",
+    "color": "#3a8cbd",
+    "icon": "property",
+    "children": {
+      "房贷": {
+        "id": "property.mortgage",
+        "en": "Mortgage",
+        "icon": "house",
+        "children": {
+          "月供与利息": {
+            "id": "property.mortgage.payments-and-interest",
+            "en": "Payments and interest",
+            "icon": "house"
+          }
+        }
+      },
+      "租赁": {
+        "id": "property.rent",
+        "en": "Rent",
+        "icon": "key",
+        "children": {
+          "租金与押金": {
+            "id": "property.rent.rent-and-deposit",
+            "en": "Rent and deposit",
+            "icon": "key"
+          }
+        }
+      },
+      "装修": {
+        "id": "property.renovation",
+        "en": "Renovation",
+        "icon": "hammer",
+        "children": {
+          "用料与预算": {
+            "id": "property.renovation.materials-and-budget",
+            "en": "Materials and budget",
+            "icon": "receipt"
+          },
+          "瓷砖与铺装": {
+            "id": "property.renovation.tiles",
+            "en": "Tiles",
+            "icon": "grid",
+            "keywords": [
+              "地砖"
+            ]
+          },
+          "墙面涂刷": {
+            "id": "property.renovation.wall-paint",
+            "en": "Wall paint",
+            "icon": "brush",
+            "keywords": [
+              "乳胶漆"
+            ]
+          },
+          "家具布局": {
+            "id": "property.renovation.furniture",
+            "en": "Furniture",
+            "icon": "sofa",
+            "keywords": [
+              "平面布置"
+            ]
+          }
+        }
+      },
+      "房产投资": {
+        "id": "property.real-estate",
+        "en": "Real estate",
+        "icon": "trending",
+        "children": {
+          "租售回报": {
+            "id": "property.real-estate.property-returns",
+            "en": "Property returns",
+            "icon": "trending"
+          }
+        }
+      },
+      "购房成本": {
+        "id": "property.home-purchase",
+        "en": "Home purchase",
+        "icon": "keyhouse",
+        "children": {
+          "首付预算": {
+            "id": "property.home-purchase.down-payment",
+            "en": "Down payment",
+            "icon": "coins",
+            "keywords": [
+              "购房资金"
+            ]
+          },
+          "交易税费": {
+            "id": "property.home-purchase.transaction-tax",
+            "en": "Transaction tax",
+            "icon": "receipt",
+            "keywords": [
+              "契税"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "交通": {
+    "id": "transport",
+    "en": "Transport",
+    "color": "#278477",
+    "icon": "transport.cars",
+    "children": {
+      "汽车": {
+        "id": "transport.cars",
+        "en": "Cars",
+        "icon": "transport.cars",
+        "children": {
+          "车速与里程": {
+            "id": "transport.cars.speed-and-mileage",
+            "en": "Speed and mileage",
+            "icon": "transport.cars"
+          },
+          "轮胎规格": {
+            "id": "transport.cars.tires",
+            "en": "Tires",
+            "icon": "bearing",
+            "keywords": [
+              "轮径"
+            ]
+          },
+          "保养周期": {
+            "id": "transport.cars.maintenance",
+            "en": "Maintenance",
+            "icon": "wrench",
+            "keywords": [
+              "里程提醒"
+            ]
+          }
+        }
+      },
+      "油耗": {
+        "id": "transport.fuel",
+        "en": "Fuel",
+        "icon": "fuel",
+        "children": {
+          "燃油消耗": {
+            "id": "transport.fuel.fuel-consumption",
+            "en": "Fuel consumption",
+            "icon": "fuel"
+          }
+        }
+      },
+      "电耗": {
+        "id": "transport.electricity",
+        "en": "Electricity",
+        "icon": "battery",
+        "children": {
+          "续航与能耗": {
+            "id": "transport.electricity.range-and-energy",
+            "en": "Range and energy",
+            "icon": "battery"
+          }
+        }
+      },
+      "充电": {
+        "id": "transport.charging",
+        "en": "Charging",
+        "icon": "bolt",
+        "children": {
+          "充电时长": {
+            "id": "transport.charging.charging-time",
+            "en": "Charging time",
+            "icon": "bolt"
+          },
+          "充电费用": {
+            "id": "transport.charging.charging-cost",
+            "en": "Charging cost",
+            "icon": "coins",
+            "keywords": [
+              "峰谷电价"
+            ]
+          },
+          "充电功率": {
+            "id": "transport.charging.charging-power",
+            "en": "Charging power",
+            "icon": "plug",
+            "keywords": [
+              "充电桩"
+            ]
+          }
+        }
+      },
+      "出行成本": {
+        "id": "transport.travel-cost",
+        "en": "Travel cost",
+        "icon": "receipt",
+        "children": {
+          "里程费用": {
+            "id": "transport.travel-cost.travel-expenses",
+            "en": "Travel expenses",
+            "icon": "receipt"
+          }
+        }
+      },
+      "旅行规划": {
+        "id": "transport.trip-planning",
+        "en": "Trip planning",
+        "icon": "map",
+        "children": {
+          "行程安排": {
+            "id": "transport.trip-planning.itinerary",
+            "en": "Itinerary",
+            "icon": "map",
+            "keywords": [
+              "旅行日程"
+            ]
+          },
+          "行李限额": {
+            "id": "transport.trip-planning.baggage",
+            "en": "Baggage",
+            "icon": "bag",
+            "keywords": [
+              "托运"
+            ]
+          }
+        }
+      },
+      "公共出行": {
+        "id": "transport.public-transit",
+        "en": "Public transit",
+        "icon": "bus",
+        "children": {
+          "换乘与到达": {
+            "id": "transport.public-transit.transfers",
+            "en": "Transfers",
+            "icon": "bus",
+            "keywords": [
+              "班次"
+            ]
+          },
+          "票价比较": {
+            "id": "transport.public-transit.fare-comparison",
+            "en": "Fare comparison",
+            "icon": "ticket",
+            "keywords": [
+              "通票"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "摄影": {
+    "id": "photography",
+    "en": "Photography",
+    "color": "#7464b8",
+    "icon": "photography",
+    "children": {
+      "曝光": {
+        "id": "photography.exposure",
+        "en": "Exposure",
+        "icon": "exposure",
+        "children": {
+          "曝光参数": {
+            "id": "photography.exposure.exposure-settings",
+            "en": "Exposure settings",
+            "icon": "aperture"
+          },
+          "曝光补偿": {
+            "id": "photography.exposure.exposure-compensation",
+            "en": "Exposure compensation",
+            "icon": "exposure",
+            "keywords": [
+              "EV",
+              "减光镜"
+            ]
+          },
+          "星空曝光": {
+            "id": "photography.exposure.stars",
+            "en": "Stars",
+            "icon": "stars",
+            "keywords": [
+              "星轨"
+            ]
+          }
+        }
+      },
+      "景深": {
+        "id": "photography.depth-of-field",
+        "en": "Depth of field",
+        "icon": "layers",
+        "children": {
+          "清晰范围": {
+            "id": "photography.depth-of-field.focus-range",
+            "en": "Focus range",
+            "icon": "focus"
+          }
+        }
+      },
+      "焦距": {
+        "id": "photography.focal-length",
+        "en": "Focal length",
+        "icon": "focus",
+        "children": {
+          "视角": {
+            "id": "photography.focal-length.field-of-view",
+            "en": "Field of view",
+            "icon": "angle"
+          }
+        }
+      },
+      "画幅": {
+        "id": "photography.format",
+        "en": "Format",
+        "icon": "frame",
+        "children": {
+          "等效换算": {
+            "id": "photography.format.format-equivalence",
+            "en": "Format equivalence",
+            "icon": "frame"
+          }
+        }
+      },
+      "视频": {
+        "id": "photography.video",
+        "en": "Video",
+        "icon": "play",
+        "children": {
+          "帧率与码率": {
+            "id": "photography.video.frame-rate-and-bitrate",
+            "en": "Frame rate and bitrate",
+            "icon": "play"
+          },
+          "快门角度": {
+            "id": "photography.video.shutter-angle",
+            "en": "Shutter angle",
+            "icon": "angle",
+            "keywords": [
+              "运动模糊"
+            ]
+          },
+          "慢动作与延时": {
+            "id": "photography.video.slow-motion-and-timelapse",
+            "en": "Slow motion and timelapse",
+            "icon": "time.duration",
+            "keywords": [
+              "间隔拍摄"
+            ]
+          }
+        }
+      },
+      "存储容量": {
+        "id": "photography.media-storage",
+        "en": "Media storage",
+        "icon": "card",
+        "children": {
+          "影像文件大小": {
+            "id": "photography.media-storage.media-file-size",
+            "en": "Media file size",
+            "icon": "card"
+          }
+        }
+      },
+      "拍摄辅助": {
+        "id": "photography.shooting-aids",
+        "en": "Shooting aids",
+        "icon": "photography",
+        "children": {
+          "取景与构图": {
+            "id": "photography.shooting-aids.framing",
+            "en": "Framing",
+            "icon": "grid",
+            "keywords": [
+              "画框",
+              "网格"
+            ]
+          },
+          "拍摄测光": {
+            "id": "photography.shooting-aids.light-meter",
+            "en": "Light meter",
+            "icon": "bulb",
+            "keywords": [
+              "曝光表",
+              "摄影测光表",
+              "摄像头"
+            ]
+          },
+          "灰卡与白平衡": {
+            "id": "photography.shooting-aids.white-balance",
+            "en": "White balance",
+            "icon": "contrast",
+            "keywords": [
+              "色温"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "制造": {
+    "id": "manufacturing",
+    "en": "Manufacturing",
+    "color": "#59748c",
+    "icon": "manufacturing",
+    "children": {
+      "3D 打印": {
+        "id": "manufacturing.3d-printing",
+        "en": "3D printing",
+        "icon": "nozzle",
+        "children": {
+          "耗材与工时": {
+            "id": "manufacturing.3d-printing.filament-and-print-time",
+            "en": "Filament and print time",
+            "icon": "time.countdown"
+          },
+          "打印参数": {
+            "id": "manufacturing.3d-printing.print-settings",
+            "en": "Print settings",
+            "icon": "sliders",
+            "keywords": [
+              "层高",
+              "填充率"
+            ]
+          },
+          "模型切片估算": {
+            "id": "manufacturing.3d-printing.slicing",
+            "en": "Slicing",
+            "icon": "layers",
+            "keywords": [
+              "层数",
+              "切片"
+            ]
+          }
+        }
+      },
+      "CNC": {
+        "id": "manufacturing.cnc",
+        "en": "CNC",
+        "icon": "manufacturing.cnc",
+        "children": {
+          "转速与进给": {
+            "id": "manufacturing.cnc.spindle-speed-and-feed",
+            "en": "Spindle speed and feed",
+            "icon": "manufacturing.cnc"
+          },
+          "刀具与切削": {
+            "id": "manufacturing.cnc.cutting-tools",
+            "en": "Cutting tools",
+            "icon": "screw",
+            "keywords": [
+              "切深",
+              "磨损"
+            ]
+          },
+          "坐标与对刀": {
+            "id": "manufacturing.cnc.tool-offsets",
+            "en": "Tool offsets",
+            "icon": "axis",
+            "keywords": [
+              "机床坐标"
+            ]
+          }
+        }
+      },
+      "激光加工": {
+        "id": "manufacturing.laser",
+        "en": "Laser",
+        "icon": "laser",
+        "children": {
+          "切割与排版": {
+            "id": "manufacturing.laser.cutting-and-nesting",
+            "en": "Cutting and nesting",
+            "icon": "laser"
+          }
+        }
+      },
+      "材料用量": {
+        "id": "manufacturing.material-usage",
+        "en": "Material usage",
+        "icon": "layers",
+        "children": {
+          "下料与损耗": {
+            "id": "manufacturing.material-usage.cutting-and-waste",
+            "en": "Cutting and waste",
+            "icon": "layers"
+          }
+        }
+      },
+      "生产成本": {
+        "id": "manufacturing.production-cost",
+        "en": "Production cost",
+        "icon": "coins",
+        "children": {
+          "工时与报价": {
+            "id": "manufacturing.production-cost.labor-and-pricing",
+            "en": "Labor and pricing",
+            "icon": "time.duration"
+          }
+        }
+      },
+      "工艺加工": {
+        "id": "manufacturing.fabrication",
+        "en": "Fabrication",
+        "icon": "wrench",
+        "children": {
+          "钣金展开": {
+            "id": "manufacturing.fabrication.sheet-metal",
+            "en": "Sheet metal",
+            "icon": "layers",
+            "keywords": [
+              "折弯系数"
+            ]
+          },
+          "焊接用量": {
+            "id": "manufacturing.fabrication.welding",
+            "en": "Welding",
+            "icon": "spark",
+            "keywords": [
+              "焊材"
+            ]
+          },
+          "注塑收缩": {
+            "id": "manufacturing.fabrication.molding",
+            "en": "Molding",
+            "icon": "manufacturing",
+            "keywords": [
+              "模具"
+            ]
+          },
+          "表面处理": {
+            "id": "manufacturing.fabrication.finishing",
+            "en": "Finishing",
+            "icon": "brush",
+            "keywords": [
+              "涂层厚度"
+            ]
+          }
+        }
+      },
+      "质量管理": {
+        "id": "manufacturing.quality",
+        "en": "Quality",
+        "icon": "check",
+        "children": {
+          "过程能力": {
+            "id": "manufacturing.quality.process-capability",
+            "en": "Process capability",
+            "icon": "bell",
+            "keywords": [
+              "CPK",
+              "SPC"
+            ]
+          },
+          "抽检与良率": {
+            "id": "manufacturing.quality.sampling-inspection",
+            "en": "Sampling inspection",
+            "icon": "check",
+            "keywords": [
+              "合格率"
+            ]
+          },
+          "测量不确定度": {
+            "id": "manufacturing.quality.uncertainty",
+            "en": "Uncertainty",
+            "icon": "caliper",
+            "keywords": [
+              "误差传递"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "农业": {
+    "id": "agriculture",
+    "en": "Agriculture",
+    "color": "#739332",
+    "icon": "agriculture",
+    "children": {
+      "种植": {
+        "id": "agriculture.crops",
+        "en": "Crops",
+        "icon": "leaf",
+        "children": {
+          "播种与密度": {
+            "id": "agriculture.crops.sowing-density",
+            "en": "Sowing density",
+            "icon": "leaf"
+          },
+          "施肥用量": {
+            "id": "agriculture.crops.fertilizer",
+            "en": "Fertilizer",
+            "icon": "drop",
+            "keywords": [
+              "用肥"
+            ]
+          },
+          "收获估产": {
+            "id": "agriculture.crops.yield",
+            "en": "Yield",
+            "icon": "business",
+            "keywords": [
+              "亩产"
+            ]
+          },
+          "生长期": {
+            "id": "agriculture.crops.growing-season",
+            "en": "Growing season",
+            "icon": "calendar",
+            "keywords": [
+              "积温"
+            ]
+          }
+        }
+      },
+      "养殖": {
+        "id": "agriculture.livestock",
+        "en": "Livestock",
+        "icon": "paw",
+        "children": {
+          "饲料用量": {
+            "id": "agriculture.livestock.feed-quantity",
+            "en": "Feed quantity",
+            "icon": "paw"
+          }
+        }
+      },
+      "灌溉": {
+        "id": "agriculture.irrigation",
+        "en": "Irrigation",
+        "icon": "drop",
+        "children": {
+          "需水量": {
+            "id": "agriculture.irrigation.water-demand",
+            "en": "Water demand",
+            "icon": "drop"
+          },
+          "管路布置": {
+            "id": "agriculture.irrigation.pipes",
+            "en": "Pipes",
+            "icon": "pipe",
+            "keywords": [
+              "滴灌"
+            ]
+          },
+          "浇灌排程": {
+            "id": "agriculture.irrigation.watering-schedule",
+            "en": "Watering schedule",
+            "icon": "calendar",
+            "keywords": [
+              "灌水周期"
+            ]
+          }
+        }
+      },
+      "土地": {
+        "id": "agriculture.land",
+        "en": "Land",
+        "icon": "area",
+        "children": {
+          "地块面积": {
+            "id": "agriculture.land.plot-area",
+            "en": "Plot area",
+            "icon": "area"
+          }
+        }
+      }
+    }
+  },
+  "天文地理": {
+    "id": "earth-space",
+    "en": "Earth & space",
+    "color": "#5558bc",
+    "icon": "earth-space",
+    "children": {
+      "天文": {
+        "id": "earth-space.astronomy",
+        "en": "Astronomy",
+        "icon": "telescope",
+        "children": {
+          "轨道与周期": {
+            "id": "earth-space.astronomy.orbits-and-periods",
+            "en": "Orbits and periods",
+            "icon": "telescope"
+          },
+          "日出日落": {
+            "id": "earth-space.astronomy.sunrise-and-sunset",
+            "en": "Sunrise and sunset",
+            "icon": "sun",
+            "keywords": [
+              "晨昏",
+              "黄金时刻"
+            ]
+          },
+          "月相月龄": {
+            "id": "earth-space.astronomy.moon-phases",
+            "en": "Moon phases",
+            "icon": "moon",
+            "keywords": [
+              "满月"
+            ]
+          },
+          "星体位置": {
+            "id": "earth-space.astronomy.celestial-positions",
+            "en": "Celestial positions",
+            "icon": "stars",
+            "keywords": [
+              "星图"
+            ]
+          }
+        }
+      },
+      "坐标": {
+        "id": "earth-space.coordinates",
+        "en": "Coordinates",
+        "icon": "pin",
+        "children": {
+          "经纬度": {
+            "id": "earth-space.coordinates.latitude-and-longitude",
+            "en": "Latitude and longitude",
+            "icon": "pin"
+          },
+          "坐标系转换": {
+            "id": "earth-space.coordinates.transformations",
+            "en": "Transformations",
+            "icon": "swap",
+            "keywords": [
+              "投影",
+              "UTM"
+            ]
+          },
+          "方位角计算": {
+            "id": "earth-space.coordinates.bearings",
+            "en": "Bearings",
+            "icon": "compass",
+            "keywords": [
+              "两点方向"
+            ]
+          }
+        }
+      },
+      "距离": {
+        "id": "earth-space.distance",
+        "en": "Distance",
+        "icon": "distance",
+        "children": {
+          "地表距离": {
+            "id": "earth-space.distance.surface-distance",
+            "en": "Surface distance",
+            "icon": "distance"
+          }
+        }
+      },
+      "地理测量": {
+        "id": "earth-space.surveying",
+        "en": "Surveying",
+        "icon": "mountain",
+        "children": {
+          "高程与坡度": {
+            "id": "earth-space.surveying.elevation-and-slope",
+            "en": "Elevation and slope",
+            "icon": "mountain"
+          }
+        }
+      }
+    }
+  },
+  "教育": {
+    "id": "education",
+    "en": "Education",
+    "color": "#4287cb",
+    "icon": "education",
+    "children": {
+      "成绩": {
+        "id": "education.grades",
+        "en": "Grades",
+        "icon": "trending",
+        "children": {
+          "分数统计": {
+            "id": "education.grades.score-statistics",
+            "en": "Score statistics",
+            "icon": "trending"
+          },
+          "加权评分": {
+            "id": "education.grades.weighted-grades",
+            "en": "Weighted grades",
+            "icon": "scale",
+            "keywords": [
+              "权重"
+            ]
+          },
+          "等级转换": {
+            "id": "education.grades.grade-conversion",
+            "en": "Grade conversion",
+            "icon": "swap",
+            "keywords": [
+              "等级分"
+            ]
+          }
+        }
+      },
+      "学分": {
+        "id": "education.credits",
+        "en": "Credits",
+        "icon": "certificate",
+        "children": {
+          "学分绩点": {
+            "id": "education.credits.gpa",
+            "en": "GPA",
+            "icon": "certificate"
+          }
+        }
+      },
+      "考试": {
+        "id": "education.exams",
+        "en": "Exams",
+        "icon": "pen",
+        "children": {
+          "得分与排名": {
+            "id": "education.exams.scores-and-ranks",
+            "en": "Scores and ranks",
+            "icon": "trophy"
+          }
+        }
+      },
+      "学习规划": {
+        "id": "education.study-plans",
+        "en": "Study plans",
+        "icon": "calendar",
+        "children": {
+          "时间分配": {
+            "id": "education.study-plans.study-schedule",
+            "en": "Study schedule",
+            "icon": "calendar"
+          }
+        }
+      },
+      "学习工具": {
+        "id": "education.study-tools",
+        "en": "Study tools",
+        "icon": "book",
+        "children": {
+          "记忆卡片": {
+            "id": "education.study-tools.flashcards",
+            "en": "Flashcards",
+            "icon": "cards",
+            "keywords": [
+              "闪卡"
+            ]
+          },
+          "随机点名": {
+            "id": "education.study-tools.random-call",
+            "en": "Random call",
+            "icon": "users",
+            "keywords": [
+              "课堂"
+            ]
+          },
+          "练习出题": {
+            "id": "education.study-tools.practice",
+            "en": "Practice",
+            "icon": "pen",
+            "keywords": [
+              "口算题"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "娱乐": {
+    "id": "recreation",
+    "en": "Recreation",
+    "color": "#a653bd",
+    "icon": "recreation.odds",
+    "children": {
+      "游戏": {
+        "id": "recreation.gaming",
+        "en": "Gaming",
+        "icon": "game",
+        "children": {
+          "游戏数值": {
+            "id": "recreation.gaming.game-stats",
+            "en": "Game stats",
+            "icon": "game"
+          },
+          "角色养成": {
+            "id": "recreation.gaming.character-progress",
+            "en": "Character progress",
+            "icon": "users",
+            "keywords": [
+              "经验值"
+            ]
+          },
+          "游戏资源": {
+            "id": "recreation.gaming.resources",
+            "en": "Resources",
+            "icon": "boxes",
+            "keywords": [
+              "体力恢复"
+            ]
+          }
+        }
+      },
+      "抽奖概率": {
+        "id": "recreation.odds",
+        "en": "Odds",
+        "icon": "recreation.odds",
+        "children": {
+          "中奖概率": {
+            "id": "recreation.odds.draw-odds",
+            "en": "Draw odds",
+            "icon": "recreation.odds"
+          }
+        }
+      },
+      "桌游": {
+        "id": "recreation.board-games",
+        "en": "Board games",
+        "icon": "cards",
+        "children": {
+          "骰子与牌组": {
+            "id": "recreation.board-games.dice-and-cards",
+            "en": "Dice and cards",
+            "icon": "cards"
+          }
+        }
+      },
+      "趣味计算": {
+        "id": "recreation.fun",
+        "en": "Fun",
+        "icon": "puzzle",
+        "children": {
+          "数字趣题": {
+            "id": "recreation.fun.number-puzzles",
+            "en": "Number puzzles",
+            "icon": "puzzle"
+          }
+        }
+      },
+      "随机工具": {
+        "id": "recreation.randomizers",
+        "en": "Randomizers",
+        "icon": "shuffle",
+        "children": {
+          "随机分组": {
+            "id": "recreation.randomizers.groups",
+            "en": "Groups",
+            "icon": "users",
+            "keywords": [
+              "分队"
+            ]
+          },
+          "随机选择": {
+            "id": "recreation.randomizers.random-picker",
+            "en": "Random picker",
+            "icon": "recreation.odds",
+            "keywords": [
+              "转盘",
+              "抽签"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "其他": {
+    "id": "other",
+    "en": "Other",
+    "color": "#738091",
+    "icon": "other",
+    "children": {
+      "暂未归类": {
+        "id": "other.unsorted",
+        "en": "Unsorted",
+        "icon": "other.unsorted",
+        "children": {
+          "通用计算": {
+            "id": "other.unsorted.general-calculations",
+            "en": "General calculations",
+            "icon": "other.unsorted"
+          }
+        }
+      },
+      "自定义": {
+        "id": "other.custom",
+        "en": "Custom",
+        "icon": "other.custom",
+        "children": {
+          "个人公式": {
+            "id": "other.custom.personal-formulas",
+            "en": "Personal formulas",
+            "icon": "other.custom"
+          }
+        }
+      }
+    }
+  },
+  "测量与仪表": {
+    "id": "instruments",
+    "en": "Instruments",
+    "icon": "gauge",
+    "color": "#067E92",
+    "children": {
+      "声音测量": {
+        "id": "instruments.acoustics",
+        "en": "Acoustics",
+        "icon": "audio",
+        "children": {
+          "环境噪声": {
+            "id": "instruments.acoustics.noise-meter",
+            "en": "Noise meter",
+            "icon": "mic",
+            "keywords": [
+              "噪声计",
+              "分贝仪",
+              "声级计",
+              "麦克风"
+            ]
+          },
+          "声音频谱": {
+            "id": "instruments.acoustics.spectrum",
+            "en": "Spectrum",
+            "icon": "spectrum",
+            "keywords": [
+              "频谱仪",
+              "FFT",
+              "实时频谱仪",
+              "麦克风"
+            ]
+          },
+          "声音频率": {
+            "id": "instruments.acoustics.frequency",
+            "en": "Frequency",
+            "icon": "sine",
+            "keywords": [
+              "测频",
+              "音高",
+              "频率计",
+              "麦克风"
+            ]
+          },
+          "混响时间": {
+            "id": "instruments.acoustics.reverberation",
+            "en": "Reverberation",
+            "icon": "echo",
+            "keywords": [
+              "RT60",
+              "房间混响计",
+              "麦克风"
+            ]
+          }
+        }
+      },
+      "光与颜色": {
+        "id": "instruments.light-and-color",
+        "en": "Light and color",
+        "icon": "sun",
+        "children": {
+          "环境照度": {
+            "id": "instruments.light-and-color.illuminance",
+            "en": "Illuminance",
+            "icon": "bulb",
+            "keywords": [
+              "照度计",
+              "勒克斯",
+              "lux",
+              "环境光传感器"
+            ]
+          },
+          "光源闪烁": {
+            "id": "instruments.light-and-color.flicker",
+            "en": "Flicker",
+            "icon": "spark",
+            "keywords": [
+              "频闪检测",
+              "频闪观察器",
+              "摄像头"
+            ]
+          },
+          "现场取色": {
+            "id": "instruments.light-and-color.color-picker",
+            "en": "Color picker",
+            "icon": "picker",
+            "keywords": [
+              "颜色识别",
+              "取色器",
+              "实景取色器",
+              "摄像头"
+            ]
+          }
+        }
+      },
+      "方向与姿态": {
+        "id": "instruments.orientation",
+        "en": "Orientation",
+        "icon": "compass",
+        "children": {
+          "方位指示": {
+            "id": "instruments.orientation.compass",
+            "en": "Compass",
+            "icon": "compass",
+            "keywords": [
+              "指南针",
+              "罗盘",
+              "指北针",
+              "设备方向",
+              "磁力计"
+            ]
+          },
+          "水平与倾角": {
+            "id": "instruments.orientation.spirit-level",
+            "en": "Spirit level",
+            "icon": "level",
+            "keywords": [
+              "水平仪",
+              "坡度仪",
+              "设备方向"
+            ]
+          },
+          "垂直校准": {
+            "id": "instruments.orientation.plumb-line",
+            "en": "Plumb line",
+            "icon": "plumb",
+            "keywords": [
+              "铅垂线",
+              "铅垂仪",
+              "设备方向"
+            ]
+          },
+          "角速度": {
+            "id": "instruments.orientation.angular-velocity",
+            "en": "Angular velocity",
+            "icon": "rotate",
+            "keywords": [
+              "陀螺仪",
+              "陀螺仪读数"
+            ]
+          }
+        }
+      },
+      "运动与振动": {
+        "id": "instruments.motion",
+        "en": "Motion",
+        "icon": "wave",
+        "children": {
+          "加速度": {
+            "id": "instruments.motion.acceleration",
+            "en": "Acceleration",
+            "icon": "force",
+            "keywords": [
+              "G值",
+              "重力计",
+              "加速度计",
+              "加速度传感器"
+            ]
+          },
+          "振动记录": {
+            "id": "instruments.motion.vibration",
+            "en": "Vibration",
+            "icon": "wave",
+            "keywords": [
+              "测震",
+              "振幅",
+              "振动仪",
+              "加速度传感器"
+            ]
+          },
+          "转速测量": {
+            "id": "instruments.motion.rpm",
+            "en": "RPM",
+            "icon": "gauge",
+            "keywords": [
+              "转速表",
+              "光学转速计",
+              "摄像头"
+            ]
+          }
+        }
+      },
+      "尺寸与空间": {
+        "id": "instruments.dimensions",
+        "en": "Dimensions",
+        "icon": "ruler",
+        "children": {
+          "屏幕直尺": {
+            "id": "instruments.dimensions.screen-ruler",
+            "en": "Screen ruler",
+            "icon": "ruler",
+            "keywords": [
+              "尺子",
+              "刻度",
+              "口袋尺",
+              "触屏与显示"
+            ]
+          },
+          "实景测距": {
+            "id": "instruments.dimensions.ar-distance",
+            "en": "AR distance",
+            "icon": "distance",
+            "keywords": [
+              "AR尺",
+              "卷尺",
+              "摄像头",
+              "空间定位"
+            ]
+          },
+          "实景测高": {
+            "id": "instruments.dimensions.height",
+            "en": "Height",
+            "icon": "height",
+            "keywords": [
+              "测树高",
+              "测高仪",
+              "设备方向",
+              "距离"
+            ]
+          },
+          "实景量角": {
+            "id": "instruments.dimensions.protractor",
+            "en": "Protractor",
+            "icon": "angle",
+            "keywords": [
+              "量角器",
+              "摄像头"
+            ]
+          },
+          "面积实测": {
+            "id": "instruments.dimensions.area",
+            "en": "Area",
+            "icon": "area",
+            "keywords": [
+              "量房",
+              "测绘",
+              "现场量房",
+              "摄像头",
+              "空间定位"
+            ]
+          }
+        }
+      },
+      "环境读数": {
+        "id": "instruments.environment",
+        "en": "Environment",
+        "icon": "gauge",
+        "children": {
+          "气压测量": {
+            "id": "instruments.environment.barometer",
+            "en": "Barometer",
+            "icon": "gauge",
+            "keywords": [
+              "气压计",
+              "气压传感器"
+            ]
+          },
+          "海拔测量": {
+            "id": "instruments.environment.altimeter",
+            "en": "Altimeter",
+            "icon": "mountain",
+            "keywords": [
+              "高度计",
+              "定位",
+              "气压计"
+            ]
+          },
+          "温湿度": {
+            "id": "instruments.environment.temperature-and-humidity",
+            "en": "Temperature and humidity",
+            "icon": "thermometer",
+            "keywords": [
+              "温度计",
+              "湿度计",
+              "温湿度计",
+              "外接温湿度计"
+            ]
+          },
+          "空气质量": {
+            "id": "instruments.environment.air-quality",
+            "en": "Air quality",
+            "icon": "wind",
+            "keywords": [
+              "颗粒物",
+              "二氧化碳",
+              "空气检测仪",
+              "外接气体",
+              "颗粒物仪表"
+            ]
+          },
+          "磁场强度": {
+            "id": "instruments.environment.magnetic-field",
+            "en": "Magnetic field",
+            "icon": "magnet",
+            "keywords": [
+              "磁力计",
+              "高斯计"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "音频": {
+    "id": "audio",
+    "en": "Audio",
+    "icon": "audio",
+    "color": "#D65A70",
+    "children": {
+      "录制与播放": {
+        "id": "audio.recording-and-playback",
+        "en": "Recording and playback",
+        "icon": "mic",
+        "children": {
+          "声音录制": {
+            "id": "audio.recording-and-playback.voice-recorder",
+            "en": "Voice recorder",
+            "icon": "mic",
+            "keywords": [
+              "录音机",
+              "录音笔",
+              "录音器",
+              "麦克风"
+            ]
+          },
+          "音频播放": {
+            "id": "audio.recording-and-playback.playback",
+            "en": "Playback",
+            "icon": "play",
+            "keywords": [
+              "播放器",
+              "变速复读"
+            ]
+          },
+          "语音转写": {
+            "id": "audio.recording-and-playback.transcription",
+            "en": "Transcription",
+            "icon": "chat",
+            "keywords": [
+              "录音转文字",
+              "听写",
+              "会议听写",
+              "麦克风",
+              "音频文件"
+            ]
+          }
+        }
+      },
+      "编辑与转换": {
+        "id": "audio.audio-editing",
+        "en": "Audio editing",
+        "icon": "sliders",
+        "children": {
+          "音频裁切": {
+            "id": "audio.audio-editing.trim-audio",
+            "en": "Trim audio",
+            "icon": "craft",
+            "keywords": [
+              "剪辑",
+              "铃声"
+            ]
+          },
+          "音轨合并": {
+            "id": "audio.audio-editing.mix-tracks",
+            "en": "Mix tracks",
+            "icon": "layers",
+            "keywords": [
+              "混音"
+            ]
+          },
+          "音量与响度": {
+            "id": "audio.audio-editing.loudness",
+            "en": "Loudness",
+            "icon": "speaker",
+            "keywords": [
+              "增益",
+              "归一化"
+            ]
+          },
+          "格式与压缩": {
+            "id": "audio.audio-editing.formats-and-compression",
+            "en": "Formats and compression",
+            "icon": "compress",
+            "keywords": [
+              "MP3",
+              "WAV"
+            ]
+          },
+          "降噪处理": {
+            "id": "audio.audio-editing.noise-reduction",
+            "en": "Noise reduction",
+            "icon": "filter",
+            "keywords": [
+              "去噪"
+            ]
+          }
+        }
+      },
+      "音乐工具": {
+        "id": "audio.music-tools",
+        "en": "Music tools",
+        "icon": "music",
+        "children": {
+          "乐器调音": {
+            "id": "audio.music-tools.tuner",
+            "en": "Tuner",
+            "icon": "tuning",
+            "keywords": [
+              "调音器",
+              "吉他调音器",
+              "麦克风"
+            ]
+          },
+          "节拍与速度": {
+            "id": "audio.music-tools.metronome",
+            "en": "Metronome",
+            "icon": "tempo",
+            "keywords": [
+              "节拍器",
+              "BPM"
+            ]
+          },
+          "音程与和弦": {
+            "id": "audio.music-tools.intervals-and-chords",
+            "en": "Intervals and chords",
+            "icon": "music",
+            "keywords": [
+              "乐理",
+              "音阶"
+            ]
+          },
+          "测试音生成": {
+            "id": "audio.music-tools.test-tone",
+            "en": "Test tone",
+            "icon": "sine",
+            "keywords": [
+              "信号发生器",
+              "扫频"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "图像与视频": {
+    "id": "images-video",
+    "en": "Images & Video",
+    "icon": "image",
+    "color": "#7860D8",
+    "children": {
+      "图片处理": {
+        "id": "images-video.image-editing",
+        "en": "Image editing",
+        "icon": "image",
+        "children": {
+          "尺寸与裁剪": {
+            "id": "images-video.image-editing.resize-and-crop",
+            "en": "Resize and crop",
+            "icon": "crop",
+            "keywords": [
+              "缩放",
+              "比例"
+            ]
+          },
+          "图像压缩": {
+            "id": "images-video.image-editing.compression",
+            "en": "Compression",
+            "icon": "compress",
+            "keywords": [
+              "压缩图片"
+            ]
+          },
+          "格式转换": {
+            "id": "images-video.image-editing.conversion",
+            "en": "Conversion",
+            "icon": "swap",
+            "keywords": [
+              "PNG",
+              "JPG"
+            ]
+          },
+          "拼接与排版": {
+            "id": "images-video.image-editing.collage",
+            "en": "Collage",
+            "icon": "grid",
+            "keywords": [
+              "长图",
+              "拼图"
+            ]
+          },
+          "标注与遮挡": {
+            "id": "images-video.image-editing.redaction",
+            "en": "Redaction",
+            "icon": "pen",
+            "keywords": [
+              "打码",
+              "水印"
+            ]
+          },
+          "背景处理": {
+            "id": "images-video.image-editing.background",
+            "en": "Background",
+            "icon": "layers",
+            "keywords": [
+              "抠图"
+            ]
+          }
+        }
+      },
+      "视频处理": {
+        "id": "images-video.video-editing",
+        "en": "Video editing",
+        "icon": "video",
+        "children": {
+          "视频裁剪": {
+            "id": "images-video.video-editing.trim-video",
+            "en": "Trim video",
+            "icon": "craft",
+            "keywords": [
+              "剪辑"
+            ]
+          },
+          "视频转码": {
+            "id": "images-video.video-editing.transcoding",
+            "en": "Transcoding",
+            "icon": "swap",
+            "keywords": [
+              "编码器"
+            ]
+          },
+          "视频抽帧": {
+            "id": "images-video.video-editing.extract-frames",
+            "en": "Extract frames",
+            "icon": "film",
+            "keywords": [
+              "截图"
+            ]
+          },
+          "音轨提取": {
+            "id": "images-video.video-editing.extract-audio",
+            "en": "Extract audio",
+            "icon": "music",
+            "keywords": [
+              "视频转音频"
+            ]
+          },
+          "字幕处理": {
+            "id": "images-video.video-editing.subtitles",
+            "en": "Subtitles",
+            "icon": "chat",
+            "keywords": [
+              "字幕时间轴"
+            ]
+          }
+        }
+      },
+      "设计辅助": {
+        "id": "images-video.design",
+        "en": "Design",
+        "icon": "palette",
+        "children": {
+          "配色方案": {
+            "id": "images-video.design.palettes",
+            "en": "Palettes",
+            "icon": "palette",
+            "keywords": [
+              "色板"
+            ]
+          },
+          "对比度": {
+            "id": "images-video.design.contrast",
+            "en": "Contrast",
+            "icon": "contrast",
+            "keywords": [
+              "可读性"
+            ]
+          },
+          "像素与印刷": {
+            "id": "images-video.design.print-resolution",
+            "en": "Print resolution",
+            "icon": "grid",
+            "keywords": [
+              "DPI",
+              "PPI"
+            ]
+          },
+          "版式比例": {
+            "id": "images-video.design.proportions",
+            "en": "Proportions",
+            "icon": "frame",
+            "keywords": [
+              "栅格",
+              "黄金比"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "文字与语言": {
+    "id": "text-language",
+    "en": "Text & Language",
+    "icon": "language",
+    "color": "#3979D3",
+    "children": {
+      "文本处理": {
+        "id": "text-language.text-editing",
+        "en": "Text editing",
+        "icon": "text",
+        "children": {
+          "字数统计": {
+            "id": "text-language.text-editing.word-count",
+            "en": "Word count",
+            "icon": "hash",
+            "keywords": [
+              "词频"
+            ]
+          },
+          "查找替换": {
+            "id": "text-language.text-editing.find-and-replace",
+            "en": "Find and replace",
+            "icon": "search",
+            "keywords": [
+              "批量替换"
+            ]
+          },
+          "文本去重": {
+            "id": "text-language.text-editing.deduplication",
+            "en": "Deduplication",
+            "icon": "filter",
+            "keywords": [
+              "重复行"
+            ]
+          },
+          "排序与分行": {
+            "id": "text-language.text-editing.sort-and-split",
+            "en": "Sort and split",
+            "icon": "list",
+            "keywords": [
+              "分隔符"
+            ]
+          },
+          "大小写与全半角": {
+            "id": "text-language.text-editing.case-and-width",
+            "en": "Case and width",
+            "icon": "text",
+            "keywords": [
+              "字符转换"
+            ]
+          },
+          "文本对比": {
+            "id": "text-language.text-editing.compare-text",
+            "en": "Compare text",
+            "icon": "compare",
+            "keywords": [
+              "校对"
+            ]
+          }
+        }
+      },
+      "语言工具": {
+        "id": "text-language.languages",
+        "en": "Languages",
+        "icon": "language",
+        "children": {
+          "翻译": {
+            "id": "text-language.languages.translation",
+            "en": "Translation",
+            "icon": "language",
+            "keywords": [
+              "多语言"
+            ]
+          },
+          "拼音与注音": {
+            "id": "text-language.languages.pinyin-and-zhuyin",
+            "en": "Pinyin and Zhuyin",
+            "icon": "chat",
+            "keywords": [
+              "汉字"
+            ]
+          },
+          "简繁转换": {
+            "id": "text-language.languages.chinese-scripts",
+            "en": "Chinese scripts",
+            "icon": "swap",
+            "keywords": [
+              "繁体"
+            ]
+          },
+          "朗读": {
+            "id": "text-language.languages.read-aloud",
+            "en": "Read aloud",
+            "icon": "speaker",
+            "keywords": [
+              "文字转语音"
+            ]
+          },
+          "词典查询": {
+            "id": "text-language.languages.dictionary",
+            "en": "Dictionary",
+            "icon": "book",
+            "keywords": [
+              "释义"
+            ]
+          }
+        }
+      },
+      "写作辅助": {
+        "id": "text-language.writing",
+        "en": "Writing",
+        "icon": "pen",
+        "children": {
+          "提纲与排版": {
+            "id": "text-language.writing.outlines",
+            "en": "Outlines",
+            "icon": "list",
+            "keywords": [
+              "Markdown"
+            ]
+          },
+          "阅读时长": {
+            "id": "text-language.writing.reading-time",
+            "en": "Reading time",
+            "icon": "time.duration",
+            "keywords": [
+              "演讲时长"
+            ]
+          },
+          "提词显示": {
+            "id": "text-language.writing.teleprompter",
+            "en": "Teleprompter",
+            "icon": "text",
+            "keywords": [
+              "提词器"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "办公与文档": {
+    "id": "office-documents",
+    "en": "Office & Documents",
+    "icon": "office",
+    "color": "#0D947A",
+    "children": {
+      "文档处理": {
+        "id": "office-documents.documents",
+        "en": "Documents",
+        "icon": "office",
+        "children": {
+          "纸张扫描": {
+            "id": "office-documents.documents.scanning",
+            "en": "Scanning",
+            "icon": "scan",
+            "keywords": [
+              "扫描仪",
+              "扫描件",
+              "文档扫描仪",
+              "摄像头",
+              "图片"
+            ]
+          },
+          "文字识别": {
+            "id": "office-documents.documents.ocr",
+            "en": "OCR",
+            "icon": "text",
+            "keywords": [
+              "OCR",
+              "图片转文字",
+              "OCR提取器",
+              "摄像头",
+              "图片"
+            ]
+          },
+          "PDF拆合": {
+            "id": "office-documents.documents.split-and-merge-pdf",
+            "en": "Split and merge PDF",
+            "icon": "split",
+            "keywords": [
+              "合并",
+              "拆页"
+            ]
+          },
+          "文档转换": {
+            "id": "office-documents.documents.conversion",
+            "en": "Conversion",
+            "icon": "swap",
+            "keywords": [
+              "转PDF"
+            ]
+          },
+          "表单填写": {
+            "id": "office-documents.documents.forms",
+            "en": "Forms",
+            "icon": "check",
+            "keywords": [
+              "电子表单"
+            ]
+          }
+        }
+      },
+      "表格工具": {
+        "id": "office-documents.spreadsheets",
+        "en": "Spreadsheets",
+        "icon": "table",
+        "children": {
+          "表格拆合": {
+            "id": "office-documents.spreadsheets.split-and-merge",
+            "en": "Split and merge",
+            "icon": "split",
+            "keywords": [
+              "Excel合并"
+            ]
+          },
+          "列行整理": {
+            "id": "office-documents.spreadsheets.rows-and-columns",
+            "en": "Rows and columns",
+            "icon": "table",
+            "keywords": [
+              "转置",
+              "分列"
+            ]
+          },
+          "表格查重": {
+            "id": "office-documents.spreadsheets.duplicates",
+            "en": "Duplicates",
+            "icon": "filter",
+            "keywords": [
+              "重复数据"
+            ]
+          },
+          "表格比对": {
+            "id": "office-documents.spreadsheets.compare-sheets",
+            "en": "Compare sheets",
+            "icon": "compare",
+            "keywords": [
+              "核对差异"
+            ]
+          },
+          "公式辅助": {
+            "id": "office-documents.spreadsheets.formula-helper",
+            "en": "Formula helper",
+            "icon": "equation",
+            "keywords": [
+              "Excel公式"
+            ]
+          }
+        }
+      },
+      "文件管理": {
+        "id": "office-documents.files",
+        "en": "Files",
+        "icon": "other.unsorted",
+        "children": {
+          "批量改名": {
+            "id": "office-documents.files.rename",
+            "en": "Rename",
+            "icon": "pen",
+            "keywords": [
+              "重命名"
+            ]
+          },
+          "压缩与解压": {
+            "id": "office-documents.files.archives",
+            "en": "Archives",
+            "icon": "compress",
+            "keywords": [
+              "ZIP"
+            ]
+          },
+          "文件列表": {
+            "id": "office-documents.files.file-lists",
+            "en": "File lists",
+            "icon": "list",
+            "keywords": [
+              "目录清单"
+            ]
+          },
+          "文件分割": {
+            "id": "office-documents.files.split-files",
+            "en": "Split files",
+            "icon": "split",
+            "keywords": [
+              "分卷"
+            ]
+          }
+        }
+      },
+      "事务管理": {
+        "id": "office-documents.tasks",
+        "en": "Tasks",
+        "icon": "check",
+        "children": {
+          "待办清单": {
+            "id": "office-documents.tasks.to-do",
+            "en": "To do",
+            "icon": "check",
+            "keywords": [
+              "任务"
+            ]
+          },
+          "会议记录": {
+            "id": "office-documents.tasks.meeting-notes",
+            "en": "Meeting notes",
+            "icon": "journal",
+            "keywords": [
+              "纪要"
+            ]
+          },
+          "日程提醒": {
+            "id": "office-documents.tasks.reminders",
+            "en": "Reminders",
+            "icon": "calendar",
+            "keywords": [
+              "日历"
+            ]
+          }
+        }
+      },
+      "打印排版": {
+        "id": "office-documents.print-layout",
+        "en": "Print layout",
+        "icon": "printer",
+        "children": {
+          "标签排版": {
+            "id": "office-documents.print-layout.labels",
+            "en": "Labels",
+            "icon": "tag",
+            "keywords": [
+              "标签纸"
+            ]
+          },
+          "纸张拼版": {
+            "id": "office-documents.print-layout.page-imposition",
+            "en": "Page imposition",
+            "icon": "grid",
+            "keywords": [
+              "A4",
+              "小册子"
+            ]
+          },
+          "打印成本": {
+            "id": "office-documents.print-layout.printing-cost",
+            "en": "Printing cost",
+            "icon": "coins",
+            "keywords": [
+              "墨粉",
+              "纸耗"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "数据分析": {
+    "id": "data-analysis",
+    "en": "Data Analysis",
+    "icon": "analytics",
+    "color": "#6864D9",
+    "children": {
+      "数据清洗": {
+        "id": "data-analysis.cleaning",
+        "en": "Cleaning",
+        "icon": "filter",
+        "children": {
+          "缺失与异常": {
+            "id": "data-analysis.cleaning.outliers",
+            "en": "Outliers",
+            "icon": "scatter",
+            "keywords": [
+              "空值"
+            ]
+          },
+          "字段标准化": {
+            "id": "data-analysis.cleaning.normalization",
+            "en": "Normalization",
+            "icon": "sliders",
+            "keywords": [
+              "清洗"
+            ]
+          },
+          "数据脱敏": {
+            "id": "data-analysis.cleaning.masking",
+            "en": "Masking",
+            "icon": "shield",
+            "keywords": [
+              "隐私遮盖"
+            ]
+          }
+        }
+      },
+      "数据汇总": {
+        "id": "data-analysis.aggregation",
+        "en": "Aggregation",
+        "icon": "table",
+        "children": {
+          "分组透视": {
+            "id": "data-analysis.aggregation.pivot-tables",
+            "en": "Pivot tables",
+            "icon": "table",
+            "keywords": [
+              "透视表"
+            ]
+          },
+          "多表关联": {
+            "id": "data-analysis.aggregation.joins",
+            "en": "Joins",
+            "icon": "venn",
+            "keywords": [
+              "连接",
+              "匹配"
+            ]
+          },
+          "分桶统计": {
+            "id": "data-analysis.aggregation.binning",
+            "en": "Binning",
+            "icon": "business",
+            "keywords": [
+              "频数"
+            ]
+          }
+        }
+      },
+      "数据可视化": {
+        "id": "data-analysis.visualization",
+        "en": "Visualization",
+        "icon": "analytics",
+        "children": {
+          "趋势图": {
+            "id": "data-analysis.visualization.trends",
+            "en": "Trends",
+            "icon": "trending",
+            "keywords": [
+              "折线图"
+            ]
+          },
+          "分布图": {
+            "id": "data-analysis.visualization.distributions",
+            "en": "Distributions",
+            "icon": "bell",
+            "keywords": [
+              "直方图",
+              "箱线图"
+            ]
+          },
+          "结构图": {
+            "id": "data-analysis.visualization.composition",
+            "en": "Composition",
+            "icon": "pie",
+            "keywords": [
+              "饼图",
+              "树图"
+            ]
+          },
+          "关系图": {
+            "id": "data-analysis.visualization.relationships",
+            "en": "Relationships",
+            "icon": "network",
+            "keywords": [
+              "散点图",
+              "桑基图"
+            ]
+          }
+        }
+      },
+      "预测与实验": {
+        "id": "data-analysis.forecasts-and-tests",
+        "en": "Forecasts and tests",
+        "icon": "curve",
+        "children": {
+          "时间序列": {
+            "id": "data-analysis.forecasts-and-tests.time-series",
+            "en": "Time series",
+            "icon": "curve",
+            "keywords": [
+              "预测",
+              "移动平均"
+            ]
+          },
+          "实验对比": {
+            "id": "data-analysis.forecasts-and-tests.experiments",
+            "en": "Experiments",
+            "icon": "chemistry",
+            "keywords": [
+              "AB测试"
+            ]
+          },
+          "情景模拟": {
+            "id": "data-analysis.forecasts-and-tests.simulation",
+            "en": "Simulation",
+            "icon": "recreation.odds",
+            "keywords": [
+              "蒙特卡洛"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "户外与导航": {
+    "id": "outdoors-navigation",
+    "en": "Outdoors & Navigation",
+    "icon": "compass",
+    "color": "#168965",
+    "children": {
+      "定位与轨迹": {
+        "id": "outdoors-navigation.location-and-tracks",
+        "en": "Location and tracks",
+        "icon": "pin",
+        "children": {
+          "实时定位": {
+            "id": "outdoors-navigation.location-and-tracks.gps-location",
+            "en": "GPS location",
+            "icon": "pin",
+            "keywords": [
+              "GPS",
+              "坐标显示",
+              "经纬度显示",
+              "定位"
+            ]
+          },
+          "轨迹记录": {
+            "id": "outdoors-navigation.location-and-tracks.track-log",
+            "en": "Track log",
+            "icon": "route",
+            "keywords": [
+              "航迹",
+              "路线记录",
+              "徒步轨迹",
+              "定位"
+            ]
+          },
+          "实时测速": {
+            "id": "outdoors-navigation.location-and-tracks.gps-speed",
+            "en": "GPS speed",
+            "icon": "gauge",
+            "keywords": [
+              "GPS测速",
+              "GPS速度计",
+              "定位"
+            ]
+          },
+          "位置标记": {
+            "id": "outdoors-navigation.location-and-tracks.waypoints",
+            "en": "Waypoints",
+            "icon": "flag",
+            "keywords": [
+              "停车位置",
+              "定位"
+            ]
+          }
+        }
+      },
+      "路线与地图": {
+        "id": "outdoors-navigation.routes-and-maps",
+        "en": "Routes and maps",
+        "icon": "map",
+        "children": {
+          "路线规划": {
+            "id": "outdoors-navigation.routes-and-maps.route-planning",
+            "en": "Route planning",
+            "icon": "route",
+            "keywords": [
+              "导航",
+              "途经点"
+            ]
+          },
+          "离线地图": {
+            "id": "outdoors-navigation.routes-and-maps.offline-maps",
+            "en": "Offline maps",
+            "icon": "map",
+            "keywords": [
+              "地图包"
+            ]
+          },
+          "返航指引": {
+            "id": "outdoors-navigation.routes-and-maps.return-navigation",
+            "en": "Return navigation",
+            "icon": "compass",
+            "keywords": [
+              "回程",
+              "方向箭头",
+              "回程罗盘",
+              "定位",
+              "设备方向"
+            ]
+          }
+        }
+      },
+      "野外辅助": {
+        "id": "outdoors-navigation.field-tools",
+        "en": "Field tools",
+        "icon": "tent",
+        "children": {
+          "日照方位": {
+            "id": "outdoors-navigation.field-tools.sun-direction",
+            "en": "Sun direction",
+            "icon": "sun",
+            "keywords": [
+              "太阳方向"
+            ]
+          },
+          "徒步耗时": {
+            "id": "outdoors-navigation.field-tools.hiking-time",
+            "en": "Hiking time",
+            "icon": "mountain",
+            "keywords": [
+              "爬升时间"
+            ]
+          },
+          "营地记录": {
+            "id": "outdoors-navigation.field-tools.campsites",
+            "en": "Campsites",
+            "icon": "tent",
+            "keywords": [
+              "露营笔记"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "天气与环境": {
+    "id": "weather-environment",
+    "en": "Weather & Environment",
+    "icon": "weather",
+    "color": "#208CC5",
+    "children": {
+      "天气信息": {
+        "id": "weather-environment.forecasts",
+        "en": "Forecasts",
+        "icon": "weather",
+        "children": {
+          "实况与预报": {
+            "id": "weather-environment.forecasts.local-weather",
+            "en": "Local weather",
+            "icon": "weather",
+            "keywords": [
+              "天气查询"
+            ]
+          },
+          "降水与雷达": {
+            "id": "weather-environment.forecasts.rain-radar",
+            "en": "Rain radar",
+            "icon": "rain",
+            "keywords": [
+              "雨量"
+            ]
+          },
+          "风速风向": {
+            "id": "weather-environment.forecasts.wind",
+            "en": "Wind",
+            "icon": "wind",
+            "keywords": [
+              "风力等级"
+            ]
+          },
+          "潮汐查询": {
+            "id": "weather-environment.forecasts.tides",
+            "en": "Tides",
+            "icon": "water",
+            "keywords": [
+              "涨潮",
+              "退潮"
+            ]
+          }
+        }
+      },
+      "气象计算": {
+        "id": "weather-environment.meteorology",
+        "en": "Meteorology",
+        "icon": "thermometer",
+        "children": {
+          "露点与湿度": {
+            "id": "weather-environment.meteorology.dew-point",
+            "en": "Dew point",
+            "icon": "drop",
+            "keywords": [
+              "相对湿度"
+            ]
+          },
+          "体感温度": {
+            "id": "weather-environment.meteorology.feels-like",
+            "en": "Feels like",
+            "icon": "thermometer",
+            "keywords": [
+              "热指数",
+              "风寒"
+            ]
+          },
+          "云底高度": {
+            "id": "weather-environment.meteorology.cloud-base",
+            "en": "Cloud base",
+            "icon": "cloud",
+            "keywords": [
+              "云高"
+            ]
+          }
+        }
+      },
+      "环保与能源": {
+        "id": "weather-environment.sustainability",
+        "en": "Sustainability",
+        "icon": "leaf",
+        "children": {
+          "碳排放": {
+            "id": "weather-environment.sustainability.carbon-footprint",
+            "en": "Carbon footprint",
+            "icon": "foot",
+            "keywords": [
+              "碳足迹"
+            ]
+          },
+          "能效与节能": {
+            "id": "weather-environment.sustainability.energy-savings",
+            "en": "Energy savings",
+            "icon": "leaf",
+            "keywords": [
+              "能耗对比"
+            ]
+          },
+          "环境指数": {
+            "id": "weather-environment.sustainability.air-quality-index",
+            "en": "Air quality index",
+            "icon": "gauge",
+            "keywords": [
+              "AQI换算"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "设备工具": {
+    "id": "device-tools",
+    "en": "Device Tools",
+    "icon": "device",
+    "color": "#5869B5",
+    "children": {
+      "屏幕工具": {
+        "id": "device-tools.display",
+        "en": "Display",
+        "icon": "screen",
+        "children": {
+          "屏幕照明": {
+            "id": "device-tools.display.screen-light",
+            "en": "Screen light",
+            "icon": "sun",
+            "keywords": [
+              "白屏灯"
+            ]
+          },
+          "屏幕检测": {
+            "id": "device-tools.display.pixel-test",
+            "en": "Pixel test",
+            "icon": "grid",
+            "keywords": [
+              "坏点",
+              "纯色"
+            ]
+          },
+          "显示参数": {
+            "id": "device-tools.display.display-specs",
+            "en": "Display specs",
+            "icon": "screen",
+            "keywords": [
+              "屏幕尺寸",
+              "分辨率"
+            ]
+          }
+        }
+      },
+      "硬件检测": {
+        "id": "device-tools.diagnostics",
+        "en": "Diagnostics",
+        "icon": "chip",
+        "children": {
+          "触控测试": {
+            "id": "device-tools.diagnostics.multitouch",
+            "en": "Multitouch",
+            "icon": "touch",
+            "keywords": [
+              "多点触控",
+              "多指检测",
+              "触摸输入"
+            ]
+          },
+          "传感器自检": {
+            "id": "device-tools.diagnostics.sensor-check",
+            "en": "Sensor check",
+            "icon": "gauge",
+            "keywords": [
+              "传感器列表",
+              "设备能力检查",
+              "多类传感器"
+            ]
+          },
+          "麦克风测试": {
+            "id": "device-tools.diagnostics.microphone",
+            "en": "Microphone",
+            "icon": "mic",
+            "keywords": [
+              "试麦",
+              "试麦助手",
+              "麦克风"
+            ]
+          },
+          "扬声器测试": {
+            "id": "device-tools.diagnostics.speakers",
+            "en": "Speakers",
+            "icon": "speaker",
+            "keywords": [
+              "左右声道",
+              "声道测试",
+              "音频输出"
+            ]
+          },
+          "摄像头测试": {
+            "id": "device-tools.diagnostics.cameras",
+            "en": "Cameras",
+            "icon": "photography",
+            "keywords": [
+              "镜头预览",
+              "镜头检测",
+              "摄像头"
+            ]
+          }
+        }
+      },
+      "设备控制": {
+        "id": "device-tools.controls",
+        "en": "Controls",
+        "icon": "sliders",
+        "children": {
+          "手电照明": {
+            "id": "device-tools.controls.flashlight",
+            "en": "Flashlight",
+            "icon": "torch",
+            "keywords": [
+              "手电筒",
+              "补光灯",
+              "摄像头补光灯"
+            ]
+          },
+          "振动反馈": {
+            "id": "device-tools.controls.vibration",
+            "en": "Vibration",
+            "icon": "vibrate",
+            "keywords": [
+              "震动测试",
+              "振动测试",
+              "振动器"
+            ]
+          },
+          "保持亮屏": {
+            "id": "device-tools.controls.keep-awake",
+            "en": "Keep awake",
+            "icon": "bulb",
+            "keywords": [
+              "常亮",
+              "阅读常亮",
+              "屏幕唤醒锁"
+            ]
+          }
+        }
+      },
+      "连接与外设": {
+        "id": "device-tools.peripherals",
+        "en": "Peripherals",
+        "icon": "plug",
+        "children": {
+          "蓝牙设备": {
+            "id": "device-tools.peripherals.bluetooth",
+            "en": "Bluetooth",
+            "icon": "bluetooth",
+            "keywords": [
+              "BLE",
+              "蓝牙仪表连接",
+              "蓝牙"
+            ]
+          },
+          "串口终端": {
+            "id": "device-tools.peripherals.serial-port",
+            "en": "Serial port",
+            "icon": "port",
+            "keywords": [
+              "串口监视",
+              "串口助手",
+              "串口"
+            ]
+          },
+          "NFC标签": {
+            "id": "device-tools.peripherals.nfc-tags",
+            "en": "NFC tags",
+            "icon": "nfc",
+            "keywords": [
+              "近场读写",
+              "标签读取",
+              "NFC"
+            ]
+          },
+          "USB设备": {
+            "id": "device-tools.peripherals.usb",
+            "en": "USB",
+            "icon": "usb",
+            "keywords": [
+              "USB连接",
+              "USB设备查看",
+              "USB"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "条码与识别": {
+    "id": "codes-scanning",
+    "en": "Codes & Scanning",
+    "icon": "qr",
+    "color": "#087B91",
+    "children": {
+      "码图生成": {
+        "id": "codes-scanning.code-creation",
+        "en": "Code creation",
+        "icon": "qr",
+        "children": {
+          "二维码生成": {
+            "id": "codes-scanning.code-creation.generate-qr",
+            "en": "Generate QR",
+            "icon": "qr",
+            "keywords": [
+              "QR",
+              "二维码"
+            ]
+          },
+          "条形码生成": {
+            "id": "codes-scanning.code-creation.generate-barcode",
+            "en": "Generate barcode",
+            "icon": "barcode",
+            "keywords": [
+              "Code128",
+              "商品码"
+            ]
+          },
+          "批量编码": {
+            "id": "codes-scanning.code-creation.batch-codes",
+            "en": "Batch codes",
+            "icon": "layers",
+            "keywords": [
+              "流水号"
+            ]
+          }
+        }
+      },
+      "读码与校验": {
+        "id": "codes-scanning.scanning",
+        "en": "Scanning",
+        "icon": "scan",
+        "children": {
+          "二维码读取": {
+            "id": "codes-scanning.scanning.read-qr",
+            "en": "Read QR",
+            "icon": "scan",
+            "keywords": [
+              "扫码",
+              "解码",
+              "扫二维码",
+              "摄像头",
+              "图片"
+            ]
+          },
+          "条形码读取": {
+            "id": "codes-scanning.scanning.read-barcode",
+            "en": "Read barcode",
+            "icon": "barcode",
+            "keywords": [
+              "扫码枪",
+              "条码扫描",
+              "商品条码扫描",
+              "摄像头"
+            ]
+          },
+          "校验位": {
+            "id": "codes-scanning.scanning.check-digits",
+            "en": "Check digits",
+            "icon": "check",
+            "keywords": [
+              "EAN",
+              "ISBN"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "运动与赛事": {
+    "id": "sports-events",
+    "en": "Sports & Events",
+    "icon": "sport",
+    "color": "#EA6943",
+    "children": {
+      "跑步与骑行": {
+        "id": "sports-events.running-and-cycling",
+        "en": "Running and cycling",
+        "icon": "foot",
+        "children": {
+          "配速换算": {
+            "id": "sports-events.running-and-cycling.pace",
+            "en": "Pace",
+            "icon": "stop",
+            "keywords": [
+              "公里配速"
+            ]
+          },
+          "分段训练": {
+            "id": "sports-events.running-and-cycling.intervals",
+            "en": "Intervals",
+            "icon": "time.countdown",
+            "keywords": [
+              "间歇训练"
+            ]
+          },
+          "骑行传动": {
+            "id": "sports-events.running-and-cycling.bike-gearing",
+            "en": "Bike gearing",
+            "icon": "bearing",
+            "keywords": [
+              "齿比",
+              "踏频"
+            ]
+          }
+        }
+      },
+      "力量训练": {
+        "id": "sports-events.strength",
+        "en": "Strength",
+        "icon": "dumbbell",
+        "children": {
+          "训练负荷": {
+            "id": "sports-events.strength.training-load",
+            "en": "Training load",
+            "icon": "weight",
+            "keywords": [
+              "重量",
+              "组数"
+            ]
+          },
+          "杠铃配片": {
+            "id": "sports-events.strength.barbell-plates",
+            "en": "Barbell plates",
+            "icon": "dumbbell",
+            "keywords": [
+              "配重"
+            ]
+          }
+        }
+      },
+      "比赛组织": {
+        "id": "sports-events.events",
+        "en": "Events",
+        "icon": "trophy",
+        "children": {
+          "计分板": {
+            "id": "sports-events.events.scoreboard",
+            "en": "Scoreboard",
+            "icon": "score",
+            "keywords": [
+              "比分"
+            ]
+          },
+          "赛程编排": {
+            "id": "sports-events.events.fixtures",
+            "en": "Fixtures",
+            "icon": "gantt",
+            "keywords": [
+              "循环赛",
+              "淘汰赛"
+            ]
+          },
+          "排名积分": {
+            "id": "sports-events.events.standings",
+            "en": "Standings",
+            "icon": "trophy",
+            "keywords": [
+              "积分榜"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "手工与创作": {
+    "id": "arts-crafts",
+    "en": "Arts & Crafts",
+    "icon": "craft",
+    "color": "#B65099",
+    "children": {
+      "缝纫与编织": {
+        "id": "arts-crafts.sewing-and-knitting",
+        "en": "Sewing and knitting",
+        "icon": "needle",
+        "children": {
+          "布料裁剪": {
+            "id": "arts-crafts.sewing-and-knitting.fabric-cutting",
+            "en": "Fabric cutting",
+            "icon": "craft",
+            "keywords": [
+              "纸样"
+            ]
+          },
+          "编织针数": {
+            "id": "arts-crafts.sewing-and-knitting.stitch-count",
+            "en": "Stitch count",
+            "icon": "needle",
+            "keywords": [
+              "毛线",
+              "起针"
+            ]
+          }
+        }
+      },
+      "木工与模型": {
+        "id": "arts-crafts.woodwork-and-models",
+        "en": "Woodwork and models",
+        "icon": "hammer",
+        "children": {
+          "板材排料": {
+            "id": "arts-crafts.woodwork-and-models.cutting-layout",
+            "en": "Cutting layout",
+            "icon": "grid",
+            "keywords": [
+              "开料"
+            ]
+          },
+          "模型比例": {
+            "id": "arts-crafts.woodwork-and-models.model-scale",
+            "en": "Model scale",
+            "icon": "ruler",
+            "keywords": [
+              "缩尺"
+            ]
+          },
+          "榫卯尺寸": {
+            "id": "arts-crafts.woodwork-and-models.joinery",
+            "en": "Joinery",
+            "icon": "hammer",
+            "keywords": [
+              "木工"
+            ]
+          }
+        }
+      },
+      "绘画与调色": {
+        "id": "arts-crafts.painting",
+        "en": "Painting",
+        "icon": "palette",
+        "children": {
+          "颜料配比": {
+            "id": "arts-crafts.painting.pigment-mixing",
+            "en": "Pigment mixing",
+            "icon": "palette",
+            "keywords": [
+              "混色"
+            ]
+          },
+          "画面放大": {
+            "id": "arts-crafts.painting.enlargement",
+            "en": "Enlargement",
+            "icon": "expand",
+            "keywords": [
+              "九宫格"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "阅读与收藏": {
+    "id": "reading-collections",
+    "en": "Reading & Collections",
+    "icon": "book",
+    "color": "#B57B24",
+    "children": {
+      "书籍与阅读": {
+        "id": "reading-collections.reading",
+        "en": "Reading",
+        "icon": "book",
+        "children": {
+          "阅读进度": {
+            "id": "reading-collections.reading.reading-progress",
+            "en": "Reading progress",
+            "icon": "book",
+            "keywords": [
+              "页数",
+              "读书计划"
+            ]
+          },
+          "书目整理": {
+            "id": "reading-collections.reading.bibliography",
+            "en": "Bibliography",
+            "icon": "list",
+            "keywords": [
+              "藏书"
+            ]
+          }
+        }
+      },
+      "收藏管理": {
+        "id": "reading-collections.collections",
+        "en": "Collections",
+        "icon": "cards",
+        "children": {
+          "藏品登记": {
+            "id": "reading-collections.collections.cataloging",
+            "en": "Cataloging",
+            "icon": "cards",
+            "keywords": [
+              "收藏清单"
+            ]
+          },
+          "交换与估值": {
+            "id": "reading-collections.collections.trading-and-valuation",
+            "en": "Trading and valuation",
+            "icon": "coins",
+            "keywords": [
+              "藏品成本"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

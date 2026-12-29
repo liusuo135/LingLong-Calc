@@ -16,6 +16,11 @@ def exercise(browser, width, height, locale, scheme):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("request", lambda req: network.append(req.url) if req.url.startswith("http") else None)
+    source = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/"
+    for filename in ("categories.json", "icons.json"):
+        page.route(source + filename, lambda route, request, file=filename: route.fulfill(
+            path=HTML.parents[1] / "market" / file, content_type="application/json",
+            headers={"Access-Control-Allow-Origin": "*"}))
     page.goto(HTML.as_uri())
     loc = page.locator
 
@@ -96,21 +101,42 @@ def exercise(browser, width, height, locale, scheme):
     if mobile:
         click("toggle", parent="aside")
     side("market")
-    assert loc("#listing h3").text_content() == ("暂未配置插件源" if zh else "No plugin source configured")
-    click("refresh")
+    loc(".shelves").wait_for()
+    assert loc(".shelves button").count() == 35
+    fits()
+    click("category", "instruments")
+    click("category", "instruments.orientation")
+    click("category", "instruments.orientation.compass")
+    assert loc(".leaf h3").text_content() == ("方位指示" if zh else "Compass")
+    click("category", "", ".crumbs")
+    page.keyboard.press("Control+k")
+    loc("#global").fill("指南针")
+    click("category", "instruments.orientation.compass", "dialog")
+    assert loc(".leaf").count() == 1
+    click("category", "", ".crumbs")
     click("queue")
     click("close")
     click("marketMenu")
     click("refresh", parent="dialog")
     click("layout", "list")
     assert loc(".view.on").get_attribute("data-id") == "list"
+    click("expand", "instruments")
+    click("expand", "instruments.orientation")
+    click("category", "instruments.orientation.compass")
+    click("category", "", ".crumbs")
+    loc("#filter").fill("麦克风")
+    assert loc(".categoryRows button").count() >= 4
+    loc("#filter").fill("")
     for key in ("browse", "local", "updates", "categories"):
         click("tab", key, ".shopTabs")
         loc("#filter").fill("x <y>")
         click("multi")
         assert loc("#filter").input_value() == "x <y>"
         assert loc("#tray button:enabled").count() == 0
-        assert loc("#categories").inner_html() == ""
+        if key != "categories":
+            assert loc("#categories").inner_html() == ""
+        else:
+            assert loc(".categoryRows button").count() == 0
         fits()
         click("multi")
     side("settings")
@@ -126,7 +152,8 @@ def exercise(browser, width, height, locale, scheme):
     page.reload()
     assert loc("html").get_attribute("data-density") == "compact"
     assert loc("html").get_attribute("lang") == ("en" if zh else "zh-CN")
-    assert not errors and not network, (errors, network)
+    assert not errors, errors
+    assert set(network) == {source+"categories.json", source+"icons.json"}, network
     print("PASS", width, height, locale, scheme)
     page.close()
 

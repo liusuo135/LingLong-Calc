@@ -82,7 +82,7 @@ function settings(key = "look") {
       '<div class="prefBox">' +
       btn("market", L("插件市场", "Marketplace"), "market", "nav") +
       "</div><p>" +
-      noSource() +
+      catalogName() +
       "</p>",
     app:
       (pwaInfo() ||

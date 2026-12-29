@@ -1,27 +1,33 @@
-const version = "v0.2.0-alpha.2";
+const version = "v0.2.0-alpha.3";
 const project = "https://github.com/liusuo135/LingLong-Calc";
 
 function searchResults() {
   const q = $("#global").value.trim().toLowerCase();
   const rows = desk.filter((t) => tabName(t).toLowerCase().includes(q));
+  const matches = categoryMatches(q);
   $("#matches").innerHTML =
     rows.map((t) => btn("switch", tabName(t), "calc", "nav", t.key)).join("") +
-    (desk[0].name.toLowerCase().includes(q)
-      ? btn("newTab", L("新建标签页", "New tab"), "plus", "nav")
-      : "") +
-    (rows.length ? "" : L("<p>没有匹配的标签页</p>", "<p>No matching tabs</p>"));
+    (desk[0].name.toLowerCase().includes(q) ? btn("newTab", L("新建标签页", "New tab"), "plus", "nav") : "") +
+    (matches.length
+      ? categoryLinks(matches)
+      : rows.length
+        ? ""
+        : !directory
+          ? L("<p>分类尚未载入</p>", "<p>Categories not loaded</p>")
+          : L("<p>没有匹配的标签页或分类</p>", "<p>No matching tabs or categories</p>"));
 }
 function search() {
   drawer(false);
   pop(
     L("搜索计算器", "Search calculators"),
     '<input type="search" id="global" aria-label="' +
-      L("搜索标签页", "Search tabs") +
+      L("搜索标签页或分类", "Search tabs or categories") +
       '" placeholder="' +
-      L("输入标签页名称", "Enter tab name") +
+      L("输入标签页、分类或关键词", "Tab name, category or keyword") +
       '"><div id="matches"></div>',
   );
   $("#global").focus();
+  loadDirectory();
   searchResults();
 }
 async function dispatch(action, id) {
@@ -79,14 +85,15 @@ async function dispatch(action, id) {
         toast(L("无法访问剪贴板", "Clipboard unavailable"));
       }
       return;
-    case "history": return historyList();
+    case "history":
+      return historyList();
     case "clearHistory":
-      historyRows.length=0;
+      historyRows.length = 0;
       return historyList();
     case "reuse":
       current.calc.reset();
-      current.calc.value=historyRows[id].value;
-      current.calc.fresh=true;
+      current.calc.value = historyRows[id].value;
+      current.calc.fresh = true;
       dialog.close();
       return display();
     case "tabs":
@@ -140,7 +147,9 @@ async function dispatch(action, id) {
       return marketMenu();
     case "refresh":
       dialog.close();
-      return toast(noSource());
+      return loadDirectory(true);
+    case "category":
+      return openCategory(id);
     case "tab":
       tab = id;
       selecting = false;
@@ -164,6 +173,12 @@ function toggleBranch(button) {
   const panel = button.closest(".branch")?.nextElementSibling;
   if (!panel?.classList.contains("subcats")) return;
   panel.hidden = button.getAttribute("aria-expanded") === "true";
+  const id = button.dataset.id;
+  if (panel.hidden) expanded.delete(id);
+  else {
+    expanded.add(id);
+    panel.innerHTML = directory.allNodes.get(id).children.map(treeRow).join("");
+  }
   button.setAttribute("aria-expanded", String(!panel.hidden));
 }
 document.addEventListener("click", (e) => {
@@ -176,7 +191,11 @@ document.addEventListener("click", (e) => {
 document.addEventListener("input", (e) => {
   if (e.target.id === "global") searchResults();
   if (e.target.id === "folderName") e.target.setCustomValidity("");
-  if (e.target.id === "filter") filters.set(tab, e.target.value);
+  if (e.target.id === "filter") {
+    filters.set(tab, e.target.value);
+    page.scrollTop = 0;
+    if (tab === "categories") showDirectory();
+  }
 });
 document.addEventListener("change", (e) => {
   const field = e.target;
@@ -206,18 +225,27 @@ document.addEventListener("change", (e) => {
 });
 // A dialog restores its opener. Only explicit Tab navigation should activate
 // that button with Enter. Pointer focus and restored focus belong to the keypad.
-let tabNavigation=false;
-document.addEventListener("pointerdown",()=>{tabNavigation=false;},true);
-dialog.addEventListener("close",()=>{
-  tabNavigation=false;
-  if (!dialog.open && route==="home" && !$("#shell").classList.contains("open")) {
-    $("output").tabIndex=-1;
-    $("output").focus({preventScroll:true});
+let tabNavigation = false;
+document.addEventListener(
+  "pointerdown",
+  () => {
+    tabNavigation = false;
+  },
+  true,
+);
+dialog.addEventListener("close", () => {
+  tabNavigation = false;
+  if (!dialog.open && route === "home" && !$("#shell").classList.contains("open")) {
+    $("output").tabIndex = -1;
+    $("output").focus({ preventScroll: true });
   }
 });
 document.addEventListener("keydown", (e) => {
   if (e.isComposing || e.defaultPrevented) return;
-  if (e.key==="Tab") {tabNavigation=true;return;}
+  if (e.key === "Tab") {
+    tabNavigation = true;
+    return;
+  }
   if (dialog.open) {
     if (e.key === "Enter" && !e.isComposing && ["newTitle", "folderName"].includes(e.target.id)) {
       e.preventDefault();
@@ -234,7 +262,7 @@ document.addEventListener("keydown", (e) => {
     drawer(false);
     return;
   }
-  if (e.key==="Enter" && tabNavigation && e.target.matches("button,summary,a")) return;
+  if (e.key === "Enter" && tabNavigation && e.target.matches("button,summary,a")) return;
   if (
     e.ctrlKey ||
     e.metaKey ||
@@ -256,8 +284,8 @@ document.addEventListener("keydown", (e) => {
     }[e.key] || e.key;
   if (/^[0-9.+%=×÷−]$/.test(k) || k === "AC" || k === "back") {
     e.preventDefault();
-    tabNavigation=false;
-    if (!(k==="=" && e.repeat)) press(k);
+    tabNavigation = false;
+    if (!(k === "=" && e.repeat)) press(k);
   }
 });
 window.addEventListener("resize", () => {

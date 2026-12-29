@@ -1,4 +1,4 @@
-const noSource = () => L("暂未配置插件源", "No plugin source configured");
+const catalogName = () => L("玲珑工坊 · 分类目录", "LingLong Workshop · Categories");
 let tab = "categories",
   selecting = false;
 const filters = new Map();
@@ -33,8 +33,8 @@ function market() {
     '"><label>' +
     ico("search") +
     L(
-      '<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="',
-      '<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search calculators and categories" value="',
+      '<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索分类或工具" value="',
+      '<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search categories" value="',
     ) +
     esc(query) +
     '"></label>' +
@@ -51,22 +51,24 @@ function market() {
             ),
           )
           .join("")) +
-    btn(
-      "multi",
-      selecting ? L("取消", "Cancel") : L("多选", "Select"),
-      "",
-      selecting ? "primary" : "soft",
-    ) +
+    btn("multi", selecting ? L("取消", "Cancel") : L("多选", "Select"), "", selecting ? "primary" : "soft") +
     "</div></div>" +
     '<div id="categories"></div><div id="listing" aria-live="polite"></div><div id="tray"></div></div>';
   for (const button of all(".tools .view,.shopTabs button"))
     button.setAttribute("aria-pressed", button.dataset.id === (button.dataset.do === "tab" ? tab : layout));
-  listing();
+  if (categoryTab) {
+    loadDirectory();
+    showDirectory();
+  } else listing();
   if (selecting) selectionTray();
 }
 function listing() {
   const local = tab === "local";
-  const empty = local ? L("还没有安装插件", "No installed plugins") : noSource();
+  const empty = local
+    ? L("还没有安装插件", "No installed plugins")
+    : tab === "updates"
+      ? L("暂无可用更新", "No updates available")
+      : L("市场暂无插件", "No plugins yet");
   $("#listing").innerHTML =
     '<div class="empty box">' +
     ico("market") +
@@ -75,7 +77,7 @@ function listing() {
     "</h3>" +
     (local
       ? btn("tab", L("浏览市场", "Browse plugins"), "", "soft", "categories")
-      : btn("refresh", L("刷新", "Refresh"), "refresh", "soft")) +
+      : btn("tab", L("浏览分类", "Browse categories"), "", "soft", "categories")) +
     "</div>";
 }
 function selectionTray() {
@@ -96,7 +98,7 @@ function selectionTray() {
 function marketMenu() {
   pop(
     L("市场工具", "Market tools"),
-    "<p>" + noSource() + "</p>" + btn("refresh", L("刷新", "Refresh"), "refresh", "nav"),
+    "<p>" + catalogName() + "</p>" + btn("refresh", L("刷新", "Refresh"), "refresh", "nav"),
   );
 }
 function showQueue() {

@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f6f7f9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="玲珑计算器">
@@ -975,6 +975,31 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 .management:has(> :only-child) { grid-template-columns:auto }
 .management button:disabled { cursor:default }
 .shopHeader { position:sticky; top:0; z-index:1; background:var(--bg); padding-bottom:1px }
+.directory { grid-template-columns:repeat(auto-fit,minmax(min(358px,100%),1fr)) }
+.directory .branch button[data-do=category] > svg:first-child { color:inherit; width:19px }
+.directory small { font-size:12px; min-width:20px; text-align:center }
+.crumbs { display:flex; align-items:center }
+.crumbs button { text-align:left; white-space:normal }
+.leaf .catArt { height:62px; width:62px; stroke-width:1.4 }
+.categoryRows button { min-height:55px; gap:12px }
+.categoryRows button > svg:last-child { color:var(--sub); width:15px }
+.categoryTitle small { font-variant-numeric:tabular-nums }
+#matches .categoryRows { margin-top:14px; gap:6px }
+.cached { color:var(--sub); font-size:13px }
+.shelves button { justify-content:center }
+@media(max-width:760px) {
+  .shelves button { justify-content:flex-start }
+  .shelves span { width:88% }
+  .shelves small { font-size:12px }
+  .shelves .catArt { max-height:65px; width:42%; right:0; bottom:-4px }
+  .categoryTitle small { font-size:12px }
+}
+[data-theme=dark] .catArt { filter:brightness(1.4) saturate(.88) }
+.shelves button:focus-visible { outline-offset:-3px }
+.shelves .catArt { pointer-events:none }
+@media(max-width:760px) {
+  .categoryTools #filter:placeholder-shown { text-overflow:ellipsis }
+}
 </style></head>
 <body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
 <dialog></dialog><div role="status" id="toast"></div>
@@ -1752,7 +1777,274 @@ $("aside").addEventListener(
   true,
 );
 
-const noSource = () => L("暂未配置插件源", "No plugin source configured");
+// Load the public directory independently of the host. Never send search terms.
+const catalogBase = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/";
+const catalogCache = "ll-directory-1:" + catalogBase;
+let directory,
+  loading = false,
+  offline = false,
+  selectedPath = "",
+  lastSync = 0;
+const expanded = new Set();
+const labelOf = (node) => L(node.name, node.en);
+const pathOf = (node) => node.line.map(labelOf).join(" › ");
+const normalize = (text) => text.normalize("NFKC").toLowerCase().trim();
+function parseDirectory([groups, paths]) {
+  const allNodes = new Map(),
+    counts = [0, 0, 0];
+  function walk(group, line = []) {
+    if (!group || typeof group !== "object" || Array.isArray(group) || !Object.keys(group).length)
+      throw Error("Empty level");
+    return Object.entries(group).map(([name, row]) => {
+      const { id, en, icon, keywords = [] } = row;
+      const ink = line[0]?.ink || row.color;
+      const d = paths[icon];
+      if (
+        !/^[a-z0-9_.-]+$/.test(id) ||
+        typeof id !== "string" ||
+        allNodes.has(id) ||
+        !name.trim() ||
+        typeof en !== "string" ||
+        !en.trim() ||
+        !Array.isArray(keywords) ||
+        !keywords.every((k) => typeof k === "string") ||
+        !/^#[a-f0-9]{6}$/i.test(ink) ||
+        typeof d !== "string" ||
+        !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(d)
+      )
+        throw Error("Invalid directory entry");
+      const node = { name, en, id, ink, d };
+      node.line = [...line, node];
+      node.terms = normalize([name, en, ...keywords].join(" "));
+      allNodes.set(id, node);
+      counts[line.length]++;
+      if (line.length < 2) node.children = walk(row.children, node.line);
+      else if (row.children) throw Error("More than three levels");
+      return node;
+    });
+  }
+  const roots = walk(groups);
+  roots.sort((a, b) => Number(a.id === "other") - Number(b.id === "other"));
+  return { roots, allNodes, counts };
+}
+try {
+  const stored = localStorage.getItem(catalogCache);
+  if (stored) directory = parseDirectory(JSON.parse(stored));
+} catch {
+  /* A failed read never blocks the calculator. */
+}
+
+async function loadDirectory(force = false) {
+  if (loading || (!force && Date.now() - lastSync < 60000)) return;
+  loading = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const data = await Promise.all(
+      ["categories", "icons"].map(async (name) => {
+        const res = await fetch(catalogBase + name + ".json", {
+          signal: controller.signal,
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          cache: "no-cache",
+        });
+        if (!res.ok) throw Error("Catalog unavailable");
+        return res.json();
+      }),
+    );
+    directory = parseDirectory(data);
+    if (!directory.allNodes.has(selectedPath)) selectedPath = "";
+    lastSync = Date.now();
+    offline = false;
+    try {
+      localStorage.setItem(catalogCache, JSON.stringify(data));
+    } catch {
+      /* memory only */
+    }
+    if (force) toast(L("分类已刷新", "Categories refreshed"));
+  } catch {
+    offline = true;
+  } finally {
+    clearTimeout(timeout);
+    loading = false;
+    if (route === "market" && tab === "categories") showDirectory();
+    if (dialog.open && $("#global")) searchResults();
+  }
+}
+function art(n) {
+  return (
+    '<svg class="catArt" aria-hidden="true" style="color:' +
+    n.ink +
+    '" viewBox="0 0 24 24"><path d="' +
+    n.d +
+    '"/></svg>'
+  );
+}
+function categoryMatches(q) {
+  if (!directory || !q.trim()) return [];
+  const terms = normalize(q).split(/\s+/);
+  return [...directory.allNodes.values()]
+    .filter(
+      (n) =>
+        terms.every((t) => n.line.some((p) => p.terms.includes(t))) && terms.some((t) => n.terms.includes(t)),
+    )
+    .sort((a, b) => a.line.length - b.line.length);
+}
+function categoryLinks(rows) {
+  return (
+    '<div class="categoryRows">' +
+    rows
+      .map(
+        (n) =>
+          '<button data-do="category" data-id="' +
+          n.id +
+          '">' +
+          art(n) +
+          "<span>" +
+          esc(pathOf(n)) +
+          "</span>" +
+          ico("more") +
+          "</button>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function childrenCount(n) {
+  if (!n.children) return L("0 个插件", "0 plugins");
+  return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
+}
+function treeRow(n) {
+  const open = expanded.has(n.id);
+  const attrs = n.children ? 'data-do="expand" aria-expanded="' + open + '"' : 'data-do="category"';
+  return (
+    '<div class="branch"><button ' +
+    attrs +
+    ' data-id="' +
+    n.id +
+    '">' +
+    (n.children ? ico("more") : "") +
+    art(n) +
+    "<span>" +
+    esc(labelOf(n)) +
+    "</span><small>" +
+    (n.children?.length ?? 0) +
+    "</small></button></div>" +
+    (n.children
+      ? '<div class="subcats" ' +
+        (open ? "" : "hidden") +
+        ">" +
+        (open ? n.children.map(treeRow).join("") : "") +
+        "</div>"
+      : "")
+  );
+}
+function showDirectory() {
+  const box = $("#categories"),
+    listing = $("#listing");
+  listing.innerHTML = "";
+  if (!directory) {
+    box.innerHTML =
+      '<div class="empty box">' +
+      ico("market") +
+      "<h3>" +
+      (loading ? L("正在读取分类…", "Loading categories…") : L("无法获取分类", "Categories unavailable")) +
+      "</h3>" +
+      (loading ? "" : btn("refresh", L("重试", "Retry"), "refresh", "soft")) +
+      "</div>";
+    return;
+  }
+  const query = ($("#filter").value || "").trim();
+  const n = directory.allNodes.get(selectedPath);
+  const nodes = n?.children || directory.roots;
+  const [a, b, c] = directory.counts;
+  const crumb =
+    n && !query
+      ? '<nav class="crumbs">' +
+        btn("category", L("全部分类", "All categories")) +
+        n.line.map((p) => ico("more") + btn("category", labelOf(p), "", "", p.id)).join("") +
+        "</nav>"
+      : "";
+  const note = offline
+    ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"
+    : "";
+  if (n && !n.children && !query) {
+    box.innerHTML =
+      note +
+      crumb +
+      '<div class="empty box leaf">' +
+      art(n) +
+      "<h3>" +
+      esc(labelOf(n)) +
+      "</h3><p>" +
+      L("该分类暂无插件", "No plugins in this category") +
+      "</p>" +
+      btn("category", L("返回上级", "Back"), "", "soft", n.line[1].id) +
+      "</div>";
+    return;
+  }
+  const results = query ? categoryMatches(query) : nodes;
+  const title = query
+    ? L("匹配的分类", "Matching categories")
+    : n
+      ? L("下级分类", "Subcategories")
+      : L("全部分类", "All categories");
+  const count =
+    query || n
+      ? results.length
+      : L(
+          a + " 个一级 · " + b + " 个二级 · " + c + " 个三级",
+          a + " groups · " + b + " subgroups · " + c + " topics",
+        );
+  let content;
+  if (query)
+    content = results.length
+      ? categoryLinks(results)
+      : L("<p>没有匹配的分类</p>", "<p>No matching categories</p>");
+  else if (state.categoryView === "list") {
+    content =
+      '<div class="directory">' +
+      nodes.map((p) => "<section>" + treeRow(p) + "</section>").join("") +
+      "</div>";
+  } else
+    content =
+      '<div class="shelves">' +
+      nodes
+        .map(
+          (p) =>
+            '<div class="choice"><button data-do="category" style="--ink:' +
+            p.ink +
+            '" data-id="' +
+            p.id +
+            '">' +
+            art(p) +
+            "<span>" +
+            esc(labelOf(p)) +
+            "</span><small>" +
+            childrenCount(p) +
+            "</small></button></div>",
+        )
+        .join("") +
+      "</div>";
+  box.innerHTML =
+    note +
+    crumb +
+    '<div class="categoryTitle"><h3>' +
+    title +
+    "</h3><small>" +
+    count +
+    "</small></div>" +
+    content;
+}
+function openCategory(id) {
+  selectedPath = id;
+  tab = "categories";
+  selecting = false;
+  filters.delete(tab);
+  navigate("market");
+}
+
+const catalogName = () => L("玲珑工坊 · 分类目录", "LingLong Workshop · Categories");
 let tab = "categories",
   selecting = false;
 const filters = new Map();
@@ -1787,8 +2079,8 @@ function market() {
     '"><label>' +
     ico("search") +
     L(
-      '<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索计算器、分类或功能" value="',
-      '<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search calculators and categories" value="',
+      '<input type="search" id="filter" aria-label="筛选插件" placeholder="搜索分类或工具" value="',
+      '<input type="search" id="filter" aria-label="Filter plugins" placeholder="Search categories" value="',
     ) +
     esc(query) +
     '"></label>' +
@@ -1805,22 +2097,24 @@ function market() {
             ),
           )
           .join("")) +
-    btn(
-      "multi",
-      selecting ? L("取消", "Cancel") : L("多选", "Select"),
-      "",
-      selecting ? "primary" : "soft",
-    ) +
+    btn("multi", selecting ? L("取消", "Cancel") : L("多选", "Select"), "", selecting ? "primary" : "soft") +
     "</div></div>" +
     '<div id="categories"></div><div id="listing" aria-live="polite"></div><div id="tray"></div></div>';
   for (const button of all(".tools .view,.shopTabs button"))
     button.setAttribute("aria-pressed", button.dataset.id === (button.dataset.do === "tab" ? tab : layout));
-  listing();
+  if (categoryTab) {
+    loadDirectory();
+    showDirectory();
+  } else listing();
   if (selecting) selectionTray();
 }
 function listing() {
   const local = tab === "local";
-  const empty = local ? L("还没有安装插件", "No installed plugins") : noSource();
+  const empty = local
+    ? L("还没有安装插件", "No installed plugins")
+    : tab === "updates"
+      ? L("暂无可用更新", "No updates available")
+      : L("市场暂无插件", "No plugins yet");
   $("#listing").innerHTML =
     '<div class="empty box">' +
     ico("market") +
@@ -1829,7 +2123,7 @@ function listing() {
     "</h3>" +
     (local
       ? btn("tab", L("浏览市场", "Browse plugins"), "", "soft", "categories")
-      : btn("refresh", L("刷新", "Refresh"), "refresh", "soft")) +
+      : btn("tab", L("浏览分类", "Browse categories"), "", "soft", "categories")) +
     "</div>";
 }
 function selectionTray() {
@@ -1850,7 +2144,7 @@ function selectionTray() {
 function marketMenu() {
   pop(
     L("市场工具", "Market tools"),
-    "<p>" + noSource() + "</p>" + btn("refresh", L("刷新", "Refresh"), "refresh", "nav"),
+    "<p>" + catalogName() + "</p>" + btn("refresh", L("刷新", "Refresh"), "refresh", "nav"),
   );
 }
 function showQueue() {
@@ -1944,7 +2238,7 @@ function settings(key = "look") {
       '<div class="prefBox">' +
       btn("market", L("插件市场", "Marketplace"), "market", "nav") +
       "</div><p>" +
-      noSource() +
+      catalogName() +
       "</p>",
     app:
       (pwaInfo() ||
@@ -2059,30 +2353,36 @@ function setupPWA() {
     );
 }
 
-const version = "v0.2.0-alpha.2";
+const version = "v0.2.0-alpha.3";
 const project = "https://github.com/liusuo135/LingLong-Calc";
 
 function searchResults() {
   const q = $("#global").value.trim().toLowerCase();
   const rows = desk.filter((t) => tabName(t).toLowerCase().includes(q));
+  const matches = categoryMatches(q);
   $("#matches").innerHTML =
     rows.map((t) => btn("switch", tabName(t), "calc", "nav", t.key)).join("") +
-    (desk[0].name.toLowerCase().includes(q)
-      ? btn("newTab", L("新建标签页", "New tab"), "plus", "nav")
-      : "") +
-    (rows.length ? "" : L("<p>没有匹配的标签页</p>", "<p>No matching tabs</p>"));
+    (desk[0].name.toLowerCase().includes(q) ? btn("newTab", L("新建标签页", "New tab"), "plus", "nav") : "") +
+    (matches.length
+      ? categoryLinks(matches)
+      : rows.length
+        ? ""
+        : !directory
+          ? L("<p>分类尚未载入</p>", "<p>Categories not loaded</p>")
+          : L("<p>没有匹配的标签页或分类</p>", "<p>No matching tabs or categories</p>"));
 }
 function search() {
   drawer(false);
   pop(
     L("搜索计算器", "Search calculators"),
     '<input type="search" id="global" aria-label="' +
-      L("搜索标签页", "Search tabs") +
+      L("搜索标签页或分类", "Search tabs or categories") +
       '" placeholder="' +
-      L("输入标签页名称", "Enter tab name") +
+      L("输入标签页、分类或关键词", "Tab name, category or keyword") +
       '"><div id="matches"></div>',
   );
   $("#global").focus();
+  loadDirectory();
   searchResults();
 }
 async function dispatch(action, id) {
@@ -2140,14 +2440,15 @@ async function dispatch(action, id) {
         toast(L("无法访问剪贴板", "Clipboard unavailable"));
       }
       return;
-    case "history": return historyList();
+    case "history":
+      return historyList();
     case "clearHistory":
-      historyRows.length=0;
+      historyRows.length = 0;
       return historyList();
     case "reuse":
       current.calc.reset();
-      current.calc.value=historyRows[id].value;
-      current.calc.fresh=true;
+      current.calc.value = historyRows[id].value;
+      current.calc.fresh = true;
       dialog.close();
       return display();
     case "tabs":
@@ -2201,7 +2502,9 @@ async function dispatch(action, id) {
       return marketMenu();
     case "refresh":
       dialog.close();
-      return toast(noSource());
+      return loadDirectory(true);
+    case "category":
+      return openCategory(id);
     case "tab":
       tab = id;
       selecting = false;
@@ -2225,6 +2528,12 @@ function toggleBranch(button) {
   const panel = button.closest(".branch")?.nextElementSibling;
   if (!panel?.classList.contains("subcats")) return;
   panel.hidden = button.getAttribute("aria-expanded") === "true";
+  const id = button.dataset.id;
+  if (panel.hidden) expanded.delete(id);
+  else {
+    expanded.add(id);
+    panel.innerHTML = directory.allNodes.get(id).children.map(treeRow).join("");
+  }
   button.setAttribute("aria-expanded", String(!panel.hidden));
 }
 document.addEventListener("click", (e) => {
@@ -2237,7 +2546,11 @@ document.addEventListener("click", (e) => {
 document.addEventListener("input", (e) => {
   if (e.target.id === "global") searchResults();
   if (e.target.id === "folderName") e.target.setCustomValidity("");
-  if (e.target.id === "filter") filters.set(tab, e.target.value);
+  if (e.target.id === "filter") {
+    filters.set(tab, e.target.value);
+    page.scrollTop = 0;
+    if (tab === "categories") showDirectory();
+  }
 });
 document.addEventListener("change", (e) => {
   const field = e.target;
@@ -2267,18 +2580,27 @@ document.addEventListener("change", (e) => {
 });
 // A dialog restores its opener. Only explicit Tab navigation should activate
 // that button with Enter. Pointer focus and restored focus belong to the keypad.
-let tabNavigation=false;
-document.addEventListener("pointerdown",()=>{tabNavigation=false;},true);
-dialog.addEventListener("close",()=>{
-  tabNavigation=false;
-  if (!dialog.open && route==="home" && !$("#shell").classList.contains("open")) {
-    $("output").tabIndex=-1;
-    $("output").focus({preventScroll:true});
+let tabNavigation = false;
+document.addEventListener(
+  "pointerdown",
+  () => {
+    tabNavigation = false;
+  },
+  true,
+);
+dialog.addEventListener("close", () => {
+  tabNavigation = false;
+  if (!dialog.open && route === "home" && !$("#shell").classList.contains("open")) {
+    $("output").tabIndex = -1;
+    $("output").focus({ preventScroll: true });
   }
 });
 document.addEventListener("keydown", (e) => {
   if (e.isComposing || e.defaultPrevented) return;
-  if (e.key==="Tab") {tabNavigation=true;return;}
+  if (e.key === "Tab") {
+    tabNavigation = true;
+    return;
+  }
   if (dialog.open) {
     if (e.key === "Enter" && !e.isComposing && ["newTitle", "folderName"].includes(e.target.id)) {
       e.preventDefault();
@@ -2295,7 +2617,7 @@ document.addEventListener("keydown", (e) => {
     drawer(false);
     return;
   }
-  if (e.key==="Enter" && tabNavigation && e.target.matches("button,summary,a")) return;
+  if (e.key === "Enter" && tabNavigation && e.target.matches("button,summary,a")) return;
   if (
     e.ctrlKey ||
     e.metaKey ||
@@ -2317,8 +2639,8 @@ document.addEventListener("keydown", (e) => {
     }[e.key] || e.key;
   if (/^[0-9.+%=×÷−]$/.test(k) || k === "AC" || k === "back") {
     e.preventDefault();
-    tabNavigation=false;
-    if (!(k==="=" && e.repeat)) press(k);
+    tabNavigation = false;
+    if (!(k === "=" && e.repeat)) press(k);
   }
 });
 window.addEventListener("resize", () => {
