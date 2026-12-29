@@ -47,13 +47,9 @@ aside {
 #sideScroll small { padding:4px 10px; font-weight:400 }
 #sideScroll > details { border-top:1px solid var(--border); padding:5px 0 }
 #sideScroll .nav { height:auto; min-height:40px; text-align:left; overflow-wrap:anywhere }
-#sideScroll .item svg { width:18px; color:var(--green) }
 .foot { flex:none; margin:0; padding:6px 0 0; background:var(--side) }
 .foot .row .nav { flex:1; min-width:0; gap:8px; padding:0 8px }
 .foot .modes button { width:34px; height:34px }
-#members { margin:14px 0; max-height:40dvh; overflow:auto }
-#members .row { min-height:44px; gap:4px }
-#members label { padding:8px 0 }
 dialog .nav { overflow-wrap:anywhere; text-align:left; white-space:normal; height:auto; min-height:44px }
 dialog .row .nav { flex:1 }
 .danger { color:#da483a }
@@ -87,7 +83,7 @@ header { height:66px; padding:0 16px; gap:4px }
 #shell { padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left) }
 #page:not(.home) { padding-bottom:env(safe-area-inset-bottom) }
 @media(max-width:760px) {
-  #rail, .desktopAdd, header [data-do=options] { display:none }
+  #rail, .desktopAdd { display:none }
   .phoneTitle { display:block; flex:1; min-width:0 }
   .phoneClose { display:inline-flex; margin-left:auto }
   header { padding:0 10px; height:54px; gap:3px }
@@ -108,10 +104,8 @@ header { height:66px; padding:0 16px; gap:4px }
 #toast { pointer-events:none }
 #shell.open ~ #toast:not(:empty) { bottom:calc(120px + env(safe-area-inset-bottom)) }
 #sideScroll summary .icon { flex:none }
-#sideScroll .nav.item svg { flex:none }
 @media(max-width:760px) {
   #sideScroll details details .icon { width:36px; height:42px }
   #sideScroll summary span { font-size:14px }
-  #sideScroll .item { font-size:15px }
   .phoneTitle { font-size:16px }
 }

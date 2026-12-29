@@ -1,143 +1,117 @@
-"""Run after node tools/build.mjs with Python Playwright and Chromium."""
+"""Run after node tools/build.mjs with Playwright and Chromium installed."""
 import os
-import json
-from tempfile import TemporaryDirectory
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright
 
-url = (Path(__file__).resolve().parents[1] / 'dist/LingLong-Calc.html').as_uri()
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    page = browser.new_page(locale="zh-CN",viewport=dict(width=1280, height=820), color_scheme="dark")
-    page.set_default_timeout(2500)
-    errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
-    market = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/main/dist/"
-    dist = Path(__file__).resolve().parents[1] / 'dist'
-    fetched = []
+HTML = Path(__file__).resolve().parents[1] / "dist/LingLong-Calc.html"
 
-    def fixture(route):
-        name = route.request.url.removeprefix(market)
-        assert name in ("index.json", "packages/pythagoras.llcalc")
-        fetched.append(name)
-        route.fulfill(body=(dist / name).read_bytes(), headers={"Access-Control-Allow-Origin": "*"})
-    page.route(market + "**", fixture)
-    el = page.locator
-    click = page.click
-    def theme(mode):
-        expect(el('html')).to_have_attribute('data-theme', mode)
+
+def exercise(browser, width, height, locale, scheme):
+    mobile = width <= 760
+    zh = locale.startswith("zh")
+    page = browser.new_page(viewport={"width": width, "height": height}, locale=locale,
+                            color_scheme=scheme, reduced_motion="reduce", has_touch=mobile)
+    page.set_default_timeout(3000)
+    errors, network = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("request", lambda req: network.append(req.url) if req.url.startswith("http") else None)
+    page.goto(HTML.as_uri())
+    loc = page.locator
+
+    def click(action, key=None, parent=""):
+        suffix = f'[data-id="{key}"]' if key is not None else ""
+        item = loc(f'{parent} [data-do="{action}"]{suffix}').filter(visible=True).first
+        if mobile:
+            item.tap()
+        else:
+            item.click()
+
+    def side(action):
+        if mobile:
+            click("toggle", parent="header")
+        click(action, parent="aside")
+
     def fits():
-        assert page.eval_on_selector('#page', 'p => p.scrollWidth <= p.clientWidth')
-    page.goto(url)
-    theme('dark')
-    page.emulate_media(color_scheme="light")
-    theme("light")
-    click('aside [data-id=dark]')
-    theme("dark")
-    page.evaluate("""async () => { const db = await new Promise(resolve => { const r = indexedDB.open("linglong-calc-1"+location.pathname); r.onsuccess=()=>resolve(r.result) }); await new Promise(resolve => {db.transaction("prefs").oncomplete=resolve}); db.close(); }""")
-    page.reload()
-    theme("dark")
-    click('.nav[data-do=settings]')
-    click('dialog [data-id=system]')
-    theme("light")
-    click('[data-do=close]')
-    click('.nav[data-do=market]')
-    assert not fetched
-    click('[data-do=officialFeed]')
-    expect(el('article')).to_have_count(4)
-    assert fetched == ["index.json"]
-    click('[data-id="数学"]')
-    expect(el('article')).to_have_count(2)
-    click('[data-do=tab][data-id=categories]')
-    click('[data-id="数学"]')
-    click('[data-id="数学/几何学"]')
-    click('[data-id="数学/几何学/平面几何"]')
-    expect(el('article')).to_have_count(1)
-    click('[data-do=tab][data-id=categories]')
-    click('[data-do=multi]')
-    el('#listing [aria-label=百分比计算]').check()
-    assert el('#categories [aria-label=数学]').evaluate('n => n.indeterminate')
-    page.fill('#filter','勾股')
-    expect(el('.batch')).to_contain_text('含隐藏 1')
-    click('[data-do=multi]')
-    click('[data-do=tab][data-id=categories]')
-    click('[data-do=install][data-id=pythagoras]')
-    click('article [data-do=open]')
-    assert fetched == ["index.json", "packages/pythagoras.llcalc"]
-    page.unroute(market + "**")
-    page.context.set_offline(True)
-    a,b,c = [el('[data-edge='+i+']') for i in 'abc']
-    a.fill('3')
-    page.fill('[data-field=b]', '4')
-    expect(el('[data-field=a]')).to_have_value('3')
-    expect(b).to_have_value('4')
-    expect(c).to_have_value('')
-    expect(el('.edge-c .measure')).to_have_text('= 5')
-    expect(el('.results')).to_contain_text('6 cm²')
-    c.fill('6')
-    expect(el('#issue')).to_contain_text('矛盾')
-    a.fill('')
-    expect(el('.edge-a .measure')).to_have_text('≈ 4.47')
-    expect(el('.results')).to_contain_text('≈ 4.472136 cm')
-    el('.results summary').first.click()
-    expect(el('.results')).to_contain_text('4.47213595499958')
-    for width in (320, 375, 1024, 1280):
-        page.set_viewport_size(dict(width=width, height=810))
-        fits()
-        assert el('.edge-a').evaluate('n => n.scrollWidth <= n.clientWidth')
-    a.fill('3')
-    b.fill('')
-    c.fill('5')
-    expect(el('.edge-b .measure')).to_have_text('= 4')
-    click('[data-do=reset]')
-    a.press_sequentially("1.25")
-    expect(el('[data-field=a]')).to_have_value('1.25')
-    click('[data-do=example]')
-    for w in (1024, 768, 415, 390, 375, 320):
-        page.set_viewport_size(dict(width=w, height=840))
-        fits()
-    page.emulate_media(color_scheme="dark")
-    theme('dark')
-    page.evaluate("""async () => { const db = await new Promise(resolve => { const r = indexedDB.open("linglong-calc-1"+location.pathname); r.onsuccess=()=>resolve(r.result) }); await new Promise(resolve => {db.transaction("prefs").oncomplete=resolve}); db.close(); }""")
-    page.reload()
-    click('header [data-do=toggle]')
-    click('aside [data-section=installed] [data-id=pythagoras]')
-    expect(a).to_have_value('')
-    click('header [data-do=toggle]')
-    click('.nav[data-do=market]')
+        assert page.evaluate('''() => ["body","main","#page","dialog[open]",".shopTabs",".tools"].every(s=>{
+          const el=document.querySelector(s);return !el||el.scrollWidth<=el.clientWidth+1;
+        })'''), (width, page.url)
+
+    assert loc(".keys button").count() == 20
+    assert loc("html").get_attribute("data-theme") == scheme
+    assert loc("html").get_attribute("lang") == ("zh-CN" if zh else "en")
+    assert loc("[data-do=choose]").is_disabled()
     fits()
-    click('[data-do=tab][data-id=categories]')
-    fits()
-    page.set_viewport_size(dict(width=1280, height=820))
-    click('.nav[data-do=settings]')
-    click('dialog nav [data-id=files]')
-    with page.expect_download() as backup:
-        click('[data-do=backup]')
-    data = json.loads(backup.value.path().read_text())
-    assert data["theme"] == "system" and "history" not in data
-    with page.expect_download() as portable:
-        click('[data-do=portable]')
-    click('dialog nav [data-id=look]')
-    click('dialog [data-id=light]')
-    theme("light")
-    click('dialog nav [data-id=files]')
-    with page.expect_file_chooser() as picker:
-        click('dialog [data-do=choose]')
-    picker.value.set_files(dict(name="backup.json", mimeType="application/json",
-                                buffer=json.dumps(data).encode()))
-    click('[data-do=accept]')
-    theme("dark")
-    with TemporaryDirectory() as tmp:
-        copy = Path(tmp) / 'portable.html'
-        portable.value.save_as(copy)
-        page.goto(copy.as_uri())
-        theme('dark')
-        page.emulate_media(color_scheme='light')
-        theme('light')
-        click('aside [data-section=installed] [data-id=pythagoras]')
-        a.fill("3")
-        b.fill("4")
-        expect(el('.edge-c .measure')).to_have_text('= 5')
-    assert not errors, errors
-    browser.close()
-    print('Standard UI checks passed')
+    click("key", "1")
+    click("key", "+")
+    click("key", "=")
+    assert loc("output").text_content() == "1"
+    click("back")
+    assert loc("output").text_content() == "0"
+    page.keyboard.press("Control+k")
+    click("newTab")
+    click("tabs")
+    click("options", "1")
+    loc("#newTitle").fill("test <1>")
+    loc("#newTitle").press("Enter")
+    assert loc(".selected .tabname").text_content() == "test <1>"
+    click("tabs")
+    click("dismiss", "1", "dialog")
+    assert loc("#count").text_content() == "1"
+    side("newGroup")
+    loc("#folderName").fill("A <b>")
+    click("saveFolder")
+    click("groupMenu")
+    click("child")
+    loc("#folderName").fill("B")
+    click("saveFolder")
+    assert loc("#sideScroll details details").count() == 2
+    click("groupMenu")
+    click("removeGroup")
+    click("deleteGroup")
+    assert not loc("#sideScroll details details").count()
+    if mobile:
+        click("toggle", parent="aside")
+    side("market")
+    assert loc("#listing h3").text_content() == ("暂未配置插件源" if zh else "No plugin source configured")
+    click("refresh")
+    click("queue")
+    click("close")
+    click("marketMenu")
+    click("refresh", parent="dialog")
+    click("layout", "list")
+    assert loc(".view.on").get_attribute("data-id") == "list"
+    for key in ("browse", "local", "updates", "categories"):
+        click("tab", key, ".shopTabs")
+        loc("#filter").fill("x <y>")
+        click("multi")
+        assert loc("#filter").input_value() == "x <y>"
+        assert loc("#tray button:enabled").count() == 0
+        assert loc("#categories").inner_html() == ""
+        fits()
+        click("multi")
+    side("settings")
+    click("theme", "dark", "dialog")
+    assert loc("html").get_attribute("data-theme") == "dark"
+    loc("#density").select_option("compact")
+    loc("#language").select_option("en" if zh else "zh")
+    for key in ("desk", "plugins", "app", "about"):
+        click("panel", key)
+        fits()
+        click("panel", "look")
+    click("close")
+    page.reload()
+    assert loc("html").get_attribute("data-density") == "compact"
+    assert loc("html").get_attribute("lang") == ("en" if zh else "zh-CN")
+    assert not errors and not network, (errors, network)
+    print("PASS", width, height, locale, scheme)
+    page.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+        for case in [(1366, 900, "zh-CN", "light"), (990, 720, "en", "dark"),
+                     (390, 844, "zh-CN", "dark"), (320, 640, "en", "light")]:
+            exercise(browser, *case)
+        browser.close()

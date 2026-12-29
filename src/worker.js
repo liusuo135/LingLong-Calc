@@ -1,5 +1,5 @@
 const root = self.registration.scope;
-const prefix = "LingLongCalc:" + root;
+const prefix = "LingLongCalcUI:" + root;
 const cacheName = prefix + "BUILD_ID";
 const assets = ["./","dist/LingLong-Calc.html","manifest.webmanifest",
   "icon-180.png","icon-192.png","icon-512.png"].map(path => new URL(path,root).href);

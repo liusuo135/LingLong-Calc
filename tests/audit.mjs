@@ -1,0 +1,21 @@
+import {strict as assert} from "node:assert";
+import {readFileSync, readdirSync} from "node:fs";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+
+process.chdir(fileURLToPath(new URL("../",import.meta.url)));
+const read=path=>readFileSync(path,"utf8");
+const html=read("dist/LingLong-Calc.html"), sw=read("sw.js");
+execFileSync(process.execPath,["tools/build.mjs"]);
+assert.equal(read("dist/LingLong-Calc.html"), html, "HTML was out of date");
+assert.equal(read("sw.js"),sw, "Cache was out of date");
+assert.deepEqual(readdirSync("dist"), ["LingLong-Calc.html"]);
+assert.match(html,/connect-src 'none'/);
+assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket|indexedDB|taxonomy|categoryIcons|builtInPrompt|Calculator|evaluateExpression|installPlugin)\s*\(/);
+assert.doesNotMatch(html,/\.llcalc|\.lldata|index\.json|builtInPrompt|categoryIcons|taxonomy|linglong-calc-1|<script[^>]+src=|<iframe|AI 开发|提示词|\bSDK\b/i);
+const scripts=[...html.matchAll(/<script type="module">([\s\S]+?)<\/script>/g)];
+assert.equal(scripts.length,1);
+execFileSync(process.execPath,["--check","--input-type=module"],{input:scripts[0][1]});
+execFileSync(process.execPath,["--check","sw.js"]);
+assert.doesNotMatch(sw,/BUILD_ID|index\.json|packages\/|https?:/);
+console.log("PASS build, syntax, offline bundle and network boundary");

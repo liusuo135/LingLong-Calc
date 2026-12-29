@@ -104,14 +104,12 @@ h3 {
   font-size: 16px;
 }
 p,
-small,
-.label {
+small {
   color: var(--sub);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
-small,
-.label {
+small {
   font-size: 13px;
 }
 #shell {
@@ -195,45 +193,10 @@ kbd {
   background: var(--mint);
   font-weight: 600;
 }
-.label,
 .foot {
   border-top: 1px solid var(--border);
   margin-top: 19px;
   padding-top: 13px;
-}
-.label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-left: 13px;
-  margin-bottom: 5px;
-}
-.label .icon {
-  width: 32px;
-  height: 32px;
-}
-.label svg {
-  width: 17px;
-}
-.installed {
-  flex: 1;
-  min-height: 65px;
-}
-.installed small {
-  display: block;
-  padding: 4px 13px;
-  color: var(--sub);
-}
-.installed .nav {
-  height: auto;
-  min-height: 38px;
-  padding: 6px 8px;
-  gap: 7px;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.installed svg {
-  width: 17px;
 }
 main {
   flex: 1;
@@ -255,9 +218,6 @@ header b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.spacer {
-  flex: 1;
 }
 .icon {
   height: 38px;
@@ -377,8 +337,7 @@ output {
   padding: 10px 32px 50px;
 }
 .row,
-.bar,
-.line {
+.bar {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -389,21 +348,6 @@ output {
 .bar {
   flex-wrap: wrap;
   margin-bottom: 18px;
-}
-.bar input {
-  flex: 1;
-  min-width: 130px;
-}
-.line {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  overflow-wrap: anywhere;
-}
-.line > :nth-child(2) {
-  min-width: 0;
-}
-.line:last-child {
-  border: 0;
 }
 .primary,
 .soft,
@@ -442,21 +386,6 @@ dialog {
   overflow-wrap: anywhere;
   color: var(--text);
 }
-.grid,
-.results {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(242px, 100%), 1fr));
-}
-.grid article {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.grid article p {
-  font-size: 14px;
-  flex: 1;
-}
 .tile {
   display: grid;
   place-items: center;
@@ -467,22 +396,9 @@ dialog {
   color: var(--green);
   flex: none;
 }
-.tile.triangle {
-  background: #e2edff;
-  color: #326ac6;
-}
-.tile.chart {
-  background: #f2eaff;
-  color: #8351ce;
-}
 .tile svg {
   width: 55%;
   height: 55%;
-}
-.line .tile {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
 }
 dialog {
   width: min(480px, 92vw);
@@ -541,9 +457,6 @@ details > div {
   height: 42px;
   color: var(--green);
 }
-.empty p {
-  margin: 12px 0 22px;
-}
 #toast:not(:empty) {
   width: max-content;
   pointer-events: none;
@@ -569,41 +482,6 @@ details > div {
   margin-top: 20px;
   flex-wrap: wrap;
 }
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 16px;
-}
-.fields label {
-  display: block;
-  font-size: 14px;
-}
-.fields input {
-  margin-top: 6px;
-  font-size: 18px;
-  background: var(--bg);
-}
-.results {
-  margin: 18px 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
-}
-.results strong {
-  display: block;
-  color: var(--green);
-  font-size: 24px;
-}
-#issue {
-  color: #d4493c;
-  margin-top: 12px;
-}
-.geo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-}
-.geo .fields {
-  grid-template-columns: 1fr;
-}
 .modes {
   display: inline-flex;
   background: var(--muted);
@@ -614,61 +492,6 @@ details > div {
   background: var(--card);
   color: var(--green);
   box-shadow: 0 1px 4px var(--shadow);
-}
-.geo, .geo .fields { min-width: 0 }
-.geo { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-:is(#drawing,[data-part="drawing"]) {
-  position: relative;
-  align-self: center;
-  justify-self: center;
-  width: min(100%, 365px);
-  aspect-ratio: 330 / 250;
-}
-:is(#drawing,[data-part="drawing"]) svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  stroke: var(--green);
-  stroke-width: 2.2;
-}
-:is(#drawing,[data-part="drawing"]) {color:var(--green);overflow:hidden}
-:is(#drawing,[data-part="drawing"]) [role=button] {cursor:pointer}
-.edge {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 32%;
-  padding: 0 6px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--card);
-  box-shadow: 0 2px 8px var(--shadow);
-  color: var(--green);
-  font-weight: 600;
-}
-.edge small { font-weight: 400; font-size: 11px; flex: none }
-.edge input[type=number] {
-  appearance: textfield;
-  padding: 0 2px;
-  text-align: center;
-  height: 42px;
-  font-size: 16px;
-  border: none;
-  outline: none;
-  background: transparent;
-}
-.edge input::-webkit-inner-spin-button { appearance: none }
-.edge.derived { background: var(--mint); border-style: dashed }
-.edge.derived input::placeholder { color: var(--green); opacity: 1 }
-.edge:focus-within, .edge.linked, .fields .linked input {
-  outline: 2px solid var(--accent);
-}
-:is(#drawing,[data-part="drawing"]).conflict svg { stroke: #d4493c }
-.conflict .edge { border-color: #d4493c }
-@media (min-width: 761px) and (max-width: 1000px) {
-  .geo { grid-template-columns: 1fr }
 }
 @media (max-width: 760px) {
   aside {
@@ -722,15 +545,8 @@ details > div {
     padding: 9px 10px;
     font-size: 13px;
   }
-  .geo {
-    grid-template-columns: 1fr;
-  }
   .modes .icon { width: 32px }
   header .icon { width: 32px }
-  .line {
-    gap: 6px;
-    font-size: 14px;
-  }
   kbd {
     display: none;
   }
@@ -754,71 +570,10 @@ details > div {
   }
 }
 
-@media (max-width: 760px) {
-  .bar #filter {
-    flex-basis: 100%;
-    font-size: 16px;
-  }
-  .box details > div {
-    margin-left: 4px;
-    padding-left: 6px;
-  }
-  .line button:not(.soft):not(.primary) {
-    overflow-wrap: anywhere;
-    text-align: left;
-  }
-  .geo {
-    gap: 8px;
-  }
-  .geo .fields {
-    gap: 10px;
-  }
-}
-@media (min-width: 761px) {
-  .bar #filter {
-    min-width: 190px;
-  }
-}
 a {
   color: var(--green);
 }
 
-.results > div { min-width: 0; overflow-wrap: anywhere }
-.results details { color: var(--sub); font-size: 13px; margin-top: 4px }
-.measure { display: none }
-.edge.derived:not(:focus-within) .measure {
-  display: inline;
-  white-space: nowrap;
-  font-size: clamp(12px, 4.4cqw, 16px);
-}
-.edge.derived:not(:focus-within) input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: text;
-}
-:is(#drawing,[data-part="drawing"]) { container-type: inline-size }
-.edge { min-height: 44px }
-.edge.long:not(:focus-within) {
-  flex-wrap: wrap;
-  padding: 2px 4px;
-  line-height: 1.2;
-}
-.edge.long:not(:focus-within) .measure {
-  order: 1;
-  flex-basis: 100%;
-  font-size: min(4.1cqw, 14px);
-  text-align: center;
-}
-@container (max-width: 290px) {
-  .edge { padding: 0 4px; font-size: 13px }
-  .edge.derived:not(:focus-within) small { display: none }
-}
-.tree-item, article .row { flex-wrap: wrap }
-.tree-item button[data-do=detail]:not(.icon) { flex: 1 1 120px; justify-content: start }
-.tree-item .spacer { display: none }
-[data-do=detail].icon svg { stroke-width: 3 }
-.locked { color: var(--sub) }
 .empty button { margin: 4px }
 
 /* LingLong Workshop's green tile makes one circuit and settles in the center. */
