@@ -1,6 +1,6 @@
 # 玲珑计算器 · LingLong Calc
 
-**v0.2.0-alpha.1 · 界面预览**　[English](README.en.md)
+**v0.2.0-alpha.2 · 界面预览**　[English](README.en.md)
 
 本分支从 v0.1.12 提取界面和操作逻辑。下载 [LingLong-Calc.html](dist/LingLong-Calc.html) 后可以直接用浏览器打开。
 

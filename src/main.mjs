@@ -1,4 +1,4 @@
-const version = "v0.2.0-alpha.1";
+const version = "v0.2.0-alpha.2";
 const project = "https://github.com/liusuo135/LingLong-Calc";
 
 function searchResults() {

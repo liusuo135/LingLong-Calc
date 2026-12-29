@@ -164,8 +164,53 @@ function historyList() {
       btn("clearHistory",L("清空历史","Clear history"),"","soft")
     : L("<p>暂无计算记录</p>", "<p>No calculations yet</p>"));
 }
+// Index from the decimal point so carry, grouping and fractional digits stay aligned.
+function digitSlots(out) {
+  const slots = new Map(), dot = out.textContent.split(".")[0].length;
+  for (const [i, el] of [...out.querySelectorAll("span")].entries()) {
+    const key = el.textContent === "-" ? "-" : i - dot;
+    slots.set(key, {el, x:el.offsetLeft, char:el.textContent});
+  }
+  return slots;
+}
+function rollDigits(out, before, previous) {
+  const text = out.textContent;
+  if (!/^-?[\d,]+\.?\d*$/.test(text)) return;
+  out.replaceChildren(...Array.from(text, char => {
+    const el = document.createElement("span");
+    el.textContent = char;
+    return el;
+  }));
+  if (!before.size || previous === text || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const after = digitSlots(out);
+  const direction = Number(text.replaceAll(",","")) < Number(previous.replaceAll(",","")) ? -1 : 1;
+  const timing = {duration:220, easing:"cubic-bezier(.2,.7,.25,1)"};
+  for (const [key, now] of after) {
+    const old = before.get(key), changed = now.char !== old?.char;
+    if (!changed && now.x === old.x) continue;
+    now.el.animate([{
+      transform:`translate(${old ? old.x-now.x : 0}px,${changed ? direction*95 : 0}%) scaleX(${old ? 1 : .2})`,
+      opacity:changed ? 0 : 1
+    }, {transform:"none", opacity:1}], timing);
+  }
+  for (const [key, old] of before) {
+    const now = after.get(key);
+    if (now?.char === old.char) continue;
+    // Generated text keeps outgoing digits out of selection and the live result.
+    const ghost = document.createElement("i");
+    ghost.dataset.glyph = old.char;
+    ghost.setAttribute("aria-hidden","true");
+    ghost.style.left = old.x+"px";
+    out.append(ghost);
+    ghost.animate([{transform:"none", opacity:1}, {
+      transform:`translate(${now ? now.x-old.x : 0}px,${-direction*95}%) scaleX(${now ? 1 : .2})`,
+      opacity:0
+    }],timing).onfinish = () => ghost.remove();
+  }
+}
 function display() {
   const out = $("output"), calc = current.calc;
+  const previous = out.textContent, before = digitSlots(out);
   $("#expression").textContent = calc.op ? calc.left+" "+calc.op : calc.equation;
   out.textContent = calc.value==="错误" ? L("错误","Error") :
     calc.value.includes("e") ? calc.value :
@@ -176,6 +221,7 @@ function display() {
       Math.floor(
         ((parseFloat(getComputedStyle(out).fontSize) * out.clientWidth) / out.scrollWidth) * 0.98,
       ) + "px";
+  rollDigits(out, before, previous);
 }
 function press(k) {
   if (document.activeElement.matches("button:not([data-do=key])")) {
