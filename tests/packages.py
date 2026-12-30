@@ -183,6 +183,7 @@ def check(browser, width):
     loc(".products [data-do=enable]").wait_for()
     assert not loc("iframe").count()
     assert loc(".statusGroup").first.get_attribute("data-status") == "disabled"
+    assert not loc("[data-section=favorites] [data-do=openPackage] svg.catArt").count()
     assert loc(".disabledPackage .tile").evaluate("e=>getComputedStyle(e).filter")=="grayscale(1)"
     click("enable")
     offline, corrupt, version = False, True, "1.1.0"
@@ -319,6 +320,8 @@ def check_local(browser, mobile):
         if mobile:
             click('header [data-do=toggle]')
         d = p.locator('[data-section=installed] .nav svg path').first.get_attribute('d')
+        svg = p.locator('[data-section=installed] .nav svg').first
+        assert svg.evaluate("el => el.classList.contains('catArt') && el.style.color") == "rgb(39, 116, 220)"
         assert d == (ICON if v != '1.0.0' else json.loads((ROOT / 'market/icons.json').read_text())['percent'])
         click('[data-section=installed] .nav')
         p.frame_locator('iframe').locator('output').wait_for()
