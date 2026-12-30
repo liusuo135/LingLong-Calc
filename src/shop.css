@@ -273,11 +273,17 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
   .categoryTools #filter:placeholder-shown { text-overflow:ellipsis }
 }
 
-.trialCard > div {display:flex;align-items:center;flex-wrap:wrap;gap:5px}
-.trialCard > div:first-child {justify-content:space-between}
-.trialCard .primary {padding:10px 22px;border-radius:12px}
-.trialCard .devices {margin:14px 0 8px}
-.trialCard .ability {width:41px;height:41px;padding:0;border-radius:11px;background:var(--muted)}
-.trialCard .devices button,.trialCard .ability:hover,.trialCard .ability:focus {background:var(--mint);color:var(--green)}
-.ability svg {pointer-events:none}
-.abilityTip {position:fixed;z-index:200;pointer-events:none;width:max-content;max-width:min(300px,100vw - 16px);background:var(--text);color:var(--bg);padding:9px 12px;font-size:14px;line-height:1.45;border-radius:10px}
+.products .tile { flex:none }
+.products .tile svg { width:29px; height:29px; stroke:currentColor; fill:none }
+.badgeStrip { display:flex; gap:7px; color:var(--sub) }
+.badgeStrip svg { width:16px; height:16px }
+.productActions .permissionLink { background:none; font-size:13px; color:var(--sub); padding:8px 5px }
+.packageActions { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px }
+.packageActions button { padding:10px 15px; background:var(--muted) }
+.packageActions button:first-child { color:var(--green); background:var(--mint) }
+.permissionRow { display:flex; gap:14px; padding:12px 0; border-bottom:1px solid var(--border) }
+.permissionRow svg { color:var(--green) }
+@media(max-width:760px) {
+  .products .productActions { flex-direction:column-reverse; gap:0; flex:none }
+  .productActions .permissionLink { padding:6px 0 }
+}

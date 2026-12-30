@@ -1,4 +1,4 @@
-const catalogName = () => L("玲珑工坊 · 分类目录", "LingLong Workshop · Categories");
+const catalogName = () => L("玲珑工坊 · 插件市场", "LingLong Workshop · Marketplace");
 let tab = "categories",
   selecting = false;
 const filters = new Map();
@@ -60,48 +60,10 @@ function market() {
     loadDirectory();
     showDirectory();
   } else {
-    if (tab === "browse") loadDirectory();
+    if (tab !== "local") loadDirectory();
     listing();
   }
   if (selecting) selectionTray();
-}
-function listing() {
-  if (tab === "browse") {
-    const q = normalize($("#filter").value);
-    $("#listing").innerHTML = trialCards(matchingTrials(q));
-    return;
-  }
-  const local = tab === "local";
-  const empty = local
-    ? L("还没有安装插件", "No installed plugins")
-    : tab === "updates"
-      ? L("暂无可用更新", "No updates available")
-      : L("市场暂无插件", "No plugins yet");
-  $("#listing").innerHTML =
-    '<div class="empty box">' +
-    ico("market") +
-    "<h3>" +
-    empty +
-    "</h3>" +
-    (local
-      ? btn("tab", L("浏览市场", "Browse plugins"), "", "soft", "categories")
-      : btn("tab", L("浏览分类", "Browse categories"), "", "soft", "categories")) +
-    "</div>";
-}
-function selectionTray() {
-  const actions =
-    tab === "local"
-      ? [L("升级", "Update"), L("启用", "Enable"), L("禁用", "Disable"), L("卸载", "Uninstall")]
-      : [tab === "updates" ? L("更新", "Update") : L("安装", "Install")];
-  $("#tray").innerHTML =
-    '<div class="batch"><label class="pick"><input type="checkbox" disabled aria-label="' +
-    L("全选", "Select all") +
-    '"></label><div class="trayText">' +
-    L("已选 0 项", "0 selected") +
-    "</div>" +
-    '<div class="management">' +
-    actions.map((label) => "<button disabled>" + label + "</button>").join("") +
-    "</div></div>";
 }
 function marketMenu() {
   pop(
@@ -109,18 +71,11 @@ function marketMenu() {
     "<p>" + catalogName() + "</p>" + btn("refresh", L("刷新", "Refresh"), "refresh", "nav"),
   );
 }
-function showQueue() {
-  pop(
-    L("安装队列", "Install queue"),
-    '<div id="jobs"><p>' + L("暂无安装或更新任务", "No installations or updates") + "</p></div>",
-  );
-}
-
-let trialItems = [], trialError = false;
-const trialsFor = n => trialItems.filter(item => item.category === n.id);
-function matchingTrials(q) {
-  return trialItems.filter(item => normalize([item.name.zh, item.name.en, item.id,
-    pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
+let marketItems = [], marketError = false;
+const pluginsFor = n => marketItems.filter(item => item.category === n.id);
+function matchingPlugins(q) {
+  return marketItems.filter(item => directory?.allNodes.has(item.category) && normalize([item.name.zh, item.name.en, item.id,
+    item.description?.zh,item.description?.en,pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
 }
 async function marketFile(path, signal) {
   const res = await fetch(catalogBase + path, {
@@ -129,20 +84,20 @@ async function marketFile(path, signal) {
   if (!res.ok || res.redirected) throw Error("Market file unavailable");
   return res;
 }
-async function loadTrials(signal) {
+async function loadPlugins(signal) {
   const json = async path => (await marketFile(path, signal)).json();
   const [{items}, badges] = await Promise.all([json("index.json"), json("capabilities.json")]);
   const seen = new Set();
   const rows = items.filter(r => {
-    if (!r?.trial || typeof r.id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/.test(r.id) ||
+    if (!r || typeof r.id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/.test(r.id) ||
         seen.has(r.id) || r.manifest !== "plugins/"+r.id+"/manifest.json" ||
         r.entry !== "plugins/"+r.id+"/index.html") return false;
     seen.add(r.id);
     return true;
   });
   const results = await Promise.allSettled(rows.map(async row => {
-    const {id,category,name,platforms,capabilities=[]} = await json(row.manifest);
-    if (id !== row.id || category !== row.category || !Array.isArray(platforms) ||
+    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo} = await json(row.manifest);
+    if (typeof version !== "string" || !versionPattern.test(version) || !/^[a-f0-9]{64}$/.test(sha256) || id !== row.id || category !== row.category || !Array.isArray(platforms) ||
         !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
       throw Error("Invalid manifest");
     for (const key of [...platforms,...capabilities]) {
@@ -151,63 +106,134 @@ async function loadTrials(signal) {
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {id,category,name,platforms,capabilities,badges,entry:row.entry};
+    return {id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,
+      badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
   const valid = results.filter(r => r.status === "fulfilled").map(r => r.value);
-  if (rows.length && !valid.length) throw Error("No readable manifests");
+  if (items.length && !valid.length) throw Error("No readable manifests");
   return valid;
 }
-let pendingTrial = false;
-async function runTrial(id) {
-  const item = trialItems.find(t => t.id === id);
-  if (!item || pendingTrial) return;
-  pendingTrial = true;
-  try {
-    const html = await (await marketFile(item.entry, AbortSignal.timeout(15000))).text();
-    if (route === "market" && trialItems.includes(item))
-      openPlugin({id, name: L(item.name.zh,item.name.en), html, capabilities:item.capabilities});
-  } catch {
-    toast(L("试用插件加载失败，请重试","Could not load trial. Try again."));
-  } finally {
-    pendingTrial = false;
+function refreshProducts() {
+  if (route === "market") {
+    if (tab === "categories") showDirectory();
+    else listing();
+    if (selecting) selectionTray();
   }
+  if (dialog.open && $("#jobs")) $("#jobs").innerHTML = queueRows();
 }
-function trialCards(items) {
-  if (items.length) return items.map(trialCard).join("");
-  if (loading) return L("正在读取插件…","Loading plugins…");
-  if (trialError) return L("无法读取试用插件","Trials unavailable") + btn("refresh",L("重试","Retry"));
-  return L("暂无匹配插件","No matching plugins");
+function listing() {
+  const q = normalize($("#filter").value);
+  let items = tab === "local" ? [...installed.values()].filter(p =>
+    normalize([p.name.zh,p.name.en,p.id,p.description?.zh,p.description?.en].join(" ")).includes(q))
+    .sort((a,b) => Number(b.disabled)-Number(a.disabled)) : matchingPlugins(q);
+  if (tab === "updates") items = items.filter(p => hasUpdate(p.id));
+  $("#listing").innerHTML = productCards(items);
 }
-function trialCard({id,name,platforms,capabilities,badges}) {
-  const group = keys => keys.map(k => badges[k]).sort((a,b) => a.order-b.order).map(d => {
-    const text = L(d.zh+" · "+d.description.zh,d.en+" · "+d.description.en);
-    return '<button class="ability" aria-label="'+esc(text)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+
-      esc(d.icon)+'"/></svg></button>';
-  }).join("");
-  return '<article class="box trialCard"><div><h3>'+esc(L(name.zh,name.en))+'</h3>'+
-    btn("runTrial",L("试用","Try"),"","primary",id)+'</div><p>'+
-    L("权限演示 · 仅展示全部标识，不会申请权限。","Permission demo · All badges shown. No permissions requested.")+
-    '</p><div class="devices">'+group(platforms)+'</div><div>'+group(capabilities)+
-    '</div><span class="abilityTip" hidden aria-hidden="true"></span></article>';
+function productCards(items, silent=false) {
+  if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
+  if (silent) return "";
+  if (tab !== "local" && loading) return L("正在读取插件…","Loading plugins…");
+  if (tab !== "local" && marketError)
+    return L("无法读取插件市场","Marketplace unavailable") + btn("refresh",L("重试","Retry"));
+  const msg = $("#filter").value ? L("没有匹配的插件","No matches") :
+    tab === "local" ? L("还没有安装插件","No installed plugins") :
+    tab === "updates" ? L("暂无可用更新","No updates available") : L("市场暂无插件","No plugins yet");
+  return '<div class="empty box">'+ico("market")+"<h3>"+msg+"</h3>"+
+    btn("tab",L("浏览分类","Browse categories"),"","soft","categories")+"</div>";
 }
-function clearAbility() {
-  for (const tip of all(".abilityTip")) tip.hidden = true;
+function badge(p,k) {
+  const d = p.badges[k];
+  return '<svg viewBox="0 0 24 24" aria-label="'+esc(L(d.zh,d.en))+'"><path d="'+esc(d.icon)+'"/></svg>';
 }
-function explainAbility(e) {
-  const badge = e.target.closest(".ability");
-  if (!badge) return;
-  const tip = badge.closest("article").querySelector(".abilityTip"), r = badge.getBoundingClientRect();
-  tip.textContent = badge.getAttribute("aria-label");
-  tip.hidden = false;
-  tip.style.left = Math.max(8, Math.min(innerWidth-tip.offsetWidth-8, r.left+(r.width-tip.offsetWidth)/2))+"px";
-  tip.style.top = (r.top > tip.offsetHeight+10 ? r.top-tip.offsetHeight-7 : r.bottom+7)+"px";
+function actionFor(id) {
+  const old = installed.get(id);
+  if (busy(id)) return btn("queue",jobLabel(jobs.get(id)));
+  if (!old || hasUpdate(id)) return btn("install",old ? L("升级","Update") : L("安装","Install"),"","",id);
+  return old.disabled ? btn("enable",L("启用","Enable"),"","",id) : btn("openPackage",L("打开","Open"),"","",id);
 }
-page.addEventListener("pointerover", e => { if (e.pointerType !== "touch") explainAbility(e); });
-page.addEventListener("pointerout", e => { if (e.pointerType !== "touch" && e.target.closest(".ability")) clearAbility(); });
-page.addEventListener("focusin", explainAbility);
-page.addEventListener("focusout", clearAbility);
-page.addEventListener("click", explainAbility);
-page.addEventListener("scroll", clearAbility);
-document.addEventListener("pointerdown", clearAbility);
-document.addEventListener("keydown", e => { if (e.key === "Escape") clearAbility(); });
-window.addEventListener("resize", clearAbility);
+function productCard(p) {
+  const id = p.id, old = installed.get(id);
+  const versionText = hasUpdate(id) ? "v"+old.version+" → "+remote(id).version :
+    (old?.disabled ? L("已禁用 · ","Disabled · ") : "") + (tab === "local" ? "v"+p.version+" · " : "") +
+    (L(p.description?.zh,p.description?.en) || "v"+p.version);
+  const check = selecting ? '<label class="pick"><input type="checkbox" data-pick="'+id+'" aria-label="'+esc(pluginName(p))+'"'+
+    (chosen.has(id) ? " checked" : "")+(busy(id) || (tab !== "local" && old && !hasUpdate(id)) ? " disabled" : "")+'></label>' : "";
+  const tile = directory?.allNodes.get(p.category);
+  return '<article>'+check+'<button class="product" data-do="packageDetail" data-id="'+id+'"><span class="tile">'+
+    (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
+    esc(pluginName(p))+'</strong><small>'+esc(versionText)+'</small><span class="badgeStrip">'+
+    p.platforms.map(k => badge(p,k)).join("")+(p.capabilities.includes("network") ? badge(p,"network") : "")+
+    '</span></span></button><div class="productActions">'+
+    (selecting ? "" : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
+    '</div></article>';
+}
+function packageInfo(id) {
+  return tab === "local" ? installed.get(id) : remote(id) || installed.get(id);
+}
+function packageDetail(id) {
+  const p = packageInfo(id), old = installed.get(id);
+  if (!p) return;
+  pop(pluginName(p),'<p>'+esc(L(p.description?.zh,p.description?.en) || "")+'</p><small>'+
+    esc([p.author,"v"+p.version].filter(Boolean).join(" · "))+'</small><p>'+
+    p.platforms.map(k => badge(p,k)+" "+esc(L(p.badges[k].zh,p.badges[k].en))).join("　")+'</p>'+
+    (p.capabilities.length ? btn("permissions",L("查看权限与功能","Permissions and features")+" ("+p.capabilities.length+")","more","nav",id) : "")+
+    '<div class="packageActions">'+actionFor(id)+
+    (old && !busy(id) ? (hasUpdate(id) && !old.disabled ? btn("openPackage",L("打开","Open"),"","",id) : "")+
+      (!old.disabled ? btn("disable",L("禁用","Disable"),"","",id) : hasUpdate(id) ? btn("enable",L("启用","Enable"),"","",id) : "")+
+      btn("remove",L("卸载","Uninstall"),"","",id) : "")+'</div>');
+}
+function showPermissions(id) {
+  const p = packageInfo(id);
+  if (!p) return;
+  let html = '<p>'+esc(pluginName(p))+'</p>'+(p.permissionDemo ?
+    '<p>'+L("仅演示全部标识。此插件不申请任何设备或网络权限。","Demo badges only. No device or network permissions are requested.")+'</p>' : "");
+  for (const files of [false,true]) {
+    const keys = p.capabilities.filter(k => ["import","export","template"].includes(k) === files);
+    if (!keys.length) continue;
+    html += "<h3>"+(files ? L("文件功能","File features") : L("声明的能力","Declared capabilities"))+"</h3>"+
+      keys.map(k => {
+        const d = p.badges[k];
+        return '<div class="permissionRow">'+badge(p,k)+'<div>'+esc(L(d.zh,d.en))+
+          '<br><small>'+esc(L(d.description.zh,d.description.en))+'</small></div></div>';
+      }).join("");
+  }
+  pop(L("权限与功能","Permissions and features"),html+btn("packageDetail",L("插件详情","Details"),"","soft",id));
+  dialog.scrollTop = 0;
+}
+function jobLabel(j) {
+  return {waiting:L("排队中","Queued"),downloading:L("下载中","Downloading"),done:L("已完成","Done"),
+    failed:L("下载失败","Download failed"),integrity:L("文件校验失败","Integrity check failed"),
+    storage:L("保存失败","Storage error"),cancelled:L("已取消","Cancelled")}[j.status];
+}
+function queueRows() {
+  return [...jobs.values()].map(j => '<div class="row"><span class="grow">'+esc(pluginName(j.item))+
+    '<br><small>'+jobLabel(j)+'</small></span>'+(busy(j.item.id) ? btn("cancelJob",L("取消","Cancel"),"","soft",j.item.id) :
+      j.status !== "done" ? btn("install",L("重试","Retry"),"","soft",j.item.id) : "")+'</div>').join("") ||
+    L("<p>暂无安装或更新任务</p>","<p>No installations or updates</p>");
+}
+function showQueue() {
+  pop(L("安装队列","Install queue"),'<div id="jobs">'+queueRows()+'</div>');
+}
+function eligible(id,action) {
+  const p = installed.get(id);
+  if (busy(id)) return false;
+  if (action === "update") return hasUpdate(id);
+  if (action === "install") return !p && !!remote(id);
+  return !!p && (action === "remove" || (action === "enable") === p.disabled);
+}
+function selectionTray() {
+  const boxes = all("[data-pick]:enabled");
+  for (const id of chosen) if (!boxes.some(b => b.dataset.pick === id)) chosen.delete(id);
+  const actions = {install:L("安装","Install"),update:L("升级","Update"),enable:L("启用","Enable"),
+    disable:L("禁用","Disable"),remove:L("卸载","Uninstall")};
+  const keys = tab === "local" ? ["update","enable","disable","remove"] : tab === "updates" ? ["update"] :
+    boxes.some(b => hasUpdate(b.dataset.pick)) ? ["install","update"] : ["install"];
+  $("#tray").innerHTML = '<div class="batch"><label class="pick"><input id="allPackages" type="checkbox" aria-label="'+
+    L("全选","Select all")+'"></label><div class="trayText">'+L("已选 ","Selected ")+chosen.size+
+    '</div><div class="management">'+keys.map(k => btn("bulk",actions[k],"","",k,
+      ![...chosen].some(id => eligible(id,k)))).join("")+'</div></div>';
+  const toggle = $("#allPackages");
+  toggle.disabled = !boxes.length;
+  toggle.checked = boxes.length > 0 && chosen.size === boxes.length;
+  toggle.indeterminate = chosen.size > 0 && !toggle.checked;
+}

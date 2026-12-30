@@ -28,5 +28,13 @@
     "template",
     "clipboard",
     "notifications"
-  ]
+  ],
+  "version": "1.0.0",
+  "author": "玲珑工坊",
+  "description": {
+    "zh": "百分数值 · 占比 · 变化率",
+    "en": "Percentage · Share · Change"
+  },
+  "permissionDemo": true,
+  "sha256": "7f5ec36cfaad80ef58926e129c643f31ae51a90cdcfbe843dc21bb9e14ebc722"
 }

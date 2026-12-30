@@ -1,5 +1,5 @@
 // This namespace is independent of all released versions.
-const slot = "linglong-calc-ui:" + location.pathname;
+const slot = "linglong-calc-ui:" + location.pathname.replace(/\/rebuild\/index\.html$/, "/rebuild/");
 function restore() {
   const data = {
     language: "system",

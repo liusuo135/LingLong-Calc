@@ -1,0 +1,175 @@
+// Each committed record owns a verified entry and its matching metadata.
+// Guest state lives separately in runtime.mjs and survives package removal.
+const installed = new Map(), jobs = new Map(), chosen = new Set();
+const pluginSpace = "ll-packages:" + slot;
+const pluginName = p => L(p.name.zh, p.name.en);
+const remote = id => marketItems.find(p => p.id === id);
+const busy = id => ["waiting", "downloading"].includes(jobs.get(id)?.status);
+const versionPattern = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
+function newer(p, old) {
+  if (!p || !old) return false;
+  const a = p.version.split("."), b = old.version.split(".");
+  for (let i = 0; i < 3; i++) if (+a[i] !== +b[i]) return +a[i] > +b[i];
+  return false;
+}
+const hasUpdate = id => newer(remote(id), installed.get(id));
+let database, storeReady = false, processing = false;
+function packages(mode, operation) {
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction("plugins", mode);
+    const result = operation(tx.objectStore("plugins"));
+    tx.oncomplete = () => resolve(result.result);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+function closeInstances(id) {
+  if (desk.some(t => t.packageId === id)) prune(t => t.packageId !== id);
+}
+async function restorePackages() {
+  try {
+    const rows = await packages("readonly", s => s.getAll());
+    const next = new Map(rows.map(p => [p.id,p]));
+    for (const [id,p] of installed) {
+      const item = next.get(id);
+      if (!item || item.disabled || item.version !== p.version) closeInstances(id);
+    }
+    installed.clear();
+    for (const p of rows) installed.set(p.id,p);
+    storeReady = true;
+  } catch {
+    storeReady = false;
+  }
+  sidebar();
+  refreshProducts();
+}
+function startManager() {
+  try {
+    const req = indexedDB.open(pluginSpace,1);
+    req.onupgradeneeded = () => req.result.createObjectStore("plugins",{keyPath:"id"});
+    req.onsuccess = () => {
+      database = req.result;
+      database.onversionchange = () => { database.close(); storeReady = false; };
+      restorePackages();
+    };
+  } catch { /* Read-only marketplace when browser storage is blocked. */ }
+}
+window.addEventListener("storage", e => {
+  if (database && e.key === pluginSpace) restorePackages();
+});
+function notifyPackages() {
+  try { localStorage.setItem(pluginSpace, String(Date.now())); } catch {}
+}
+function launchInstalled(id) {
+  const p = installed.get(id);
+  if (!p || p.disabled) return;
+  const running = desk.find(t => t.packageId === id);
+  if (running) return activate(running);
+  const row = openPlugin({id, name:pluginName(p), html:p.html, capabilities:p.capabilities});
+  row.packageId = id;
+}
+function finishSelection() {
+  chosen.clear();
+  if (selecting && route === "market") {
+    selecting = false;
+    market();
+  }
+}
+function enqueue(ids) {
+  if (!storeReady) return toast(L("本地存储不可用，请检查浏览器设置","Local storage unavailable"));
+  dialog.close();
+  for (const id of ids) {
+    const item = remote(id);
+    if (!item || busy(id) || (installed.has(id) && !hasUpdate(id))) continue;
+    jobs.set(id,{item,status:"waiting"});
+  }
+  finishSelection();
+  processQueue();
+}
+async function processQueue() {
+  if (processing) return refreshProducts();
+  processing = true;
+  try {
+    for (;;) {
+      const job = [...jobs.values()].find(j => j.status === "waiting");
+      if (!job) break;
+      const p = job.item;
+      job.status = "downloading";
+      job.controller = new AbortController();
+      const timer = setTimeout(() => job.controller.abort(),30000);
+      refreshProducts();
+      try {
+        const response = await marketFile(p.entry, job.controller.signal);
+        const bytes = await response.arrayBuffer();
+        const hash = await crypto.subtle.digest("SHA-256",bytes);
+        const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
+        if (hex !== p.sha256) throw Error("integrity");
+        const html = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+        if (!html.trim()) throw Error("integrity");
+        if (job.controller.signal.aborted) throw Error("aborted");
+        clearTimeout(timer);
+        job.controller = null;
+        // Compare and replace in one transaction, including concurrent browser tabs.
+        let saved;
+        await packages("readwrite", s => {
+          const req = s.get(p.id);
+          req.onsuccess = () => {
+            const old = req.result;
+            if (old && !newer(p,old)) return;
+            saved = {...p,html,disabled:old?.disabled || false};
+            s.put(saved);
+          };
+          return req;
+        });
+        if (saved) {
+          closeInstances(p.id);
+          installed.set(p.id,saved);
+          notifyPackages();
+        } else await restorePackages();
+        job.status = "done";
+        sidebar();
+        toast(pluginName(p)+L(" 已安装"," installed"));
+      } catch (err) {
+        job.status = job.cancelled ? "cancelled" :
+          err?.message === "integrity" ? "integrity" : job.controller ? "failed" : "storage";
+        if (!job.cancelled) toast(pluginName(p)+" · "+jobLabel(job));
+      } finally {
+        clearTimeout(timer);
+        job.controller = null;
+        refreshProducts();
+      }
+    }
+  } finally { processing = false; }
+}
+let removal = [];
+async function manage(action, ids) {
+  ids = ids.filter(id => installed.has(id) && !busy(id));
+  if (!ids.length) return;
+  if (action === "remove") {
+    removal = ids;
+    return pop(L("卸载插件？","Uninstall plugins?"),
+      "<p>"+ids.map(id => esc(pluginName(installed.get(id)))).join(" · ")+"</p><p>"+
+      L("将关闭相关标签并移除插件，保留插件数据。","Closes open tabs and removes packages. Saved data is kept.")+
+      "</p>"+btn("confirmRemove",L("确认卸载","Uninstall"),"","primary"));
+  }
+  dialog.close();
+  try {
+    await packages("readwrite", s => {
+      let req;
+      for (const id of ids) {
+        if (action === "uninstall") req = s.delete(id);
+        else {
+          const read = s.get(id);
+          read.onsuccess = () => {
+            if (read.result) s.put({...read.result,disabled:action === "disable"});
+          };
+          req = read;
+        }
+      }
+      return req;
+    });
+    finishSelection();
+    for (const id of ids) jobs.delete(id);
+    await restorePackages();
+    notifyPackages();
+  } catch { toast(L("无法修改本地插件","Could not modify installed plugins")); }
+}

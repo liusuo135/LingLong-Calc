@@ -4,8 +4,7 @@
       "id": "percent",
       "category": "math.arithmetic.percentages",
       "manifest": "plugins/percent/manifest.json",
-      "entry": "plugins/percent/index.html",
-      "trial": true
+      "entry": "plugins/percent/index.html"
     }
   ]
 }

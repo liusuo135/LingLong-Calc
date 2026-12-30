@@ -26,5 +26,5 @@ function inspect(group,depth=0){
 }
 inspect(read("categories"));
 assert.equal(used.size,Object.keys(icons).length);
-assert.deepEqual(totals,[35,201,529]);
+assert.deepEqual(totals,[35,207,571]);
 console.log("PASS",totals,"categories,",used.size,"icons");

@@ -59,7 +59,7 @@ async function loadDirectory(force = false) {
   if (loading || (!force && Date.now() - lastSync < 60000)) return;
   loading = true;
   const controller = new AbortController();
-  const trials = loadTrials(controller.signal).catch(() => null);
+  const plugins = loadPlugins(controller.signal).catch(() => null);
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const data = await Promise.all(
@@ -75,10 +75,9 @@ async function loadDirectory(force = false) {
       }),
     );
     directory = parseDirectory(data);
-    if (route === "market" && tab === "categories") showDirectory();
-    const result = await trials;
-    trialError = !result;
-    if (result) trialItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
+    const result = await plugins;
+    marketError = !result;
+    if (result) marketItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
     if (!directory.allNodes.has(selectedPath)) selectedPath = "";
     lastSync = Date.now();
     offline = false;
@@ -87,14 +86,16 @@ async function loadDirectory(force = false) {
     } catch {
       /* memory only */
     }
-    if (force) toast(L("分类已刷新", "Categories refreshed"));
+    if (force) toast(marketError ? L("插件索引不可用","Plugin index unavailable") : L("市场已刷新", "Marketplace refreshed"));
   } catch {
-    offline = trialError = true;
+    offline = marketError = true;
   } finally {
     clearTimeout(timeout);
+    controller.abort();
     loading = false;
     if (route === "market" && tab === "categories") showDirectory();
-    if (route === "market" && tab === "browse") listing();
+    if (route === "market" && tab !== "categories") listing();
+    if (route === "market" && selecting) selectionTray();
     if (dialog.open && $("#global")) searchResults();
   }
 }
@@ -138,7 +139,7 @@ function categoryLinks(rows) {
   );
 }
 function childrenCount(n) {
-  const count = trialsFor(n).length;
+  const count = pluginsFor(n).length;
   if (!n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
@@ -156,7 +157,7 @@ function treeRow(n) {
     "<span>" +
     esc(labelOf(n)) +
     "</span><small>" +
-    (n.children?.length ?? trialsFor(n).length) +
+    (n.children?.length ?? pluginsFor(n).length) +
     "</small></button></div>" +
     (n.children
       ? '<div class="subcats" ' +
@@ -197,8 +198,8 @@ function showDirectory() {
     ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"
     : "";
   if (n && !n.children && !query) {
-    if (trialsFor(n).length || loading || trialError) {
-      box.innerHTML = note + crumb + trialCards(trialsFor(n));
+    if (pluginsFor(n).length || loading || marketError) {
+      box.innerHTML = note + crumb + productCards(pluginsFor(n));
       return;
     }
     box.innerHTML =
@@ -266,7 +267,7 @@ function showDirectory() {
     "</h3><small>" +
     count +
     "</small></div>" +
-    content + (query ? matchingTrials(query).map(trialCard).join("") : "");
+    content + (query ? productCards(matchingPlugins(query), true) : "");
 }
 function openCategory(id) {
   selectedPath = id;

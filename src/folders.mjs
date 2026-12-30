@@ -137,8 +137,9 @@ function sidebar() {
     section(
       "installed",
       L("已安装", "Installed"),
+      [...installed.values()].map(p => btn("openPackage",pluginName(p),"calc","nav",p.id,p.disabled)).join("") ||
       L("<small>还没有安装插件</small>", "<small>No installed plugins</small>"),
-      "<small>0</small>",
+      "<small>"+installed.size+"</small>",
     ) +
     '</div><div class="foot">' +
     nav("market", L("插件市场", "Marketplace"), "market") +

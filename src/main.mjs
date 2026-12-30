@@ -36,8 +36,26 @@ async function dispatch(action, id) {
   switch (action) {
     case "home":
       return activate(desk[0]);
-    case "runTrial":
-      return runTrial(id);
+    case "openPackage": return launchInstalled(id);
+    case "packageDetail": return packageDetail(id);
+    case "permissions": return showPermissions(id);
+    case "install": return enqueue([id]);
+    case "enable":
+    case "disable":
+    case "remove": return manage(action,[id]);
+    case "confirmRemove": return manage("uninstall",removal);
+    case "cancelJob": {
+      const j = jobs.get(id);
+      if (!j) return;
+      j.cancelled = true;
+      if (j.controller) j.controller.abort();
+      else if (j.status === "waiting") j.status = "cancelled";
+      return refreshProducts();
+    }
+    case "bulk": {
+      const ids = [...chosen].filter(k => eligible(k,id));
+      return id === "install" || id === "update" ? enqueue(ids) : manage(id,ids);
+    }
     case "market":
       return navigate("market");
     case "search":
@@ -153,6 +171,7 @@ async function dispatch(action, id) {
     case "category":
       return openCategory(id);
     case "tab":
+      chosen.clear();
       tab = id;
       selecting = false;
       page.scrollTop = 0;
@@ -162,6 +181,7 @@ async function dispatch(action, id) {
       save();
       return market();
     case "multi":
+      chosen.clear();
       selecting = !selecting;
       return market();
   }
@@ -197,11 +217,21 @@ document.addEventListener("input", (e) => {
     filters.set(tab, e.target.value);
     page.scrollTop = 0;
     if (tab === "categories") showDirectory();
-    else if (tab === "browse") listing();
+    else listing();
+    if (selecting) selectionTray();
   }
 });
 document.addEventListener("change", (e) => {
   const field = e.target;
+  if (field.matches("[data-pick],#allPackages")) {
+    const boxes = field.id === "allPackages" ? all("[data-pick]:enabled") : [field];
+    for (const box of boxes) {
+      box.checked = field.checked;
+      if (field.checked) chosen.add(box.dataset.pick);
+      else chosen.delete(box.dataset.pick);
+    }
+    return selectionTray();
+  }
   switch (field.id) {
     case "startupMotion":
       state.startupMotion = field.checked;
@@ -298,5 +328,6 @@ window.addEventListener("resize", () => {
 applyLanguage();
 theme();
 bootDesk();
+startManager();
 playStartup();
 setupPWA();

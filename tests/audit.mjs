@@ -11,7 +11,7 @@ assert.equal(read("dist/LingLong-Calc.html"), html, "HTML was out of date");
 assert.equal(read("sw.js"),sw, "Cache was out of date");
 assert.deepEqual(readdirSync("dist"), ["LingLong-Calc.html"]);
 assert.match(html,/connect-src https:\/\/raw\.githubusercontent\.com\/liusuo135\/LingLong-Calc\/rebuild\/market\/;/);
-assert.doesNotMatch(html,/\b(?:XMLHttpRequest|WebSocket|indexedDB|taxonomy|categoryIcons|builtInPrompt|evaluateExpression|installPlugin)\s*\(/);
+assert.doesNotMatch(html,/\b(?:XMLHttpRequest|WebSocket|taxonomy|categoryIcons|builtInPrompt|evaluateExpression|installPlugin)\s*\(/);
 assert.doesNotMatch(html,/\.llcalc|\.lldata|percentPreview|builtInPrompt|categoryIcons|taxonomy|linglong-calc-1|<script[^>]+src=|<iframe|AI 开发|提示词|\bSDK\b/i);
 const scripts=[...html.matchAll(/<script type="module">([\s\S]+?)<\/script>/g)];
 assert.equal(scripts.length,1);

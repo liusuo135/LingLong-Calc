@@ -15,6 +15,7 @@ const js = bundle(
     "workspace",
     "folders",
     "catalog",
+    "manager",
     "market",
     "settings",
     "pwa",

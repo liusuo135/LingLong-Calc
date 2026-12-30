@@ -22,8 +22,9 @@ window.addEventListener("beforeinstallprompt", (e) => {
   installPrompt = e;
 });
 function setupPWA() {
-  if (location.protocol === "file:" || !location.pathname.endsWith("/dist/LingLong-Calc.html")) return;
-  for (const [rel, href] of [
+  const preview = /\/rebuild\/(index\.html)?$/.test(location.pathname);
+  if (location.protocol === "file:" || (!preview && !location.pathname.endsWith("/dist/LingLong-Calc.html"))) return;
+  if (!preview) for (const [rel, href] of [
     ["manifest", "../manifest.webmanifest"],
     ["apple-touch-icon", "../icon-180.png"],
   ]) {
@@ -39,7 +40,7 @@ function setupPWA() {
   if (!navigator.serviceWorker)
     return status(() => L("当前环境不支持离线启动。", "Offline launch unavailable."));
   navigator.serviceWorker
-    .register("../sw.js", { updateViaCache: "none" })
+    .register(preview ? "./sw.js" : "../sw.js", { updateViaCache: "none" })
     .then(() => navigator.serviceWorker.ready)
     .then(() =>
       status(() =>
