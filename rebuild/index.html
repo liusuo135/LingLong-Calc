@@ -1015,6 +1015,14 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
   .products .productActions { flex-direction:column-reverse; gap:0; flex:none }
   .productActions .permissionLink { padding:6px 0 }
 }
+.statusGroup + .statusGroup { margin-top:20px }
+.statusHead { display:flex; align-items:center; gap:6px; margin:0 0 6px }
+.statusHead button { display:flex; flex:1; align-items:center; gap:9px; min-height:44px; font-weight:650; font-size:16px; padding:0 6px }
+.statusHead small { font-size:13px; background:var(--muted); border-radius:12px; padding:2px 9px }
+.statusHead svg { margin-left:auto; color:var(--sub); width:17px }
+.statusHead [aria-expanded=false] svg { transform:rotate(0deg) }
+.statusHead [aria-expanded=true] svg { transform:rotate(90deg) }
+.statusGroup[data-status=disabled] .product { opacity:.64 }
 </style></head>
 <body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
 <dialog></dialog><div role="status" id="toast"></div>
@@ -1030,6 +1038,7 @@ function restore() {
     resume: false,
     folders: [],
     sections: {},
+    grouping: "auto",
     categoryView: "grid",
     layout: "list",
     tabs: [],
@@ -1046,6 +1055,7 @@ function restore() {
       language: ["zh", "en", "system"],
       layout: ["list", "grid"],
       categoryView: ["grid", "list"],
+      grouping: ["auto", "0", "1", "2", "3"],
     }))
       if (allowed.includes(raw[key])) data[key] = raw[key];
     if (data.resume && Array.isArray(raw.tabs)) {
@@ -1072,6 +1082,8 @@ function restore() {
       }
     for (const k of ["favorites", "installed", ...data.folders.map((f) => "group:" + f.key)])
       if (typeof raw.sections?.[k] === "boolean") data.sections[k] = raw.sections[k];
+    for (const [key, open] of Object.entries(raw.sections || {}))
+      if (/^cat:[a-z0-9_.-]+$/.test(key) && typeof open === "boolean") data.sections[key] = open;
   } catch {
     /* Invalid or unavailable storage leaves the shell usable in memory. */
   }
@@ -1884,7 +1896,33 @@ function renderFolders(parent = "") {
     )
     .join("");
 }
+function installedTree(items) {
+  const count = items.length;
+  const limit = state.grouping === "auto"
+    ? (count <= 10 ? 0 : count <= 50 ? 1 : count <= 150 ? 2 : 3)
+    : Number(state.grouping);
+  function branch(rows, level) {
+    const groups = new Map();
+    let html = "";
+    for (const p of rows) {
+      const path = directory?.allNodes.get(p.category)?.line || p.categoryPath;
+      const node = level < limit && path?.[level];
+      if (!node) {
+        html += btn("openPackage", pluginName(p), "calc", "nav", p.id);
+        continue;
+      }
+      if (!groups.has(node.id)) groups.set(node.id, { node, members: [] });
+      groups.get(node.id).members.push(p);
+    }
+    for (const { node, members } of groups.values())
+      html += section("cat:" + node.id, labelOf(node), branch(members, level + 1),
+        "<small>" + members.length + "</small>", true, true);
+    return html;
+  }
+  return branch(items, 0);
+}
 function sidebar() {
+  const enabled = [...installed.values()].filter(p => !p.disabled);
   const scroll = $("#sideScroll")?.scrollTop || 0;
   const nav = (a, n, i) => btn(a, n, i, "nav " + (route === a ? "on" : ""));
   $("aside").innerHTML =
@@ -1908,9 +1946,10 @@ function sidebar() {
     section(
       "installed",
       L("已安装", "Installed"),
-      [...installed.values()].map(p => btn("openPackage",pluginName(p),"calc","nav",p.id,p.disabled)).join("") ||
-      L("<small>还没有安装插件</small>", "<small>No installed plugins</small>"),
-      "<small>"+installed.size+"</small>",
+      installedTree(enabled) ||
+      (installed.size ? L("<small>暂无已启用插件</small>", "<small>No enabled plugins</small>")
+        : L("<small>还没有安装插件</small>", "<small>No installed plugins</small>")),
+      "<small>"+enabled.length+"</small>",
     ) +
     '</div><div class="foot">' +
     nav("market", L("插件市场", "Marketplace"), "market") +
@@ -2011,6 +2050,7 @@ async function loadDirectory(force = false) {
       }),
     );
     directory = parseDirectory(data);
+    if (installed.size && state.grouping !== "0") sidebar();
     const result = await plugins;
     marketError = !result;
     if (result) marketItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
@@ -2330,7 +2370,8 @@ async function processQueue() {
           req.onsuccess = () => {
             const old = req.result;
             if (old && !newer(p,old)) return;
-            saved = {...p,html,disabled:old?.disabled || false};
+            const categoryPath = directory?.allNodes.get(p.category)?.line.map(({id,name,en}) => ({id,name,en}));
+            saved = {...p,html,categoryPath,disabled:old?.disabled || false};
             s.put(saved);
           };
           return req;
@@ -2512,13 +2553,28 @@ function refreshProducts() {
   }
   if (dialog.open && $("#jobs")) $("#jobs").innerHTML = queueRows();
 }
+const foldedStatus = new Set();
+function installedGroups(items) {
+  return ["disabled", "enabled"].map(status => {
+    const disabled = status === "disabled";
+    const rows = items.filter(p => !!p.disabled === disabled);
+    if (!rows.length) return "";
+    const label = disabled ? L("已禁用", "Disabled") : L("已启用", "Enabled");
+    const check = selecting ? '<label class="pick"><input type="checkbox" data-group-pick aria-label="' +
+      label + '"></label>' : "";
+    return '<section class="statusGroup" data-status="' + status + '"><div class="statusHead">' +
+      check + '<button data-do="foldStatus" data-id="' + status + '" aria-expanded="' +
+      !foldedStatus.has(status) + '">' + label + '<small>' + rows.length + '</small>' + ico("more") +
+      '</button></div><div' + (foldedStatus.has(status) ? " hidden" : "") + '>' +
+      productCards(rows) + '</div></section>';
+  }).join("");
+}
 function listing() {
   const q = normalize($("#filter").value);
   let items = tab === "local" ? [...installed.values()].filter(p =>
-    normalize([p.name.zh,p.name.en,p.id,p.description?.zh,p.description?.en].join(" ")).includes(q))
-    .sort((a,b) => Number(b.disabled)-Number(a.disabled)) : matchingPlugins(q);
+    normalize([p.name.zh,p.name.en,p.id,p.description?.zh,p.description?.en].join(" ")).includes(q)) : matchingPlugins(q);
   if (tab === "updates") items = items.filter(p => hasUpdate(p.id));
-  $("#listing").innerHTML = productCards(items);
+  $("#listing").innerHTML = tab === "local" && items.length ? installedGroups(items) : productCards(items);
 }
 function productCards(items, silent=false) {
   if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
@@ -2627,6 +2683,13 @@ function selectionTray() {
   toggle.disabled = !boxes.length;
   toggle.checked = boxes.length > 0 && chosen.size === boxes.length;
   toggle.indeterminate = chosen.size > 0 && !toggle.checked;
+  for (const group of all("[data-group-pick]")) {
+    const rows = [...group.closest(".statusGroup").querySelectorAll("[data-pick]:enabled")];
+    const count = rows.filter(box => box.checked).length;
+    group.disabled = !rows.length;
+    group.checked = count > 0 && count === rows.length;
+    group.indeterminate = count > 0 && !group.checked;
+  }
 }
 
 const panels = () => [
@@ -2702,6 +2765,14 @@ function settings(key = "look") {
       menu +
       "</div>",
     desk:
+      '<div class="prefBox">' +
+      '<label class="prefRow">' + L("已安装分类", "Group plugins") +
+      options("grouping", [
+        ["auto", L("自动", "Auto")], ["0", L("平铺", "Flat")],
+        ["1", L("一级", "1 level")], ["2", L("二级", "2 levels")], ["3", L("三级", "3 levels")],
+      ]) + "</label></div>" +
+      L("<p>侧栏按已启用插件数自动分组。10 个以内平铺，11–50 个显示一级，51–150 个显示二级，151 个起显示三级。</p>",
+        "<p>Auto groups enabled plugins in the sidebar. Up to 10 stay flat, 11–50 use one level, 51–150 use two, and 151 or more use three.</p>") +
       '<div class="prefBox">' +
       toggleRow("resume", L("恢复标签页", "Restore tabs")) +
       "</div>" +
@@ -2867,6 +2938,12 @@ async function dispatch(action, id) {
   switch (action) {
     case "home":
       return activate(desk[0]);
+    case "foldStatus":
+      if (foldedStatus.has(id)) foldedStatus.delete(id);
+      else foldedStatus.add(id);
+      listing();
+      if (selecting) selectionTray();
+      return;
     case "openPackage": return launchInstalled(id);
     case "packageDetail": return packageDetail(id);
     case "permissions": return showPermissions(id);
@@ -3054,8 +3131,10 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const field = e.target;
-  if (field.matches("[data-pick],#allPackages")) {
-    const boxes = field.id === "allPackages" ? all("[data-pick]:enabled") : [field];
+  if (field.matches("[data-pick],#allPackages,[data-group-pick]")) {
+    const boxes = field.hasAttribute("data-group-pick")
+      ? field.closest(".statusGroup").querySelectorAll("[data-pick]:enabled")
+      : field.id === "allPackages" ? all("[data-pick]:enabled") : [field];
     for (const box of boxes) {
       box.checked = field.checked;
       if (field.checked) chosen.add(box.dataset.pick);
@@ -3064,6 +3143,10 @@ document.addEventListener("change", (e) => {
     return selectionTray();
   }
   switch (field.id) {
+    case "grouping":
+      state.grouping = field.value;
+      sidebar();
+      break;
     case "startupMotion":
       state.startupMotion = field.checked;
       break;
