@@ -11,6 +11,7 @@ const esc = (s) =>
 const shapes = {
   translate:"M2 5h12M8 2v3M12 5c-1 6-5 10-10 13M5 9c1 3 3 5 6 7M12 22l5-13 5 13M14 18h6",
   backup:"M12 2v12m-4-4 4 4 4-4M3 14v6h18v-6",
+  funnel: "M3 4h18l-7 8v6l-4 3v-9Z",
   spark: "M10 3Q11 12 19 13Q11 14 10 22Q9 14 2 13Q9 12 10 3ZM19 2V8M16 5H22",
   fileImport:
     "M6 9V4a2 2 0 0 1 2-2h7l6 6v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-1M15 2v6h6M2 14h12m-4-4 4 4-4 4",

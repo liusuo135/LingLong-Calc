@@ -211,6 +211,8 @@ function saveFeed() {
     save();
     loading = marketError = offline = selecting = false;
     marketItems = [];
+    marketBadges=null;
+    facets.clear();
     directory = cachedDirectory();
     lastSync = 0;
     selectedPath = "";

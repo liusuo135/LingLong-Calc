@@ -8,7 +8,12 @@
       "zh": "支持在电脑上使用",
       "en": "Works on desktop computers"
     },
-    "icon": "M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM12 17v4M7 21h10"
+    "icon": "M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM12 17v4M7 21h10",
+    "section": {
+      "order": 0,
+      "zh": "适用设备",
+      "en": "Devices"
+    }
   },
   "mobile": {
     "group": "platform",
@@ -19,7 +24,12 @@
       "zh": "支持在手机上使用",
       "en": "Works on phones"
     },
-    "icon": "M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2ZM10 5h4M11 19h2"
+    "icon": "M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2ZM10 5h4M11 19h2",
+    "section": {
+      "order": 0,
+      "zh": "适用设备",
+      "en": "Devices"
+    }
   },
   "network": {
     "group": "capability",
@@ -30,7 +40,13 @@
       "zh": "通过互联网获取或发送数据",
       "en": "Sends or receives data online"
     },
-    "icon": "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM2 12h20M12 2C6 7 6 17 12 22 18 17 18 7 12 2Z"
+    "icon": "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM2 12h20M12 2C6 7 6 17 12 22 18 17 18 7 12 2Z",
+    "section": {
+      "order": 1,
+      "zh": "网络",
+      "en": "Network"
+    },
+    "requiresNetwork": true
   },
   "location": {
     "group": "capability",
@@ -41,7 +57,12 @@
       "zh": "获取设备当前所在位置",
       "en": "Reads the current device location"
     },
-    "icon": "M12 22S4 15 4 10a8 8 0 0 1 16 0c0 5-8 12-8 12ZM12 7a3 3 0 1 0 .01 0"
+    "icon": "M12 22S4 15 4 10a8 8 0 0 1 16 0c0 5-8 12-8 12ZM12 7a3 3 0 1 0 .01 0",
+    "section": {
+      "order": 3,
+      "zh": "定位与传感器",
+      "en": "Location & sensors"
+    }
   },
   "camera": {
     "group": "capability",
@@ -52,7 +73,12 @@
       "zh": "拍照、扫码或读取实时画面",
       "en": "Captures photos, scans codes or reads live video"
     },
-    "icon": "M4 6h4l2-3h4l2 3h4q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2ZM12 9a4 4 0 1 0 .01 0"
+    "icon": "M4 6h4l2-3h4l2 3h4q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2ZM12 9a4 4 0 1 0 .01 0",
+    "section": {
+      "order": 2,
+      "zh": "音视频",
+      "en": "Audio & video"
+    }
   },
   "microphone": {
     "group": "capability",
@@ -63,7 +89,12 @@
       "zh": "采集声音，用于录音或测量噪声",
       "en": "Captures sound for recordings or noise measurement"
     },
-    "icon": "M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"
+    "icon": "M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6",
+    "section": {
+      "order": 2,
+      "zh": "音视频",
+      "en": "Audio & video"
+    }
   },
   "accelerometer": {
     "group": "capability",
@@ -74,7 +105,12 @@
       "zh": "测量设备的加速度和振动",
       "en": "Measures acceleration and vibration"
     },
-    "icon": "M3 12h4l3-9 4 18 3-9h4"
+    "icon": "M3 12h4l3-9 4 18 3-9h4",
+    "section": {
+      "order": 3,
+      "zh": "定位与传感器",
+      "en": "Location & sensors"
+    }
   },
   "gyroscope": {
     "group": "capability",
@@ -85,7 +121,12 @@
       "zh": "测量设备的旋转速度",
       "en": "Measures how fast the device rotates"
     },
-    "icon": "M12 2a5 10 0 1 0 .01 0M2 12a10 4 0 1 0 20 0 10 4 0 1 0-20 0ZM12 12h.1"
+    "icon": "M12 2a5 10 0 1 0 .01 0M2 12a10 4 0 1 0 20 0 10 4 0 1 0-20 0ZM12 12h.1",
+    "section": {
+      "order": 3,
+      "zh": "定位与传感器",
+      "en": "Location & sensors"
+    }
   },
   "magnetometer": {
     "group": "capability",
@@ -96,7 +137,12 @@
       "zh": "测量磁场，用于判断方向",
       "en": "Measures magnetic fields for compass readings"
     },
-    "icon": "M4 4h5v9a3 3 0 0 0 6 0V4h5v9a8 8 0 0 1-16 0ZM4 8h5M15 8h5"
+    "icon": "M4 4h5v9a3 3 0 0 0 6 0V4h5v9a8 8 0 0 1-16 0ZM4 8h5M15 8h5",
+    "section": {
+      "order": 3,
+      "zh": "定位与传感器",
+      "en": "Location & sensors"
+    }
   },
   "light": {
     "group": "capability",
@@ -107,7 +153,12 @@
       "zh": "测量周围环境的照度",
       "en": "Measures surrounding light levels"
     },
-    "icon": "M12 7a5 5 0 1 0 .01 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1"
+    "icon": "M12 7a5 5 0 1 0 .01 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1",
+    "section": {
+      "order": 3,
+      "zh": "定位与传感器",
+      "en": "Location & sensors"
+    }
   },
   "barometer": {
     "group": "capability",
@@ -118,7 +169,12 @@
       "zh": "测量设备所在位置的大气压",
       "en": "Measures local atmospheric pressure"
     },
-    "icon": "M12 2a10 10 0 1 0 .01 0M5 12h2M12 5v2M17 12h2M12 14l4-6M9 18h6"
+    "icon": "M12 2a10 10 0 1 0 .01 0M5 12h2M12 5v2M17 12h2M12 14l4-6M9 18h6",
+    "section": {
+      "order": 3,
+      "zh": "定位与传感器",
+      "en": "Location & sensors"
+    }
   },
   "vibration": {
     "group": "capability",
@@ -129,7 +185,12 @@
       "zh": "触发设备振动以提供操作反馈",
       "en": "Uses vibration for touch feedback"
     },
-    "icon": "M8 5h8v14H8ZM5 8v8M2 10v4M19 8v8M22 10v4"
+    "icon": "M8 5h8v14H8ZM5 8v8M2 10v4M19 8v8M22 10v4",
+    "section": {
+      "order": 6,
+      "zh": "系统功能",
+      "en": "System"
+    }
   },
   "bluetooth": {
     "group": "capability",
@@ -140,7 +201,12 @@
       "zh": "与附近的蓝牙设备交换数据",
       "en": "Exchanges data with nearby Bluetooth devices"
     },
-    "icon": "M5 6l13 11-6 5V2l6 5L5 18"
+    "icon": "M5 6l13 11-6 5V2l6 5L5 18",
+    "section": {
+      "order": 4,
+      "zh": "外部设备",
+      "en": "External devices"
+    }
   },
   "usb": {
     "group": "capability",
@@ -151,7 +217,12 @@
       "zh": "连接 USB 外设并与其交换数据",
       "en": "Communicates with connected USB devices"
     },
-    "icon": "M12 19V3M9 6l3-4 3 4M12 16l-6-4V9M12 14l6-4V8M5 8h2M17 7h2v2h-2ZM12 18a2 2 0 1 0 .01 0"
+    "icon": "M12 19V3M9 6l3-4 3 4M12 16l-6-4V9M12 14l6-4V8M5 8h2M17 7h2v2h-2ZM12 18a2 2 0 1 0 .01 0",
+    "section": {
+      "order": 4,
+      "zh": "外部设备",
+      "en": "External devices"
+    }
   },
   "nfc": {
     "group": "capability",
@@ -162,7 +233,12 @@
       "zh": "近距离读取或写入 NFC 标签",
       "en": "Reads or writes nearby NFC tags"
     },
-    "icon": "M4 10q2 2 0 4M8 7q5 5 0 10M12 5q7 7 0 14M16 3q9 9 0 18"
+    "icon": "M4 10q2 2 0 4M8 7q5 5 0 10M12 5q7 7 0 14M16 3q9 9 0 18",
+    "section": {
+      "order": 4,
+      "zh": "外部设备",
+      "en": "External devices"
+    }
   },
   "import": {
     "group": "capability",
@@ -173,7 +249,12 @@
       "zh": "读取你主动选择的本地文件",
       "en": "Reads local files you select"
     },
-    "icon": "M10 3h9v18h-9M2 12h13M10 7l5 5-5 5"
+    "icon": "M10 3h9v18h-9M2 12h13M10 7l5 5-5 5",
+    "section": {
+      "order": 5,
+      "zh": "文件与数据",
+      "en": "Files & data"
+    }
   },
   "export": {
     "group": "capability",
@@ -184,7 +265,12 @@
       "zh": "将计算结果保存为本地文件",
       "en": "Saves results to a local file"
     },
-    "icon": "M14 3H5v18h9M10 12h12M17 7l5 5-5 5"
+    "icon": "M14 3H5v18h9M10 12h12M17 7l5 5-5 5",
+    "section": {
+      "order": 5,
+      "zh": "文件与数据",
+      "en": "Files & data"
+    }
   },
   "template": {
     "group": "capability",
@@ -195,7 +281,12 @@
       "zh": "提供可下载的数据填写模板",
       "en": "Provides a downloadable template for data entry"
     },
-    "icon": "M3 3h13v6M3 3v17h9M3 8h13M8 3v17M3 14h9M18 12v9M14 17l4 4 4-4"
+    "icon": "M3 3h13v6M3 3v17h9M3 8h13M8 3v17M3 14h9M18 12v9M14 17l4 4 4-4",
+    "section": {
+      "order": 5,
+      "zh": "文件与数据",
+      "en": "Files & data"
+    }
   },
   "clipboard": {
     "group": "capability",
@@ -206,7 +297,12 @@
       "zh": "读取剪贴板中的内容",
       "en": "Reads clipboard contents"
     },
-    "icon": "M8 5H5v16h14V5h-3M8 3h8v4H8ZM9 12h6M9 16h4"
+    "icon": "M8 5H5v16h14V5h-3M8 3h8v4H8ZM9 12h6M9 16h4",
+    "section": {
+      "order": 5,
+      "zh": "文件与数据",
+      "en": "Files & data"
+    }
   },
   "notifications": {
     "group": "capability",
@@ -217,6 +313,11 @@
       "zh": "通过系统通知发送提醒",
       "en": "Sends reminders through system notifications"
     },
-    "icon": "M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3ZM10 20q2 3 4 0M12 2v1"
+    "icon": "M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3ZM10 20q2 3 4 0M12 2v1",
+    "section": {
+      "order": 6,
+      "zh": "系统功能",
+      "en": "System"
+    }
   }
 }

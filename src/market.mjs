@@ -39,6 +39,7 @@ function market() {
     ) +
     esc(query) +
     '"></label>' +
+    filterButton() +
     (tab === "browse"
       ? ""
       : ["grid", "list"]
@@ -73,10 +74,10 @@ function marketMenu() {
   );
 }
 let marketItems = [], marketError = false;
-const pluginsFor = n => marketItems.filter(item =>
+const pluginsFor = n => marketItems.filter(item => matchesFacets(item) &&
   directory?.allNodes.get(item.category)?.line.some(parent => parent.id === n.id));
 function matchingPlugins(q) {
-  return marketItems.filter(item => directory?.allNodes.has(item.category) && normalize([item.name.zh, item.name.en, item.id,
+  return marketItems.filter(item => matchesFacets(item) && directory?.allNodes.has(item.category) && normalize([item.name.zh, item.name.en, item.id,
     item.description?.zh,item.description?.en,pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
 }
 async function marketFile(path, signal) {
@@ -122,7 +123,7 @@ async function loadPlugins(signal) {
   }));
   const valid = results.filter(r => r.status === "fulfilled").map(r => r.value);
   if (items.length && !valid.length) throw Error("No readable manifests");
-  return valid;
+  return {items:valid,badges};
 }
 function refreshProducts() {
   if (route === "market") {
@@ -149,7 +150,7 @@ function installedGroups(items) {
 }
 function listing() {
   const q = normalize($("#filter").value);
-  let items = tab === "local" ? [...installed.values()].filter(p =>
+  let items = tab === "local" ? [...installed.values()].filter(p => matchesFacets(p) &&
     normalize([p.name.zh,p.name.en,p.id,p.description?.zh,p.description?.en].join(" ")).includes(q)) : matchingPlugins(q);
   if (tab === "updates") items = items.filter(p => hasUpdate(p.id));
   if (tab === "browse" && !q && items.length) {
@@ -165,20 +166,20 @@ function productCards(items, silent=false) {
   if (tab !== "local" && loading) return L("正在读取插件…","Loading plugins…");
   if (tab !== "local" && marketError)
     return L("无法读取插件市场","Marketplace unavailable") + btn("refresh",L("重试","Retry"));
-  const msg = $("#filter").value ? L("没有匹配的插件","No matches") :
+  const msg = facets.size || $("#filter").value ? L("没有匹配的插件","No matches") :
     tab === "local" ? L("还没有安装插件","No installed plugins") :
     tab === "updates" ? L("暂无可用更新","No updates available") : L("市场暂无插件","No plugins yet");
   return '<div class="empty box">'+ico("market")+"<h3>"+msg+"</h3>"+
-    btn("tab",L("浏览分类","Browse categories"),"","soft","categories")+"</div>";
+    (facets.size ? btn("clearOptions",L("清除筛选","Clear filters"),"","soft") : btn("tab",L("浏览分类","Browse categories"),"","soft","categories"))+"</div>";
 }
 function badge(p,k) {
   const d = p.badges[k];
   return '<svg viewBox="0 0 24 24" aria-label="'+esc(L(d.zh,d.en))+'"><path d="'+esc(d.icon)+'"/></svg>';
 }
 function cardBadges(p) {
-  const devices = ["desktop", "mobile"].filter(k => p.platforms.includes(k));
-  const features = [...new Set(p.capabilities)].filter(k => p.badges[k]?.group === "capability");
-  if (features.includes("network")) features.unshift(...features.splice(features.indexOf("network"), 1));
+  const byOrder = (a,b)=>p.badges[a].order-p.badges[b].order;
+  const devices = [...new Set(p.platforms)].sort(byOrder).slice(0,2);
+  const features = [...new Set(p.capabilities)].filter(k=>p.badges[k]?.group==="capability").sort(byOrder);
   return [...devices, ...features.slice(0, 2)].map(k => badge(p,k)).join("");
 }
 function actionFor(id) {
@@ -293,7 +294,7 @@ function reviewPicks() {
   }).join(""));
 }
 function selectionTray() {
-  for (const id of chosen) if (!canPick(id)) chosen.delete(id);
+  for (const id of chosen) if (!canPick(id) || !matchesFacets(tab==="local" ? installed.get(id) : remote(id))) chosen.delete(id);
   const visible = new Set();
   function syncBox(box) {
     const ids = box.dataset.ids.split(",").filter(Boolean);
@@ -345,4 +346,70 @@ function policySelect(p) {
   return '<label class="prefRow">'+L("自动更新","Auto-update")+'<select id="policy" data-id="'+p.id+'" '+
     (busy(p.id) ? "disabled" : "")+'>'+Object.entries(modes).map(([key,title]) =>
       '<option value="'+key+'" '+((p.policy || "global")===key ? "selected" : "")+'>'+title+'</option>').join("")+'</select></label>';
+}
+
+let marketBadges=null;
+const facets=new Set();
+const visibleCategory=n=>!facets.size || pluginsFor(n).length>0;
+function matchesFacets(p) {
+  if (!p) return false;
+  for (const key of facets) {
+    if (key===":offline") {
+      if (p.capabilities.some(k=>p.badges[k]?.requiresNetwork || marketBadges?.[k]?.requiresNetwork ||
+          offlineKeys.has(k))) return false;
+    } else if (key===":none") {
+      if (p.capabilities.length) return false;
+    } else if (!p.platforms.includes(key) && !p.capabilities.includes(key)) return false;
+  }
+  return true;
+}
+const offlineKeys=new Set();
+function filterButton() {
+  const count=facets.size;
+  const title=L("筛选","Filters")+(count ? " ("+count+")" : "");
+  return '<button data-do="filterOptions" class="icon filterButton'+(count?" on":"")+
+    '" aria-haspopup="dialog" title="'+title+'" aria-label="'+title+'">'+ico("funnel")+
+    (count?'<b>'+count+'</b>':"")+'</button>';
+}
+function setFilters(keys) {
+  facets.clear();
+  for (const key of keys) facets.add(key);
+  if (dialog.open) dialog.close();
+  page.scrollTop=0;
+  market();
+}
+async function showFilters() {
+  const source=state.feed;
+  let local={};
+  try { local=(await localMetadata())[2]; } catch { /* Use online and installed metadata. */ }
+  if (route!=="market" || dialog.open || source!==state.feed) return;
+  const labels=new Map(Object.entries(marketBadges || local));
+  for (const p of installed.values())
+    for (const [k,d] of Object.entries(p.badges)) if (!labels.has(k)) labels.set(k,d);
+  const groups=new Map();
+  offlineKeys.clear();
+  function checkbox(key) {
+    return '<input type="checkbox" value="'+esc(key)+'"'+(facets.has(key)?" checked":"")+'>';
+  }
+  for (const [key,d] of [...labels].sort((a,b)=>a[1]?.order-b[1]?.order)) {
+    if (!["platform","capability"].includes(d?.group) || !d.zh || !d.en ||
+        !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(d.icon)) continue;
+    const fallback=local[key];
+    const section=d.section || fallback?.section;
+    if (d.requiresNetwork || fallback?.requiresNetwork) offlineKeys.add(key);
+    const name=L(section?.zh,section?.en) ||
+      (d.group==="platform"?L("适用设备","Devices"):L("其他能力","Other capabilities"));
+    if (!groups.has(name)) groups.set(name,{name,order:section?.order??100,options:[]});
+    groups.get(name).options.push('<label title="'+esc(L(d.description?.zh,d.description?.en)||"")+'">'+
+      checkbox(key)+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+esc(d.icon)+'"/></svg>'+
+      '<span>'+esc(L(d.zh,d.en))+'</span></label>');
+  }
+  const body=[...groups.values()].sort((a,b)=>a.order-b.order).map(g=>
+    '<h3>'+esc(g.name)+'</h3><div class="filterGrid">'+g.options.join("")+'</div>').join("");
+  pop(L("筛选插件","Filter plugins"),'<div id="filterOptions"><small>'+
+    L("插件须满足所有勾选条件，按声明筛选。","Match all selected conditions using plugin declarations.")+
+    '</small>'+body+'<label class="prefRow">'+L("仅离线插件（未声明联网）","Offline only (no network declared)")+
+    checkbox(":offline")+'</label><label class="prefRow">'+L("无需额外权限（未声明能力）","No declared capabilities")+
+    checkbox(":none")+'</label></div><div class="bar filterActions">'+
+    btn("clearOptions",L("重置","Reset"),"","soft")+btn("applyOptions",L("确定","Apply"),"","primary")+"</div>");
 }

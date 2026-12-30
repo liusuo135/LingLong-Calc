@@ -18,6 +18,7 @@ function navigate(next) {
   dialog.close();
   drawer(false);
   if (next !== "market") {
+    facets.clear();
     selecting = false;
     chosen.clear();
   }

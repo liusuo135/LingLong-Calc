@@ -356,3 +356,36 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 }
 .resetGroup label { display:flex; align-items:center; gap:8px; min-height:40px; cursor:pointer; font-size:14px }
 .resetGroup input { margin:0; accent-color:#c53639 }
+
+.tools .filterButton { position:relative; flex:none }
+.filterButton b {
+  position:absolute; top:-4px; right:-3px; min-width:18px; padding:0 4px; border-radius:10px;
+  color:white; background:#087e50; font-size:11px; line-height:18px;
+}
+dialog[open]:has(#filterOptions) {
+  width:min(560px,92vw); display:flex; flex-direction:column; overflow:hidden;
+}
+#filterOptions { overflow-y:auto; overscroll-behavior:contain; min-height:0; padding:0 4px }
+#filterOptions h3 { font-size:15px; margin:18px 0 10px }
+.filterGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.filterGrid label {
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:7px; background:var(--muted); border:1px solid var(--border); border-radius:13px;
+  font-size:13px; padding:19px 4px 10px; text-align:center; overflow-wrap:anywhere; cursor:pointer;
+}
+.filterGrid label:has(:checked) { background:var(--mint); color:var(--green); border-color:var(--green) }
+.filterGrid label:focus-within { outline:2px solid var(--green) }
+.filterGrid svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+.filterGrid input[type=checkbox] { position:absolute; top:6px; right:6px; width:15px; height:15px; margin:0 }
+#filterOptions .prefRow { border-bottom:1px solid var(--border); cursor:pointer }
+.filterActions { justify-content:flex-end; padding-top:14px; flex:none }
+@media(max-width:760px) {
+  .tools .filterButton { width:34px }
+  .tools { gap:3px }
+  dialog[open]:has(#filterOptions) {
+    margin:auto 0 0; inset:auto 0 0; width:100%; max-width:100%; max-height:88dvh;
+    border-radius:22px 22px 0 0; padding:18px 12px max(16px,env(safe-area-inset-bottom));
+  }
+  .filterGrid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .filterActions button { flex:1 }
+}

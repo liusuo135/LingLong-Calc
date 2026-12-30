@@ -226,6 +226,9 @@ async function dispatch(action, id) {
       return deleteGroup(f);
     case "queue":
       return showQueue();
+    case "filterOptions": return showFilters();
+    case "clearOptions": return setFilters([]);
+    case "applyOptions": return setFilters(all("#filterOptions input:checked").map(box=>box.value));
     case "marketMenu":
       return marketMenu();
     case "refresh":

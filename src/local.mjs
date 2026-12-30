@@ -96,9 +96,7 @@ async function readLocal(file) {
   const text=v=>typeof v==="string" && v.trim();
   const bilingual=v=>text(v?.zh) && text(v?.en);
   const list=v=>Array.isArray(v) && v.every(text) && new Set(v).size===v.length;
-  const packed=Uint8Array.from(atob("LOCAL_METADATA"),c=>c.charCodeAt(0));
-  const [groups,icons,labels]=await new Response(new Blob([packed]).stream()
-    .pipeThrough(new DecompressionStream("gzip"))).json();
+  const [groups,icons,labels]=await localMetadata();
   const line=(parseDirectory([groups,icons]).allNodes.get(category) || directory?.allNodes.get(category))?.line;
   const checks={id:text(id) && /^[a-z0-9][a-z0-9._-]*$/.test(id),name:bilingual(name),
     version:text(version) && versionPattern.test(version),author:text(author),category:line?.length===3,
@@ -216,3 +214,8 @@ document.addEventListener("dragleave",event=>{
 });
 window.addEventListener("dragend",clearLocalDrop);
 window.addEventListener("blur",clearLocalDrop);
+
+async function localMetadata() {
+  const packed=Uint8Array.from(atob("LOCAL_METADATA"),c=>c.charCodeAt(0));
+  return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+}

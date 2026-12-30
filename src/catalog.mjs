@@ -75,7 +75,10 @@ async function loadDirectory(force = false) {
     const result = await plugins;
     if (controller !== catalogRequest) return;
     marketError = !result;
-    if (result) marketItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
+    if (result) {
+      marketBadges=result.badges;
+      marketItems=result.items.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
+    }
     if (!directory.allNodes.has(selectedPath)) selectedPath = "";
     lastSync = Date.now();
     offline = false;
@@ -142,7 +145,7 @@ function categoryLinks(rows, marketView = false) {
 }
 function childrenCount(n) {
   const count = pluginsFor(n).length;
-  if (selecting || !n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
+  if (selecting || facets.size || !n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
 function guideButton(n) {
@@ -158,7 +161,7 @@ function showGuide(id) {
   if (node) $("#aiGuide").scrollTop=$("#aiGuide").scrollHeight;
 }
 function branchContent(n) {
-  return guideButton(n)+(n.children ? n.children.map(treeRow).join("") :
+  return guideButton(n)+(n.children ? n.children.filter(visibleCategory).map(treeRow).join("") :
     productCards(pluginsFor(n),true) || L("<small>该分类暂无插件</small>","<small>No plugins in this category</small>"));
 }
 function treeRow(n) {
@@ -168,7 +171,7 @@ function treeRow(n) {
   return '<div class="branch">' + pickBox(members,labelOf(n)) + '<button ' + attrs +
     ' data-id="' + n.id + '">' + (branch ? ico("more") : "") + art(n) +
     "<span>" + esc(labelOf(n)) + "</span><small>" +
-    (selecting ? members.length : n.children?.length ?? members.length) + "</small></button></div>" +
+    (selecting || facets.size ? members.length : n.children?.length ?? members.length) + "</small></button></div>" +
     (branch ? '<div class="subcats" ' + (open ? "" : "hidden") + ">" +
       (open ? branchContent(n) : "") + "</div>" : "");
 }
@@ -203,7 +206,7 @@ function showDirectory() {
     ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"
     : "";
   if (n && !n.children && !query) {
-    if (pluginsFor(n).length || loading || marketError) {
+    if (facets.size || pluginsFor(n).length || loading || marketError) {
       box.innerHTML = note + crumb + productCards(pluginsFor(n));
       return;
     }
@@ -221,14 +224,18 @@ function showDirectory() {
       "</div>";
     return;
   }
-  const results = query ? categoryMatches(query) : nodes;
+  const results = (query ? categoryMatches(query) : nodes).filter(visibleCategory);
+  if (facets.size && !results.length) {
+    box.innerHTML=note+crumb+productCards(query ? matchingPlugins(query) : []);
+    return;
+  }
   const title = query
     ? L("匹配的分类", "Matching categories")
     : n
       ? L("下级分类", "Subcategories")
       : L("全部分类", "All categories");
   const count =
-    query || n
+    query || n || facets.size
       ? results.length
       : L(
           a + " 个一级 · " + b + " 个二级 · " + c + " 个三级",
@@ -242,12 +249,12 @@ function showDirectory() {
   else if (state.categoryView === "list") {
     content =
       '<div class="directory">' +
-      nodes.map((p) => "<section>" + treeRow(p) + "</section>").join("") +
+      results.map((p) => "<section>" + treeRow(p) + "</section>").join("") +
       "</div>";
   } else
     content =
       '<div class="shelves">' +
-      nodes
+      results
         .map(
           (p) =>
             '<div class="choice">' + pickBox(pluginsFor(p),labelOf(p)) + '<button data-do="category" style="--ink:' +
