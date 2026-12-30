@@ -119,12 +119,13 @@ function categoryMatches(q) {
     )
     .sort((a, b) => a.line.length - b.line.length);
 }
-function categoryLinks(rows) {
+function categoryLinks(rows, marketView = false) {
   return (
     '<div class="categoryRows">' +
     rows
       .map(
         (n) =>
+          '<div class="choice">' + (marketView ? pickBox(pluginsFor(n),pathOf(n)) : "") +
           '<button data-do="category" data-id="' +
           n.id +
           '">' +
@@ -133,7 +134,7 @@ function categoryLinks(rows) {
           esc(pathOf(n)) +
           "</span>" +
           ico("more") +
-          "</button>",
+          "</button></div>",
       )
       .join("") +
     "</div>"
@@ -141,33 +142,23 @@ function categoryLinks(rows) {
 }
 function childrenCount(n) {
   const count = pluginsFor(n).length;
-  if (!n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
+  if (selecting || !n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
+function branchContent(n) {
+  return n.children ? n.children.map(treeRow).join("") :
+    productCards(pluginsFor(n),true) || L("<small>该分类暂无插件</small>","<small>No plugins in this category</small>");
+}
 function treeRow(n) {
-  const open = expanded.has(n.id);
-  const attrs = n.children ? 'data-do="expand" aria-expanded="' + open + '"' : 'data-do="category"';
-  return (
-    '<div class="branch"><button ' +
-    attrs +
-    ' data-id="' +
-    n.id +
-    '">' +
-    (n.children ? ico("more") : "") +
-    art(n) +
-    "<span>" +
-    esc(labelOf(n)) +
-    "</span><small>" +
-    (n.children?.length ?? pluginsFor(n).length) +
-    "</small></button></div>" +
-    (n.children
-      ? '<div class="subcats" ' +
-        (open ? "" : "hidden") +
-        ">" +
-        (open ? n.children.map(treeRow).join("") : "") +
-        "</div>"
-      : "")
-  );
+  const open = expanded.has(n.id), members = pluginsFor(n);
+  const branch = n.children || selecting;
+  const attrs = branch ? 'data-do="expand" aria-expanded="' + open + '"' : 'data-do="category"';
+  return '<div class="branch">' + pickBox(members,labelOf(n)) + '<button ' + attrs +
+    ' data-id="' + n.id + '">' + (branch ? ico("more") : "") + art(n) +
+    "<span>" + esc(labelOf(n)) + "</span><small>" +
+    (selecting ? members.length : n.children?.length ?? members.length) + "</small></button></div>" +
+    (branch ? '<div class="subcats" ' + (open ? "" : "hidden") + ">" +
+      (open ? branchContent(n) : "") + "</div>" : "");
 }
 function showDirectory() {
   const box = $("#categories"),
@@ -233,7 +224,7 @@ function showDirectory() {
   let content;
   if (query)
     content = results.length
-      ? categoryLinks(results)
+      ? categoryLinks(results, true)
       : L("<p>没有匹配的分类</p>", "<p>No matching categories</p>");
   else if (state.categoryView === "list") {
     content =
@@ -246,7 +237,7 @@ function showDirectory() {
       nodes
         .map(
           (p) =>
-            '<div class="choice"><button data-do="category" style="--ink:' +
+            '<div class="choice">' + pickBox(pluginsFor(p),labelOf(p)) + '<button data-do="category" style="--ink:' +
             p.ink +
             '" data-id="' +
             p.id +
@@ -272,8 +263,11 @@ function showDirectory() {
 }
 function openCategory(id) {
   selectedPath = id;
+  if (!["categories","browse"].includes(tab)) {
+    selecting = false;
+    chosen.clear();
+  }
   tab = "categories";
-  selecting = false;
   filters.delete(tab);
   navigate("market");
 }

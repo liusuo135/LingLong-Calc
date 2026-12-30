@@ -72,7 +72,8 @@ function marketMenu() {
   );
 }
 let marketItems = [], marketError = false;
-const pluginsFor = n => marketItems.filter(item => item.category === n.id);
+const pluginsFor = n => marketItems.filter(item =>
+  directory?.allNodes.get(item.category)?.line.some(parent => parent.id === n.id));
 function matchingPlugins(q) {
   return marketItems.filter(item => directory?.allNodes.has(item.category) && normalize([item.name.zh, item.name.en, item.id,
     item.description?.zh,item.description?.en,pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
@@ -128,8 +129,7 @@ function installedGroups(items) {
     const rows = items.filter(p => !!p.disabled === disabled);
     if (!rows.length) return "";
     const label = disabled ? L("已禁用", "Disabled") : L("已启用", "Enabled");
-    const check = selecting ? '<label class="pick"><input type="checkbox" data-group-pick aria-label="' +
-      label + '"></label>' : "";
+    const check = pickBox(rows,label);
     return '<section class="statusGroup" data-status="' + status + '"><div class="statusHead">' +
       check + '<button data-do="foldStatus" data-id="' + status + '" aria-expanded="' +
       !foldedStatus.has(status) + '">' + label + '<small>' + rows.length + '</small>' + ico("more") +
@@ -145,7 +145,7 @@ function listing() {
   $("#listing").innerHTML = tab === "local" && items.length ? installedGroups(items) : productCards(items);
 }
 function productCards(items, silent=false) {
-  if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
+  if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" && (!selecting || tab === "local") ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
   if (silent) return "";
   if (tab !== "local" && loading) return L("正在读取插件…","Loading plugins…");
   if (tab !== "local" && marketError)
@@ -171,15 +171,19 @@ function productCard(p) {
   const versionText = hasUpdate(id) ? "v"+old.version+" → "+remote(id).version :
     (old?.disabled ? L("已禁用 · ","Disabled · ") : "") + (tab === "local" ? "v"+p.version+" · " : "") +
     (L(p.description?.zh,p.description?.en) || "v"+p.version);
-  const check = selecting ? '<label class="pick"><input type="checkbox" data-pick="'+id+'" aria-label="'+esc(pluginName(p))+'"'+
-    (chosen.has(id) ? " checked" : "")+(busy(id) || (tab !== "local" && old && !hasUpdate(id)) ? " disabled" : "")+'></label>' : "";
+  const check = pickBox([p],pluginName(p));
+  const managing = selecting && tab === "local";
+  const control = managing ? 'data-do="toggleLocal" aria-pressed="'+chosen.has(id)+'" '+(canPick(id) ? "" : "disabled") :
+    'data-do="packageDetail"';
+  const status = canPick(id) ? "" : "<small>"+(busy(id) ? L("队列中","Queued") :
+    old ? L("已安装","Installed") : L("不可选","Unavailable"))+"</small>";
   const tile = directory?.allNodes.get(p.category);
-  return '<article>'+check+'<button class="product" data-do="packageDetail" data-id="'+id+'"><span class="tile">'+
+  return '<article>'+check+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
     (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
     esc(pluginName(p))+'</strong><small>'+esc(versionText)+'</small><span class="badgeStrip">'+
     p.platforms.map(k => badge(p,k)).join("")+(p.capabilities.includes("network") ? badge(p,"network") : "")+
     '</span></span></button><div class="productActions">'+
-    (selecting ? "" : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
+    (selecting ? status : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
     '</div></article>';
 }
 function packageInfo(id) {
@@ -236,26 +240,52 @@ function eligible(id,action) {
   if (action === "install") return !p && !!remote(id);
   return !!p && (action === "remove" || (action === "enable") === p.disabled);
 }
+function canPick(id) {
+  if (busy(id)) return false;
+  if (tab === "local") return installed.has(id);
+  if (tab === "updates") return hasUpdate(id);
+  return !installed.has(id) && !!remote(id);
+}
+function pickBox(items, label) {
+  if (!selecting) return "";
+  const ids = items.map(p => p.id).filter(canPick);
+  return '<label class="pick"><input type="checkbox" data-ids="'+ids.join(",")+
+    '" aria-label="'+esc(label)+'"'+(ids.length ? "" : " disabled")+'></label>';
+}
+function reviewPicks() {
+  pop(L("已选插件","Selected plugins"),[...chosen].map(id => {
+    const p = packageInfo(id);
+    return '<div class="row"><span class="grow">'+esc(pluginName(p))+"</span>"+
+      btn("unpick",L("移除","Remove"),"","soft",id)+"</div>";
+  }).join(""));
+}
 function selectionTray() {
-  const boxes = all("[data-pick]:enabled");
-  for (const id of chosen) if (!boxes.some(b => b.dataset.pick === id)) chosen.delete(id);
+  for (const id of chosen) if (!canPick(id)) chosen.delete(id);
+  const visible = new Set();
+  function syncBox(box) {
+    const ids = box.dataset.ids.split(",").filter(Boolean);
+    const count = ids.filter(id => chosen.has(id)).length;
+    box.checked = ids.length > 0 && count === ids.length;
+    box.indeterminate = count > 0 && !box.checked;
+    return ids;
+  }
+  for (const box of all(".shop [data-ids]:not(#allPackages)"))
+    for (const id of syncBox(box)) visible.add(id);
+  for (const button of all('[data-do="toggleLocal"]'))
+    button.setAttribute("aria-pressed", String(chosen.has(button.dataset.id)));
+  const hidden = [...chosen].filter(id => !visible.has(id)).length;
   const actions = {install:L("安装","Install"),update:L("升级","Update"),enable:L("启用","Enable"),
     disable:L("禁用","Disable"),remove:L("卸载","Uninstall")};
-  const keys = tab === "local" ? ["update","enable","disable","remove"] : tab === "updates" ? ["update"] :
-    boxes.some(b => hasUpdate(b.dataset.pick)) ? ["install","update"] : ["install"];
-  $("#tray").innerHTML = '<div class="batch"><label class="pick"><input id="allPackages" type="checkbox" aria-label="'+
-    L("全选","Select all")+'"></label><div class="trayText">'+L("已选 ","Selected ")+chosen.size+
-    '</div><div class="management">'+keys.map(k => btn("bulk",actions[k],"","",k,
-      ![...chosen].some(id => eligible(id,k)))).join("")+'</div></div>';
+  const keys = tab === "local" ? ["update","enable","disable","remove"] : [tab === "updates" ? "update" : "install"];
+  const label = L("全选当前结果","Select all results");
+  $("#tray").innerHTML = '<div class="batch"><label class="pick"><input id="allPackages" type="checkbox" data-ids="'+
+    [...visible].join(",")+'" aria-label="'+label+'"></label><div class="trayText">'+
+    (chosen.size ? btn("reviewPicks",L("已选 ","Selected ")+chosen.size+" ›") : label)+
+    (hidden ? "<small>"+L("含隐藏 ","Hidden ")+hidden+"</small>" : "")+'</div>'+
+    (chosen.size ? btn("clearPicks",L("清空","Clear"),"","soft")+
+      '<div class="management">'+keys.map(k => btn("bulk",actions[k],"","",k,
+        ![...chosen].some(id => eligible(id,k)))).join("")+'</div>' : "")+'</div>';
   const toggle = $("#allPackages");
-  toggle.disabled = !boxes.length;
-  toggle.checked = boxes.length > 0 && chosen.size === boxes.length;
-  toggle.indeterminate = chosen.size > 0 && !toggle.checked;
-  for (const group of all("[data-group-pick]")) {
-    const rows = [...group.closest(".statusGroup").querySelectorAll("[data-pick]:enabled")];
-    const count = rows.filter(box => box.checked).length;
-    group.disabled = !rows.length;
-    group.checked = count > 0 && count === rows.length;
-    group.indeterminate = count > 0 && !group.checked;
-  }
+  toggle.disabled = !visible.size;
+  syncBox(toggle);
 }

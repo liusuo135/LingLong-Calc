@@ -78,7 +78,7 @@ function deleteGroup(f) {
   state.folders = state.folders.filter((row) => !removed.has(row));
   storeFolders();
 }
-function section(key, name, inner, extra = "", folder = false, collapsed = false) {
+function section(key, name, inner, extra = "", folder = false, collapsed = false, artwork = "") {
   const open = Object.hasOwn(state.sections, key) ? state.sections[key] : !collapsed;
   return (
     '<details data-initial="' +
@@ -89,7 +89,7 @@ function section(key, name, inner, extra = "", folder = false, collapsed = false
     (open ? "open" : "") +
     "><summary>" +
     ico("more") +
-    (folder ? ico("folder") + ico("folderOpen") : "") +
+    (artwork || (folder ? ico("folder") + ico("folderOpen") : "")) +
     "<span>" +
     esc(name) +
     "</span>" +
@@ -133,7 +133,7 @@ function installedTree(items) {
     }
     for (const { node, members } of groups.values())
       html += section("cat:" + node.id, labelOf(node), branch(members, level + 1),
-        "<small>" + members.length + "</small>", true, true);
+        "<small>" + members.length + "</small>", true, true, node.d ? art(node) : "");
     return html;
   }
   return branch(items, 0);

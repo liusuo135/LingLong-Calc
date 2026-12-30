@@ -36,6 +36,21 @@ async function dispatch(action, id) {
   switch (action) {
     case "home":
       return activate(desk[0]);
+    case "toggleLocal":
+      if (selecting && tab === "local" && canPick(id)) {
+        if (chosen.has(id)) chosen.delete(id);
+        else chosen.add(id);
+        selectionTray();
+      }
+      return;
+    case "clearPicks":
+      chosen.clear();
+      return selectionTray();
+    case "reviewPicks": return reviewPicks();
+    case "unpick":
+      chosen.delete(id);
+      selectionTray();
+      return chosen.size ? reviewPicks() : dialog.close();
     case "foldStatus":
       if (foldedStatus.has(id)) foldedStatus.delete(id);
       else foldedStatus.add(id);
@@ -177,9 +192,11 @@ async function dispatch(action, id) {
     case "category":
       return openCategory(id);
     case "tab":
-      chosen.clear();
+      if (![tab,id].every(k => k === "categories" || k === "browse")) {
+        chosen.clear();
+        selecting = false;
+      }
       tab = id;
-      selecting = false;
       page.scrollTop = 0;
       return market();
     case "layout":
@@ -205,9 +222,10 @@ function toggleBranch(button) {
   if (panel.hidden) expanded.delete(id);
   else {
     expanded.add(id);
-    panel.innerHTML = directory.allNodes.get(id).children.map(treeRow).join("");
+    panel.innerHTML = branchContent(directory.allNodes.get(id));
   }
   button.setAttribute("aria-expanded", String(!panel.hidden));
+  if (selecting) selectionTray();
 }
 document.addEventListener("click", (e) => {
   const button = e.target.closest("button[data-do]");
@@ -229,14 +247,10 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const field = e.target;
-  if (field.matches("[data-pick],#allPackages,[data-group-pick]")) {
-    const boxes = field.hasAttribute("data-group-pick")
-      ? field.closest(".statusGroup").querySelectorAll("[data-pick]:enabled")
-      : field.id === "allPackages" ? all("[data-pick]:enabled") : [field];
-    for (const box of boxes) {
-      box.checked = field.checked;
-      if (field.checked) chosen.add(box.dataset.pick);
-      else chosen.delete(box.dataset.pick);
+  if (selecting && field.matches(".shop [data-ids]")) {
+    for (const id of field.dataset.ids.split(",")) {
+      if (field.checked && canPick(id)) chosen.add(id);
+      else chosen.delete(id);
     }
     return selectionTray();
   }

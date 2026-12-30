@@ -46,6 +46,14 @@ def check(browser, width):
         click("market", parent="aside")
 
     market()
+    click("multi")
+    math = loc('.choice:has([data-id="math"]) input:enabled')
+    math.check()
+    click("tab","browse")
+    assert loc('.products input:checked').count() == 1
+    click("tab","categories")
+    assert math.is_checked()
+    click("multi")
     for key in ["math", "math.arithmetic", "math.arithmetic.percentages"]:
         click("category", key, ".shelves")
     click("permissions")
@@ -68,10 +76,17 @@ def check(browser, width):
     market()
     click("tab","local")
     click("multi")
-    loc("#allPackages").check()
+    assert not loc('[data-status="disabled"]').count()
+    click("toggleLocal")
+    assert loc("#allPackages").is_checked()
+    assert loc(".statusHead input").is_checked()
+    assert loc(".products article").first.evaluate(
+        "el => getComputedStyle(el).flexDirection === 'row'")
+
     click("bulk","disable")
     loc(".products [data-do=enable]").wait_for()
     assert not loc("iframe").count()
+    assert loc(".statusGroup").first.get_attribute("data-status") == "disabled"
     click("enable")
     offline, corrupt, version = False, True, "1.1.0"
     click("marketMenu")

@@ -109,3 +109,5 @@ header { height:66px; padding:0 16px; gap:4px }
   #sideScroll summary span { font-size:14px }
   .phoneTitle { font-size:16px }
 }
+#sideScroll details[open] > summary > svg.catArt,
+#sideScroll summary > svg.catArt { display:block; width:19px; height:19px }

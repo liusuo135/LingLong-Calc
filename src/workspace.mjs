@@ -18,6 +18,10 @@ function addTab(name) {
 function navigate(next) {
   dialog.close();
   drawer(false);
+  if (next !== "market") {
+    selecting = false;
+    chosen.clear();
+  }
   route = next === "home" && current.plugin ? "plugin" : next;
   page.style.display = route === "plugin" ? "none" : "";
   page.className = route;
