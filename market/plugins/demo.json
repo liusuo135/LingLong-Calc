@@ -1,0 +1,30 @@
+{
+  "id": "demo",
+  "zh": "全能工具箱",
+  "en": "All-in-One Toolbox",
+  "category": "other.unsorted.general-calculations",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "capabilities": [
+    "network",
+    "location",
+    "camera",
+    "microphone",
+    "accelerometer",
+    "gyroscope",
+    "magnetometer",
+    "light",
+    "barometer",
+    "vibration",
+    "bluetooth",
+    "usb",
+    "nfc",
+    "import",
+    "export",
+    "template",
+    "clipboard",
+    "notifications"
+  ]
+}

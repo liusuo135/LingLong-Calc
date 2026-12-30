@@ -147,6 +147,7 @@ async function dispatch(action, id) {
       return marketMenu();
     case "refresh":
       dialog.close();
+      if (route === "market" && tab === "browse") { preview = undefined; return previewListing(); }
       return loadDirectory(true);
     case "category":
       return openCategory(id);
@@ -195,6 +196,7 @@ document.addEventListener("input", (e) => {
     filters.set(tab, e.target.value);
     page.scrollTop = 0;
     if (tab === "categories") showDirectory();
+    else if (tab === "browse") listing();
   }
 });
 document.addEventListener("change", (e) => {
