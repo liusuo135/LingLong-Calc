@@ -1114,6 +1114,14 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 @media(max-width:760px) {
   .shelves button .catArt, :lang(en) .shelves button .catArt { bottom:6px; right:4px }
 }
+
+.resetGroup {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px;
+  margin-top:24px; padding:12px 14px; border-radius:16px;
+  background:var(--card); border:1px solid color-mix(in srgb,#c53639 32%,var(--border));
+}
+.resetGroup label { display:flex; align-items:center; gap:8px; min-height:40px; cursor:pointer; font-size:14px }
+.resetGroup input { margin:0; accent-color:#c53639 }
 </style></head>
 <body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
 <dialog></dialog><div role="status" id="toast"></div>
@@ -3192,8 +3200,9 @@ function backupPanel() {
     '<div class="prefBox">'+btn("importData",L("数据导入","Import data"),"fileImport","nav")+'</div>'+
     L("<p>自动识别备份 ZIP、收藏夹和偏好设置。插件仅备份安装包，不含插件存档和标签会话。</p>",
       "<p>Import a backup ZIP, favorites or preferences. Plugin backups include packages only. Saved plugin data and tabs are excluded.</p>")+
-    '<div class="prefBox">'+row(L("同时删除所有已安装插件","Also remove all installed plugins"),'id="erasePlugins"')+'</div>'+
-    btn("resetData",L("恢复出厂设置","Factory reset"),"","resetButton");
+    '<div class="resetGroup" role="group" aria-label="'+L("恢复出厂设置","Factory reset")+'">'+
+    btn("resetData",L("恢复出厂设置","Factory reset"),"","resetButton")+
+    '<label><input type="checkbox" id="erasePlugins">'+L("同时卸载全部插件","Also uninstall all plugins")+'</label></div>';
 }
 dialog.addEventListener("change",({target})=>{
   if (!target.matches("#allBackup,[data-backup]")) return;

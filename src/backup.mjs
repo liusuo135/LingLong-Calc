@@ -15,8 +15,9 @@ function backupPanel() {
     '<div class="prefBox">'+btn("importData",L("数据导入","Import data"),"fileImport","nav")+'</div>'+
     L("<p>自动识别备份 ZIP、收藏夹和偏好设置。插件仅备份安装包，不含插件存档和标签会话。</p>",
       "<p>Import a backup ZIP, favorites or preferences. Plugin backups include packages only. Saved plugin data and tabs are excluded.</p>")+
-    '<div class="prefBox">'+row(L("同时删除所有已安装插件","Also remove all installed plugins"),'id="erasePlugins"')+'</div>'+
-    btn("resetData",L("恢复出厂设置","Factory reset"),"","resetButton");
+    '<div class="resetGroup" role="group" aria-label="'+L("恢复出厂设置","Factory reset")+'">'+
+    btn("resetData",L("恢复出厂设置","Factory reset"),"","resetButton")+
+    '<label><input type="checkbox" id="erasePlugins">'+L("同时卸载全部插件","Also uninstall all plugins")+'</label></div>';
 }
 dialog.addEventListener("change",({target})=>{
   if (!target.matches("#allBackup,[data-backup]")) return;

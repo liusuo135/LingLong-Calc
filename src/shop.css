@@ -348,3 +348,11 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 @media(max-width:760px) {
   .shelves button .catArt, :lang(en) .shelves button .catArt { bottom:6px; right:4px }
 }
+
+.resetGroup {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px;
+  margin-top:24px; padding:12px 14px; border-radius:16px;
+  background:var(--card); border:1px solid color-mix(in srgb,#c53639 32%,var(--border));
+}
+.resetGroup label { display:flex; align-items:center; gap:8px; min-height:40px; cursor:pointer; font-size:14px }
+.resetGroup input { margin:0; accent-color:#c53639 }
