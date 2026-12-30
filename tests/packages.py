@@ -252,6 +252,17 @@ def local_archive(ext, version='1.0.0', bad=None):
         data = data.replace(b'hello', b'HELLO')
     return dict(name='sample.' + ext, mimeType='application/octet-stream', buffer=data)
 
+def wrapped(package, multiple=False):
+    d = io.BytesIO()
+    with zipfile.ZipFile(d, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('下载/插件.LLCALC', package['buffer'])
+        z.writestr('下载/._插件.LLCALC', b'metadata')
+        z.writestr('notes.txt', b'notes')
+        if multiple:
+            z.writestr('second.llcalc', package['buffer'])
+    return dict(name='download.zip', mimeType='application/zip', buffer=d.getvalue())
+
+
 def check_local(browser, mobile):
     p = browser.new_page(viewport=dict(width=390 if mobile else 1280, height=844), locale='zh-CN', has_touch=mobile, reduced_motion='reduce')
     p.set_default_timeout(12000)
@@ -274,11 +285,11 @@ def check_local(browser, mobile):
     target = p.locator(".localDrop")
     assert target.locator(".dropHint").is_visible() == (not mobile)
     if not mobile:
-        batch = [b"bad", local_archive("llcalc")["buffer"]]
+        batch = [b"bad", wrapped(local_archive("llcalc"))["buffer"]]
         transfer = p.evaluate_handle("""files=>{
           const d=new DataTransfer();
           files.forEach((f,i)=>d.items.add(new File(
-            [Uint8Array.from(atob(f),c=>c.charCodeAt(0))],i+".llcalc")));
+            [Uint8Array.from(atob(f),c=>c.charCodeAt(0))],i+".zip")));
           return d;
         }""", [base64.b64encode(data).decode() for data in batch])
         target.dispatch_event("dragover", {"dataTransfer":transfer})
@@ -294,8 +305,13 @@ def check_local(browser, mobile):
         choose(local_archive('zip', bad=bad))
         assert not p.locator('[data-do=confirmLocal]').count()
         click('dialog [data-do=close]')
-    for ext, v in [('llcalc', '1.0.0'), ('zip', '1.1.0')]:
-        choose(local_archive(ext, v))
+    good = local_archive('llcalc')
+    for f in [wrapped(good, True), wrapped(wrapped(good)), wrapped(local_archive('llcalc', bad='path'))]:
+        choose(f)
+        assert not p.locator('[data-do=confirmLocal]').count()
+        click('dialog [data-do=close]')
+    for ext, v in [('llcalc', '1.0.0'), ('zip', '1.1.0'), ('wrapped', '1.2.0')]:
+        choose(wrapped(local_archive('llcalc', v)) if ext == 'wrapped' else local_archive(ext, v))
         click('[data-do=confirmLocal]')
         p.wait_for_selector('dialog', state='hidden')
         p.wait_for_selector('[data-section=installed] .nav', state='attached')
@@ -303,7 +319,7 @@ def check_local(browser, mobile):
         if mobile:
             click('header [data-do=toggle]')
         d = p.locator('[data-section=installed] .nav svg path').first.get_attribute('d')
-        assert d == (ICON if v == '1.1.0' else json.loads((ROOT / 'market/icons.json').read_text())['percent'])
+        assert d == (ICON if v != '1.0.0' else json.loads((ROOT / 'market/icons.json').read_text())['percent'])
         click('[data-section=installed] .nav')
         p.frame_locator('iframe').locator('output').wait_for()
         assert p.frame_locator('iframe').locator('output').inner_text() == 'ready'

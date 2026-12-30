@@ -3110,7 +3110,17 @@ async function unpackLocal(file, maximum=localLimit) {
 
 async function readLocal(file) {
   requireLocal(/\.(llcalc|zip)$/i.test(file.name),L("请选择 .llcalc 或 .zip 文件","Choose a .llcalc or .zip file"));
-  const files=await unpackLocal(file);
+  let files=await unpackLocal(file);
+  // Download services may wrap one package plus notes in a ZIP. Never recurse.
+  if (/\.zip$/i.test(file.name) && !(files.has("manifest.json") && files.has("index.html"))) {
+    const paths=[...files.keys()].filter(path=>/\.llcalc$/i.test(path) && !path.split("/").pop().startsWith("._"));
+    requireLocal(paths.length<=1,L("ZIP 内有多个插件，请解压后多选导入。","Multiple plugins found. Extract the ZIP and select the packages together."));
+    if (paths.length) {
+      const inner=new Blob([files.get(paths[0])]);
+      files.clear();
+      files=await unpackLocal(inner);
+    }
+  }
   requireLocal(files.has("manifest.json") && files.has("index.html"),
     L("压缩包根目录需要 manifest.json 和 index.html","Root manifest.json and index.html required"));
   const decoder=new TextDecoder("utf-8",{fatal:true});
