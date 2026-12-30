@@ -12,6 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/"
 
 
+# In-memory test catalog, independent of published plugins.
+ENTRY = b"<output>ready</output>"
+META = dict(id="fixture", category="math.arithmetic.percentages",
+            name={"zh":"测试工具","en":"Test tool"}, author="Tests",
+            description={"zh":"安装测试","en":"Installation test"},
+            platforms=["desktop","mobile"], version="1.0.0")
+INDEX = dict(items=[dict(id=META["id"], category=META["category"],
+                         manifest="plugins/fixture/manifest.json", entry="plugins/fixture/index.html",
+                         first="2026-12-30", updated="2026-12-30")])
+
+
 def check(browser, width):
     mobile = width < 760
     page = browser.new_page(viewport={"width": width, "height": 840}, has_touch=mobile,
@@ -36,14 +47,21 @@ def check(browser, width):
       port.postMessage({type:'capability',key:'network',requestId:8});
     })""")
 
+    labels = json.loads((ROOT / "market/capabilities.json").read_text())
+    caps = [k for k,v in labels.items() if v["group"] == "capability"]
+    files = {"index.json": json.dumps(INDEX).encode(), "plugins/fixture/index.html": ENTRY,
+             "plugins/fixture/bin/test.wasm": wasm}
+
     def respond(route):
         path = route.request.url[len(BASE):]
         if offline:
             return route.abort()
-        data = wasm if path=="plugins/percent/bin/test.wasm" else (ROOT / "market" / path).read_bytes()
-        if path.endswith("manifest.json"):
-            data = json.dumps(dict(json.loads(data), version=version,
+        if path == "plugins/fixture/manifest.json":
+            data = json.dumps(dict(META, version=version, capabilities=caps, permissionDemo=True,
+                sha256=hashlib.sha256(ENTRY).hexdigest(),
                 resources={"bin/test.wasm":hashlib.sha256(wasm).hexdigest()})).encode()
+        else:
+            data = files[path] if path in files else (ROOT / "market" / path).read_bytes()
         if path.endswith("index.html"):
             entries.append(path)
             if corrupt:
@@ -73,7 +91,6 @@ def check(browser, width):
     loc(".products article").first.wait_for()
     click("filterOptions")
     loc("#filterOptions").wait_for()
-    labels = json.loads((ROOT / "market/capabilities.json").read_text())
     assert loc(".filterGrid label").count() == len(labels)
     for key in ("desktop", "mobile", "microphone"):
         loc(f'.filterGrid input[value="{key}"]').check()
@@ -125,7 +142,7 @@ def check(browser, width):
     click("close")
     click("openPackage",parent=".products")
     page.frame_locator("iframe").locator("output").wait_for()
-    assert page.frame_locator("iframe").locator("output").inner_text() == "30"
+    assert page.frame_locator("iframe").locator("output").inner_text() == "ready"
     offline = True
     page.reload()
     page.frame_locator("iframe").locator("output").wait_for()
@@ -208,14 +225,12 @@ def check(browser, width):
 
 def local_archive(ext, version='1.0.0', bad=None):
     d = io.BytesIO()
-    manifest = json.loads((ROOT / 'market/plugins/percent/manifest.json').read_text())
-    m = {k: manifest[k] for k in 'id name version author category platforms capabilities description'.split()}
-    m.update(id='local-test', version=version, capabilities=['network'])
+    m = dict(META, id='local-test', version=version, capabilities=['network'])
     if bad == 'category':
         m['category'] = 'math'
     with zipfile.ZipFile(d, 'w', zipfile.ZIP_DEFLATED if ext == 'llcalc' else zipfile.ZIP_STORED) as z:
         z.writestr('manifest.json', json.dumps(m))
-        z.writestr('index.html', (ROOT / 'market/plugins/percent/index.html').read_bytes())
+        z.writestr('index.html', ENTRY)
         z.writestr('test/data.txt', 'hello')
         if bad == 'path':
             z.writestr('../escape', 'x')
@@ -276,7 +291,7 @@ def check_local(browser, mobile):
             click('header [data-do=toggle]')
         click('[data-section=installed] .nav')
         p.frame_locator('iframe').locator('output').wait_for()
-        assert p.frame_locator('iframe').locator('output').inner_text() == '30'
+        assert p.frame_locator('iframe').locator('output').inner_text() == 'ready'
     choose(local_archive('zip'))
     assert not p.locator('[data-do=confirmLocal]').count()
     assert not errors, errors

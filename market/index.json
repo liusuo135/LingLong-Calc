@@ -1,12 +1,3 @@
 {
-  "items": [
-    {
-      "id": "percent",
-      "category": "math.arithmetic.percentages",
-      "manifest": "plugins/percent/manifest.json",
-      "entry": "plugins/percent/index.html",
-      "first": "2026-12-30",
-      "updated": "2026-12-30"
-    }
-  ]
+  "items": []
 }
