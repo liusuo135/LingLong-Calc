@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/; manifest-src 'self'; worker-src 'self'; frame-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https:; manifest-src 'self'; worker-src 'self'; frame-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f6f7f9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="玲珑计算器">
@@ -613,6 +613,8 @@ output { position:relative }
 output span, output i { display:inline-block; transform-origin:right center }
 output i { position:absolute; top:0; pointer-events:none; user-select:none; font-style:normal }
 output i::before { content:attr(data-glyph) }
+#feed { margin:8px 0 12px }
+#feed + .bar { flex-wrap:wrap }
 
 aside {
   width: 278px;
@@ -1083,6 +1085,18 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 <dialog></dialog><div role="status" id="toast"></div>
 <script type="module">// This namespace is independent of all released versions.
 const slot = "linglong-calc-ui:" + location.pathname.replace(/\/rebuild\/index\.html$/, "/rebuild/");
+const officialBase = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/";
+function sourceBase(value) {
+  const input = value.trim();
+  if (!input) return "";
+  try {
+    const url = new URL(input);
+    if (url.protocol !== "https:" || url.username || url.password || /[?#]/.test(url.href)) return null;
+    if (url.pathname.endsWith("/index.json")) return new URL(".",url).href;
+    if (/\.json$/i.test(url.pathname)) return null;
+    return url.href.endsWith("/") ? url.href : url.href + "/";
+  } catch { return null; }
+}
 function restore() {
   const data = {
     language: "system",
@@ -1092,6 +1106,7 @@ function restore() {
     fold: false,
     resume: false,
     auto: false,
+    feed: officialBase,
     folders: [],
     favorites: [],
     sections: {},
@@ -1139,6 +1154,7 @@ function restore() {
     for (const [key, ids] of Object.entries(raw.installedOrder || {}))
       if (/^(installed|cat:[a-z0-9_.-]+)$/.test(key) && Array.isArray(ids))
         data.installedOrder[key] = ids.filter(id => typeof id === "string");
+    if (typeof raw.feed === "string") data.feed = sourceBase(raw.feed) ?? officialBase;
     const seen = new Set([""]);
     if (Array.isArray(raw.folders))
       for (const f of raw.folders) {
@@ -2308,8 +2324,8 @@ function bindSideSorting() {
 bindSideSorting();
 
 // Load the public directory independently of the host. Never send search terms.
-const catalogBase = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/";
-const catalogCache = "ll-directory-1:" + catalogBase;
+let catalogRequest;
+const catalogCache = () => "ll-directory-1:" + state.feed;
 let directory,
   loading = false,
   offline = false,
@@ -2357,35 +2373,32 @@ function parseDirectory([groups, paths]) {
   roots.sort((a, b) => Number(a.id === "other") - Number(b.id === "other"));
   return { roots, allNodes, counts };
 }
-try {
-  const stored = localStorage.getItem(catalogCache);
-  if (stored) directory = parseDirectory(JSON.parse(stored));
-} catch {
-  /* A failed read never blocks the calculator. */
+function cachedDirectory() {
+  try {
+    const stored = state.feed && localStorage.getItem(catalogCache());
+    if (stored) return parseDirectory(JSON.parse(stored));
+  } catch { /* Use the network on the next load. */ }
 }
+directory = cachedDirectory();
 
 async function loadDirectory(force = false) {
-  if (loading || (!force && Date.now() - lastSync < 60000)) return;
+  if (!state.feed || loading || (!force && Date.now() - lastSync < 60000)) return;
   loading = true;
-  const controller = new AbortController();
+  const controller = catalogRequest = new AbortController();
   const plugins = loadPlugins(controller.signal).catch(() => null);
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const data = await Promise.all(
       ["categories", "icons"].map(async (name) => {
-        const res = await fetch(catalogBase + name + ".json", {
-          signal: controller.signal,
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          cache: "no-cache",
-        });
-        if (!res.ok) throw Error("Catalog unavailable");
+        const res = await marketFile(name + ".json",controller.signal);
         return res.json();
       }),
     );
+    if (controller !== catalogRequest) return;
     directory = parseDirectory(data);
     if (installed.size && state.grouping !== "0") sidebar();
     const result = await plugins;
+    if (controller !== catalogRequest) return;
     marketError = !result;
     if (result) marketItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
     if (!directory.allNodes.has(selectedPath)) selectedPath = "";
@@ -2393,16 +2406,18 @@ async function loadDirectory(force = false) {
     offline = false;
     if (result) autoUpdate();
     try {
-      localStorage.setItem(catalogCache, JSON.stringify(data));
+      localStorage.setItem(catalogCache(), JSON.stringify(data));
     } catch {
       /* memory only */
     }
     if (force) toast(marketError ? L("插件索引不可用","Plugin index unavailable") : L("市场已刷新", "Marketplace refreshed"));
   } catch {
-    offline = marketError = true;
+    if (controller === catalogRequest) offline = marketError = true;
   } finally {
     clearTimeout(timeout);
     controller.abort();
+    if (controller !== catalogRequest) return;
+    catalogRequest = null;
     loading = false;
     if (route === "market" && tab === "categories") showDirectory();
     if (route === "market" && tab !== "categories") listing();
@@ -2474,6 +2489,7 @@ function showDirectory() {
   const box = $("#categories"),
     listing = $("#listing");
   listing.innerHTML = "";
+  if (!state.feed) { box.innerHTML = disconnectedSource(); return; }
   if (!directory) {
     box.innerHTML =
       '<div class="empty box">' +
@@ -2591,7 +2607,7 @@ const remote = id => marketItems.find(p => p.id === id);
 const busy = id => ["waiting", "downloading"].includes(jobs.get(id)?.status);
 const versionPattern = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
 function newer(p, old) {
-  if (!p || !old) return false;
+  if (!p || !old || p.source !== (old.source || officialBase)) return false;
   const a = p.version.split("."), b = old.version.split(".");
   for (let i = 0; i < 3; i++) if (+a[i] !== +b[i]) return +a[i] > +b[i];
   return false;
@@ -2800,7 +2816,8 @@ async function setPolicy(field) {
   if (dialog.open && field.isConnected) packageDetail(id);
 }
 
-const catalogName = () => L("玲珑工坊 · 插件市场", "LingLong Workshop · Marketplace");
+const catalogName = () => !state.feed ? L("已断开市场来源","Marketplace disconnected") :
+  state.feed !== officialBase ? L("自定义来源 · ","Custom source · ")+esc(new URL(state.feed).host) : L("玲珑工坊 · 插件市场", "LingLong Workshop · Marketplace");
 let tab = "categories",
   selecting = false;
 const filters = new Map();
@@ -2881,13 +2898,16 @@ function matchingPlugins(q) {
     item.description?.zh,item.description?.en,pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
 }
 async function marketFile(path, signal) {
-  const res = await fetch(catalogBase + path, {
+  if (!state.feed) throw Error("No market source");
+  const res = await fetch(state.feed + path, {
+    redirect: "error",
     signal, cache: "no-cache", credentials: "omit", referrerPolicy: "no-referrer",
   });
   if (!res.ok || res.redirected) throw Error("Market file unavailable");
   return res;
 }
 async function loadPlugins(signal) {
+  const source = state.feed;
   const json = async path => (await marketFile(path, signal)).json();
   const [{items}, badges] = await Promise.all([json("index.json"), json("capabilities.json")]);
   const seen = new Set();
@@ -2909,7 +2929,7 @@ async function loadPlugins(signal) {
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
+    return {source,id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
       first:row.first, updated:row.updated,
       badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
@@ -2954,6 +2974,7 @@ function listing() {
 function productCards(items, silent=false) {
   if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
   if (silent) return "";
+  if (tab !== "local" && !state.feed) return disconnectedSource();
   if (tab !== "local" && loading) return L("正在读取插件…","Loading plugins…");
   if (tab !== "local" && marketError)
     return L("无法读取插件市场","Marketplace unavailable") + btn("refresh",L("重试","Retry"));
@@ -3008,7 +3029,7 @@ function packageDetail(id) {
   const p = packageInfo(id), old = installed.get(id);
   if (!p) return;
   const latest = remote(id), meta = old || p;
-  const info = latest?.version === meta.version ? latest : meta;
+  const info = latest?.source === (meta.source || officialBase) && latest?.version === meta.version ? latest : meta;
   const path = directory?.allNodes.get(meta.category)?.line || meta.categoryPath || [];
   const text = v => esc(L(v?.zh,v?.en) || "");
   const update = newer(latest,old);
@@ -3231,9 +3252,15 @@ function settings(key = "look") {
       '<div class="prefBox">' +
       toggleRow("auto", L("自动安装同源更新", "Auto-update from the same source")) +
       btn("market", L("插件市场", "Marketplace"), "market", "nav") +
-      "</div><p>" +
-      catalogName() +
-      "</p>",
+      "</div><p>" + catalogName() + "</p>" +
+      '<label for="feed">'+L("市场来源","Catalog source")+'</label>'+
+      '<input type="url" id="feed" spellcheck="false" autocomplete="off" placeholder="https://…/market/index.json" value="'+
+      esc(state.feed ? state.feed+"index.json" : "")+'">'+
+      '<div class="bar">'+btn("officialFeed",L("恢复官方源","Official source"),"","soft")+
+      btn("clearFeed",L("清空","Clear"),"","soft")+
+      btn("saveFeed",L("保存来源","Save source"),"","primary")+'</div>'+
+      L("<p>填写可信的 HTTPS 市场目录或 index.json 地址。留空保存可断开连接，保留已安装插件。</p>",
+        "<p>Use a trusted HTTPS directory or index.json URL. Save a blank address to disconnect and keep installed plugins.</p>"),
     app:
       (pwaInfo() ||
         L(
@@ -3287,6 +3314,37 @@ function settings(key = "look") {
   );
   theme();
   dialog.scrollTop = 0;
+}
+
+function disconnectedSource() {
+  return '<div class="empty box"><p>'+catalogName()+'</p>'+
+    btn("panel",L("设置市场来源","Configure source"),"","soft","plugins")+'</div>';
+}
+function saveFeed() {
+  const input = $("#feed");
+  const value = sourceBase(input.value);
+  if (value === null) {
+    input.setCustomValidity(L("请输入有效的 HTTPS 目录或 index.json 地址，不含账号、参数或片段。",
+      "Enter an HTTPS directory or index.json URL without credentials, query or fragment."));
+    return input.reportValidity();
+  }
+  if (processing) return toast(L("请等待安装队列完成","Wait for installations to finish"));
+  if (value !== state.feed) {
+    catalogRequest?.abort();
+    catalogRequest = null;
+    state.feed = value;
+    save();
+    loading = marketError = offline = selecting = false;
+    marketItems = [];
+    directory = cachedDirectory();
+    lastSync = 0;
+    selectedPath = "";
+    for (const group of [chosen,expanded,filters,jobs]) group.clear();
+    sidebar();
+    if (route === "market") market();
+  }
+  settings("plugins");
+  toast(value ? L("市场来源已保存","Source saved") : catalogName());
 }
 
 let installPrompt;
@@ -3447,6 +3505,14 @@ async function dispatch(action, id) {
       state.theme = id;
       theme();
       return save();
+    case "officialFeed":
+    case "clearFeed": {
+      const input = $("#feed");
+      input.value = action === "officialFeed" ? officialBase+"index.json" : "";
+      input.setCustomValidity("");
+      return;
+    }
+    case "saveFeed": return saveFeed();
     case "settings":
       drawer(false);
       return settings();
@@ -3594,7 +3660,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "global") searchResults();
-  if (e.target.id === "folderName") e.target.setCustomValidity("");
+  if (["folderName","feed"].includes(e.target.id)) e.target.setCustomValidity("");
   if (e.target.id === "filter") {
     filters.set(tab, e.target.value);
     page.scrollTop = 0;
@@ -3672,6 +3738,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (dialog.open) {
+    if (e.key === "Enter" && e.target.id === "feed") { e.preventDefault(); return saveFeed(); }
     if (e.key === "Enter" && !e.isComposing && ["newTitle", "folderName"].includes(e.target.id)) {
       e.preventDefault();
       $("dialog [data-do=" + (e.target.id === "newTitle" ? "rename" : "saveFolder") + "]")?.click();
