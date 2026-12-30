@@ -275,7 +275,7 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 
 .products .tile { flex:none }
 .products .tile svg { width:29px; height:29px; stroke:currentColor; fill:none }
-.badgeStrip { display:flex; gap:7px; color:var(--sub) }
+.badgeStrip { display:flex; flex-wrap:wrap; gap:5px; color:var(--sub) }
 .badgeStrip svg { width:16px; height:16px }
 .productActions .permissionLink { background:none; font-size:13px; color:var(--sub); padding:8px 5px }
 .packageActions { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px }

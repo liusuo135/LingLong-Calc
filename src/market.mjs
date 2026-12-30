@@ -165,6 +165,12 @@ function badge(p,k) {
   const d = p.badges[k];
   return '<svg viewBox="0 0 24 24" aria-label="'+esc(L(d.zh,d.en))+'"><path d="'+esc(d.icon)+'"/></svg>';
 }
+function cardBadges(p) {
+  const devices = ["desktop", "mobile"].filter(k => p.platforms.includes(k));
+  const features = [...new Set(p.capabilities)].filter(k => p.badges[k]?.group === "capability");
+  if (features.includes("network")) features.unshift(...features.splice(features.indexOf("network"), 1));
+  return [...devices, ...features.slice(0, 2)].map(k => badge(p,k)).join("");
+}
 function actionFor(id) {
   const old = installed.get(id);
   if (busy(id)) return btn("queue",jobLabel(jobs.get(id)));
@@ -187,7 +193,7 @@ function productCard(p, rank, date) {
   return '<article'+(old?.disabled ? ' class="disabledPackage"' : '')+'>'+check+(ranked ? '<b class="rank">'+rank+'</b>' : '')+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
     (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
     esc(pluginName(p))+'</strong><small>'+esc((old?.policy === "pin" ? L("已锁定 · ","Pinned · ") : "")+(ranked && date ? date+" · " : "")+versionText)+'</small><span class="badgeStrip">'+
-    p.platforms.map(k => badge(p,k)).join("")+(p.capabilities.includes("network") ? badge(p,"network") : "")+
+    cardBadges(p)+
     '</span></span></button><div class="productActions">'+
     (selecting ? status : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
     '</div></article>';
