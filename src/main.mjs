@@ -6,7 +6,7 @@ function searchResults() {
   const rows = desk.filter((t) => tabName(t).toLowerCase().includes(q));
   const matches = categoryMatches(q);
   $("#matches").innerHTML =
-    rows.map((t) => btn("switch", tabName(t), "calc", "nav", t.key)).join("") +
+    rows.map((t) => btn("switch", tabName(t), tabIcon(t), "nav", t.key)).join("") +
     (desk[0].name.toLowerCase().includes(q) ? btn("newTab", L("新建标签页", "New tab"), "plus", "nav") : "") +
     (matches.length
       ? categoryLinks(matches)

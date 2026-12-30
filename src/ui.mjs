@@ -42,8 +42,23 @@ const shapes = {
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   cube: "M2 7l10-5 10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10",
 };
+// Accept path data only. The host owns the SVG element and all its attributes.
+function iconPath(d) {
+  if (typeof d !== "string" || !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(d)) return;
+  if (CSS.supports('offset-path','path("M0 0L1 1")') && !CSS.supports('offset-path','path("'+d+'")')) return;
+  return d;
+}
+function pluginIcon(p) {
+  if (!p) return "calc";
+  const d = iconPath(p.icon) || iconPath(directory?.allNodes.get(p.category)?.d) ||
+    iconPath(p.categoryPath?.[2]?.d);
+  return d ? {d} : "calc";
+}
+function tabIcon(t) {
+  return pluginIcon(installed.get(t.packageId));
+}
 function ico(k) {
-  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + shapes[k] + '"/></svg>';
+  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + esc(typeof k === "string" ? shapes[k] : k.d) + '"/></svg>';
 }
 function btn(action, label, icon = "", cls = "", id = "", disabled = false) {
   return (

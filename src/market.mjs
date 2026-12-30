@@ -102,7 +102,7 @@ async function loadPlugins(signal) {
     return true;
   });
   const results = await Promise.allSettled(rows.map(async row => {
-    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes,resources={}} = await json(row.manifest);
+    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes,icon,resources={}} = await json(row.manifest);
     if (typeof version !== "string" || !versionPattern.test(version) || !/^[a-f0-9]{64}$/.test(sha256) || id !== row.id || category !== row.category || !Array.isArray(platforms) ||
         !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
       throw Error("Invalid manifest");
@@ -117,7 +117,7 @@ async function loadPlugins(signal) {
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {source,resources,id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
+    return {source,resources,icon:iconPath(icon),id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
       first:row.first, updated:row.updated,
       badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
@@ -200,9 +200,8 @@ function productCard(p, rank, date) {
     'data-do="packageDetail"';
   const status = canPick(id) ? "" : "<small>"+(busy(id) ? L("队列中","Queued") :
     old ? L("已安装","Installed") : L("不可选","Unavailable"))+"</small>";
-  const tile = directory?.allNodes.get(p.category);
   return '<article'+(old?.disabled ? ' class="disabledPackage"' : '')+'>'+(ranked ? '<b class="rank">'+rank+'</b>' : '')+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
-    (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
+    ico(pluginIcon(p))+'</span><span class="productText"><strong>'+
     esc(pluginName(p))+'</strong><small>'+esc((old?.policy === "pin" ? L("已锁定 · ","Pinned · ") : "")+(ranked && date ? date+" · " : "")+versionText)+'</small><span class="badgeStrip">'+
     cardBadges(p)+
     '</span></span></button><div class="productActions">'+

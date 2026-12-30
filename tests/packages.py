@@ -13,8 +13,9 @@ BASE = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market
 
 
 # In-memory test catalog, independent of published plugins.
+ICON = "M4 12L12 4L20 12L12 20Z"
 ENTRY = b"<output>ready</output>"
-META = dict(id="fixture", category="math.arithmetic.percentages",
+META = dict(id="fixture", icon=ICON, category="math.arithmetic.percentages",
             name={"zh":"测试工具","en":"Test tool"}, author="Tests",
             description={"zh":"安装测试","en":"Installation test"},
             platforms=["desktop","mobile"], version="1.0.0")
@@ -89,6 +90,7 @@ def check(browser, width):
     market()
     click("tab","browse")
     loc(".products article").first.wait_for()
+    assert loc(".products .tile path").first.get_attribute("d") == ICON
     click("filterOptions")
     loc("#filterOptions").wait_for()
     assert loc(".filterGrid label").count() == len(labels)
@@ -148,6 +150,8 @@ def check(browser, width):
     page.frame_locator("iframe").locator("output").wait_for()
     assert loc("[data-section=favorites] [data-do=openPackage]").count() == 1
     assert loc("#rail .sheet").count() == 2
+    for selector in ("[data-section=favorites] [data-do=openPackage]", "[data-section=installed] [data-do=openPackage]", "#rail .sheet.selected .tabname"):
+        assert loc(selector+" svg path").first.get_attribute("d") == ICON
     frame = page.frames[-1]
     frame.wait_for_function("window.wasmReady && window.denied==='denied'")
     assert frame.evaluate("env.active && !!env.hostVersion && !env.declared.length && !env.nativeCapabilities.length")
@@ -231,6 +235,10 @@ def check(browser, width):
 def local_archive(ext, version='1.0.0', bad=None):
     d = io.BytesIO()
     m = dict(META, id='local-test', version=version, capabilities=['network'])
+    if version == '1.0.0':
+        m['icon'] = 'M1 1"><script>'
+    else:
+        m['icon'] = ICON
     if bad == 'category':
         m['category'] = 'math'
     with zipfile.ZipFile(d, 'w', zipfile.ZIP_DEFLATED if ext == 'llcalc' else zipfile.ZIP_STORED) as z:
@@ -294,6 +302,8 @@ def check_local(browser, mobile):
         p.reload()
         if mobile:
             click('header [data-do=toggle]')
+        d = p.locator('[data-section=installed] .nav svg path').first.get_attribute('d')
+        assert d == (ICON if v == '1.1.0' else json.loads((ROOT / 'market/icons.json').read_text())['percent'])
         click('[data-section=installed] .nav')
         p.frame_locator('iframe').locator('output').wait_for()
         assert p.frame_locator('iframe').locator('output').inner_text() == 'ready'
@@ -326,6 +336,8 @@ def check_local(browser, mobile):
         picker.value.set_files(path)
         with p.expect_navigation():
             click('[data-do=applyBackup]')
+        d = p.locator('[data-section=installed] .nav svg path').first.get_attribute('d')
+        assert d == ICON
         click('[data-section=installed] .nav')
         p.frame_locator('iframe').locator('output').wait_for()
         assert not errors, errors

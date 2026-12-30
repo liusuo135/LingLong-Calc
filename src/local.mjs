@@ -92,7 +92,7 @@ async function readLocal(file) {
   catch { throw Error(L("manifest.json 格式错误","Malformed manifest.json")); }
   files.delete("manifest.json");
   files.delete("index.html");
-  const {id,name,version,author,category,platforms,capabilities,description,details,changes}=manifest || {};
+  const {id,name,version,author,category,platforms,capabilities,description,details,changes,icon}=manifest || {};
   const text=v=>typeof v==="string" && v.trim();
   const bilingual=v=>text(v?.zh) && text(v?.en);
   const list=v=>Array.isArray(v) && v.every(text) && new Set(v).size===v.length;
@@ -109,7 +109,7 @@ async function readLocal(file) {
   const badges=Object.fromEntries([...platforms,...capabilities].map(k=>[k,labels[k]]));
   const categoryPath=line.map(({id,name,en,d,ink})=>({id,name,en,d,ink}));
   return {id,name,version,author,category,platforms,capabilities,description,details,changes,
-    html,files,badges,categoryPath,source:"local"};
+    icon:iconPath(icon),html,files,badges,categoryPath,source:"local"};
 }
 
 function checkLocal(p,old) {

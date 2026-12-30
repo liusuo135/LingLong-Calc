@@ -74,7 +74,7 @@ function renderTabs() {
         '" draggable="' +
         (t !== desk[0]) +
         '">' +
-        btn("switch", tabName(t), "calc", "tabname", t.key) +
+        btn("switch", tabName(t), tabIcon(t), "tabname", t.key) +
         (t !== desk[0] ? iconBtn("dismiss", "close", L("关闭 ", "Close ") + tabName(t), t.key) : "") +
         "</div>",
     )
@@ -109,7 +109,7 @@ function tabList() {
           btn(
             "switch",
             tabName(t),
-            "calc",
+            tabIcon(t),
             "nav grow" + (t === current && route !== "market" ? " on" : ""),
             t.key,
           ) +

@@ -1443,8 +1443,23 @@ const shapes = {
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   cube: "M2 7l10-5 10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10",
 };
+// Accept path data only. The host owns the SVG element and all its attributes.
+function iconPath(d) {
+  if (typeof d !== "string" || !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(d)) return;
+  if (CSS.supports('offset-path','path("M0 0L1 1")') && !CSS.supports('offset-path','path("'+d+'")')) return;
+  return d;
+}
+function pluginIcon(p) {
+  if (!p) return "calc";
+  const d = iconPath(p.icon) || iconPath(directory?.allNodes.get(p.category)?.d) ||
+    iconPath(p.categoryPath?.[2]?.d);
+  return d ? {d} : "calc";
+}
+function tabIcon(t) {
+  return pluginIcon(installed.get(t.packageId));
+}
 function ico(k) {
-  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + shapes[k] + '"/></svg>';
+  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + esc(typeof k === "string" ? shapes[k] : k.d) + '"/></svg>';
 }
 function btn(action, label, icon = "", cls = "", id = "", disabled = false) {
   return (
@@ -1913,7 +1928,7 @@ function renderTabs() {
         '" draggable="' +
         (t !== desk[0]) +
         '">' +
-        btn("switch", tabName(t), "calc", "tabname", t.key) +
+        btn("switch", tabName(t), tabIcon(t), "tabname", t.key) +
         (t !== desk[0] ? iconBtn("dismiss", "close", L("关闭 ", "Close ") + tabName(t), t.key) : "") +
         "</div>",
     )
@@ -1948,7 +1963,7 @@ function tabList() {
           btn(
             "switch",
             tabName(t),
-            "calc",
+            tabIcon(t),
             "nav grow" + (t === current && route !== "market" ? " on" : ""),
             t.key,
           ) +
@@ -2178,7 +2193,7 @@ function installedTree(items) {
       const node = level < limit && path?.[level];
       if (!node) {
         const marked = state.favorites.some(f => f.id === p.id);
-        html += '<div class="row">'+btn("openPackage", pluginName(p), "calc", "nav grow", p.id)+
+        html += '<div class="row">'+btn("openPackage", pluginName(p), pluginIcon(p), "nav grow", p.id)+
           iconBtn("favorite","star",marked ? L("管理收藏","Manage favorites") : L("添加到收藏","Add to favorites"),
             p.id,marked ? "star marked" : "star")+'</div>';
         continue;
@@ -2256,7 +2271,7 @@ function favoriteRows(key) {
   // Keep unmatched backup references dormant until the plugin is installed.
   return state.favorites.filter(f => f.folder === key && installed.has(f.id)).map(({id}) => {
     const p = installed.get(id);
-    return '<div class="row">'+btn("openPackage",pluginName(p),"calc","nav grow",id,p.disabled)+
+    return '<div class="row">'+btn("openPackage",pluginName(p),pluginIcon(p),"nav grow",id,p.disabled)+
       iconBtn("favorite","dots",L("管理收藏","Manage favorites"),id)+'</div>';
   }).join("");
 }
@@ -3106,7 +3121,7 @@ async function readLocal(file) {
   catch { throw Error(L("manifest.json 格式错误","Malformed manifest.json")); }
   files.delete("manifest.json");
   files.delete("index.html");
-  const {id,name,version,author,category,platforms,capabilities,description,details,changes}=manifest || {};
+  const {id,name,version,author,category,platforms,capabilities,description,details,changes,icon}=manifest || {};
   const text=v=>typeof v==="string" && v.trim();
   const bilingual=v=>text(v?.zh) && text(v?.en);
   const list=v=>Array.isArray(v) && v.every(text) && new Set(v).size===v.length;
@@ -3123,7 +3138,7 @@ async function readLocal(file) {
   const badges=Object.fromEntries([...platforms,...capabilities].map(k=>[k,labels[k]]));
   const categoryPath=line.map(({id,name,en,d,ink})=>({id,name,en,d,ink}));
   return {id,name,version,author,category,platforms,capabilities,description,details,changes,
-    html,files,badges,categoryPath,source:"local"};
+    icon:iconPath(icon),html,files,badges,categoryPath,source:"local"};
 }
 
 function checkLocal(p,old) {
@@ -3300,8 +3315,8 @@ function archive(entries) {
   return new Blob([...parts,...records,end],{type:"application/zip"});
 }
 function pluginArchive(p) {
-  const {id,name,version,author,category,platforms,capabilities,description,details,changes}=p;
-  const manifest={id,name,version,author,category,platforms,capabilities:p.permissionDemo ? [] : capabilities,description,details,changes};
+  const {id,name,version,author,category,platforms,capabilities,description,details,changes,icon}=p;
+  const manifest={id,name,version,author,category,platforms,capabilities:p.permissionDemo ? [] : capabilities,description,details,changes,icon};
   return archive([["manifest.json",JSON.stringify(manifest)],["index.html",p.html],...(p.files || [])]);
 }
 function backupError(err) {
@@ -3569,7 +3584,7 @@ async function loadPlugins(signal) {
     return true;
   });
   const results = await Promise.allSettled(rows.map(async row => {
-    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes,resources={}} = await json(row.manifest);
+    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes,icon,resources={}} = await json(row.manifest);
     if (typeof version !== "string" || !versionPattern.test(version) || !/^[a-f0-9]{64}$/.test(sha256) || id !== row.id || category !== row.category || !Array.isArray(platforms) ||
         !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
       throw Error("Invalid manifest");
@@ -3584,7 +3599,7 @@ async function loadPlugins(signal) {
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {source,resources,id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
+    return {source,resources,icon:iconPath(icon),id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
       first:row.first, updated:row.updated,
       badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
@@ -3667,9 +3682,8 @@ function productCard(p, rank, date) {
     'data-do="packageDetail"';
   const status = canPick(id) ? "" : "<small>"+(busy(id) ? L("队列中","Queued") :
     old ? L("已安装","Installed") : L("不可选","Unavailable"))+"</small>";
-  const tile = directory?.allNodes.get(p.category);
   return '<article'+(old?.disabled ? ' class="disabledPackage"' : '')+'>'+(ranked ? '<b class="rank">'+rank+'</b>' : '')+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
-    (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
+    ico(pluginIcon(p))+'</span><span class="productText"><strong>'+
     esc(pluginName(p))+'</strong><small>'+esc((old?.policy === "pin" ? L("已锁定 · ","Pinned · ") : "")+(ranked && date ? date+" · " : "")+versionText)+'</small><span class="badgeStrip">'+
     cardBadges(p)+
     '</span></span></button><div class="productActions">'+
@@ -4174,7 +4188,7 @@ function searchResults() {
   const rows = desk.filter((t) => tabName(t).toLowerCase().includes(q));
   const matches = categoryMatches(q);
   $("#matches").innerHTML =
-    rows.map((t) => btn("switch", tabName(t), "calc", "nav", t.key)).join("") +
+    rows.map((t) => btn("switch", tabName(t), tabIcon(t), "nav", t.key)).join("") +
     (desk[0].name.toLowerCase().includes(q) ? btn("newTab", L("新建标签页", "New tab"), "plus", "nav") : "") +
     (matches.length
       ? categoryLinks(matches)

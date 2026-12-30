@@ -64,8 +64,8 @@ function archive(entries) {
   return new Blob([...parts,...records,end],{type:"application/zip"});
 }
 function pluginArchive(p) {
-  const {id,name,version,author,category,platforms,capabilities,description,details,changes}=p;
-  const manifest={id,name,version,author,category,platforms,capabilities:p.permissionDemo ? [] : capabilities,description,details,changes};
+  const {id,name,version,author,category,platforms,capabilities,description,details,changes,icon}=p;
+  const manifest={id,name,version,author,category,platforms,capabilities:p.permissionDemo ? [] : capabilities,description,details,changes,icon};
   return archive([["manifest.json",JSON.stringify(manifest)],["index.html",p.html],...(p.files || [])]);
 }
 function backupError(err) {

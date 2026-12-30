@@ -135,7 +135,7 @@ function installedTree(items) {
       const node = level < limit && path?.[level];
       if (!node) {
         const marked = state.favorites.some(f => f.id === p.id);
-        html += '<div class="row">'+btn("openPackage", pluginName(p), "calc", "nav grow", p.id)+
+        html += '<div class="row">'+btn("openPackage", pluginName(p), pluginIcon(p), "nav grow", p.id)+
           iconBtn("favorite","star",marked ? L("管理收藏","Manage favorites") : L("添加到收藏","Add to favorites"),
             p.id,marked ? "star marked" : "star")+'</div>';
         continue;
@@ -213,7 +213,7 @@ function favoriteRows(key) {
   // Keep unmatched backup references dormant until the plugin is installed.
   return state.favorites.filter(f => f.folder === key && installed.has(f.id)).map(({id}) => {
     const p = installed.get(id);
-    return '<div class="row">'+btn("openPackage",pluginName(p),"calc","nav grow",id,p.disabled)+
+    return '<div class="row">'+btn("openPackage",pluginName(p),pluginIcon(p),"nav grow",id,p.disabled)+
       iconBtn("favorite","dots",L("管理收藏","Manage favorites"),id)+'</div>';
   }).join("");
 }
