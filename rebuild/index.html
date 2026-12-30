@@ -1036,6 +1036,21 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
   .picking .pick { min-width:30px }
   .picking .productActions { max-width:68px }
 }
+.ranks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.ranks .rank { color:var(--sub); font-size:14px; min-width:18px; text-align:center }
+.ranks article:nth-child(-n+3) .rank { color:var(--green) }
+.ranks .products { padding:0 12px }
+.ranks .products article { gap:7px }
+@media(max-width:1159px) { .ranks { grid-template-columns:minmax(0,1fr) } }
+.ranks section { min-width:0 }
+.ranks .tile { width:40px;height:40px;border-radius:12px }
+.ranks .product { gap:9px }
+.ranks .productActions { flex-direction:column-reverse; gap:0 }
+.ranks .productText small { white-space:normal; overflow-wrap:anywhere }
+.timeline { display:flex; background:var(--muted); padding:4px; border-radius:14px; margin:8px 0 16px }
+.timeline button { flex:1; padding:9px 4px; color:var(--sub) }
+.timeline [aria-pressed=true] { background:var(--card); color:var(--green); font-weight:600 }
+.products .disabledPackage .tile { filter:grayscale(1) }
 </style></head>
 <body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
 <dialog></dialog><div role="status" id="toast"></div>
@@ -1049,6 +1064,7 @@ function restore() {
     startupMotion: true,
     fold: false,
     resume: false,
+    auto: false,
     folders: [],
     sections: {},
     grouping: "auto",
@@ -1060,7 +1076,7 @@ function restore() {
   try {
     const raw = JSON.parse(localStorage.getItem(slot));
     if (!raw || typeof raw !== "object") return data;
-    for (const key of ["fold", "startupMotion", "resume"])
+    for (const key of ["fold", "startupMotion", "resume", "auto"])
       if (typeof raw[key] === "boolean") data[key] = raw[key];
     for (const [key, allowed] of Object.entries({
       theme: ["light", "dark", "system"],
@@ -2074,6 +2090,7 @@ async function loadDirectory(force = false) {
     if (!directory.allNodes.has(selectedPath)) selectedPath = "";
     lastSync = Date.now();
     offline = false;
+    if (result) autoUpdate();
     try {
       localStorage.setItem(catalogCache, JSON.stringify(data));
     } catch {
@@ -2278,7 +2295,7 @@ function newer(p, old) {
   for (let i = 0; i < 3; i++) if (+a[i] !== +b[i]) return +a[i] > +b[i];
   return false;
 }
-const hasUpdate = id => newer(remote(id), installed.get(id));
+const hasUpdate = id => installed.get(id)?.policy !== "pin" && newer(remote(id), installed.get(id));
 let database, storeReady = false, processing = false;
 function packages(mode, operation) {
   return new Promise((resolve, reject) => {
@@ -2315,7 +2332,7 @@ function startManager() {
     req.onsuccess = () => {
       database = req.result;
       database.onversionchange = () => { database.close(); storeReady = false; };
-      restorePackages();
+      restorePackages().then(autoCheck);
     };
   } catch { /* Read-only marketplace when browser storage is blocked. */ }
 }
@@ -2340,15 +2357,15 @@ function finishSelection() {
     market();
   }
 }
-function enqueue(ids) {
+function enqueue(ids, automatic = false) {
   if (!storeReady) return toast(L("本地存储不可用，请检查浏览器设置","Local storage unavailable"));
-  dialog.close();
+  if (!automatic) dialog.close();
   for (const id of ids) {
     const item = remote(id);
     if (!item || busy(id) || (installed.has(id) && !hasUpdate(id))) continue;
-    jobs.set(id,{item,status:"waiting"});
+    jobs.set(id,{item,automatic,status:"waiting"});
   }
-  finishSelection();
+  if (!automatic) finishSelection();
   processQueue();
 }
 async function processQueue() {
@@ -2380,9 +2397,10 @@ async function processQueue() {
           const req = s.get(p.id);
           req.onsuccess = () => {
             const old = req.result;
-            if (old && !newer(p,old)) return;
+            if (old?.policy === "pin" || (old && !newer(p,old))) return;
+            if (job.automatic && (!old || !allowsAuto(old))) return;
             const categoryPath = directory?.allNodes.get(p.category)?.line.map(({id,name,en,d,ink}) => ({id,name,en,d,ink}));
-            saved = {...p,html,categoryPath,disabled:old?.disabled || false};
+            saved = {...p,html,categoryPath,policy:old?.policy || "global",disabled:old?.disabled || false};
             s.put(saved);
           };
           return req;
@@ -2392,9 +2410,9 @@ async function processQueue() {
           installed.set(p.id,saved);
           notifyPackages();
         } else await restorePackages();
-        job.status = "done";
+        job.status = saved ? "done" : "cancelled";
         sidebar();
-        toast(pluginName(p)+L(" 已安装"," installed"));
+        if (saved) toast(pluginName(p)+L(" 已安装"," installed"));
       } catch (err) {
         job.status = job.cancelled ? "cancelled" :
           err?.message === "integrity" ? "integrity" : job.controller ? "failed" : "storage";
@@ -2403,6 +2421,7 @@ async function processQueue() {
         clearTimeout(timer);
         job.controller = null;
         refreshProducts();
+        if (dialog.open && $("#policy")?.dataset.id === p.id) packageDetail(p.id);
       }
     }
   } finally { processing = false; }
@@ -2439,6 +2458,36 @@ async function manage(action, ids) {
     await restorePackages();
     notifyPackages();
   } catch { toast(L("无法修改本地插件","Could not modify installed plugins")); }
+}
+
+function allowsAuto(p) {
+  return (p.policy === "on" || ((p.policy || "global") === "global" && state.auto)) &&
+    !desk.some(t => t.packageId === p.id);
+}
+function autoUpdate() {
+  const ids = [...installed.values()].filter(p => allowsAuto(p) && hasUpdate(p.id) && !busy(p.id)).map(p => p.id);
+  if (ids.length) enqueue(ids,true);
+}
+function autoCheck() {
+  if (![...installed.values()].some(allowsAuto)) return;
+  if (lastSync) autoUpdate();
+  else if (!loading) loadDirectory();
+}
+async function setPolicy(field) {
+  const id = field.dataset.id, policy = field.value;
+  if (busy(id) || !installed.has(id)) return;
+  field.disabled = true;
+  try {
+    await packages("readwrite", store => {
+      const req = store.get(id);
+      req.onsuccess = () => { if (req.result) store.put({...req.result,policy}); };
+      return req;
+    });
+    await restorePackages();
+    notifyPackages();
+    autoCheck();
+  } catch { toast(L("更新设置保存失败","Could not save update policy")); }
+  if (dialog.open && field.isConnected) packageDetail(id);
 }
 
 const catalogName = () => L("玲珑工坊 · 插件市场", "LingLong Workshop · Marketplace");
@@ -2540,7 +2589,7 @@ async function loadPlugins(signal) {
     return true;
   });
   const results = await Promise.allSettled(rows.map(async row => {
-    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo} = await json(row.manifest);
+    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes} = await json(row.manifest);
     if (typeof version !== "string" || !versionPattern.test(version) || !/^[a-f0-9]{64}$/.test(sha256) || id !== row.id || category !== row.category || !Array.isArray(platforms) ||
         !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
       throw Error("Invalid manifest");
@@ -2550,7 +2599,8 @@ async function loadPlugins(signal) {
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,
+    return {id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
+      first:row.first, updated:row.updated,
       badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
   const valid = results.filter(r => r.status === "fulfilled").map(r => r.value);
@@ -2585,6 +2635,10 @@ function listing() {
   let items = tab === "local" ? [...installed.values()].filter(p =>
     normalize([p.name.zh,p.name.en,p.id,p.description?.zh,p.description?.en].join(" ")).includes(q)) : matchingPlugins(q);
   if (tab === "updates") items = items.filter(p => hasUpdate(p.id));
+  if (tab === "browse" && !q && items.length) {
+    $("#listing").innerHTML = rankings(items);
+    return;
+  }
   $("#listing").innerHTML = tab === "local" && items.length ? installedGroups(items) : productCards(items);
 }
 function productCards(items, silent=false) {
@@ -2609,7 +2663,8 @@ function actionFor(id) {
   if (!old || hasUpdate(id)) return btn("install",old ? L("升级","Update") : L("安装","Install"),"","",id);
   return old.disabled ? btn("enable",L("启用","Enable"),"","",id) : btn("openPackage",L("打开","Open"),"","",id);
 }
-function productCard(p) {
+function productCard(p, rank, date) {
+  const ranked = typeof date === "string";
   const id = p.id, old = installed.get(id);
   const versionText = hasUpdate(id) ? "v"+old.version+" → "+remote(id).version :
     (old?.disabled ? L("已禁用 · ","Disabled · ") : "") + (tab === "local" ? "v"+p.version+" · " : "") +
@@ -2621,9 +2676,9 @@ function productCard(p) {
   const status = canPick(id) ? "" : "<small>"+(busy(id) ? L("队列中","Queued") :
     old ? L("已安装","Installed") : L("不可选","Unavailable"))+"</small>";
   const tile = directory?.allNodes.get(p.category);
-  return '<article>'+check+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
+  return '<article'+(old?.disabled ? ' class="disabledPackage"' : '')+'>'+check+(ranked ? '<b class="rank">'+rank+'</b>' : '')+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
     (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
-    esc(pluginName(p))+'</strong><small>'+esc(versionText)+'</small><span class="badgeStrip">'+
+    esc(pluginName(p))+'</strong><small>'+esc((old?.policy === "pin" ? L("已锁定 · ","Pinned · ") : "")+(ranked && date ? date+" · " : "")+versionText)+'</small><span class="badgeStrip">'+
     p.platforms.map(k => badge(p,k)).join("")+(p.capabilities.includes("network") ? badge(p,"network") : "")+
     '</span></span></button><div class="productActions">'+
     (selecting ? status : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
@@ -2635,10 +2690,20 @@ function packageInfo(id) {
 function packageDetail(id) {
   const p = packageInfo(id), old = installed.get(id);
   if (!p) return;
-  pop(pluginName(p),'<p>'+esc(L(p.description?.zh,p.description?.en) || "")+'</p><small>'+
-    esc([p.author,"v"+p.version].filter(Boolean).join(" · "))+'</small><p>'+
+  const latest = remote(id), meta = old || p;
+  const info = latest?.version === meta.version ? latest : meta;
+  const path = directory?.allNodes.get(meta.category)?.line || meta.categoryPath || [];
+  const text = v => esc(L(v?.zh,v?.en) || "");
+  const update = newer(latest,old);
+  pop(pluginName(p),'<p>'+text(info.details || info.description)+'</p><small>'+
+    esc([meta.author,"v"+meta.version,path.map(labelOf).join(" › ")].filter(Boolean).join(" · "))+
+    (info.first ? "<br>"+L("首次上传 ","Uploaded ")+esc(info.first) : "")+
+    (info.updated ? " · "+L("最近更新 ","Updated ")+esc(info.updated) : "")+
+    (info.changes ? "<br>"+text(info.changes) : "")+
+    (update ? "<br>"+L("新版本 ","New version ")+esc(latest.version)+" · "+text(latest.changes) : "")+'</small><p>'+
     p.platforms.map(k => badge(p,k)+" "+esc(L(p.badges[k].zh,p.badges[k].en))).join("　")+'</p>'+
     (p.capabilities.length ? btn("permissions",L("查看权限与功能","Permissions and features")+" ("+p.capabilities.length+")","more","nav",id) : "")+
+    (old ? policySelect(old) : "")+
     '<div class="packageActions">'+actionFor(id)+
     (old && !busy(id) ? (hasUpdate(id) && !old.disabled ? btn("openPackage",L("打开","Open"),"","",id) : "")+
       (!old.disabled ? btn("disable",L("禁用","Disable"),"","",id) : hasUpdate(id) ? btn("enable",L("启用","Enable"),"","",id) : "")+
@@ -2733,6 +2798,30 @@ function selectionTray() {
   syncBox(toggle);
 }
 
+let timeline = "first";
+const wideRanks = matchMedia("(min-width:1160px)");
+wideRanks.addEventListener("change", () => {
+  if (route === "market" && tab === "browse") refreshProducts();
+});
+function rankings(items) {
+  const titles = {first:L("最新上传","New arrivals"),updated:L("最近更新","Recently updated")};
+  const keys = Object.keys(titles);
+  const tabs = wideRanks.matches ? "" : '<div class="timeline">'+keys.map(k =>
+    '<button data-do="timeline" data-id="'+k+'" aria-pressed="'+(timeline===k)+'">'+titles[k]+'</button>').join("")+'</div>';
+  return tabs+'<div class="ranks">'+(wideRanks.matches ? keys : [timeline]).map(key => {
+    const date = p => typeof p[key] === "string" ? p[key] : "";
+    const sorted = [...items].sort((a,b) => date(b).localeCompare(date(a)) || a.id.localeCompare(b.id));
+    return '<section>'+(wideRanks.matches ? '<h3>'+titles[key]+'</h3>' : '')+
+      '<div class="products">'+sorted.slice(0,10).map((p,i)=>productCard(p,i+1,date(p))).join("")+'</div></section>';
+  }).join("")+'</div>';
+}
+function policySelect(p) {
+  const modes = {global:L("跟随全局","Global"),on:L("开启","On"),off:L("关闭","Off"),pin:L("锁定版本","Pin version")};
+  return '<label class="prefRow">'+L("自动更新","Auto-update")+'<select id="policy" data-id="'+p.id+'" '+
+    (busy(p.id) ? "disabled" : "")+'>'+Object.entries(modes).map(([key,title]) =>
+      '<option value="'+key+'" '+((p.policy || "global")===key ? "selected" : "")+'>'+title+'</option>').join("")+'</select></label>';
+}
+
 const panels = () => [
   ["look", L("外观", "Appearance"), "sun"],
   ["desk", L("工作区", "Workspace"), "panel"],
@@ -2823,6 +2912,7 @@ function settings(key = "look") {
       ),
     plugins:
       '<div class="prefBox">' +
+      toggleRow("auto", L("自动安装同源更新", "Auto-update from the same source")) +
       btn("market", L("插件市场", "Marketplace"), "market", "nav") +
       "</div><p>" +
       catalogName() +
@@ -2994,6 +3084,11 @@ async function dispatch(action, id) {
       chosen.delete(id);
       selectionTray();
       return chosen.size ? reviewPicks() : dialog.close();
+    case "timeline":
+      timeline = id;
+      listing();
+      if (selecting) selectionTray();
+      return;
     case "foldStatus":
       if (foldedStatus.has(id)) foldedStatus.delete(id);
       else foldedStatus.add(id);
@@ -3198,6 +3293,13 @@ document.addEventListener("change", (e) => {
     return selectionTray();
   }
   switch (field.id) {
+    case "policy":
+      return setPolicy(field);
+    case "auto":
+      state.auto = field.checked;
+      save();
+      autoCheck();
+      return;
     case "grouping":
       state.grouping = field.value;
       sidebar();
