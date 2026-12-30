@@ -146,16 +146,16 @@ function childrenCount(n) {
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
 function guideButton(n) {
-  return selecting ? "" : btn("categoryGuide",L("用 AI 创建插件","Create plugin with AI"),"spark","guideButton",n.id);
+  return selecting ? "" : btn("categoryGuide",L("用 AI 创建插件","Create plugin with AI"),"spark","guideButton",n?.id ?? "");
 }
 function showGuide(id) {
   const node=directory?.allNodes.get(id);
-  if (!node) return;
+  if (id && !node) return;
   pop(L("用 AI 创建插件","Create plugin with AI"),
     '<textarea readonly id="aiGuide" aria-label="AI">'+esc(developmentPrompt(node))+'</textarea>'+
     btn("copyGuide",L("复制提示词","Copy prompt"),"copy","primary"));
   dialog.dataset.category=id;
-  $("#aiGuide").scrollTop=$("#aiGuide").scrollHeight;
+  if (node) $("#aiGuide").scrollTop=$("#aiGuide").scrollHeight;
 }
 function branchContent(n) {
   return guideButton(n)+(n.children ? n.children.map(treeRow).join("") :
@@ -266,7 +266,7 @@ function showDirectory() {
       "</div>";
   box.innerHTML =
     note +
-    crumb +
+    (n || query ? crumb : guideButton()) +
     '<div class="categoryTitle"><h3>' +
     title +
     "</h3><small>" +

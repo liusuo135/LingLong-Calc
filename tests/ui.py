@@ -103,6 +103,13 @@ def exercise(browser, width, height, locale, scheme):
     side("market")
     loc(".shelves").wait_for()
     assert loc(".shelves button").count() == 35
+    click("categoryGuide")
+    generic = loc("#aiGuide").input_value()
+    click("close")
+    side("settings")
+    click("panel","develop")
+    assert loc("#aiGuide").input_value() == generic
+    click("close")
     fits()
     click("category", "instruments")
     click("category", "instruments.orientation")
