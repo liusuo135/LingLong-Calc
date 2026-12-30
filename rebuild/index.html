@@ -1451,9 +1451,11 @@ function iconPath(d) {
 }
 function pluginIcon(p) {
   if (!p) return "calc";
-  const d = iconPath(p.icon) || iconPath(directory?.allNodes.get(p.category)?.d) ||
+  const category = directory?.allNodes.get(p.category);
+  const d = iconPath(p.icon) || iconPath(category?.d) ||
     iconPath(p.categoryPath?.[2]?.d);
-  return d ? {d} : "calc";
+  const ink = category?.ink || p.categoryPath?.[2]?.ink;
+  return d ? {d, ink} : "calc";
 }
 function tabIcon(t) {
   return pluginIcon(installed.get(t.packageId));
@@ -1472,7 +1474,8 @@ function btn(action, label, icon = "", cls = "", id = "", disabled = false) {
     '" data-id="' +
     esc(id) +
     '">' +
-    (icon ? ico(icon) : "") +
+    (action === "openPackage" && !disabled && /^#[0-9a-f]{6}$/i.test(icon?.ink)
+      ? art(icon) : icon ? ico(icon) : "") +
     esc(label) +
     "</button>"
   );
