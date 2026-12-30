@@ -13,6 +13,7 @@ function restore() {
     favorites: [],
     sections: {},
     grouping: "auto",
+    installedOrder: {},
     categoryView: "grid",
     layout: "list",
     tabs: [],
@@ -52,6 +53,9 @@ function restore() {
       }
       if (Number.isInteger(raw.selected)) data.selected = raw.selected;
     }
+    for (const [key, ids] of Object.entries(raw.installedOrder || {}))
+      if (/^(installed|cat:[a-z0-9_.-]+)$/.test(key) && Array.isArray(ids))
+        data.installedOrder[key] = ids.filter(id => typeof id === "string");
     const seen = new Set([""]);
     if (Array.isArray(raw.folders))
       for (const f of raw.folders) {

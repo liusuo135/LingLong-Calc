@@ -114,3 +114,24 @@ header { height:66px; padding:0 16px; gap:4px }
 dialog #folderName { display:block; width:100%; margin:12px 0 20px; }
 dialog #folderName + .bar { justify-content:flex-end; gap:12px; }
 dialog [data-do=saveFolder], dialog [data-do=saveFavorites] { min-width:84px; min-height:42px; }
+
+#sideScroll .row .nav { min-width:0; width:auto; flex:1 }
+#sideScroll .star { flex:none; color:var(--text); opacity:.55 }
+#sideScroll .star.marked, #sideScroll .star:hover { color:var(--green); opacity:1 }
+.star.marked svg { fill:currentColor }
+@media (hover:hover) and (pointer:fine) {
+  #sideScroll .row:not(:hover):not(:focus-within) .star:not(.marked) { opacity:0 }
+}
+#sideScroll { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+#sideScroll .dropTarget { background:var(--muted); outline:1px solid var(--green); outline-offset:-2px }
+#sideScroll .sideGap { background:var(--muted); border-radius:10px; opacity:.65 }
+#sideScroll .sideOrigin { display:none }
+.sideFloat {
+  position:fixed; pointer-events:none; z-index:9999; display:flex; align-items:center;
+  background:var(--card); color:var(--text); border-radius:12px; gap:8px;
+  box-shadow:0 12px 30px #0003; padding:0 10px; font-size:14px; overflow:hidden;
+  transform:rotate(-3deg) scale(1.04); transition:transform .16s;
+}
+.sideFloat span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.sideFloat svg { width:19px; height:19px; flex:none }
+@media (prefers-reduced-motion:reduce) { .sideFloat { transform:none; transition:none } }

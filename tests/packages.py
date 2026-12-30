@@ -77,7 +77,7 @@ def check(browser, width):
     loc(".products [data-do=openPackage]").wait_for()
     assert len(entries) == 1
     click("packageDetail")
-    click("favorite")
+    click("favorite",parent="dialog")
     click("favoriteNew")
     loc("#folderName").fill("11")
     assert loc("[data-do=saveFolder]").bounding_box()["y"] > loc("#folderName").bounding_box()["y"] + loc("#folderName").bounding_box()["height"]
