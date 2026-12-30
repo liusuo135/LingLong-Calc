@@ -725,6 +725,8 @@ header { height:66px; padding:0 16px; gap:4px }
   #sideScroll summary span { font-size:14px }
   .phoneTitle { font-size:16px }
 }
+#sideScroll details[open] > summary > svg.catArt,
+#sideScroll summary > svg.catArt { display:block; width:19px; height:19px }
 
 /* Settings */
 dialog:has(.prefs) {
@@ -1023,6 +1025,17 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 .statusHead [aria-expanded=false] svg { transform:rotate(0deg) }
 .statusHead [aria-expanded=true] svg { transform:rotate(90deg) }
 .statusGroup[data-status=disabled] .product { opacity:.64 }
+.picking .products article { flex-direction:row; align-items:center; gap:8px }
+.picking .products.cards article { padding:12px }
+.picking .productActions:empty { display:none }
+.picking .productActions small { white-space:normal; overflow-wrap:anywhere }
+.picking .trayText button { justify-content:flex-start; color:var(--green) }
+.picking .choice > .pick { top:2px }
+@media(max-width:760px) {
+  .picking .products.cards article { padding:10px 0 }
+  .picking .pick { min-width:30px }
+  .picking .productActions { max-width:68px }
+}
 </style></head>
 <body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
 <dialog></dialog><div role="status" id="toast"></div>
@@ -1607,6 +1620,10 @@ function addTab(name) {
 function navigate(next) {
   dialog.close();
   drawer(false);
+  if (next !== "market") {
+    selecting = false;
+    chosen.clear();
+  }
   route = next === "home" && current.plugin ? "plugin" : next;
   page.style.display = route === "plugin" ? "none" : "";
   page.className = route;
@@ -1861,7 +1878,7 @@ function deleteGroup(f) {
   state.folders = state.folders.filter((row) => !removed.has(row));
   storeFolders();
 }
-function section(key, name, inner, extra = "", folder = false, collapsed = false) {
+function section(key, name, inner, extra = "", folder = false, collapsed = false, artwork = "") {
   const open = Object.hasOwn(state.sections, key) ? state.sections[key] : !collapsed;
   return (
     '<details data-initial="' +
@@ -1872,7 +1889,7 @@ function section(key, name, inner, extra = "", folder = false, collapsed = false
     (open ? "open" : "") +
     "><summary>" +
     ico("more") +
-    (folder ? ico("folder") + ico("folderOpen") : "") +
+    (artwork || (folder ? ico("folder") + ico("folderOpen") : "")) +
     "<span>" +
     esc(name) +
     "</span>" +
@@ -1916,7 +1933,7 @@ function installedTree(items) {
     }
     for (const { node, members } of groups.values())
       html += section("cat:" + node.id, labelOf(node), branch(members, level + 1),
-        "<small>" + members.length + "</small>", true, true);
+        "<small>" + members.length + "</small>", true, true, node.d ? art(node) : "");
     return html;
   }
   return branch(items, 0);
@@ -2094,12 +2111,13 @@ function categoryMatches(q) {
     )
     .sort((a, b) => a.line.length - b.line.length);
 }
-function categoryLinks(rows) {
+function categoryLinks(rows, marketView = false) {
   return (
     '<div class="categoryRows">' +
     rows
       .map(
         (n) =>
+          '<div class="choice">' + (marketView ? pickBox(pluginsFor(n),pathOf(n)) : "") +
           '<button data-do="category" data-id="' +
           n.id +
           '">' +
@@ -2108,7 +2126,7 @@ function categoryLinks(rows) {
           esc(pathOf(n)) +
           "</span>" +
           ico("more") +
-          "</button>",
+          "</button></div>",
       )
       .join("") +
     "</div>"
@@ -2116,33 +2134,23 @@ function categoryLinks(rows) {
 }
 function childrenCount(n) {
   const count = pluginsFor(n).length;
-  if (!n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
+  if (selecting || !n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
+function branchContent(n) {
+  return n.children ? n.children.map(treeRow).join("") :
+    productCards(pluginsFor(n),true) || L("<small>该分类暂无插件</small>","<small>No plugins in this category</small>");
+}
 function treeRow(n) {
-  const open = expanded.has(n.id);
-  const attrs = n.children ? 'data-do="expand" aria-expanded="' + open + '"' : 'data-do="category"';
-  return (
-    '<div class="branch"><button ' +
-    attrs +
-    ' data-id="' +
-    n.id +
-    '">' +
-    (n.children ? ico("more") : "") +
-    art(n) +
-    "<span>" +
-    esc(labelOf(n)) +
-    "</span><small>" +
-    (n.children?.length ?? pluginsFor(n).length) +
-    "</small></button></div>" +
-    (n.children
-      ? '<div class="subcats" ' +
-        (open ? "" : "hidden") +
-        ">" +
-        (open ? n.children.map(treeRow).join("") : "") +
-        "</div>"
-      : "")
-  );
+  const open = expanded.has(n.id), members = pluginsFor(n);
+  const branch = n.children || selecting;
+  const attrs = branch ? 'data-do="expand" aria-expanded="' + open + '"' : 'data-do="category"';
+  return '<div class="branch">' + pickBox(members,labelOf(n)) + '<button ' + attrs +
+    ' data-id="' + n.id + '">' + (branch ? ico("more") : "") + art(n) +
+    "<span>" + esc(labelOf(n)) + "</span><small>" +
+    (selecting ? members.length : n.children?.length ?? members.length) + "</small></button></div>" +
+    (branch ? '<div class="subcats" ' + (open ? "" : "hidden") + ">" +
+      (open ? branchContent(n) : "") + "</div>" : "");
 }
 function showDirectory() {
   const box = $("#categories"),
@@ -2208,7 +2216,7 @@ function showDirectory() {
   let content;
   if (query)
     content = results.length
-      ? categoryLinks(results)
+      ? categoryLinks(results, true)
       : L("<p>没有匹配的分类</p>", "<p>No matching categories</p>");
   else if (state.categoryView === "list") {
     content =
@@ -2221,7 +2229,7 @@ function showDirectory() {
       nodes
         .map(
           (p) =>
-            '<div class="choice"><button data-do="category" style="--ink:' +
+            '<div class="choice">' + pickBox(pluginsFor(p),labelOf(p)) + '<button data-do="category" style="--ink:' +
             p.ink +
             '" data-id="' +
             p.id +
@@ -2247,8 +2255,11 @@ function showDirectory() {
 }
 function openCategory(id) {
   selectedPath = id;
+  if (!["categories","browse"].includes(tab)) {
+    selecting = false;
+    chosen.clear();
+  }
   tab = "categories";
-  selecting = false;
   filters.delete(tab);
   navigate("market");
 }
@@ -2370,7 +2381,7 @@ async function processQueue() {
           req.onsuccess = () => {
             const old = req.result;
             if (old && !newer(p,old)) return;
-            const categoryPath = directory?.allNodes.get(p.category)?.line.map(({id,name,en}) => ({id,name,en}));
+            const categoryPath = directory?.allNodes.get(p.category)?.line.map(({id,name,en,d,ink}) => ({id,name,en,d,ink}));
             saved = {...p,html,categoryPath,disabled:old?.disabled || false};
             s.put(saved);
           };
@@ -2504,7 +2515,8 @@ function marketMenu() {
   );
 }
 let marketItems = [], marketError = false;
-const pluginsFor = n => marketItems.filter(item => item.category === n.id);
+const pluginsFor = n => marketItems.filter(item =>
+  directory?.allNodes.get(item.category)?.line.some(parent => parent.id === n.id));
 function matchingPlugins(q) {
   return marketItems.filter(item => directory?.allNodes.has(item.category) && normalize([item.name.zh, item.name.en, item.id,
     item.description?.zh,item.description?.en,pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
@@ -2560,8 +2572,7 @@ function installedGroups(items) {
     const rows = items.filter(p => !!p.disabled === disabled);
     if (!rows.length) return "";
     const label = disabled ? L("已禁用", "Disabled") : L("已启用", "Enabled");
-    const check = selecting ? '<label class="pick"><input type="checkbox" data-group-pick aria-label="' +
-      label + '"></label>' : "";
+    const check = pickBox(rows,label);
     return '<section class="statusGroup" data-status="' + status + '"><div class="statusHead">' +
       check + '<button data-do="foldStatus" data-id="' + status + '" aria-expanded="' +
       !foldedStatus.has(status) + '">' + label + '<small>' + rows.length + '</small>' + ico("more") +
@@ -2577,7 +2588,7 @@ function listing() {
   $("#listing").innerHTML = tab === "local" && items.length ? installedGroups(items) : productCards(items);
 }
 function productCards(items, silent=false) {
-  if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
+  if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" && (!selecting || tab === "local") ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
   if (silent) return "";
   if (tab !== "local" && loading) return L("正在读取插件…","Loading plugins…");
   if (tab !== "local" && marketError)
@@ -2603,15 +2614,19 @@ function productCard(p) {
   const versionText = hasUpdate(id) ? "v"+old.version+" → "+remote(id).version :
     (old?.disabled ? L("已禁用 · ","Disabled · ") : "") + (tab === "local" ? "v"+p.version+" · " : "") +
     (L(p.description?.zh,p.description?.en) || "v"+p.version);
-  const check = selecting ? '<label class="pick"><input type="checkbox" data-pick="'+id+'" aria-label="'+esc(pluginName(p))+'"'+
-    (chosen.has(id) ? " checked" : "")+(busy(id) || (tab !== "local" && old && !hasUpdate(id)) ? " disabled" : "")+'></label>' : "";
+  const check = pickBox([p],pluginName(p));
+  const managing = selecting && tab === "local";
+  const control = managing ? 'data-do="toggleLocal" aria-pressed="'+chosen.has(id)+'" '+(canPick(id) ? "" : "disabled") :
+    'data-do="packageDetail"';
+  const status = canPick(id) ? "" : "<small>"+(busy(id) ? L("队列中","Queued") :
+    old ? L("已安装","Installed") : L("不可选","Unavailable"))+"</small>";
   const tile = directory?.allNodes.get(p.category);
-  return '<article>'+check+'<button class="product" data-do="packageDetail" data-id="'+id+'"><span class="tile">'+
+  return '<article>'+check+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
     (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
     esc(pluginName(p))+'</strong><small>'+esc(versionText)+'</small><span class="badgeStrip">'+
     p.platforms.map(k => badge(p,k)).join("")+(p.capabilities.includes("network") ? badge(p,"network") : "")+
     '</span></span></button><div class="productActions">'+
-    (selecting ? "" : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
+    (selecting ? status : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
     '</div></article>';
 }
 function packageInfo(id) {
@@ -2668,28 +2683,54 @@ function eligible(id,action) {
   if (action === "install") return !p && !!remote(id);
   return !!p && (action === "remove" || (action === "enable") === p.disabled);
 }
+function canPick(id) {
+  if (busy(id)) return false;
+  if (tab === "local") return installed.has(id);
+  if (tab === "updates") return hasUpdate(id);
+  return !installed.has(id) && !!remote(id);
+}
+function pickBox(items, label) {
+  if (!selecting) return "";
+  const ids = items.map(p => p.id).filter(canPick);
+  return '<label class="pick"><input type="checkbox" data-ids="'+ids.join(",")+
+    '" aria-label="'+esc(label)+'"'+(ids.length ? "" : " disabled")+'></label>';
+}
+function reviewPicks() {
+  pop(L("已选插件","Selected plugins"),[...chosen].map(id => {
+    const p = packageInfo(id);
+    return '<div class="row"><span class="grow">'+esc(pluginName(p))+"</span>"+
+      btn("unpick",L("移除","Remove"),"","soft",id)+"</div>";
+  }).join(""));
+}
 function selectionTray() {
-  const boxes = all("[data-pick]:enabled");
-  for (const id of chosen) if (!boxes.some(b => b.dataset.pick === id)) chosen.delete(id);
+  for (const id of chosen) if (!canPick(id)) chosen.delete(id);
+  const visible = new Set();
+  function syncBox(box) {
+    const ids = box.dataset.ids.split(",").filter(Boolean);
+    const count = ids.filter(id => chosen.has(id)).length;
+    box.checked = ids.length > 0 && count === ids.length;
+    box.indeterminate = count > 0 && !box.checked;
+    return ids;
+  }
+  for (const box of all(".shop [data-ids]:not(#allPackages)"))
+    for (const id of syncBox(box)) visible.add(id);
+  for (const button of all('[data-do="toggleLocal"]'))
+    button.setAttribute("aria-pressed", String(chosen.has(button.dataset.id)));
+  const hidden = [...chosen].filter(id => !visible.has(id)).length;
   const actions = {install:L("安装","Install"),update:L("升级","Update"),enable:L("启用","Enable"),
     disable:L("禁用","Disable"),remove:L("卸载","Uninstall")};
-  const keys = tab === "local" ? ["update","enable","disable","remove"] : tab === "updates" ? ["update"] :
-    boxes.some(b => hasUpdate(b.dataset.pick)) ? ["install","update"] : ["install"];
-  $("#tray").innerHTML = '<div class="batch"><label class="pick"><input id="allPackages" type="checkbox" aria-label="'+
-    L("全选","Select all")+'"></label><div class="trayText">'+L("已选 ","Selected ")+chosen.size+
-    '</div><div class="management">'+keys.map(k => btn("bulk",actions[k],"","",k,
-      ![...chosen].some(id => eligible(id,k)))).join("")+'</div></div>';
+  const keys = tab === "local" ? ["update","enable","disable","remove"] : [tab === "updates" ? "update" : "install"];
+  const label = L("全选当前结果","Select all results");
+  $("#tray").innerHTML = '<div class="batch"><label class="pick"><input id="allPackages" type="checkbox" data-ids="'+
+    [...visible].join(",")+'" aria-label="'+label+'"></label><div class="trayText">'+
+    (chosen.size ? btn("reviewPicks",L("已选 ","Selected ")+chosen.size+" ›") : label)+
+    (hidden ? "<small>"+L("含隐藏 ","Hidden ")+hidden+"</small>" : "")+'</div>'+
+    (chosen.size ? btn("clearPicks",L("清空","Clear"),"","soft")+
+      '<div class="management">'+keys.map(k => btn("bulk",actions[k],"","",k,
+        ![...chosen].some(id => eligible(id,k)))).join("")+'</div>' : "")+'</div>';
   const toggle = $("#allPackages");
-  toggle.disabled = !boxes.length;
-  toggle.checked = boxes.length > 0 && chosen.size === boxes.length;
-  toggle.indeterminate = chosen.size > 0 && !toggle.checked;
-  for (const group of all("[data-group-pick]")) {
-    const rows = [...group.closest(".statusGroup").querySelectorAll("[data-pick]:enabled")];
-    const count = rows.filter(box => box.checked).length;
-    group.disabled = !rows.length;
-    group.checked = count > 0 && count === rows.length;
-    group.indeterminate = count > 0 && !group.checked;
-  }
+  toggle.disabled = !visible.size;
+  syncBox(toggle);
 }
 
 const panels = () => [
@@ -2938,6 +2979,21 @@ async function dispatch(action, id) {
   switch (action) {
     case "home":
       return activate(desk[0]);
+    case "toggleLocal":
+      if (selecting && tab === "local" && canPick(id)) {
+        if (chosen.has(id)) chosen.delete(id);
+        else chosen.add(id);
+        selectionTray();
+      }
+      return;
+    case "clearPicks":
+      chosen.clear();
+      return selectionTray();
+    case "reviewPicks": return reviewPicks();
+    case "unpick":
+      chosen.delete(id);
+      selectionTray();
+      return chosen.size ? reviewPicks() : dialog.close();
     case "foldStatus":
       if (foldedStatus.has(id)) foldedStatus.delete(id);
       else foldedStatus.add(id);
@@ -3079,9 +3135,11 @@ async function dispatch(action, id) {
     case "category":
       return openCategory(id);
     case "tab":
-      chosen.clear();
+      if (![tab,id].every(k => k === "categories" || k === "browse")) {
+        chosen.clear();
+        selecting = false;
+      }
       tab = id;
-      selecting = false;
       page.scrollTop = 0;
       return market();
     case "layout":
@@ -3107,9 +3165,10 @@ function toggleBranch(button) {
   if (panel.hidden) expanded.delete(id);
   else {
     expanded.add(id);
-    panel.innerHTML = directory.allNodes.get(id).children.map(treeRow).join("");
+    panel.innerHTML = branchContent(directory.allNodes.get(id));
   }
   button.setAttribute("aria-expanded", String(!panel.hidden));
+  if (selecting) selectionTray();
 }
 document.addEventListener("click", (e) => {
   const button = e.target.closest("button[data-do]");
@@ -3131,14 +3190,10 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const field = e.target;
-  if (field.matches("[data-pick],#allPackages,[data-group-pick]")) {
-    const boxes = field.hasAttribute("data-group-pick")
-      ? field.closest(".statusGroup").querySelectorAll("[data-pick]:enabled")
-      : field.id === "allPackages" ? all("[data-pick]:enabled") : [field];
-    for (const box of boxes) {
-      box.checked = field.checked;
-      if (field.checked) chosen.add(box.dataset.pick);
-      else chosen.delete(box.dataset.pick);
+  if (selecting && field.matches(".shop [data-ids]")) {
+    for (const id of field.dataset.ids.split(",")) {
+      if (field.checked && canPick(id)) chosen.add(id);
+      else chosen.delete(id);
     }
     return selectionTray();
   }
