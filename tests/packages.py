@@ -1,4 +1,5 @@
 """Exercise install, offline launch, failed and successful upgrades, and removal."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,14 +18,29 @@ def check(browser, width):
     page.on("pageerror", lambda e: errors.append(str(e)))
     version, corrupt, offline = "1.0.0", False, False
     entries = []
+    wasm = bytes.fromhex("0061736d01000000")
+    page.add_init_script("""if (window !== top) addEventListener('message',e=>{
+      if(e.data?.type !== 'init') return;
+      window.env = e.data;
+      const port = e.ports[0];
+      port.addEventListener('message',async ({data})=>{
+        if(data.type==='environment') window.env = {...env,...data};
+        if(data.requestId===7) window.wasmReady = !!await WebAssembly.compile(data.value);
+        if(data.requestId===8) window.denied = data.error;
+      });
+      port.start();
+      port.postMessage({type:'resource',key:'bin/test.wasm',requestId:7});
+      port.postMessage({type:'capability',key:'network',requestId:8});
+    })""")
 
     def respond(route):
         path = route.request.url[len(BASE):]
         if offline:
             return route.abort()
-        data = (ROOT / "market" / path).read_bytes()
+        data = wasm if path=="plugins/percent/bin/test.wasm" else (ROOT / "market" / path).read_bytes()
         if path.endswith("manifest.json"):
-            data = json.dumps(dict(json.loads(data), version=version)).encode()
+            data = json.dumps(dict(json.loads(data), version=version,
+                resources={"bin/test.wasm":hashlib.sha256(wasm).hexdigest()})).encode()
         if path.endswith("index.html"):
             entries.append(path)
             if corrupt:
@@ -96,7 +112,11 @@ def check(browser, width):
     page.frame_locator("iframe").locator("output").wait_for()
     assert loc("[data-section=favorites] [data-do=openPackage]").count() == 1
     assert loc("#rail .sheet").count() == 2
+    frame = page.frames[-1]
+    frame.wait_for_function("window.wasmReady && window.denied==='denied'")
+    assert frame.evaluate("env.active && !!env.hostVersion && !env.declared.length && !env.nativeCapabilities.length")
     market()
+    frame.wait_for_function("!env.active")
     click("tab", "local")
     click("openPackage", parent=".products")
     page.frame_locator("iframe").locator("output").wait_for()

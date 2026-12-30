@@ -31,7 +31,7 @@ async function restorePackages() {
     const next = new Map(rows.map(p => [p.id,p]));
     for (const [id,p] of installed) {
       const item = next.get(id);
-      if (!item || item.disabled || item.version !== p.version) closeInstances(id);
+      if (!item || item.disabled || item.version !== p.version || item.source !== p.source || item.sha256 !== p.sha256) closeInstances(id);
     }
     installed.clear();
     for (const p of rows) installed.set(p.id,p);
@@ -71,7 +71,8 @@ function installedTab(id, name) {
   const p = installed.get(id);
   if (!p || p.disabled) return;
   const running = desk.find(t => t.packageId === id);
-  return running || openPlugin({id, name:name || pluginName(p), html:p.html, capabilities:p.capabilities});
+  return running || openPlugin({...p, name:name || pluginName(p),
+    capabilities:p.permissionDemo ? [] : p.capabilities});
 }
 function launchInstalled(id) {
   activate(installedTab(id));
@@ -94,6 +95,14 @@ function enqueue(ids, automatic = false) {
   if (!automatic) finishSelection();
   processQueue();
 }
+async function verifiedFile(path, expected, signal) {
+  const response = await marketFile(path,signal);
+  const bytes = await response.arrayBuffer();
+  const hash = await crypto.subtle.digest("SHA-256",bytes);
+  const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
+  if (hex !== expected) throw Error("integrity");
+  return bytes;
+}
 async function processQueue() {
   if (processing) return refreshProducts();
   processing = true;
@@ -107,11 +116,12 @@ async function processQueue() {
       const timer = setTimeout(() => job.controller.abort(),30000);
       refreshProducts();
       try {
-        const response = await marketFile(p.entry, job.controller.signal);
-        const bytes = await response.arrayBuffer();
-        const hash = await crypto.subtle.digest("SHA-256",bytes);
-        const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
-        if (hex !== p.sha256) throw Error("integrity");
+        if (p.source !== state.feed) throw Error("Source changed");
+        const bytes = await verifiedFile(p.entry,p.sha256,job.controller.signal);
+        const files = new Map();
+        for (const [path,hash] of Object.entries(p.resources)) {
+          files.set(path,await verifiedFile("plugins/"+p.id+"/"+path,hash,job.controller.signal));
+        }
         const html = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
         if (!html.trim()) throw Error("integrity");
         if (job.controller.signal.aborted) throw Error("aborted");
@@ -124,9 +134,9 @@ async function processQueue() {
           req.onsuccess = () => {
             const old = req.result;
             if (old?.policy === "pin" || (old && !newer(p,old))) return;
-            if (job.automatic && (!old || !allowsAuto(old))) return;
+            if (job.automatic && (!old || !allowsAuto(old) || addsPermissions(p,old))) return;
             const categoryPath = directory?.allNodes.get(p.category)?.line.map(({id,name,en,d,ink}) => ({id,name,en,d,ink}));
-            saved = {...p,html,categoryPath,policy:old?.policy || "global",disabled:old?.disabled || false};
+            saved = {...p,html,files,categoryPath,policy:old?.policy || "global",disabled:old?.disabled || false};
             s.put(saved);
           };
           return req;
@@ -190,8 +200,12 @@ function allowsAuto(p) {
   return (p.policy === "on" || ((p.policy || "global") === "global" && state.auto)) &&
     !desk.some(t => t.packageId === p.id);
 }
+function addsPermissions(next,old) {
+  return !next.permissionDemo && next.capabilities.some(k=>old.permissionDemo || !old.capabilities.includes(k));
+}
 function autoUpdate() {
-  const ids = [...installed.values()].filter(p => allowsAuto(p) && hasUpdate(p.id) && !busy(p.id)).map(p => p.id);
+  const ids = [...installed.values()].filter(p => allowsAuto(p) && hasUpdate(p.id) &&
+    !addsPermissions(remote(p.id),p) && !busy(p.id)).map(p => p.id);
   if (ids.length) enqueue(ids,true);
 }
 function autoCheck() {

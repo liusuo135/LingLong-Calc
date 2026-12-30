@@ -101,17 +101,22 @@ async function loadPlugins(signal) {
     return true;
   });
   const results = await Promise.allSettled(rows.map(async row => {
-    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes} = await json(row.manifest);
+    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes,resources={}} = await json(row.manifest);
     if (typeof version !== "string" || !versionPattern.test(version) || !/^[a-f0-9]{64}$/.test(sha256) || id !== row.id || category !== row.category || !Array.isArray(platforms) ||
         !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
       throw Error("Invalid manifest");
+    if (!resources || typeof resources !== "object" || Array.isArray(resources) ||
+        Object.entries(resources).some(([path,hash]) =>
+          !/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(?:\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$/.test(path) ||
+          typeof hash !== "string" || !/^[a-f0-9]{64}$/.test(hash))) throw Error("Invalid resources");
     for (const key of [...platforms,...capabilities]) {
+      if (typeof key !== "string") throw Error("Invalid capability");
       const badge = badges[key];
       if (!badge?.description || typeof badge.icon !== "string" ||
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {source,id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
+    return {source,resources,id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
       first:row.first, updated:row.updated,
       badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
