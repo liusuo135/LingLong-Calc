@@ -144,8 +144,12 @@ def exercise(browser, width, height, locale, scheme):
     assert loc("html").get_attribute("data-theme") == "dark"
     loc("#density").select_option("compact")
     loc("#language").select_option("en" if zh else "zh")
-    for key in ("desk", "plugins", "app", "about"):
+    for key in ("desk", "plugins", "develop", "app", "about"):
         click("panel", key)
+        if key == "develop":
+            prompt = loc("#aiGuide").input_value()
+            assert "rebuild/AI-PROMPT.md" in prompt and ".llcalc" in prompt
+            click("copyGuide")
         fits()
         click("panel", "look")
     click("close")

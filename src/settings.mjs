@@ -1,7 +1,35 @@
+function developmentPrompt() {
+  const guide = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/AI-PROMPT.md";
+  return L(
+    `请为玲珑计算器开发一个插件。先完整阅读官方开发规范：
+${guide}
+
+如规范尚未发布，请查阅 https://github.com/liusuo135/LingLong-Calc/tree/rebuild 下的 src/local.mjs、src/runtime.mjs 和 validator/README.md。无法读取时请向我索取文件，不要猜测接口。
+
+根据需求从 market/categories.json 选择完整的三级分类，只声明必要能力。使用宿主的语言和主题，适配手机和桌面。交付单个 .llcalc 文件，采用标准 ZIP，根目录包含 manifest.json 和 index.html。
+
+按 validator/README.md 运行官方测试器，修复错误后复测，附上真实测试结果。无法执行时明确标注未验证。
+
+我的需求：
+`,
+    `Develop a plugin for LingLong Calc. Read the complete official guide first:
+${guide}
+
+If unpublished, consult src/local.mjs, src/runtime.mjs and validator/README.md at https://github.com/liusuo135/LingLong-Calc/tree/rebuild. If unavailable, ask me for those files instead of guessing APIs.
+
+Choose a third-level category from market/categories.json and declare only necessary capabilities. Follow the host language and theme, supporting mobile and desktop. Deliver one .llcalc file, a standard ZIP with manifest.json and index.html at its root.
+
+Run the official validator per validator/README.md, fix failures, retest and include actual results. Mark the plugin unverified if you cannot run it.
+
+My requirements:
+`);
+}
+
 const panels = () => [
   ["look", L("外观", "Appearance"), "sun"],
   ["desk", L("工作区", "Workspace"), "panel"],
   ["plugins", L("插件管理", "Plugins"), "market"],
+  ["develop", L("用 AI 开发插件", "AI plugin builder"), "spark"],
   ["app", L("应用", "App"), "system"],
   ["about", L("关于", "About"), "cube"],
 ];
@@ -99,6 +127,10 @@ function settings(key = "look") {
       btn("saveFeed",L("保存来源","Save source"),"","primary")+'</div>'+
       L("<p>填写可信的 HTTPS 市场目录或 index.json 地址。留空保存可断开连接，保留已安装插件。</p>",
         "<p>Use a trusted HTTPS directory or index.json URL. Save a blank address to disconnect and keep installed plugins.</p>"),
+    develop:
+      "<p>"+L("复制提示词发给 AI，在末尾补充你想做的功能。","Copy the prompt into your AI chat and append the features you want.")+"</p>"+
+      '<textarea id="aiGuide" readonly spellcheck="false" aria-label="'+L("通用提示词","General prompt")+'">'+
+      esc(developmentPrompt())+"</textarea>"+btn("copyGuide",L("复制提示词","Copy prompt"),"copy","primary"),
     app:
       (pwaInfo() ||
         L(

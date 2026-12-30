@@ -133,6 +133,18 @@ async function dispatch(action, id) {
       return press(id);
     case "back":
       return press("back");
+    case "copyGuide": {
+      const field = $("#aiGuide");
+      try {
+        await navigator.clipboard.writeText(field.value);
+        toast(L("提示词已复制","Prompt copied"));
+      } catch {
+        field.focus();
+        field.select();
+        toast(L("请手动复制选中的提示词","Copy the selected prompt manually"));
+      }
+      return;
+    }
     case "copy":
       try {
         await navigator.clipboard.writeText(current.calc.value);
