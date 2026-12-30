@@ -1,4 +1,5 @@
-const catalogName = () => L("玲珑工坊 · 插件市场", "LingLong Workshop · Marketplace");
+const catalogName = () => !state.feed ? L("已断开市场来源","Marketplace disconnected") :
+  state.feed !== officialBase ? L("自定义来源 · ","Custom source · ")+esc(new URL(state.feed).host) : L("玲珑工坊 · 插件市场", "LingLong Workshop · Marketplace");
 let tab = "categories",
   selecting = false;
 const filters = new Map();
@@ -79,13 +80,16 @@ function matchingPlugins(q) {
     item.description?.zh,item.description?.en,pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
 }
 async function marketFile(path, signal) {
-  const res = await fetch(catalogBase + path, {
+  if (!state.feed) throw Error("No market source");
+  const res = await fetch(state.feed + path, {
+    redirect: "error",
     signal, cache: "no-cache", credentials: "omit", referrerPolicy: "no-referrer",
   });
   if (!res.ok || res.redirected) throw Error("Market file unavailable");
   return res;
 }
 async function loadPlugins(signal) {
+  const source = state.feed;
   const json = async path => (await marketFile(path, signal)).json();
   const [{items}, badges] = await Promise.all([json("index.json"), json("capabilities.json")]);
   const seen = new Set();
@@ -107,7 +111,7 @@ async function loadPlugins(signal) {
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
+    return {source,id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
       first:row.first, updated:row.updated,
       badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
@@ -152,6 +156,7 @@ function listing() {
 function productCards(items, silent=false) {
   if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
   if (silent) return "";
+  if (tab !== "local" && !state.feed) return disconnectedSource();
   if (tab !== "local" && loading) return L("正在读取插件…","Loading plugins…");
   if (tab !== "local" && marketError)
     return L("无法读取插件市场","Marketplace unavailable") + btn("refresh",L("重试","Retry"));
@@ -206,7 +211,7 @@ function packageDetail(id) {
   const p = packageInfo(id), old = installed.get(id);
   if (!p) return;
   const latest = remote(id), meta = old || p;
-  const info = latest?.version === meta.version ? latest : meta;
+  const info = latest?.source === (meta.source || officialBase) && latest?.version === meta.version ? latest : meta;
   const path = directory?.allNodes.get(meta.category)?.line || meta.categoryPath || [];
   const text = v => esc(L(v?.zh,v?.en) || "");
   const update = newer(latest,old);

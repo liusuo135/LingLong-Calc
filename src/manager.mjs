@@ -7,7 +7,7 @@ const remote = id => marketItems.find(p => p.id === id);
 const busy = id => ["waiting", "downloading"].includes(jobs.get(id)?.status);
 const versionPattern = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
 function newer(p, old) {
-  if (!p || !old) return false;
+  if (!p || !old || p.source !== (old.source || officialBase)) return false;
   const a = p.version.split("."), b = old.version.split(".");
   for (let i = 0; i < 3; i++) if (+a[i] !== +b[i]) return +a[i] > +b[i];
   return false;

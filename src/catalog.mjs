@@ -1,6 +1,6 @@
 // Load the public directory independently of the host. Never send search terms.
-const catalogBase = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/";
-const catalogCache = "ll-directory-1:" + catalogBase;
+let catalogRequest;
+const catalogCache = () => "ll-directory-1:" + state.feed;
 let directory,
   loading = false,
   offline = false,
@@ -48,35 +48,32 @@ function parseDirectory([groups, paths]) {
   roots.sort((a, b) => Number(a.id === "other") - Number(b.id === "other"));
   return { roots, allNodes, counts };
 }
-try {
-  const stored = localStorage.getItem(catalogCache);
-  if (stored) directory = parseDirectory(JSON.parse(stored));
-} catch {
-  /* A failed read never blocks the calculator. */
+function cachedDirectory() {
+  try {
+    const stored = state.feed && localStorage.getItem(catalogCache());
+    if (stored) return parseDirectory(JSON.parse(stored));
+  } catch { /* Use the network on the next load. */ }
 }
+directory = cachedDirectory();
 
 async function loadDirectory(force = false) {
-  if (loading || (!force && Date.now() - lastSync < 60000)) return;
+  if (!state.feed || loading || (!force && Date.now() - lastSync < 60000)) return;
   loading = true;
-  const controller = new AbortController();
+  const controller = catalogRequest = new AbortController();
   const plugins = loadPlugins(controller.signal).catch(() => null);
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const data = await Promise.all(
       ["categories", "icons"].map(async (name) => {
-        const res = await fetch(catalogBase + name + ".json", {
-          signal: controller.signal,
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          cache: "no-cache",
-        });
-        if (!res.ok) throw Error("Catalog unavailable");
+        const res = await marketFile(name + ".json",controller.signal);
         return res.json();
       }),
     );
+    if (controller !== catalogRequest) return;
     directory = parseDirectory(data);
     if (installed.size && state.grouping !== "0") sidebar();
     const result = await plugins;
+    if (controller !== catalogRequest) return;
     marketError = !result;
     if (result) marketItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
     if (!directory.allNodes.has(selectedPath)) selectedPath = "";
@@ -84,16 +81,18 @@ async function loadDirectory(force = false) {
     offline = false;
     if (result) autoUpdate();
     try {
-      localStorage.setItem(catalogCache, JSON.stringify(data));
+      localStorage.setItem(catalogCache(), JSON.stringify(data));
     } catch {
       /* memory only */
     }
     if (force) toast(marketError ? L("插件索引不可用","Plugin index unavailable") : L("市场已刷新", "Marketplace refreshed"));
   } catch {
-    offline = marketError = true;
+    if (controller === catalogRequest) offline = marketError = true;
   } finally {
     clearTimeout(timeout);
     controller.abort();
+    if (controller !== catalogRequest) return;
+    catalogRequest = null;
     loading = false;
     if (route === "market" && tab === "categories") showDirectory();
     if (route === "market" && tab !== "categories") listing();
@@ -165,6 +164,7 @@ function showDirectory() {
   const box = $("#categories"),
     listing = $("#listing");
   listing.innerHTML = "";
+  if (!state.feed) { box.innerHTML = disconnectedSource(); return; }
   if (!directory) {
     box.innerHTML =
       '<div class="empty box">' +

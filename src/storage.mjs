@@ -1,5 +1,17 @@
 // This namespace is independent of all released versions.
 const slot = "linglong-calc-ui:" + location.pathname.replace(/\/rebuild\/index\.html$/, "/rebuild/");
+const officialBase = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/";
+function sourceBase(value) {
+  const input = value.trim();
+  if (!input) return "";
+  try {
+    const url = new URL(input);
+    if (url.protocol !== "https:" || url.username || url.password || /[?#]/.test(url.href)) return null;
+    if (url.pathname.endsWith("/index.json")) return new URL(".",url).href;
+    if (/\.json$/i.test(url.pathname)) return null;
+    return url.href.endsWith("/") ? url.href : url.href + "/";
+  } catch { return null; }
+}
 function restore() {
   const data = {
     language: "system",
@@ -9,6 +21,7 @@ function restore() {
     fold: false,
     resume: false,
     auto: false,
+    feed: officialBase,
     folders: [],
     favorites: [],
     sections: {},
@@ -56,6 +69,7 @@ function restore() {
     for (const [key, ids] of Object.entries(raw.installedOrder || {}))
       if (/^(installed|cat:[a-z0-9_.-]+)$/.test(key) && Array.isArray(ids))
         data.installedOrder[key] = ids.filter(id => typeof id === "string");
+    if (typeof raw.feed === "string") data.feed = sourceBase(raw.feed) ?? officialBase;
     const seen = new Set([""]);
     if (Array.isArray(raw.folders))
       for (const f of raw.folders) {

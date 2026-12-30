@@ -97,6 +97,14 @@ async function dispatch(action, id) {
       state.theme = id;
       theme();
       return save();
+    case "officialFeed":
+    case "clearFeed": {
+      const input = $("#feed");
+      input.value = action === "officialFeed" ? officialBase+"index.json" : "";
+      input.setCustomValidity("");
+      return;
+    }
+    case "saveFeed": return saveFeed();
     case "settings":
       drawer(false);
       return settings();
@@ -244,7 +252,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "global") searchResults();
-  if (e.target.id === "folderName") e.target.setCustomValidity("");
+  if (["folderName","feed"].includes(e.target.id)) e.target.setCustomValidity("");
   if (e.target.id === "filter") {
     filters.set(tab, e.target.value);
     page.scrollTop = 0;
@@ -322,6 +330,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (dialog.open) {
+    if (e.key === "Enter" && e.target.id === "feed") { e.preventDefault(); return saveFeed(); }
     if (e.key === "Enter" && !e.isComposing && ["newTitle", "folderName"].includes(e.target.id)) {
       e.preventDefault();
       $("dialog [data-do=" + (e.target.id === "newTitle" ? "rename" : "saveFolder") + "]")?.click();
