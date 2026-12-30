@@ -1097,6 +1097,23 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
   background:var(--card); color:var(--text); font:inherit; font-size:14px;
   line-height:1.65; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text;
 }
+
+.guideButton { display:flex; align-items:center; gap:8px; color:var(--green); background:var(--mint); margin:8px 0 14px; padding:8px 12px; border-radius:12px; font-weight:600 }
+.guideButton svg { width:18px; height:18px }
+.foot .row { gap:3px }
+.foot .row .nav { padding:0 3px; gap:5px; font-size:14px }
+.foot .row > .icon { flex:none; width:34px }
+.foot .modes button { width:30px }
+.backupMenu summary { cursor:pointer; list-style:none }
+.backupMenu summary::-webkit-details-marker { display:none }
+.backupMenu summary svg { transform:rotate(90deg); width:18px }
+.backupMenu[open] summary svg { transform:rotate(-90deg) }
+.backupMenu .primary { margin:6px 0 16px }
+.resetButton { background:#c53639; color:white; font-weight:600; padding:10px 16px; border-radius:12px }
+.resetButton:hover { background:#ab2227 }
+@media(max-width:760px) {
+  .shelves button .catArt, :lang(en) .shelves button .catArt { bottom:6px; right:4px }
+}
 </style></head>
 <body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
 <dialog></dialog><div role="status" id="toast"></div>
@@ -1114,7 +1131,7 @@ function sourceBase(value) {
     return url.href.endsWith("/") ? url.href : url.href + "/";
   } catch { return null; }
 }
-function restore() {
+function restore(snapshot) {
   const data = {
     language: "system",
     theme: "system",
@@ -1135,13 +1152,13 @@ function restore() {
     selected: 0,
   };
   try {
-    const raw = JSON.parse(localStorage.getItem(slot)) || {};
+    const raw = snapshot ? {...snapshot.preferences} : JSON.parse(localStorage.getItem(slot)) || {};
     const read = key => {
       try { return JSON.parse(localStorage.getItem(slot + ":" + key)); }
       catch { return null; }
     };
-    const library = read("favorites");
-    const session = read("session");
+    const library = snapshot ? snapshot.library : read("favorites");
+    const session = snapshot ? null : read("session");
     if (library) raw.folders = library.folders;
     if (session) {
       raw.tabs = session.tabs;
@@ -1205,6 +1222,7 @@ function restore() {
 const state = restore();
 let warned = false;
 function save() {
+  if (resetting) return;
   try {
     const { folders, favorites, tabs, selected, ...preferences } = state;
     const put = (key, data) => localStorage.setItem(slot + ":" + key, JSON.stringify(data));
@@ -1222,6 +1240,17 @@ const english = () =>
   state.language === "en" || (state.language === "system" && !/^zh/i.test(navigator.language));
 function L(zh, en) {
   return english() ? en : zh;
+}
+function refreshLanguage() {
+  const panel = dialog.open && $(".prefs") && dialog.dataset.panel;
+  const y = page.scrollTop;
+  applyLanguage();
+  sidebar();
+  if (route==="market") market();
+  else home();
+  page.scrollTop=y;
+  if (panel) settings(panel);
+  else if (dialog.open && $("#aiGuide")) showGuide(dialog.dataset.category);
 }
 function applyLanguage() {
   document.documentElement.lang = L("zh-CN", "en");
@@ -1340,6 +1369,8 @@ const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const shapes = {
+  translate:"M2 5h12M8 2v3M12 5c-1 6-5 10-10 13M5 9c1 3 3 5 6 7M12 22l5-13 5 13M14 18h6",
+  backup:"M12 2v12m-4-4 4 4 4-4M3 14v6h18v-6",
   spark: "M10 3Q11 12 19 13Q11 14 10 22Q9 14 2 13Q9 12 10 3ZM19 2V8M16 5H22",
   fileImport:
     "M6 9V4a2 2 0 0 1 2-2h7l6 6v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-1M15 2v6h6M2 14h12m-4-4 4 4-4 4",
@@ -1760,8 +1791,7 @@ window.addEventListener("pagehide", e => {
 window.addEventListener("pageshow", () => { leavingPage = false; syncPlugins(); });
 window.addEventListener("languagechange", () => {
   if (state.language === "system") {
-    applyLanguage();
-    syncPlugins();
+    refreshLanguage();
   }
 });
 
@@ -2157,7 +2187,7 @@ function sidebar() {
     '</span></span><span class="dropReady">'+L("松开以导入","Release to import")+'</span></button>'+
     '<div class="row">' +
     nav("settings", L("设置", "Settings"), "settings") +
-    themeControls() +
+    iconBtn("languages","translate","语言 / Language") + themeControls() +
     "</div></div>";
   $("#sideScroll").scrollTop = scroll;
   theme();
@@ -2549,9 +2579,21 @@ function childrenCount(n) {
   if (selecting || !n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
+function guideButton(n) {
+  return selecting ? "" : btn("categoryGuide",L("用 AI 创建插件","Create plugin with AI"),"spark","guideButton",n.id);
+}
+function showGuide(id) {
+  const node=directory?.allNodes.get(id);
+  if (!node) return;
+  pop(L("用 AI 创建插件","Create plugin with AI"),
+    '<textarea readonly id="aiGuide" aria-label="AI">'+esc(developmentPrompt(node))+'</textarea>'+
+    btn("copyGuide",L("复制提示词","Copy prompt"),"copy","primary"));
+  dialog.dataset.category=id;
+  $("#aiGuide").scrollTop=$("#aiGuide").scrollHeight;
+}
 function branchContent(n) {
-  return n.children ? n.children.map(treeRow).join("") :
-    productCards(pluginsFor(n),true) || L("<small>该分类暂无插件</small>","<small>No plugins in this category</small>");
+  return guideButton(n)+(n.children ? n.children.map(treeRow).join("") :
+    productCards(pluginsFor(n),true) || L("<small>该分类暂无插件</small>","<small>No plugins in this category</small>"));
 }
 function treeRow(n) {
   const open = expanded.has(n.id), members = pluginsFor(n);
@@ -2589,7 +2631,7 @@ function showDirectory() {
       ? '<nav class="crumbs">' +
         btn("category", L("全部分类", "All categories")) +
         n.line.map((p) => ico("more") + btn("category", labelOf(p), "", "", p.id)).join("") +
-        "</nav>"
+        "</nav>"+guideButton(n)
       : "";
   const note = offline
     ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"
@@ -2741,7 +2783,12 @@ function startManager() {
   } catch { finish(); }
 }
 window.addEventListener("storage", e => {
-  if (database && e.key === pluginSpace) restorePackages();
+  if (e.key !== pluginSpace || resetting) return;
+  if (e.newValue==="factory-reset") {
+    resetting=true;
+    for (const t of desk) t.plugin?.dispose();
+    location.reload();
+  } else if (database) restorePackages();
 });
 function notifyPackages() {
   try { localStorage.setItem(pluginSpace, String(Date.now())); } catch {}
@@ -2923,10 +2970,11 @@ function crc32(bytes) {
 function requireLocal(ok, message) {
   if (!ok) throw new Error(message);
 }
-async function unpackLocal(file) {
+async function unpackLocal(file, maximum=localLimit) {
   const invalid = L("压缩包损坏或格式不支持","Invalid or unsupported archive");
-  const limit = L("压缩包或解压内容超过 128 MiB，或条目超过 4096 个","Archive or contents exceed 128 MiB or 4096 entries");
-  requireLocal(file.size<=localLimit,limit);
+  const sizeLimit=maximum/1048576;
+  const limit = L("压缩包或解压内容超过 "+sizeLimit+" MiB，或条目超过 4096 个","Archive or contents exceed "+sizeLimit+" MiB or 4096 entries");
+  requireLocal(file.size<=maximum,limit);
   const buffer = await file.arrayBuffer(), view = new DataView(buffer);
   const u16 = i=>view.getUint16(i,true), u32 = i=>view.getUint32(i,true);
   const decoder = new TextDecoder("utf-8",{fatal:true});
@@ -2956,7 +3004,7 @@ async function unpackLocal(file) {
     requireLocal(offset+packed<=start && (method || packed===size) &&
       ((flags&8) || (crc===u32(local+14) && packed===u32(local+18) && size===u32(local+22))),invalid);
     total+=size;
-    requireLocal(total<=localLimit,limit);
+    requireLocal(total<=maximum,limit);
     entries.push({local,offset,packed,size,method,crc,name});
     pos+=46+len+u16(pos+30)+u16(pos+32);
   }
@@ -3126,6 +3174,236 @@ document.addEventListener("dragleave",event=>{
 });
 window.addEventListener("dragend",clearLocalDrop);
 window.addEventListener("blur",clearLocalDrop);
+
+// Capture the empty shell before boot, never the live DOM or the user's inputs.
+const portableHTML="<!doctype html>\n"+document.documentElement.outerHTML;
+let resetting=false;
+const backupMax=512*1024*1024;
+const backupNames=()=>({
+  html:L("便携版 HTML","Portable HTML"),plugins:L("已安装插件","Installed plugins"),
+  favorites:L("收藏夹","Favorites"),preferences:L("偏好设置","Preferences")
+});
+function backupPanel() {
+  const row=(label,attr)=>'<label class="prefRow">'+label+'<input type="checkbox" '+attr+'></label>';
+  return '<details class="prefBox backupMenu"><summary class="prefRow">'+L("数据导出","Export data")+ico("more")+'</summary>'+
+    Object.entries(backupNames()).map(([key,label])=>row(label,'data-backup="'+key+'"')).join("")+
+    row(L("全选","Select all"),'id="allBackup"')+
+    btn("exportData",L("导出 ZIP","Export ZIP"),"backup","primary","",true)+'</details>'+
+    '<div class="prefBox">'+btn("importData",L("数据导入","Import data"),"fileImport","nav")+'</div>'+
+    L("<p>自动识别备份 ZIP、收藏夹和偏好设置。插件仅备份安装包，不含插件存档和标签会话。</p>",
+      "<p>Import a backup ZIP, favorites or preferences. Plugin backups include packages only. Saved plugin data and tabs are excluded.</p>")+
+    '<div class="prefBox">'+row(L("同时删除所有已安装插件","Also remove all installed plugins"),'id="erasePlugins"')+'</div>'+
+    btn("resetData",L("恢复出厂设置","Factory reset"),"","resetButton");
+}
+dialog.addEventListener("change",({target})=>{
+  if (!target.matches("#allBackup,[data-backup]")) return;
+  const boxes=all("[data-backup]"), master=$("#allBackup");
+  if (target===master) boxes.forEach(b=>b.checked=master.checked);
+  const count=boxes.filter(b=>b.checked).length;
+  master.checked=count===boxes.length;
+  master.indeterminate=count>0 && count<boxes.length;
+  $('[data-do="exportData"]').disabled=!count;
+});
+
+// ZIP32 store mode. Use the same CRC and reader as local installation.
+function archive(entries) {
+  const parts=[], records=[], encoder=new TextEncoder();
+  let offset=0, central=0;
+  for (const [path,data] of entries) {
+    const name=encoder.encode(path);
+    const bytes=typeof data==="string" ? encoder.encode(data) : new Uint8Array(data);
+    const header=new DataView(new ArrayBuffer(30));
+    header.setUint32(0,0x04034b50,true);
+    header.setUint16(4,20,true);
+    header.setUint16(6,0x800,true);
+    header.setUint16(12,33,true);
+    header.setUint32(14,crc32(bytes),true);
+    header.setUint32(18,bytes.length,true);
+    header.setUint32(22,bytes.length,true);
+    header.setUint16(26,name.length,true);
+    const record=new DataView(new ArrayBuffer(46));
+    record.setUint32(0,0x02014b50,true);
+    record.setUint16(4,20,true);
+    new Uint8Array(record.buffer,6,26).set(new Uint8Array(header.buffer,4));
+    record.setUint32(42,offset,true);
+    parts.push(header,name,bytes);
+    records.push(record,name);
+    offset+=30+name.length+bytes.length;
+    central+=46+name.length;
+  }
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,entries.length,true);
+  end.setUint16(10,entries.length,true);
+  end.setUint32(12,central,true);
+  end.setUint32(16,offset,true);
+  return new Blob([...parts,...records,end],{type:"application/zip"});
+}
+function pluginArchive(p) {
+  const {id,name,version,author,category,platforms,capabilities,description,details,changes}=p;
+  const manifest={id,name,version,author,category,platforms,capabilities:p.permissionDemo ? [] : capabilities,description,details,changes};
+  return archive([["manifest.json",JSON.stringify(manifest)],["index.html",p.html],...(p.files || [])]);
+}
+function backupError(err) {
+  pop(L("备份与恢复","Backup & restore"),"<p>"+esc(err.message)+"</p>");
+}
+function readyForData() {
+  requireLocal(storeReady && !processing,L("请等待插件存储就绪、安装完成后重试","Wait for plugin storage and installations, then retry"));
+}
+async function exportBackup() {
+  const button=$('[data-do="exportData"]');
+  const selected=all("[data-backup]:checked").map(b=>b.dataset.backup);
+  if (!selected.length) return;
+  button.disabled=true;
+  try {
+    let packageBytes=0;
+    const entries=[], {folders,favorites,tabs,selected:active,...prefs}=state;
+    const json=(type,data)=>JSON.stringify({format:"LingLong-Calc",version:1,type,data},null,2);
+    if (selected.includes("html")) entries.push(["LingLong-Calc.html",portableHTML]);
+    if (selected.includes("favorites")) entries.push(["Favorites.llfav",json("favorites",{folders,favorites})]);
+    if (selected.includes("preferences")) entries.push(["Preferences.llprefs",json("preferences",prefs)]);
+    if (selected.includes("plugins")) {
+      readyForData();
+      const list=[];
+      for (const p of installed.values()) {
+        const pkg=pluginArchive(p);
+        requireLocal(pkg.size<=localLimit,L("插件超出导入限制：","Plugin exceeds import limit: ")+p.id);
+        packageBytes+=pkg.size;
+        requireLocal(packageBytes<=backupMax,L("备份超过 512 MiB","Backup exceeds 512 MiB"));
+        entries.push(["plugins/"+p.id+".llcalc",await pkg.arrayBuffer()]);
+        list.push({id:p.id,disabled:p.disabled,policy:p.policy});
+      }
+      entries.push(["plugins/list.json",json("plugins",list)]);
+    }
+    const zip=archive(entries);
+    requireLocal(zip.size<=backupMax && entries.length<=4096,L("备份过大，请分项导出","Backup too large. Export fewer items."));
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(zip);
+    link.download="LingLong-Calc-"+new Date().toISOString().slice(0,10)+".zip";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  } catch(err) { backupError(err); }
+  finally { button.disabled=false; }
+}
+function importBackup() {
+  const picker=document.createElement("input");
+  picker.type="file";
+  picker.onchange=()=>{ if (picker.files[0]) inspectBackup(picker.files[0]); };
+  picker.click();
+}
+async function inspectBackup(file) {
+  const invalid=L("备份不完整或格式不正确","Incomplete or invalid backup");
+  const title=L("数据导入","Import data");
+  pop(title,L("<p>正在识别备份…</p>","<p>Reading backup…</p>"));
+  const marker=dialog.lastElementChild;
+  try {
+    const zipped=new DataView(await file.slice(0,4).arrayBuffer());
+    requireLocal(file.size<=backupMax && zipped.byteLength===4,invalid);
+    const files=zipped.getUint32(0,true)===0x04034b50 ? await unpackLocal(file,backupMax) :
+      new Map([["data",await file.arrayBuffer()]]);
+    const data=new Map(), names=backupNames(), plugins=[];
+    for (const [path,bytes] of files) {
+      if (path==="LingLong-Calc.html" || /^plugins\/.+\.llcalc$/.test(path)) continue;
+      const {format,version,type,data:value}=JSON.parse(new TextDecoder().decode(bytes));
+      requireLocal(format==="LingLong-Calc" && version===1 && ["plugins","preferences","favorites"].includes(type) &&
+        !data.has(type) && value && typeof value==="object",invalid);
+      data.set(type,value);
+    }
+    const library=data.get("favorites"), preferences=data.get("preferences");
+    if (library) requireLocal(Array.isArray(library.folders) && Array.isArray(library.favorites),invalid);
+    if (preferences) requireLocal(typeof preferences.theme==="string" && typeof preferences.language==="string" &&
+      typeof preferences.feed==="string" && sourceBase(preferences.feed)===preferences.feed,invalid);
+    const parsed=restore({library,preferences});
+    if (preferences) {
+      for (const k of ["language","theme","density","layout","categoryView","grouping","startupMotion","fold","resume","auto"])
+        requireLocal(preferences[k]===parsed[k],invalid);
+    }
+    if (library) requireLocal(parsed.folders.length===library.folders.length &&
+      parsed.favorites.length===library.favorites.length,invalid);
+    const ids=new Set();
+    if (data.has("plugins")) {
+      requireLocal(Array.isArray(data.get("plugins")),invalid);
+      for (const {id,disabled,policy} of data.get("plugins")) {
+        const bytes=files.get("plugins/"+id+".llcalc");
+        requireLocal(bytes && !ids.has(id),invalid);
+        ids.add(id);
+        const p=await readLocal(new File([bytes],id+".llcalc"));
+        requireLocal(p.id===id,invalid);
+        if (!installed.has(id)) plugins.push({...p,disabled:!!disabled,policy:["pin","off","on"].includes(policy)?policy:"global"});
+      }
+    }
+    requireLocal([...files.keys()].filter(path=>/^plugins\/.+\.llcalc$/.test(path)).length===ids.size,invalid);
+    const html=files.has("LingLong-Calc.html");
+    requireLocal(data.size || html,invalid);
+    if (!dialog.open || !marker.isConnected) return;
+    const rows=[...data.keys()].map(k=>names[k]).join(" · ");
+    pop(title,"<p>"+esc(rows)+"</p>"+
+      (html?L("<p>便携版 HTML 请解压后直接打开。</p>","<p>Extract and open the portable HTML separately.</p>"):"")+
+      (preferences?"<p>"+L("市场来源：","Source: ")+esc(preferences.feed||"—")+"</p>":"")+
+      (library||preferences?L("<p>将替换备份中对应的收藏夹或偏好设置。</p>","<p>Included favorites or preferences will replace current values.</p>"):"")+
+      (ids.size?"<p>"+L("按本地插件恢复，跳过已有 ID。仅导入可信备份。","Restore as local plugins, skipping installed IDs. Only import trusted backups.")+
+        "</p><small>"+plugins.map(p=>esc(pluginName(p)+" · "+p.capabilities.join(", "))).join("<br>")+"</small>":"")+
+      '<div class="bar">'+(library||preferences||plugins.length?btn("applyBackup",L("确认导入","Restore"),"","primary"):"")+
+      btn("close",L("取消","Cancel"),"","soft")+"</div>");
+    const apply=$('[data-do="applyBackup"]');
+    if (!apply) return;
+    dialog.addEventListener("close",()=>{apply.onclick=null;},{once:true});
+    apply.onclick=async()=>{
+      apply.disabled=true;
+      try {
+        readyForData();
+        const changes=new Map();
+        if (library) changes.set(slot+":favorites",JSON.stringify({folders:parsed.folders,favorites:parsed.favorites}));
+        if (preferences) {
+          const {folders,favorites,tabs,selected,...prefs}=parsed;
+          changes.set(slot,JSON.stringify(prefs));
+        }
+        const prior=new Map([...changes.keys()].map(k=>[k,localStorage.getItem(k)]));
+        try {
+          for (const [k,v] of changes) localStorage.setItem(k,v);
+          if (plugins.length) await packages("readwrite",s=>{
+            let req;
+            for (const p of plugins) req=s.add(p);
+            return req;
+          });
+        } catch(err) {
+          for (const [k,v] of prior) v===null ? localStorage.removeItem(k) : localStorage.setItem(k,v);
+          throw err;
+        }
+        resetting=true;
+        notifyPackages();
+        location.reload();
+      } catch(err) { backupError(err); }
+    };
+  } catch(err) { if (marker.isConnected && dialog.open) backupError(err); }
+}
+function confirmReset() {
+  const erase=$("#erasePlugins").checked;
+  pop(L("确认恢复出厂设置？","Confirm factory reset?"),
+    L("<p>将清空收藏夹、偏好设置、标签页、插件存档和目录缓存。此操作无法撤销。</p>",
+      "<p>Favorites, preferences, tabs, saved plugin data and catalog caches will be erased. This cannot be undone.</p>")+
+    "<p><strong>"+(erase?L("同时卸载所有插件","All plugins will also be removed"):L("保留已安装插件","Installed plugins will be kept"))+
+    '</strong></p><div class="bar">'+btn("close",L("取消","Cancel"),"","soft")+
+    btn("confirmReset",L("确认重置","Reset now"),"","resetButton")+"</div>");
+  const confirm=$('[data-do="confirmReset"]');
+  confirm.onclick=async()=>{
+    confirm.disabled=true;
+    try {
+      readyForData();
+      if (erase) await packages("readwrite",s=>s.clear());
+      resetting=true;
+      catalogRequest?.abort();
+      for (const t of desk) t.plugin?.dispose();
+      for (const k of Object.keys(localStorage)) {
+        if (k===slot || k===slot+":session" || k===slot+":favorites" || k.startsWith(slot+":guest:") ||
+            k.startsWith(slot+":plugin:") || k.startsWith("ll-directory-1:")) localStorage.removeItem(k);
+      }
+      localStorage.setItem(pluginSpace,"factory-reset");
+      localStorage.removeItem(pluginSpace);
+      location.reload();
+    } catch(err) { resetting=false; backupError(err); }
+  };
+}
 
 const catalogName = () => !state.feed ? L("已断开市场来源","Marketplace disconnected") :
   state.feed !== officialBase ? L("自定义来源 · ","Custom source · ")+esc(new URL(state.feed).host) : L("玲珑工坊 · 插件市场", "LingLong Workshop · Marketplace");
@@ -3476,7 +3754,9 @@ function policySelect(p) {
       '<option value="'+key+'" '+((p.policy || "global")===key ? "selected" : "")+'>'+title+'</option>').join("")+'</select></label>';
 }
 
-function developmentPrompt() {
+function developmentPrompt(node) {
+  const request = node ? L("我需要开发「"+pathOf(node)+"」目录下的插件（分类 ID："+node.id+"）。具体需求：",
+    "I need a plugin in "+pathOf(node)+" (category ID: "+node.id+"). Details: ") : "";
   const guide = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/AI-PROMPT.md";
   return L(
     `请为玲珑计算器开发一个插件。先完整阅读官方开发规范：
@@ -3489,7 +3769,7 @@ ${guide}
 按 validator/README.md 运行官方测试器，修复错误后复测，附上真实测试结果。无法执行时明确标注未验证。
 
 我的需求：
-`,
+${request}`,
     `Develop a plugin for LingLong Calc. Read the complete official guide first:
 ${guide}
 
@@ -3500,7 +3780,7 @@ Choose a third-level category from market/categories.json and declare only neces
 Run the official validator per validator/README.md, fix failures, retest and include actual results. Mark the plugin unverified if you cannot run it.
 
 My requirements:
-`);
+${request}`);
 }
 
 const panels = () => [
@@ -3508,6 +3788,7 @@ const panels = () => [
   ["desk", L("工作区", "Workspace"), "panel"],
   ["plugins", L("插件管理", "Plugins"), "market"],
   ["develop", L("用 AI 开发插件", "AI plugin builder"), "spark"],
+  ["backup", L("备份与恢复","Backup & restore"), "backup"],
   ["app", L("应用", "App"), "system"],
   ["about", L("关于", "About"), "cube"],
 ];
@@ -3609,6 +3890,7 @@ function settings(key = "look") {
       "<p>"+L("复制提示词发给 AI，在末尾补充你想做的功能。","Copy the prompt into your AI chat and append the features you want.")+"</p>"+
       '<textarea id="aiGuide" readonly spellcheck="false" aria-label="'+L("通用提示词","General prompt")+'">'+
       esc(developmentPrompt())+"</textarea>"+btn("copyGuide",L("复制提示词","Copy prompt"),"copy","primary"),
+    backup: backupPanel(),
     app:
       (pwaInfo() ||
         L(
@@ -3661,6 +3943,7 @@ function settings(key = "look") {
       "</section></div>",
   );
   theme();
+  dialog.dataset.panel = key;
   dialog.scrollTop = 0;
 }
 
@@ -3889,6 +4172,18 @@ async function dispatch(action, id) {
       return press(id);
     case "back":
       return press("back");
+    case "languages":
+      return pop(L("语言","Language"),[["system",L("跟随系统","System")],["zh","简体中文"],["en","English"]]
+        .map(([value,title])=>btn("setLanguage",title+(value===state.language ? "  ✓" : ""),"","nav",value)).join(""));
+    case "setLanguage":
+      state.language=id;
+      dialog.close();
+      refreshLanguage();
+      return save();
+    case "categoryGuide": return showGuide(id);
+    case "exportData": return exportBackup();
+    case "importData": return importBackup();
+    case "resetData": return confirmReset();
     case "copyGuide": {
       const field = $("#aiGuide");
       try {
@@ -4064,12 +4359,7 @@ document.addEventListener("change", (e) => {
       break;
     case "language":
       state.language = field.value;
-      applyLanguage();
-      syncPlugins();
-      sidebar();
-      if (route === "market") market();
-      else home();
-      settings();
+      refreshLanguage();
       break;
     default:
       return;
