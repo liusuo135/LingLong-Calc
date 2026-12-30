@@ -135,3 +135,13 @@ dialog [data-do=saveFolder], dialog [data-do=saveFavorites] { min-width:84px; mi
 .sideFloat span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .sideFloat svg { width:19px; height:19px; flex:none }
 @media (prefers-reduced-motion:reduce) { .sideFloat { transform:none; transition:none } }
+
+.localDrop > * { pointer-events:none }
+.localDrop .dropHint { opacity:.72 }
+.localDrop .dropReady, .localDrop.ready > span:first-of-type { display:none }
+.localDrop.ready .dropReady { display:inline }
+.localDrop.ready {
+  outline:2px dashed var(--green); outline-offset:-2px; color:var(--green);
+  background:color-mix(in srgb,var(--green) 12%,transparent);
+}
+@media(max-width:760px), (hover:none) { .localDrop .dropHint { display:none } }

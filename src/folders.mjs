@@ -182,7 +182,9 @@ function sidebar() {
     ) +
     '</div><div class="foot">' +
     nav("market", L("插件市场", "Marketplace"), "market") +
-    btn("choose", L("本地导入", "Local import"), "fileImport", "nav") +
+    '<button class="nav localDrop" data-do="choose">'+ico("fileImport")+
+    '<span>'+L("本地导入","Local import")+'<span class="dropHint">'+L("（可拖入）"," (Drop here)")+
+    '</span></span><span class="dropReady">'+L("松开以导入","Release to import")+'</span></button>'+
     '<div class="row">' +
     nav("settings", L("设置", "Settings"), "settings") +
     themeControls() +

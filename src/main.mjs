@@ -106,6 +106,7 @@ async function dispatch(action, id) {
     }
     case "saveFeed": return saveFeed();
     case "choose": return chooseLocal();
+    case "stopLocal": return dialog.close("stop");
     case "settings":
       drawer(false);
       return settings();

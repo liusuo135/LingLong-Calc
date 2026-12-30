@@ -754,6 +754,16 @@ dialog [data-do=saveFolder], dialog [data-do=saveFavorites] { min-width:84px; mi
 .sideFloat svg { width:19px; height:19px; flex:none }
 @media (prefers-reduced-motion:reduce) { .sideFloat { transform:none; transition:none } }
 
+.localDrop > * { pointer-events:none }
+.localDrop .dropHint { opacity:.72 }
+.localDrop .dropReady, .localDrop.ready > span:first-of-type { display:none }
+.localDrop.ready .dropReady { display:inline }
+.localDrop.ready {
+  outline:2px dashed var(--green); outline-offset:-2px; color:var(--green);
+  background:color-mix(in srgb,var(--green) 12%,transparent);
+}
+@media(max-width:760px), (hover:none) { .localDrop .dropHint { display:none } }
+
 /* Settings */
 dialog:has(.prefs) {
   width:min(780px,94vw); max-width:none; padding:0; overflow:hidden;
@@ -2134,7 +2144,9 @@ function sidebar() {
     ) +
     '</div><div class="foot">' +
     nav("market", L("插件市场", "Marketplace"), "market") +
-    btn("choose", L("本地导入", "Local import"), "fileImport", "nav") +
+    '<button class="nav localDrop" data-do="choose">'+ico("fileImport")+
+    '<span>'+L("本地导入","Local import")+'<span class="dropHint">'+L("（可拖入）"," (Drop here)")+
+    '</span></span><span class="dropReady">'+L("松开以导入","Release to import")+'</span></button>'+
     '<div class="row">' +
     nav("settings", L("设置", "Settings"), "settings") +
     themeControls() +
@@ -3010,9 +3022,24 @@ function checkLocal(p,old) {
   requireLocal(old.source==="local",L("与已安装的市场插件 ID 冲突","ID conflicts with a marketplace plugin"));
   requireLocal(old.policy!=="pin" && newer(p,old),L("版本已锁定或导入版本不高于当前版本","Version pinned or not newer"));
 }
-async function previewLocal(file) {
+async function importLocalFiles(files) {
+  if (dialog.open) return;
+  const batch=Array.from(files);
+  for (const [i,file] of batch.entries()) {
+    const closed=new Promise(resolve=>dialog.addEventListener("close",resolve,{once:true}));
+    dialog.returnValue="";
+    await previewLocal(file,i+1,batch.length);
+    await closed;
+    if (dialog.returnValue==="stop" || dialog.open) break;
+  }
+}
+async function previewLocal(file,index,count) {
   drawer(false);
-  const title=L("本地导入","Local import");
+  const title=L("本地导入","Local import")+(count>1 ? " · "+index+"/"+count : "");
+  const filename=count>1 ? '<p style="overflow-wrap:anywhere">'+esc(file.name)+'</p>' : "";
+  const cancel=btn("close",count>1 ? L("跳过","Skip") : L("取消","Cancel"),"","soft")+
+    (index<count ? btn("stopLocal",L("全部取消","Cancel all"),"","soft") : "");
+  const failure=err=>pop(title,filename+"<p>"+esc(err.message)+"</p>"+(count>1 ? cancel : ""));
   pop(title,L("<p>正在检查插件包…</p>","<p>Checking package…</p>"));
   const marker=dialog.lastElementChild;
   try {
@@ -3022,13 +3049,13 @@ async function previewLocal(file) {
     const old=installed.get(p.id);
     checkLocal(p,old);
     const labels=keys=>keys.map(k=>esc(L(p.badges[k].zh,p.badges[k].en))).join(" · ");
-    pop(title,"<h3>"+esc(pluginName(p))+"</h3><p>"+esc(p.author)+" · "+
+    pop(title,filename+"<h3>"+esc(pluginName(p))+"</h3><p>"+esc(p.author)+" · "+
       (old ? "v"+esc(old.version)+" → " : "")+"v"+esc(p.version)+"</p><p>"+
       esc(p.categoryPath.map(labelOf).join(" › "))+"</p><p>"+esc(L(p.description.zh,p.description.en))+"</p><p>"+
       labels(p.platforms)+"</p><p>"+L("声明能力：","Capabilities: ")+(labels(p.capabilities)||L("无","None"))+
       "</p><p>"+L("请仅安装可信来源的插件。","Only install plugins you trust.")+'</p><div class="bar">'+
       btn("confirmLocal",old ? L("更新","Update") : L("安装","Install"),"","primary")+
-      btn("close",L("取消","Cancel"),"","soft")+"</div>");
+      cancel+"</div>");
     const confirm=$('[data-do="confirmLocal"]');
     dialog.addEventListener("close",()=>{confirm.onclick=null;},{once:true});
     confirm.onclick=async()=>{
@@ -3048,23 +3075,49 @@ async function previewLocal(file) {
           return req;
         });
         if (conflict) throw conflict;
-        if (confirm.isConnected) dialog.close();
         await restorePackages();
+        if (confirm.isConnected && dialog.open) dialog.close();
         notifyPackages();
         toast(pluginName(p)+L(" 已安装"," installed"));
-      } catch(err) { pop(title,"<p>"+esc(err.message)+"</p>"); }
+      } catch(err) { failure(err); }
     };
   } catch(err) {
-    if (dialog.open && marker.isConnected) pop(title,"<p>"+esc(err.message)+"</p>");
+    if (dialog.open && marker.isConnected) failure(err);
   }
 }
 function chooseLocal() {
   // Unfiltered picker keeps unknown extensions selectable on iOS.
   const picker=document.createElement("input");
   picker.type="file";
-  picker.onchange=()=>{if (picker.files[0]) previewLocal(picker.files[0]);};
+  picker.multiple=true;
+  picker.onchange=()=>importLocalFiles(picker.files);
   picker.click();
 }
+
+// Delegate to the document because sidebar renders replace the button.
+function clearLocalDrop() {
+  $(".localDrop.ready")?.classList.remove("ready");
+}
+function onLocalDrag(event) {
+  if (!event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  const target= !dialog.open && event.target.closest?.(".localDrop");
+  if (event.type==="drop") {
+    clearLocalDrop();
+    if (target) importLocalFiles(event.dataTransfer.files);
+    return;
+  }
+  if (target) target.classList.add("ready");
+  else clearLocalDrop();
+  event.dataTransfer.dropEffect=target ? "copy" : "none";
+}
+for (const type of ["dragenter","dragover","drop"]) document.addEventListener(type,onLocalDrag);
+document.addEventListener("dragleave",event=>{
+  const target=event.target.closest?.(".localDrop");
+  if (target && !target.contains(event.relatedTarget)) clearLocalDrop();
+});
+window.addEventListener("dragend",clearLocalDrop);
+window.addEventListener("blur",clearLocalDrop);
 
 const catalogName = () => !state.feed ? L("已断开市场来源","Marketplace disconnected") :
   state.feed !== officialBase ? L("自定义来源 · ","Custom source · ")+esc(new URL(state.feed).host) : L("玲珑工坊 · 插件市场", "LingLong Workshop · Marketplace");
@@ -3769,6 +3822,7 @@ async function dispatch(action, id) {
     }
     case "saveFeed": return saveFeed();
     case "choose": return chooseLocal();
+    case "stopLocal": return dialog.close("stop");
     case "settings":
       drawer(false);
       return settings();

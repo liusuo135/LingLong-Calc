@@ -1,4 +1,5 @@
 """Exercise install, offline launch, failed and successful upgrades, and removal."""
+import base64
 import hashlib
 import io
 import zipfile
@@ -226,6 +227,25 @@ def check_local(browser, mobile):
             click('aside [data-do=choose]')
         picked.value.set_files(f)
         p.locator('dialog[open]').filter(has_not_text='正在检查').wait_for()
+    target = p.locator(".localDrop")
+    assert target.locator(".dropHint").is_visible() == (not mobile)
+    if not mobile:
+        batch = [b"bad", local_archive("llcalc")["buffer"]]
+        transfer = p.evaluate_handle("""files=>{
+          const d=new DataTransfer();
+          files.forEach((f,i)=>d.items.add(new File(
+            [Uint8Array.from(atob(f),c=>c.charCodeAt(0))],i+".llcalc")));
+          return d;
+        }""", [base64.b64encode(data).decode() for data in batch])
+        target.dispatch_event("dragover", {"dataTransfer":transfer})
+        assert target.locator(".dropReady").is_visible()
+        target.dispatch_event("drop", {"dataTransfer":transfer})
+        assert not target.locator(".dropReady").is_visible()
+        click("dialog .soft[data-do=close]")
+        p.locator('[data-do=confirmLocal]').wait_for()
+        click("dialog .soft[data-do=close]")
+        p.locator("dialog").wait_for(state="hidden")
+
     for bad in ['category', 'path', 'crc']:
         choose(local_archive('zip', bad=bad))
         assert not p.locator('[data-do=confirmLocal]').count()
