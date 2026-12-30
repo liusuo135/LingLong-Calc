@@ -272,14 +272,3 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 @media(max-width:760px) {
   .categoryTools #filter:placeholder-shown { text-overflow:ellipsis }
 }
-
-.shop .demoCard h3 { display:flex; align-items:center; gap:10px; margin:0 }
-.demoCard small { background:var(--mint); color:var(--green); font-size:12px; padding:4px 9px; border-radius:9px }
-.shop .demoCard p { margin:8px 0 18px; color:var(--sub); font-size:14px }
-.demoCard section { border-top:1px solid var(--border); padding-top:14px; margin-top:14px; font-size:14px }
-.demoCard section div { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px }
-.demoCard .capBadge { width:42px; height:42px; border-radius:12px; background:var(--muted); color:var(--text); padding:0 }
-.capBadge svg { pointer-events:none }
-.demoCard .capBadge.active, .demoCard section:first-of-type button { background:var(--mint); color:var(--green) }
-.demoCard .capBadge.active { box-shadow:inset 0 0 0 1.5px var(--green) }
-.capTip { position:fixed; z-index:200; pointer-events:none; width:max-content; max-width:min(300px, 100vw - 20px); background:var(--text); color:var(--bg); padding:9px 12px; font-size:14px; line-height:1.45; border-radius:10px; box-shadow:0 3px 14px #0002 }

@@ -17,8 +17,7 @@ def exercise(browser, width, height, locale, scheme):
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("request", lambda req: network.append(req.url) if req.url.startswith("http") else None)
     source = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/"
-    files = ("categories.json", "icons.json", "capabilities.json", "plugins/demo.json")
-    for filename in files:
+    for filename in ("categories.json", "icons.json"):
         page.route(source + filename, lambda route, request, file=filename: route.fulfill(
             path=HTML.parents[1] / "market" / file, content_type="application/json",
             headers={"Access-Control-Allow-Origin": "*"}))
@@ -130,29 +129,6 @@ def exercise(browser, width, height, locale, scheme):
     loc("#filter").fill("")
     for key in ("browse", "local", "updates", "categories"):
         click("tab", key, ".shopTabs")
-        if key == "browse":
-            badges = loc(".capBadge")
-            badges.first.wait_for()
-            assert badges.count() == 20
-            for i in range(20):
-                badge = badges.nth(i)
-                if mobile:
-                    badge.tap()
-                else:
-                    badge.hover()
-                tip = loc(".capTip")
-                assert tip.is_visible(), i
-                assert tip.text_content() == badge.get_attribute("aria-label")
-                rect = tip.bounding_box()
-                assert 0 <= rect["x"] <= width - rect["width"] + 1
-                assert 0 <= rect["y"] <= height - rect["height"] + 1
-            assert badges.first.get_attribute("aria-label").startswith("电脑" if zh else "Desktop")
-            assert badges.nth(1).get_attribute("aria-label").startswith("手机" if zh else "Mobile")
-            badges.first.focus()
-            assert loc(".capTip").is_visible()
-            page.keyboard.press("Escape")
-            assert not loc(".capTip").is_visible()
-            fits()
         loc("#filter").fill("x <y>")
         click("multi")
         assert loc("#filter").input_value() == "x <y>"
@@ -177,7 +153,7 @@ def exercise(browser, width, height, locale, scheme):
     assert loc("html").get_attribute("data-density") == "compact"
     assert loc("html").get_attribute("lang") == ("en" if zh else "zh-CN")
     assert not errors, errors
-    assert set(network) == {source+f for f in files}, network
+    assert set(network) == {source+"categories.json", source+"icons.json"}, network
     print("PASS", width, height, locale, scheme)
     page.close()
 
