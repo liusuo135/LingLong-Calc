@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https:; manifest-src 'self'; worker-src 'self'; frame-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src https:; manifest-src 'self'; worker-src 'self'; frame-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f6f7f9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="玲珑计算器">
@@ -1557,10 +1557,41 @@ function press(k) {
       ?.animate([{ transform: "scale(.96)" }, { transform: "none" }], 120);
 }
 
+// Permissions Policy can delegate an API, never grant OS permission.
+const pluginFeatures = {
+  location:["geolocation"], camera:["camera"], microphone:["microphone"],
+  accelerometer:["accelerometer"], gyroscope:["gyroscope"], magnetometer:["magnetometer"],
+  light:["ambient-light-sensor"], bluetooth:["bluetooth"], usb:["usb"], nfc:["nfc"],
+  clipboard:["clipboard-read","clipboard-write"]
+};
+// This runs inside the sandbox. Report exposed APIs without prompting or opening hardware.
+function guestProbe() {
+  function probe(event) {
+    if (event.source !== parent || event.data?.type !== "init" || !event.ports.length) return;
+    removeEventListener("message",probe);
+    const n = navigator;
+    const probes = {
+      network:()=>window.fetch, location:()=>n.geolocation,
+      microphone:()=>n.mediaDevices?.getUserMedia, camera:()=>n.mediaDevices?.getUserMedia,
+      accelerometer:()=>window.Accelerometer || window.DeviceMotionEvent,
+      gyroscope:()=>window.Gyroscope || window.DeviceOrientationEvent,
+      magnetometer:()=>window.Magnetometer, light:()=>window.AmbientLightSensor,
+      barometer:()=>window.Barometer, vibration:()=>n.vibrate, bluetooth:()=>n.bluetooth,
+      usb:()=>n.usb, nfc:()=>window.NDEFReader, clipboard:()=>n.clipboard,
+      notifications:()=>window.Notification, import:()=>window.FileReader,
+      export:()=>URL.createObjectURL, template:()=>URL.createObjectURL
+    };
+    event.data.nativeCapabilities = event.data.declared.filter(key=>{
+      try { return Object.hasOwn(probes,key) && !!probes[key](); } catch { return false; }
+    });
+  }
+  addEventListener("message",probe);
+}
+
 // Host-only entry point. The caller supplies a verified installation identity,
 // a resolved, self-contained HTML entry, and explicitly approved host functions.
 // Never populate grants or the storage identity from an incoming message.
-function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
+function openPlugin({ id, name, html, source = officialBase, files = new Map(), capabilities = [] }, grants = new Map()) {
   if (typeof id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/.test(id) ||
       typeof name !== "string" || !name.trim() || typeof html !== "string" || !html.trim() ||
       !Array.isArray(capabilities) || !capabilities.every(k => typeof k === "string"))
@@ -1574,19 +1605,29 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
   frame.title = name;
   frame.hidden = true;
   frame.style.cssText = "border:0;width:100%;flex:1;min-height:0";
-  frame.sandbox = "allow-scripts";
+  const declared = new Set(capabilities);
+  const downloads = declared.has("export") || declared.has("template");
+  frame.sandbox = downloads ? "allow-scripts allow-downloads" : "allow-scripts";
+  const supported = document.featurePolicy?.features?.();
+  frame.allow = Object.entries(pluginFeatures).flatMap(([key,features]) =>
+    features.filter(f=>!supported || supported.includes(f))
+      .map(f=>f+(declared.has(key) ? " *" : " 'none'"))).join("; ");
   frame.referrerPolicy = "no-referrer";
-  const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
+  const policy = "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; " +
+    (declared.has("network") ? "connect-src https:; " : "") +
     "img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
-  frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy + '">' + html;
+  frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy + '">' +
+    '<script>('+guestProbe.toString()+')()<\/script>' + html;
 
   const row = { key: String(++serial), name, packageId:id, plugin: { sync, dispose } };
-  const prefix = slot + ":plugin:" + id + ":";
+  // Never assign legacy, unscoped data to an unverified new source.
+  const prefix = slot + ":guest:" + JSON.stringify([source,id]) + ":";
   const { port1: port, port2 } = new MessageChannel();
   const lifetime = new AbortController();
-  let foreground, connected = false, closed = false;
+  let foreground, lastEnvironment, connected = false, closed = false;
   function environment() {
     return {
+      hostVersion: version,
       language: L("zh-CN", "en"),
       theme: document.documentElement.dataset.theme,
       density: state.density,
@@ -1602,6 +1643,9 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
     if (foreground && !env.active) foreground.abort();
     if (env.active && !foreground) foreground = new AbortController();
     if (!env.active) foreground = null;
+    const snapshot = JSON.stringify(env);
+    if (snapshot === lastEnvironment) return;
+    lastEnvironment = snapshot;
     port.postMessage({ type: "environment", ...env });
   }
   function dispose() {
@@ -1625,10 +1669,13 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
       return;
     }
     connected = true;
+    const env = environment();
+    lastEnvironment = JSON.stringify(env);
     frame.contentWindow.postMessage({
-      type: "init", version: 1, capabilities: [...allowed.keys()], ...environment(),
+      type: "init", version: 1, capabilities: [...allowed.keys()], declared:[...declared],
+      resources:[...files.keys()], ...env,
     }, "*", [port2]);
-    if (environment().active) foreground = new AbortController();
+    if (env.active) foreground = new AbortController();
   }, { signal: lifetime.signal });
 
   port.onmessage = async ({ data }) => {
@@ -1642,6 +1689,11 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
       if (typeof key !== "string" || !key) return reply({ error: "invalid_key" });
       const storageKey = prefix + key;
       switch (type) {
+        case "resource": {
+          if (!files.has(key)) return reply({error:"not_found"});
+          const bytes = files.get(key).slice(0);
+          return port.postMessage({type:"result",requestId,value:bytes},[bytes]);
+        }
         case "get":
           return reply({ value: JSON.parse(localStorage.getItem(storageKey)) });
         case "set": {
@@ -1654,10 +1706,13 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
           localStorage.removeItem(storageKey);
           return reply({ value: true });
         case "capability": {
-          if (!allowed.has(key)) return reply({ error: "denied" });
+          if (!declared.has(key)) return reply({ error:"denied" });
+          if (!allowed.has(key)) return reply({ error:"unsupported" });
           if (!foreground) return reply({ error: "inactive" });
           const { signal } = foreground;
-          const result = await allowed.get(key)(value, signal);
+          let result;
+          try { result = await allowed.get(key)(value, signal); }
+          catch { return reply({error:signal.aborted ? "inactive" : "capability_failed"}); }
           return reply(signal.aborted ? { error: "inactive" } : { value: result });
         }
         default:
@@ -1679,7 +1734,11 @@ function syncPlugins() {
 }
 pluginMotion.addEventListener("change", syncPlugins);
 document.addEventListener("visibilitychange", syncPlugins);
-window.addEventListener("pagehide", () => { leavingPage = true; syncPlugins(); });
+window.addEventListener("pagehide", e => {
+  leavingPage = true;
+  syncPlugins();
+  if (!e.persisted) for (const t of desk) t.plugin?.dispose();
+});
 window.addEventListener("pageshow", () => { leavingPage = false; syncPlugins(); });
 window.addEventListener("languagechange", () => {
   if (state.language === "system") {
@@ -2631,7 +2690,7 @@ async function restorePackages() {
     const next = new Map(rows.map(p => [p.id,p]));
     for (const [id,p] of installed) {
       const item = next.get(id);
-      if (!item || item.disabled || item.version !== p.version) closeInstances(id);
+      if (!item || item.disabled || item.version !== p.version || item.source !== p.source || item.sha256 !== p.sha256) closeInstances(id);
     }
     installed.clear();
     for (const p of rows) installed.set(p.id,p);
@@ -2671,7 +2730,8 @@ function installedTab(id, name) {
   const p = installed.get(id);
   if (!p || p.disabled) return;
   const running = desk.find(t => t.packageId === id);
-  return running || openPlugin({id, name:name || pluginName(p), html:p.html, capabilities:p.capabilities});
+  return running || openPlugin({...p, name:name || pluginName(p),
+    capabilities:p.permissionDemo ? [] : p.capabilities});
 }
 function launchInstalled(id) {
   activate(installedTab(id));
@@ -2694,6 +2754,14 @@ function enqueue(ids, automatic = false) {
   if (!automatic) finishSelection();
   processQueue();
 }
+async function verifiedFile(path, expected, signal) {
+  const response = await marketFile(path,signal);
+  const bytes = await response.arrayBuffer();
+  const hash = await crypto.subtle.digest("SHA-256",bytes);
+  const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
+  if (hex !== expected) throw Error("integrity");
+  return bytes;
+}
 async function processQueue() {
   if (processing) return refreshProducts();
   processing = true;
@@ -2707,11 +2775,12 @@ async function processQueue() {
       const timer = setTimeout(() => job.controller.abort(),30000);
       refreshProducts();
       try {
-        const response = await marketFile(p.entry, job.controller.signal);
-        const bytes = await response.arrayBuffer();
-        const hash = await crypto.subtle.digest("SHA-256",bytes);
-        const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
-        if (hex !== p.sha256) throw Error("integrity");
+        if (p.source !== state.feed) throw Error("Source changed");
+        const bytes = await verifiedFile(p.entry,p.sha256,job.controller.signal);
+        const files = new Map();
+        for (const [path,hash] of Object.entries(p.resources)) {
+          files.set(path,await verifiedFile("plugins/"+p.id+"/"+path,hash,job.controller.signal));
+        }
         const html = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
         if (!html.trim()) throw Error("integrity");
         if (job.controller.signal.aborted) throw Error("aborted");
@@ -2724,9 +2793,9 @@ async function processQueue() {
           req.onsuccess = () => {
             const old = req.result;
             if (old?.policy === "pin" || (old && !newer(p,old))) return;
-            if (job.automatic && (!old || !allowsAuto(old))) return;
+            if (job.automatic && (!old || !allowsAuto(old) || addsPermissions(p,old))) return;
             const categoryPath = directory?.allNodes.get(p.category)?.line.map(({id,name,en,d,ink}) => ({id,name,en,d,ink}));
-            saved = {...p,html,categoryPath,policy:old?.policy || "global",disabled:old?.disabled || false};
+            saved = {...p,html,files,categoryPath,policy:old?.policy || "global",disabled:old?.disabled || false};
             s.put(saved);
           };
           return req;
@@ -2790,8 +2859,12 @@ function allowsAuto(p) {
   return (p.policy === "on" || ((p.policy || "global") === "global" && state.auto)) &&
     !desk.some(t => t.packageId === p.id);
 }
+function addsPermissions(next,old) {
+  return !next.permissionDemo && next.capabilities.some(k=>old.permissionDemo || !old.capabilities.includes(k));
+}
 function autoUpdate() {
-  const ids = [...installed.values()].filter(p => allowsAuto(p) && hasUpdate(p.id) && !busy(p.id)).map(p => p.id);
+  const ids = [...installed.values()].filter(p => allowsAuto(p) && hasUpdate(p.id) &&
+    !addsPermissions(remote(p.id),p) && !busy(p.id)).map(p => p.id);
   if (ids.length) enqueue(ids,true);
 }
 function autoCheck() {
@@ -2919,17 +2992,22 @@ async function loadPlugins(signal) {
     return true;
   });
   const results = await Promise.allSettled(rows.map(async row => {
-    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes} = await json(row.manifest);
+    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes,resources={}} = await json(row.manifest);
     if (typeof version !== "string" || !versionPattern.test(version) || !/^[a-f0-9]{64}$/.test(sha256) || id !== row.id || category !== row.category || !Array.isArray(platforms) ||
         !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
       throw Error("Invalid manifest");
+    if (!resources || typeof resources !== "object" || Array.isArray(resources) ||
+        Object.entries(resources).some(([path,hash]) =>
+          !/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(?:\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$/.test(path) ||
+          typeof hash !== "string" || !/^[a-f0-9]{64}$/.test(hash))) throw Error("Invalid resources");
     for (const key of [...platforms,...capabilities]) {
+      if (typeof key !== "string") throw Error("Invalid capability");
       const badge = badges[key];
       if (!badge?.description || typeof badge.icon !== "string" ||
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {source,id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
+    return {source,resources,id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
       first:row.first, updated:row.updated,
       badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
