@@ -1,4 +1,6 @@
-function developmentPrompt() {
+function developmentPrompt(node) {
+  const request = node ? L("我需要开发「"+pathOf(node)+"」目录下的插件（分类 ID："+node.id+"）。具体需求：",
+    "I need a plugin in "+pathOf(node)+" (category ID: "+node.id+"). Details: ") : "";
   const guide = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/AI-PROMPT.md";
   return L(
     `请为玲珑计算器开发一个插件。先完整阅读官方开发规范：
@@ -11,7 +13,7 @@ ${guide}
 按 validator/README.md 运行官方测试器，修复错误后复测，附上真实测试结果。无法执行时明确标注未验证。
 
 我的需求：
-`,
+${request}`,
     `Develop a plugin for LingLong Calc. Read the complete official guide first:
 ${guide}
 
@@ -22,7 +24,7 @@ Choose a third-level category from market/categories.json and declare only neces
 Run the official validator per validator/README.md, fix failures, retest and include actual results. Mark the plugin unverified if you cannot run it.
 
 My requirements:
-`);
+${request}`);
 }
 
 const panels = () => [
@@ -30,6 +32,7 @@ const panels = () => [
   ["desk", L("工作区", "Workspace"), "panel"],
   ["plugins", L("插件管理", "Plugins"), "market"],
   ["develop", L("用 AI 开发插件", "AI plugin builder"), "spark"],
+  ["backup", L("备份与恢复","Backup & restore"), "backup"],
   ["app", L("应用", "App"), "system"],
   ["about", L("关于", "About"), "cube"],
 ];
@@ -131,6 +134,7 @@ function settings(key = "look") {
       "<p>"+L("复制提示词发给 AI，在末尾补充你想做的功能。","Copy the prompt into your AI chat and append the features you want.")+"</p>"+
       '<textarea id="aiGuide" readonly spellcheck="false" aria-label="'+L("通用提示词","General prompt")+'">'+
       esc(developmentPrompt())+"</textarea>"+btn("copyGuide",L("复制提示词","Copy prompt"),"copy","primary"),
+    backup: backupPanel(),
     app:
       (pwaInfo() ||
         L(
@@ -183,6 +187,7 @@ function settings(key = "look") {
       "</section></div>",
   );
   theme();
+  dialog.dataset.panel = key;
   dialog.scrollTop = 0;
 }
 

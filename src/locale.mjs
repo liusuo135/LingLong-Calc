@@ -3,6 +3,17 @@ const english = () =>
 function L(zh, en) {
   return english() ? en : zh;
 }
+function refreshLanguage() {
+  const panel = dialog.open && $(".prefs") && dialog.dataset.panel;
+  const y = page.scrollTop;
+  applyLanguage();
+  sidebar();
+  if (route==="market") market();
+  else home();
+  page.scrollTop=y;
+  if (panel) settings(panel);
+  else if (dialog.open && $("#aiGuide")) showGuide(dialog.dataset.category);
+}
 function applyLanguage() {
   document.documentElement.lang = L("zh-CN", "en");
   $("#toast").textContent = "";

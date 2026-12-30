@@ -264,6 +264,35 @@ def check_local(browser, mobile):
     choose(local_archive('zip'))
     assert not p.locator('[data-do=confirmLocal]').count()
     assert not errors, errors
+    if not mobile:
+        click('dialog [data-do=close]')
+        def backup_panel():
+            click('aside [data-do=settings]')
+            click('dialog [data-id=backup]:visible')
+        backup_panel()
+        click('.backupMenu summary')
+        click('#allBackup')
+        with p.expect_download() as download:
+            click('[data-do=exportData]')
+        path = download.value.path()
+        with zipfile.ZipFile(path) as z:
+            assert not z.testzip()
+            assert 'plugins/local-test.llcalc' in z.namelist()
+            assert 'tabs' not in json.loads(z.read('Preferences.llprefs'))['data']
+            assert 'Favorites.llfav' in z.namelist() and 'LingLong-Calc.html' in z.namelist()
+        click('#erasePlugins')
+        click('[data-do=resetData]')
+        with p.expect_navigation():
+            click('[data-do=confirmReset]')
+        backup_panel()
+        with p.expect_file_chooser() as picker:
+            click('[data-do=importData]')
+        picker.value.set_files(path)
+        with p.expect_navigation():
+            click('[data-do=applyBackup]')
+        click('[data-section=installed] .nav')
+        p.frame_locator('iframe').locator('output').wait_for()
+        assert not errors, errors
     print('PASS local', mobile)
     p.close()
 

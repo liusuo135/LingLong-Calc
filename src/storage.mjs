@@ -12,7 +12,7 @@ function sourceBase(value) {
     return url.href.endsWith("/") ? url.href : url.href + "/";
   } catch { return null; }
 }
-function restore() {
+function restore(snapshot) {
   const data = {
     language: "system",
     theme: "system",
@@ -33,13 +33,13 @@ function restore() {
     selected: 0,
   };
   try {
-    const raw = JSON.parse(localStorage.getItem(slot)) || {};
+    const raw = snapshot ? {...snapshot.preferences} : JSON.parse(localStorage.getItem(slot)) || {};
     const read = key => {
       try { return JSON.parse(localStorage.getItem(slot + ":" + key)); }
       catch { return null; }
     };
-    const library = read("favorites");
-    const session = read("session");
+    const library = snapshot ? snapshot.library : read("favorites");
+    const session = snapshot ? null : read("session");
     if (library) raw.folders = library.folders;
     if (session) {
       raw.tabs = session.tabs;
@@ -103,6 +103,7 @@ function restore() {
 const state = restore();
 let warned = false;
 function save() {
+  if (resetting) return;
   try {
     const { folders, favorites, tabs, selected, ...preferences } = state;
     const put = (key, data) => localStorage.setItem(slot + ":" + key, JSON.stringify(data));

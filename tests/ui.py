@@ -107,6 +107,9 @@ def exercise(browser, width, height, locale, scheme):
     click("category", "instruments")
     click("category", "instruments.orientation")
     click("category", "instruments.orientation.compass")
+    click("categoryGuide","instruments.orientation.compass")
+    assert "instruments.orientation.compass" in loc("#aiGuide").input_value().splitlines()[-1]
+    click("close")
     assert loc(".leaf h3").text_content() == ("方位指示" if zh else "Compass")
     click("category", "", ".crumbs")
     page.keyboard.press("Control+k")
@@ -123,6 +126,9 @@ def exercise(browser, width, height, locale, scheme):
     click("expand", "instruments")
     click("expand", "instruments.orientation")
     click("category", "instruments.orientation.compass")
+    click("categoryGuide","instruments.orientation.compass")
+    assert "instruments.orientation.compass" in loc("#aiGuide").input_value().splitlines()[-1]
+    click("close")
     click("category", "", ".crumbs")
     loc("#filter").fill("麦克风")
     assert loc(".categoryRows button").count() >= 4
@@ -144,8 +150,15 @@ def exercise(browser, width, height, locale, scheme):
     assert loc("html").get_attribute("data-theme") == "dark"
     loc("#density").select_option("compact")
     loc("#language").select_option("en" if zh else "zh")
-    for key in ("desk", "plugins", "develop", "app", "about"):
+    for key in ("desk", "plugins", "develop", "backup", "app", "about"):
         click("panel", key)
+        if key == "backup":
+            loc(".backupMenu summary").click()
+            loc("[data-backup=html]").check()
+            assert loc("#allBackup").evaluate("e=>e.indeterminate")
+            loc("#allBackup").click()
+            assert loc("[data-backup]:checked").count()==4
+            assert not loc("#erasePlugins").is_checked()
         if key == "develop":
             prompt = loc("#aiGuide").input_value()
             assert "rebuild/AI-PROMPT.md" in prompt and ".llcalc" in prompt

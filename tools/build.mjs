@@ -18,6 +18,7 @@ const js = bundle(
     "catalog",
     "manager",
     "local",
+    "backup",
     "market",
     "settings",
     "pwa",

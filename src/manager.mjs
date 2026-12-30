@@ -62,7 +62,12 @@ function startManager() {
   } catch { finish(); }
 }
 window.addEventListener("storage", e => {
-  if (database && e.key === pluginSpace) restorePackages();
+  if (e.key !== pluginSpace || resetting) return;
+  if (e.newValue==="factory-reset") {
+    resetting=true;
+    for (const t of desk) t.plugin?.dispose();
+    location.reload();
+  } else if (database) restorePackages();
 });
 function notifyPackages() {
   try { localStorage.setItem(pluginSpace, String(Date.now())); } catch {}

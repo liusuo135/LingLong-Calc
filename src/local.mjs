@@ -12,10 +12,11 @@ function crc32(bytes) {
 function requireLocal(ok, message) {
   if (!ok) throw new Error(message);
 }
-async function unpackLocal(file) {
+async function unpackLocal(file, maximum=localLimit) {
   const invalid = L("压缩包损坏或格式不支持","Invalid or unsupported archive");
-  const limit = L("压缩包或解压内容超过 128 MiB，或条目超过 4096 个","Archive or contents exceed 128 MiB or 4096 entries");
-  requireLocal(file.size<=localLimit,limit);
+  const sizeLimit=maximum/1048576;
+  const limit = L("压缩包或解压内容超过 "+sizeLimit+" MiB，或条目超过 4096 个","Archive or contents exceed "+sizeLimit+" MiB or 4096 entries");
+  requireLocal(file.size<=maximum,limit);
   const buffer = await file.arrayBuffer(), view = new DataView(buffer);
   const u16 = i=>view.getUint16(i,true), u32 = i=>view.getUint32(i,true);
   const decoder = new TextDecoder("utf-8",{fatal:true});
@@ -45,7 +46,7 @@ async function unpackLocal(file) {
     requireLocal(offset+packed<=start && (method || packed===size) &&
       ((flags&8) || (crc===u32(local+14) && packed===u32(local+18) && size===u32(local+22))),invalid);
     total+=size;
-    requireLocal(total<=localLimit,limit);
+    requireLocal(total<=maximum,limit);
     entries.push({local,offset,packed,size,method,crc,name});
     pos+=46+len+u16(pos+30)+u16(pos+32);
   }

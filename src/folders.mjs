@@ -187,7 +187,7 @@ function sidebar() {
     '</span></span><span class="dropReady">'+L("松开以导入","Release to import")+'</span></button>'+
     '<div class="row">' +
     nav("settings", L("设置", "Settings"), "settings") +
-    themeControls() +
+    iconBtn("languages","translate","语言 / Language") + themeControls() +
     "</div></div>";
   $("#sideScroll").scrollTop = scroll;
   theme();

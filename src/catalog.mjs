@@ -145,9 +145,21 @@ function childrenCount(n) {
   if (selecting || !n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
+function guideButton(n) {
+  return selecting ? "" : btn("categoryGuide",L("用 AI 创建插件","Create plugin with AI"),"spark","guideButton",n.id);
+}
+function showGuide(id) {
+  const node=directory?.allNodes.get(id);
+  if (!node) return;
+  pop(L("用 AI 创建插件","Create plugin with AI"),
+    '<textarea readonly id="aiGuide" aria-label="AI">'+esc(developmentPrompt(node))+'</textarea>'+
+    btn("copyGuide",L("复制提示词","Copy prompt"),"copy","primary"));
+  dialog.dataset.category=id;
+  $("#aiGuide").scrollTop=$("#aiGuide").scrollHeight;
+}
 function branchContent(n) {
-  return n.children ? n.children.map(treeRow).join("") :
-    productCards(pluginsFor(n),true) || L("<small>该分类暂无插件</small>","<small>No plugins in this category</small>");
+  return guideButton(n)+(n.children ? n.children.map(treeRow).join("") :
+    productCards(pluginsFor(n),true) || L("<small>该分类暂无插件</small>","<small>No plugins in this category</small>"));
 }
 function treeRow(n) {
   const open = expanded.has(n.id), members = pluginsFor(n);
@@ -185,7 +197,7 @@ function showDirectory() {
       ? '<nav class="crumbs">' +
         btn("category", L("全部分类", "All categories")) +
         n.line.map((p) => ico("more") + btn("category", labelOf(p), "", "", p.id)).join("") +
-        "</nav>"
+        "</nav>"+guideButton(n)
       : "";
   const note = offline
     ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"

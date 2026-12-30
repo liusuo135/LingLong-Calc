@@ -331,3 +331,20 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
   background:var(--card); color:var(--text); font:inherit; font-size:14px;
   line-height:1.65; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text;
 }
+
+.guideButton { display:flex; align-items:center; gap:8px; color:var(--green); background:var(--mint); margin:8px 0 14px; padding:8px 12px; border-radius:12px; font-weight:600 }
+.guideButton svg { width:18px; height:18px }
+.foot .row { gap:3px }
+.foot .row .nav { padding:0 3px; gap:5px; font-size:14px }
+.foot .row > .icon { flex:none; width:34px }
+.foot .modes button { width:30px }
+.backupMenu summary { cursor:pointer; list-style:none }
+.backupMenu summary::-webkit-details-marker { display:none }
+.backupMenu summary svg { transform:rotate(90deg); width:18px }
+.backupMenu[open] summary svg { transform:rotate(-90deg) }
+.backupMenu .primary { margin:6px 0 16px }
+.resetButton { background:#c53639; color:white; font-weight:600; padding:10px 16px; border-radius:12px }
+.resetButton:hover { background:#ab2227 }
+@media(max-width:760px) {
+  .shelves button .catArt, :lang(en) .shelves button .catArt { bottom:6px; right:4px }
+}

@@ -183,7 +183,6 @@ window.addEventListener("pagehide", e => {
 window.addEventListener("pageshow", () => { leavingPage = false; syncPlugins(); });
 window.addEventListener("languagechange", () => {
   if (state.language === "system") {
-    applyLanguage();
-    syncPlugins();
+    refreshLanguage();
   }
 });

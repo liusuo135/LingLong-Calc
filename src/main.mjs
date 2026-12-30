@@ -133,6 +133,18 @@ async function dispatch(action, id) {
       return press(id);
     case "back":
       return press("back");
+    case "languages":
+      return pop(L("语言","Language"),[["system",L("跟随系统","System")],["zh","简体中文"],["en","English"]]
+        .map(([value,title])=>btn("setLanguage",title+(value===state.language ? "  ✓" : ""),"","nav",value)).join(""));
+    case "setLanguage":
+      state.language=id;
+      dialog.close();
+      refreshLanguage();
+      return save();
+    case "categoryGuide": return showGuide(id);
+    case "exportData": return exportBackup();
+    case "importData": return importBackup();
+    case "resetData": return confirmReset();
     case "copyGuide": {
       const field = $("#aiGuide");
       try {
@@ -308,12 +320,7 @@ document.addEventListener("change", (e) => {
       break;
     case "language":
       state.language = field.value;
-      applyLanguage();
-      syncPlugins();
-      sidebar();
-      if (route === "market") market();
-      else home();
-      settings();
+      refreshLanguage();
       break;
     default:
       return;
