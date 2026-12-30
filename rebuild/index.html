@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/; manifest-src 'self'; worker-src 'self'; frame-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f6f7f9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="玲珑计算器">
@@ -1000,6 +1000,15 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 @media(max-width:760px) {
   .categoryTools #filter:placeholder-shown { text-overflow:ellipsis }
 }
+
+.trialCard > div {display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.trialCard > div:first-child {justify-content:space-between}
+.trialCard .primary {padding:10px 22px;border-radius:12px}
+.trialCard .devices {margin:14px 0 8px}
+.trialCard .ability {width:41px;height:41px;padding:0;border-radius:11px;background:var(--muted)}
+.trialCard .devices button,.trialCard .ability:hover,.trialCard .ability:focus {background:var(--mint);color:var(--green)}
+.ability svg {pointer-events:none}
+.abilityTip {position:fixed;z-index:200;pointer-events:none;width:max-content;max-width:min(300px,100vw - 16px);background:var(--text);color:var(--bg);padding:9px 12px;font-size:14px;line-height:1.45;border-radius:10px}
 </style></head>
 <body><div id="shell"><aside></aside><button id="shade" data-do="toggle" aria-label="收起导航"></button><main><header></header><section id="page"></section></main></div>
 <dialog></dialog><div role="status" id="toast"></div>
@@ -1300,11 +1309,13 @@ function theme() {
   document.documentElement.dataset.density = state.density;
   document.documentElement.dataset.theme =
     state.theme === "system" ? (darkScheme.matches ? "dark" : "light") : state.theme;
+  syncPlugins();
   $("#shell").classList.toggle("fold", state.fold);
   all(".modes button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === state.theme));
 }
 darkScheme.addEventListener("change", theme);
 function home() {
+  if (route === "plugin") return head(tabName(current));
   head(tabName(current), iconBtn("history", "history", L("计算历史", "History")));
   page.innerHTML =
     '<div class="pad"><div class="display"><div id="expression"></div><output aria-live="polite"></output></div><div class="edit">' +
@@ -1426,14 +1437,147 @@ function press(k) {
       ?.animate([{ transform: "scale(.96)" }, { transform: "none" }], 120);
 }
 
+// Host-only entry point. The caller supplies a verified installation identity,
+// a resolved, self-contained HTML entry, and explicitly approved host functions.
+// Never populate grants or the storage identity from an incoming message.
+function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
+  if (typeof id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/.test(id) ||
+      typeof name !== "string" || !name.trim() || typeof html !== "string" || !html.trim() ||
+      !Array.isArray(capabilities) || !capabilities.every(k => typeof k === "string"))
+    throw Error("Invalid plugin entry");
+
+  const allowed = new Map();
+  for (const key of capabilities)
+    if (typeof grants.get(key) === "function") allowed.set(key, grants.get(key));
+
+  const frame = document.createElement("iframe");
+  frame.title = name;
+  frame.hidden = true;
+  frame.style.cssText = "border:0;width:100%;flex:1;min-height:0";
+  frame.sandbox = "allow-scripts";
+  frame.referrerPolicy = "no-referrer";
+  const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
+    "img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy + '">' + html;
+
+  const row = { key: String(++serial), name, plugin: { sync, dispose } };
+  const prefix = slot + ":plugin:" + id + ":";
+  const { port1: port, port2 } = new MessageChannel();
+  const lifetime = new AbortController();
+  let foreground, connected = false, closed = false;
+  function environment() {
+    return {
+      language: L("zh-CN", "en"),
+      theme: document.documentElement.dataset.theme,
+      density: state.density,
+      reducedMotion: pluginMotion.matches,
+      active: !frame.hidden && !document.hidden && !leavingPage,
+    };
+  }
+  function sync() {
+    frame.hidden = current !== row || route !== "plugin";
+    frame.title = row.name;
+    if (!connected || closed) return;
+    const env = environment();
+    if (foreground && !env.active) foreground.abort();
+    if (env.active && !foreground) foreground = new AbortController();
+    if (!env.active) foreground = null;
+    port.postMessage({ type: "environment", ...env });
+  }
+  function dispose() {
+    if (closed) return;
+    closed = true;
+    foreground?.abort();
+    lifetime.abort();
+    if (connected) port.postMessage({ type: "dispose" });
+    port.close();
+    port2.close();
+    // Removal is authoritative even when the guest ignores dispose.
+    frame.remove();
+  }
+
+  // The port belongs to this frame alone. No global window message dispatcher.
+  frame.addEventListener("load", () => {
+    if (closed) return;
+    if (connected) {
+      // Do not give a navigated document a fresh channel.
+      prune(t => t !== row);
+      return;
+    }
+    connected = true;
+    frame.contentWindow.postMessage({
+      type: "init", version: 1, capabilities: [...allowed.keys()], ...environment(),
+    }, "*", [port2]);
+    if (environment().active) foreground = new AbortController();
+  }, { signal: lifetime.signal });
+
+  port.onmessage = async ({ data }) => {
+    if (closed || !data || typeof data !== "object") return;
+    const { requestId, type, key, value } = data;
+    if (!Number.isSafeInteger(requestId)) return;
+    function reply(result) {
+      if (!closed) port.postMessage({ type: "result", requestId, ...result });
+    }
+    try {
+      if (typeof key !== "string" || !key) return reply({ error: "invalid_key" });
+      const storageKey = prefix + key;
+      switch (type) {
+        case "get":
+          return reply({ value: JSON.parse(localStorage.getItem(storageKey)) });
+        case "set": {
+          const json = JSON.stringify(value);
+          if (json === undefined) return reply({ error: "invalid_value" });
+          localStorage.setItem(storageKey, json);
+          return reply({ value: true });
+        }
+        case "delete":
+          localStorage.removeItem(storageKey);
+          return reply({ value: true });
+        case "capability": {
+          if (!allowed.has(key)) return reply({ error: "denied" });
+          if (!foreground) return reply({ error: "inactive" });
+          const { signal } = foreground;
+          const result = await allowed.get(key)(value, signal);
+          return reply(signal.aborted ? { error: "inactive" } : { value: result });
+        }
+        default:
+          reply({ error: "unknown_request" });
+      }
+    } catch {
+      reply({ error: type === "capability" ? "capability_failed" : "storage_failed" });
+    }
+  };
+  desk.push(row);
+  page.after(frame);
+  activate(row);
+  return row;
+}
+
+const pluginMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let leavingPage = false;
+function syncPlugins() {
+  for (const t of desk) t.plugin?.sync();
+}
+pluginMotion.addEventListener("change", syncPlugins);
+document.addEventListener("visibilitychange", syncPlugins);
+window.addEventListener("pagehide", () => { leavingPage = true; syncPlugins(); });
+window.addEventListener("pageshow", () => { leavingPage = false; syncPlugins(); });
+window.addEventListener("languagechange", () => {
+  if (state.language === "system") {
+    applyLanguage();
+    syncPlugins();
+  }
+});
+
 const desk = [{ key: "0", name: "", calc: new Calculator() }];
 let serial = 0,
   current = desk[0];
 const tabName = (t) => t.name;
 
 function remember() {
-  state.tabs = state.resume ? desk.slice(1).map((t) => t.name) : [];
-  state.selected = state.resume ? desk.indexOf(current) : 0;
+  const restorable = state.resume ? desk.filter(t => !t.plugin) : [];
+  state.tabs = restorable.slice(1).map(t => t.name);
+  state.selected = Math.max(0, restorable.indexOf(current));
   save();
 }
 function addTab(name) {
@@ -1445,8 +1589,10 @@ function addTab(name) {
 function navigate(next) {
   dialog.close();
   drawer(false);
-  route = next;
-  page.className = next;
+  route = next === "home" && current.plugin ? "plugin" : next;
+  page.style.display = route === "plugin" ? "none" : "";
+  page.className = route;
+  syncPlugins();
   page.scrollTop = 0;
   sidebar();
   if (next === "market") market();
@@ -1464,7 +1610,11 @@ function bootDesk() {
 }
 function prune(keep) {
   const index = desk.indexOf(current);
-  for (let i = desk.length - 1; i > 0; i--) if (!keep(desk[i], i)) desk.splice(i, 1);
+  for (let i = desk.length - 1; i > 0; i--) {
+    if (keep(desk[i], i)) continue;
+    desk[i].plugin?.dispose();
+    desk.splice(i, 1);
+  }
   if (!desk.includes(current)) {
     if (route !== "market") return activate(desk[Math.min(index, desk.length - 1)]);
     current = desk[0];
@@ -1545,7 +1695,7 @@ function tabOptions(t) {
         esc(tabName(t)) +
         '">' +
         btn("rename", L("重命名", "Rename"), "", "nav", t.key) +
-        btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key)
+        (t.plugin ? "" : btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key))
       : "") +
       btn("others", L("关闭其他标签页", "Close other tabs"), "", "nav", t.key) +
       btn("right", L("关闭右侧标签页", "Close tabs to the right"), "", "nav", t.key),
@@ -1838,6 +1988,7 @@ async function loadDirectory(force = false) {
   if (loading || (!force && Date.now() - lastSync < 60000)) return;
   loading = true;
   const controller = new AbortController();
+  const trials = loadTrials(controller.signal).catch(() => null);
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const data = await Promise.all(
@@ -1853,6 +2004,10 @@ async function loadDirectory(force = false) {
       }),
     );
     directory = parseDirectory(data);
+    if (route === "market" && tab === "categories") showDirectory();
+    const result = await trials;
+    trialError = !result;
+    if (result) trialItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
     if (!directory.allNodes.has(selectedPath)) selectedPath = "";
     lastSync = Date.now();
     offline = false;
@@ -1863,11 +2018,12 @@ async function loadDirectory(force = false) {
     }
     if (force) toast(L("分类已刷新", "Categories refreshed"));
   } catch {
-    offline = true;
+    offline = trialError = true;
   } finally {
     clearTimeout(timeout);
     loading = false;
     if (route === "market" && tab === "categories") showDirectory();
+    if (route === "market" && tab === "browse") listing();
     if (dialog.open && $("#global")) searchResults();
   }
 }
@@ -1911,7 +2067,8 @@ function categoryLinks(rows) {
   );
 }
 function childrenCount(n) {
-  if (!n.children) return L("0 个插件", "0 plugins");
+  const count = trialsFor(n).length;
+  if (!n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
 function treeRow(n) {
@@ -1928,7 +2085,7 @@ function treeRow(n) {
     "<span>" +
     esc(labelOf(n)) +
     "</span><small>" +
-    (n.children?.length ?? 0) +
+    (n.children?.length ?? trialsFor(n).length) +
     "</small></button></div>" +
     (n.children
       ? '<div class="subcats" ' +
@@ -1969,6 +2126,10 @@ function showDirectory() {
     ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"
     : "";
   if (n && !n.children && !query) {
+    if (trialsFor(n).length || loading || trialError) {
+      box.innerHTML = note + crumb + trialCards(trialsFor(n));
+      return;
+    }
     box.innerHTML =
       note +
       crumb +
@@ -2034,7 +2195,7 @@ function showDirectory() {
     "</h3><small>" +
     count +
     "</small></div>" +
-    content;
+    content + (query ? matchingTrials(query).map(trialCard).join("") : "");
 }
 function openCategory(id) {
   selectedPath = id;
@@ -2105,10 +2266,18 @@ function market() {
   if (categoryTab) {
     loadDirectory();
     showDirectory();
-  } else listing();
+  } else {
+    if (tab === "browse") loadDirectory();
+    listing();
+  }
   if (selecting) selectionTray();
 }
 function listing() {
+  if (tab === "browse") {
+    const q = normalize($("#filter").value);
+    $("#listing").innerHTML = trialCards(matchingTrials(q));
+    return;
+  }
   const local = tab === "local";
   const empty = local
     ? L("还没有安装插件", "No installed plugins")
@@ -2153,6 +2322,102 @@ function showQueue() {
     '<div id="jobs"><p>' + L("暂无安装或更新任务", "No installations or updates") + "</p></div>",
   );
 }
+
+let trialItems = [], trialError = false;
+const trialsFor = n => trialItems.filter(item => item.category === n.id);
+function matchingTrials(q) {
+  return trialItems.filter(item => normalize([item.name.zh, item.name.en, item.id,
+    pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
+}
+async function marketFile(path, signal) {
+  const res = await fetch(catalogBase + path, {
+    signal, cache: "no-cache", credentials: "omit", referrerPolicy: "no-referrer",
+  });
+  if (!res.ok || res.redirected) throw Error("Market file unavailable");
+  return res;
+}
+async function loadTrials(signal) {
+  const json = async path => (await marketFile(path, signal)).json();
+  const [{items}, badges] = await Promise.all([json("index.json"), json("capabilities.json")]);
+  const seen = new Set();
+  const rows = items.filter(r => {
+    if (!r?.trial || typeof r.id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/.test(r.id) ||
+        seen.has(r.id) || r.manifest !== "plugins/"+r.id+"/manifest.json" ||
+        r.entry !== "plugins/"+r.id+"/index.html") return false;
+    seen.add(r.id);
+    return true;
+  });
+  const results = await Promise.allSettled(rows.map(async row => {
+    const {id,category,name,platforms,capabilities=[]} = await json(row.manifest);
+    if (id !== row.id || category !== row.category || !Array.isArray(platforms) ||
+        !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
+      throw Error("Invalid manifest");
+    for (const key of [...platforms,...capabilities]) {
+      const badge = badges[key];
+      if (!badge?.description || typeof badge.icon !== "string" ||
+          !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
+        throw Error("Invalid badge");
+    }
+    return {id,category,name,platforms,capabilities,badges,entry:row.entry};
+  }));
+  const valid = results.filter(r => r.status === "fulfilled").map(r => r.value);
+  if (rows.length && !valid.length) throw Error("No readable manifests");
+  return valid;
+}
+let pendingTrial = false;
+async function runTrial(id) {
+  const item = trialItems.find(t => t.id === id);
+  if (!item || pendingTrial) return;
+  pendingTrial = true;
+  try {
+    const html = await (await marketFile(item.entry, AbortSignal.timeout(15000))).text();
+    if (route === "market" && trialItems.includes(item))
+      openPlugin({id, name: L(item.name.zh,item.name.en), html, capabilities:item.capabilities});
+  } catch {
+    toast(L("试用插件加载失败，请重试","Could not load trial. Try again."));
+  } finally {
+    pendingTrial = false;
+  }
+}
+function trialCards(items) {
+  if (items.length) return items.map(trialCard).join("");
+  if (loading) return L("正在读取插件…","Loading plugins…");
+  if (trialError) return L("无法读取试用插件","Trials unavailable") + btn("refresh",L("重试","Retry"));
+  return L("暂无匹配插件","No matching plugins");
+}
+function trialCard({id,name,platforms,capabilities,badges}) {
+  const group = keys => keys.map(k => badges[k]).sort((a,b) => a.order-b.order).map(d => {
+    const text = L(d.zh+" · "+d.description.zh,d.en+" · "+d.description.en);
+    return '<button class="ability" aria-label="'+esc(text)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+
+      esc(d.icon)+'"/></svg></button>';
+  }).join("");
+  return '<article class="box trialCard"><div><h3>'+esc(L(name.zh,name.en))+'</h3>'+
+    btn("runTrial",L("试用","Try"),"","primary",id)+'</div><p>'+
+    L("权限演示 · 仅展示全部标识，不会申请权限。","Permission demo · All badges shown. No permissions requested.")+
+    '</p><div class="devices">'+group(platforms)+'</div><div>'+group(capabilities)+
+    '</div><span class="abilityTip" hidden aria-hidden="true"></span></article>';
+}
+function clearAbility() {
+  for (const tip of all(".abilityTip")) tip.hidden = true;
+}
+function explainAbility(e) {
+  const badge = e.target.closest(".ability");
+  if (!badge) return;
+  const tip = badge.closest("article").querySelector(".abilityTip"), r = badge.getBoundingClientRect();
+  tip.textContent = badge.getAttribute("aria-label");
+  tip.hidden = false;
+  tip.style.left = Math.max(8, Math.min(innerWidth-tip.offsetWidth-8, r.left+(r.width-tip.offsetWidth)/2))+"px";
+  tip.style.top = (r.top > tip.offsetHeight+10 ? r.top-tip.offsetHeight-7 : r.bottom+7)+"px";
+}
+page.addEventListener("pointerover", e => { if (e.pointerType !== "touch") explainAbility(e); });
+page.addEventListener("pointerout", e => { if (e.pointerType !== "touch" && e.target.closest(".ability")) clearAbility(); });
+page.addEventListener("focusin", explainAbility);
+page.addEventListener("focusout", clearAbility);
+page.addEventListener("click", explainAbility);
+page.addEventListener("scroll", clearAbility);
+document.addEventListener("pointerdown", clearAbility);
+document.addEventListener("keydown", e => { if (e.key === "Escape") clearAbility(); });
+window.addEventListener("resize", clearAbility);
 
 const panels = () => [
   ["look", L("外观", "Appearance"), "sun"],
@@ -2391,6 +2656,8 @@ async function dispatch(action, id) {
   switch (action) {
     case "home":
       return activate(desk[0]);
+    case "runTrial":
+      return runTrial(id);
     case "market":
       return navigate("market");
     case "search":
@@ -2521,7 +2788,7 @@ async function dispatch(action, id) {
 }
 function headForTabs() {
   renderTabs();
-  if (route === "home") $(".phoneTitle").textContent = tabName(current);
+  if (route !== "market") $(".phoneTitle").textContent = tabName(current);
 }
 // Expand existing markup without requiring a category model or a fixed depth.
 function toggleBranch(button) {
@@ -2550,6 +2817,7 @@ document.addEventListener("input", (e) => {
     filters.set(tab, e.target.value);
     page.scrollTop = 0;
     if (tab === "categories") showDirectory();
+    else if (tab === "browse") listing();
   }
 });
 document.addEventListener("change", (e) => {
@@ -2568,6 +2836,7 @@ document.addEventListener("change", (e) => {
     case "language":
       state.language = field.value;
       applyLanguage();
+      syncPlugins();
       sidebar();
       if (route === "market") market();
       else home();
