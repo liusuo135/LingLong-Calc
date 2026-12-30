@@ -63,6 +63,12 @@ function market() {
   if (selecting) selectionTray();
 }
 function listing() {
+  if (tab === "browse") {
+    const q = normalize($("#filter").value);
+    $("#listing").innerHTML = normalize("数学 百分比计算器 math percentage calculator %").includes(q)
+      ? percentCard() : L("<p>没有匹配的插件</p>", "<p>No matching plugins</p>");
+    return;
+  }
   const local = tab === "local";
   const empty = local
     ? L("还没有安装插件", "No installed plugins")
@@ -107,3 +113,40 @@ function showQueue() {
     '<div id="jobs"><p>' + L("暂无安装或更新任务", "No installations or updates") + "</p></div>",
   );
 }
+
+// All badges are simulated. No capability handlers are granted to the demo.
+function percentCard() {
+  const {name, platforms, capabilities, badges} = percentPreview;
+  const group = keys => keys.map(k => badges[k]).sort((a,b) => a.order-b.order).map(d => {
+    const text = L(d.zh+" · "+d.description.zh,d.en+" · "+d.description.en);
+    return '<button class="ability" aria-label="'+esc(text)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+
+      esc(d.icon)+'"/></svg></button>';
+  }).join("");
+  return '<article class="box percentDemo"><div><h3>'+esc(L(name.zh,name.en))+'</h3>'+
+    btn("runPercent",L("试用","Try"),"","primary")+'</div><p>'+
+    L("权限演示 · 仅展示全部标识，不会申请权限。","Permission demo · All badges shown. No permissions requested.")+
+    '</p><div class="devices">'+group(platforms)+'</div><div>'+group(capabilities)+
+    '</div><span class="abilityTip" hidden aria-hidden="true"></span></article>';
+}
+function clearAbility() {
+  const tip = $(".abilityTip");
+  if (tip) tip.hidden = true;
+}
+function explainAbility(e) {
+  const badge = e.target.closest(".ability");
+  if (!badge) return;
+  const tip = $(".abilityTip"), r = badge.getBoundingClientRect();
+  tip.textContent = badge.getAttribute("aria-label");
+  tip.hidden = false;
+  tip.style.left = Math.max(8, Math.min(innerWidth-tip.offsetWidth-8, r.left+(r.width-tip.offsetWidth)/2))+"px";
+  tip.style.top = (r.top > tip.offsetHeight+10 ? r.top-tip.offsetHeight-7 : r.bottom+7)+"px";
+}
+page.addEventListener("pointerover", e => { if (e.pointerType !== "touch") explainAbility(e); });
+page.addEventListener("pointerout", e => { if (e.pointerType !== "touch" && e.target.closest(".ability")) clearAbility(); });
+page.addEventListener("focusin", explainAbility);
+page.addEventListener("focusout", clearAbility);
+page.addEventListener("click", explainAbility);
+page.addEventListener("scroll", clearAbility);
+document.addEventListener("pointerdown", clearAbility);
+document.addEventListener("keydown", e => { if (e.key === "Escape") clearAbility(); });
+window.addEventListener("resize", clearAbility);

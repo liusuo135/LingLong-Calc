@@ -36,6 +36,10 @@ async function dispatch(action, id) {
   switch (action) {
     case "home":
       return activate(desk[0]);
+    case "runPercent": {
+      const { id, name, html, capabilities } = percentPreview;
+      return openPlugin({ id, name: L(name.zh, name.en), html, capabilities });
+    }
     case "market":
       return navigate("market");
     case "search":
@@ -195,6 +199,7 @@ document.addEventListener("input", (e) => {
     filters.set(tab, e.target.value);
     page.scrollTop = 0;
     if (tab === "categories") showDirectory();
+    else if (tab === "browse") listing();
   }
 });
 document.addEventListener("change", (e) => {

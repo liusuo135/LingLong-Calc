@@ -1,0 +1,32 @@
+{
+  "id": "percent",
+  "name": {
+    "zh": "百分比计算器",
+    "en": "Percentage calculator"
+  },
+  "category": "math.arithmetic.percentages",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "capabilities": [
+    "network",
+    "location",
+    "camera",
+    "microphone",
+    "accelerometer",
+    "gyroscope",
+    "magnetometer",
+    "light",
+    "barometer",
+    "vibration",
+    "bluetooth",
+    "usb",
+    "nfc",
+    "import",
+    "export",
+    "template",
+    "clipboard",
+    "notifications"
+  ]
+}

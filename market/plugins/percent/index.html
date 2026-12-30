@@ -1,0 +1,42 @@
+<html lang="zh-CN"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#172824;background:#f6f7f9;--card:white;--line:#dce4e0;--accent:#08794c}
+body.dark{color:#edf6f1;background:#141719;--card:#24292d;--line:#41494e;--accent:#50dda5;color-scheme:dark}
+main{margin:auto;padding:clamp(14px,4vw,40px);max-width:640px}section{background:var(--card);padding:22px;border:1px solid var(--line);border-radius:20px}
+h1{font-size:22px}select,input{width:100%;padding:12px;border-radius:10px;font:inherit;background:var(--card);border:1px solid var(--line);color:inherit}
+div{display:flex;gap:14px}label{flex:1;min-width:0;font-size:14px;margin:20px 0}input{margin-top:7px;font-size:19px}output{display:block;font-size:clamp(28px,6vw,46px);font-weight:650;color:var(--accent);overflow-wrap:anywhere}
+p{margin-bottom:6px;opacity:.75}.compact section{padding:14px}
+</style>
+<main><h1></h1><section><select><option></option><option></option><option></option></select>
+<div><label><span></span><input type="number" step="any" value="200"></label><label><span></span><input type="number" step="any" value="15"></label></div>
+<p></p><output aria-live="polite"></output></section></main>
+<script>
+const [a,b]=document.querySelectorAll('input'),mode=document.querySelector('select'),out=document.querySelector('output');
+let en=false;
+function render(){
+ const i=mode.selectedIndex,x=a.valueAsNumber,y=b.valueAsNumber;
+ const labels=(en?[['Amount','Percentage (%)'],['Part','Total'],['Original','New']]:[['数值','百分比 (%)'],['部分','总数'],['原值','新值']])[i];
+ document.querySelectorAll('span').forEach((s,j)=>s.textContent=labels[j]);
+ if(!Number.isFinite(x)||!Number.isFinite(y)){out.textContent='—';return}
+ if((i===1&&y===0)||(i===2&&x===0)){out.textContent=en?'Cannot divide by zero':'除数不能为零';return}
+ const n=[x*(y/100),x/y*100,(y-x)/Math.abs(x)*100][i];
+ out.textContent=Number.isFinite(n)?n.toLocaleString(en?'en':'zh-CN',{maximumSignificantDigits:12})+(i?'%':''):'—';
+}
+function sync(env){
+ en=env.language==='en';
+ document.documentElement.lang=env.language;
+ document.body.className=env.theme+' '+env.density;
+ document.querySelector('h1').textContent=en?'Percentage calculator':'百分比计算器';
+ document.querySelector('p').textContent=en?'Result':'计算结果';
+ mode.setAttribute('aria-label',en?'Calculation':'计算方式');
+ [...mode.options].forEach((o,i)=>o.textContent=(en?['Percentage of a number','Percentage share','Percentage change']:['求百分数值','计算占比','计算变化率'])[i]);
+ render();
+}
+addEventListener('message',e=>{
+ if(e.source!==parent||e.data?.type!=='init'||!e.ports[0])return;
+ sync(e.data);
+ e.ports[0].onmessage=({data})=>{if(data.type==='environment')sync(data)};
+});
+document.oninput=render;
+sync({language:'zh-CN',theme:'light',density:'normal'});
+</script></html>

@@ -132,6 +132,7 @@ function categoryLinks(rows) {
   );
 }
 function childrenCount(n) {
+  if (n.id === percentPreview.category) return L("1 个插件","1 plugin");
   if (!n.children) return L("0 个插件", "0 plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
@@ -149,7 +150,7 @@ function treeRow(n) {
     "<span>" +
     esc(labelOf(n)) +
     "</span><small>" +
-    (n.children?.length ?? 0) +
+    (n.children?.length ?? Number(n.id === percentPreview.category)) +
     "</small></button></div>" +
     (n.children
       ? '<div class="subcats" ' +
@@ -190,6 +191,10 @@ function showDirectory() {
     ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"
     : "";
   if (n && !n.children && !query) {
+    if (n.id === percentPreview.category) {
+      box.innerHTML = note + crumb + percentCard();
+      return;
+    }
     box.innerHTML =
       note +
       crumb +
