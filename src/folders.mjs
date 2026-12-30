@@ -271,11 +271,14 @@ function bindSideSorting() {
     if (!group.open) drag.expand = setTimeout(()=>{ group.open = true; },550);
   }
   function preview() {
-    const {x,y,root,row,origin,isFolder,library,gap} = drag;
+    const {x,y,row,origin,isFolder,gap} = drag;
     const hit = document.elementFromPoint(x,y);
     const item = hit?.closest("summary,.row");
     drag.valid = false;
-    if (!root.contains(hit)) return hover(null);
+    const root = hit?.closest("#sideScroll > details");
+    if (!root || (root!==drag.root && (isFolder || drag.library || key(root)!=="favorites")))
+      return hover(null);
+    const library = key(root)==="favorites";
     if (hit === gap) { drag.valid = true; return; }
     let list, before = null, target = null;
     const sibling = item?.matches("summary") ? item.parentElement : item;
@@ -312,7 +315,7 @@ function bindSideSorting() {
     const {row,gap,origin,library,isFolder} = drag;
     const list = gap.parentElement;
     gap.replaceWith(row);
-    if (!library) {
+    if (!library && list===origin) {
       const parent = origin.parentElement.dataset.section;
       const other = (state.installedOrder[parent] || []).filter(id=>id.startsWith("cat:")!==isFolder);
       state.installedOrder[parent] = rows(origin).map(key).concat(other);
@@ -322,10 +325,11 @@ function bindSideSorting() {
     const data = isFolder ? state.folders : state.favorites;
     const find = (r,parent) => isFolder ? folderBy(key(r).slice(6)) :
       data.find(f=>f.id===key(r) && f.folder===parent);
-    const moved = find(row,folder(origin));
+    // Installed drops create a new reference. Only existing favorites move.
+    const moved = library ? find(row,folder(origin)) : {id:key(row),folder:dest};
     const peers = rows(list).filter(r=>r.matches("details")===isFolder);
     const next = peers[peers.indexOf(row)+1];
-    data.splice(data.indexOf(moved),1);
+    if (library) data.splice(data.indexOf(moved),1);
     moved[isFolder ? "parent" : "folder"] = dest;
     data.splice(next ? data.indexOf(find(next,dest)) : data.length,0,moved);
     if (isFolder) state.folders = children("").flatMap(descendants);
