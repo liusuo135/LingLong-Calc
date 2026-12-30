@@ -1,5 +1,7 @@
 """Exercise install, offline launch, failed and successful upgrades, and removal."""
 import hashlib
+import io
+import zipfile
 import json
 import os
 from pathlib import Path
@@ -187,9 +189,69 @@ def check(browser, width):
     page.close()
 
 
+def local_archive(ext, version='1.0.0', bad=None):
+    d = io.BytesIO()
+    manifest = json.loads((ROOT / 'market/plugins/percent/manifest.json').read_text())
+    m = {k: manifest[k] for k in 'id name version author category platforms capabilities description'.split()}
+    m.update(id='local-test', version=version, capabilities=['network'])
+    if bad == 'category':
+        m['category'] = 'math'
+    with zipfile.ZipFile(d, 'w', zipfile.ZIP_DEFLATED if ext == 'llcalc' else zipfile.ZIP_STORED) as z:
+        z.writestr('manifest.json', json.dumps(m))
+        z.writestr('index.html', (ROOT / 'market/plugins/percent/index.html').read_bytes())
+        z.writestr('test/data.txt', 'hello')
+        if bad == 'path':
+            z.writestr('../escape', 'x')
+    data = d.getvalue()
+    if bad == 'crc':
+        data = data.replace(b'hello', b'HELLO')
+    return dict(name='sample.' + ext, mimeType='application/octet-stream', buffer=data)
+
+def check_local(browser, mobile):
+    p = browser.new_page(viewport=dict(width=390 if mobile else 1280, height=844), locale='zh-CN', has_touch=mobile, reduced_motion='reduce')
+    p.set_default_timeout(12000)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.route('https://**', lambda r: r.abort())
+    p.goto((ROOT / 'dist/LingLong-Calc.html').as_uri())
+
+    def click(sel):
+        l = p.locator(sel).first
+        l.tap() if mobile else l.click()
+
+    def choose(f):
+        if mobile:
+            click('header [data-do=toggle]')
+        with p.expect_file_chooser() as picked:
+            click('aside [data-do=choose]')
+        picked.value.set_files(f)
+        p.locator('dialog[open]').filter(has_not_text='正在检查').wait_for()
+    for bad in ['category', 'path', 'crc']:
+        choose(local_archive('zip', bad=bad))
+        assert not p.locator('[data-do=confirmLocal]').count()
+        click('dialog [data-do=close]')
+    for ext, v in [('llcalc', '1.0.0'), ('zip', '1.1.0')]:
+        choose(local_archive(ext, v))
+        click('[data-do=confirmLocal]')
+        p.wait_for_selector('dialog', state='hidden')
+        p.wait_for_selector('[data-section=installed] .nav', state='attached')
+        p.reload()
+        if mobile:
+            click('header [data-do=toggle]')
+        click('[data-section=installed] .nav')
+        p.frame_locator('iframe').locator('output').wait_for()
+        assert p.frame_locator('iframe').locator('output').inner_text() == '30'
+    choose(local_archive('zip'))
+    assert not p.locator('[data-do=confirmLocal]').count()
+    assert not errors, errors
+    print('PASS local', mobile)
+    p.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         for width in (1280, 360):
             check(b, width)
+            check_local(b, width < 760)
         b.close()

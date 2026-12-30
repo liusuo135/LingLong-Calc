@@ -182,7 +182,7 @@ function sidebar() {
     ) +
     '</div><div class="foot">' +
     nav("market", L("插件市场", "Marketplace"), "market") +
-    btn("choose", L("本地导入", "Local import"), "fileImport", "nav", "", true) +
+    btn("choose", L("本地导入", "Local import"), "fileImport", "nav") +
     '<div class="row">' +
     nav("settings", L("设置", "Settings"), "settings") +
     themeControls() +

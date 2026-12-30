@@ -105,6 +105,7 @@ async function dispatch(action, id) {
       return;
     }
     case "saveFeed": return saveFeed();
+    case "choose": return chooseLocal();
     case "settings":
       drawer(false);
       return settings();

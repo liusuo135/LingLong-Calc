@@ -14,7 +14,7 @@ assert.match(html,/connect-src https:;/);
 assert.match(html,/redirect: "error"/);
 assert.match(html,/url.protocol !== "https:"/);
 assert.doesNotMatch(html,/\b(?:XMLHttpRequest|WebSocket|taxonomy|categoryIcons|builtInPrompt|evaluateExpression|installPlugin)\s*\(/);
-assert.doesNotMatch(html,/\.llcalc|\.lldata|percentPreview|builtInPrompt|categoryIcons|taxonomy|linglong-calc-1|<script[^>]+src=|<iframe|AI 开发|提示词|\bSDK\b/i);
+assert.doesNotMatch(html,/\.lldata|percentPreview|builtInPrompt|categoryIcons|taxonomy|linglong-calc-1|<script[^>]+src=|<iframe|AI 开发|提示词|\bSDK\b/i);
 const scripts=[...html.matchAll(/<script type="module">([\s\S]+?)<\/script>/g)];
 assert.equal(scripts.length,1);
 execFileSync(process.execPath,["--check","--input-type=module"],{input:scripts[0][1]});

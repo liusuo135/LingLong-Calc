@@ -45,7 +45,7 @@ def exercise(browser, width, height, locale, scheme):
     assert loc(".keys button").count() == 20
     assert loc("html").get_attribute("data-theme") == scheme
     assert loc("html").get_attribute("lang") == ("zh-CN" if zh else "en")
-    assert loc("[data-do=choose]").is_disabled()
+    assert loc("[data-do=choose]").is_enabled()
     fits()
     click("key", "1")
     click("key", "+")

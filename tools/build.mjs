@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -16,15 +17,21 @@ const js = bundle(
     "folders",
     "catalog",
     "manager",
+    "local",
     "market",
     "settings",
     "pwa",
     "main",
   ].map((f) => f + ".mjs"),
 );
+// A compact offline snapshot keeps first-run imports independent of the market.
+const offlineMetadata = gzipSync(JSON.stringify(
+  ["categories","icons","capabilities"].map(name=>JSON.parse(read("market/"+name+".json"))),
+  (key,value)=>key==="keywords" ? undefined : value
+)).toString("base64");
 const html = read("src/index.html")
   .replace("/*STYLE*/", () => css)
-  .replace("/*APP*/", () => js);
+  .replace("/*APP*/", () => js.replace("LOCAL_METADATA",offlineMetadata));
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/LingLong-Calc.html", html);
 const hash = createHash("sha256").update(html);
