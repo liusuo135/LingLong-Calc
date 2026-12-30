@@ -273,11 +273,11 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
   .categoryTools #filter:placeholder-shown { text-overflow:ellipsis }
 }
 
-.percentDemo > div {display:flex;align-items:center;flex-wrap:wrap;gap:5px}
-.percentDemo > div:first-child {justify-content:space-between}
-.percentDemo .primary {padding:10px 22px;border-radius:12px}
-.percentDemo .devices {margin:14px 0 8px}
-.percentDemo .ability {width:41px;height:41px;padding:0;border-radius:11px;background:var(--muted)}
-.percentDemo .devices button,.percentDemo .ability:hover,.percentDemo .ability:focus {background:var(--mint);color:var(--green)}
+.trialCard > div {display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.trialCard > div:first-child {justify-content:space-between}
+.trialCard .primary {padding:10px 22px;border-radius:12px}
+.trialCard .devices {margin:14px 0 8px}
+.trialCard .ability {width:41px;height:41px;padding:0;border-radius:11px;background:var(--muted)}
+.trialCard .devices button,.trialCard .ability:hover,.trialCard .ability:focus {background:var(--mint);color:var(--green)}
 .ability svg {pointer-events:none}
 .abilityTip {position:fixed;z-index:200;pointer-events:none;width:max-content;max-width:min(300px,100vw - 16px);background:var(--text);color:var(--bg);padding:9px 12px;font-size:14px;line-height:1.45;border-radius:10px}

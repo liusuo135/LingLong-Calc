@@ -21,16 +21,9 @@ const js = bundle(
     "main",
   ].map((f) => f + ".mjs"),
 );
-// Bundle only this reviewed preview. Market data cannot supply executable code.
-const percentPreview = {
-  ...JSON.parse(read("market/plugins/percent/manifest.json")),
-  html: read("market/plugins/percent/index.html"),
-  badges: JSON.parse(read("market/capabilities.json")),
-};
 const html = read("src/index.html")
   .replace("/*STYLE*/", () => css)
-  .replace("/*APP*/", () => "const percentPreview=" +
-    JSON.stringify(percentPreview).replaceAll("<", "\\u003c") + ";\n" + js);
+  .replace("/*APP*/", () => js);
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/LingLong-Calc.html", html);
 const hash = createHash("sha256").update(html);

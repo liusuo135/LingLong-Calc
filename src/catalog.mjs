@@ -59,6 +59,7 @@ async function loadDirectory(force = false) {
   if (loading || (!force && Date.now() - lastSync < 60000)) return;
   loading = true;
   const controller = new AbortController();
+  const trials = loadTrials(controller.signal).catch(() => null);
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const data = await Promise.all(
@@ -74,6 +75,10 @@ async function loadDirectory(force = false) {
       }),
     );
     directory = parseDirectory(data);
+    if (route === "market" && tab === "categories") showDirectory();
+    const result = await trials;
+    trialError = !result;
+    if (result) trialItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);
     if (!directory.allNodes.has(selectedPath)) selectedPath = "";
     lastSync = Date.now();
     offline = false;
@@ -84,11 +89,12 @@ async function loadDirectory(force = false) {
     }
     if (force) toast(L("分类已刷新", "Categories refreshed"));
   } catch {
-    offline = true;
+    offline = trialError = true;
   } finally {
     clearTimeout(timeout);
     loading = false;
     if (route === "market" && tab === "categories") showDirectory();
+    if (route === "market" && tab === "browse") listing();
     if (dialog.open && $("#global")) searchResults();
   }
 }
@@ -132,8 +138,8 @@ function categoryLinks(rows) {
   );
 }
 function childrenCount(n) {
-  if (n.id === percentPreview.category) return L("1 个插件","1 plugin");
-  if (!n.children) return L("0 个插件", "0 plugins");
+  const count = trialsFor(n).length;
+  if (!n.children) return count + L(" 个插件", count === 1 ? " plugin" : " plugins");
   return n.children.length + L(" 个子分类", n.children.length === 1 ? " subcategory" : " subcategories");
 }
 function treeRow(n) {
@@ -150,7 +156,7 @@ function treeRow(n) {
     "<span>" +
     esc(labelOf(n)) +
     "</span><small>" +
-    (n.children?.length ?? Number(n.id === percentPreview.category)) +
+    (n.children?.length ?? trialsFor(n).length) +
     "</small></button></div>" +
     (n.children
       ? '<div class="subcats" ' +
@@ -191,8 +197,8 @@ function showDirectory() {
     ? '<p class="cached">' + L("正在显示缓存分类", "Showing cached categories") + "</p>"
     : "";
   if (n && !n.children && !query) {
-    if (n.id === percentPreview.category) {
-      box.innerHTML = note + crumb + percentCard();
+    if (trialsFor(n).length || loading || trialError) {
+      box.innerHTML = note + crumb + trialCards(trialsFor(n));
       return;
     }
     box.innerHTML =
@@ -260,7 +266,7 @@ function showDirectory() {
     "</h3><small>" +
     count +
     "</small></div>" +
-    content;
+    content + (query ? matchingTrials(query).map(trialCard).join("") : "");
 }
 function openCategory(id) {
   selectedPath = id;

@@ -59,14 +59,16 @@ function market() {
   if (categoryTab) {
     loadDirectory();
     showDirectory();
-  } else listing();
+  } else {
+    if (tab === "browse") loadDirectory();
+    listing();
+  }
   if (selecting) selectionTray();
 }
 function listing() {
   if (tab === "browse") {
     const q = normalize($("#filter").value);
-    $("#listing").innerHTML = normalize("数学 百分比计算器 math percentage calculator %").includes(q)
-      ? percentCard() : L("<p>没有匹配的插件</p>", "<p>No matching plugins</p>");
+    $("#listing").innerHTML = trialCards(matchingTrials(q));
     return;
   }
   const local = tab === "local";
@@ -114,28 +116,87 @@ function showQueue() {
   );
 }
 
-// All badges are simulated. No capability handlers are granted to the demo.
-function percentCard() {
-  const {name, platforms, capabilities, badges} = percentPreview;
+let trialItems = [], trialError = false;
+const trialsFor = n => trialItems.filter(item => item.category === n.id);
+function matchingTrials(q) {
+  return trialItems.filter(item => normalize([item.name.zh, item.name.en, item.id,
+    pathOf(directory.allNodes.get(item.category))].join(" ")).includes(normalize(q)));
+}
+async function marketFile(path, signal) {
+  const res = await fetch(catalogBase + path, {
+    signal, cache: "no-cache", credentials: "omit", referrerPolicy: "no-referrer",
+  });
+  if (!res.ok || res.redirected) throw Error("Market file unavailable");
+  return res;
+}
+async function loadTrials(signal) {
+  const json = async path => (await marketFile(path, signal)).json();
+  const [{items}, badges] = await Promise.all([json("index.json"), json("capabilities.json")]);
+  const seen = new Set();
+  const rows = items.filter(r => {
+    if (!r?.trial || typeof r.id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/.test(r.id) ||
+        seen.has(r.id) || r.manifest !== "plugins/"+r.id+"/manifest.json" ||
+        r.entry !== "plugins/"+r.id+"/index.html") return false;
+    seen.add(r.id);
+    return true;
+  });
+  const results = await Promise.allSettled(rows.map(async row => {
+    const {id,category,name,platforms,capabilities=[]} = await json(row.manifest);
+    if (id !== row.id || category !== row.category || !Array.isArray(platforms) ||
+        !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
+      throw Error("Invalid manifest");
+    for (const key of [...platforms,...capabilities]) {
+      const badge = badges[key];
+      if (!badge?.description || typeof badge.icon !== "string" ||
+          !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
+        throw Error("Invalid badge");
+    }
+    return {id,category,name,platforms,capabilities,badges,entry:row.entry};
+  }));
+  const valid = results.filter(r => r.status === "fulfilled").map(r => r.value);
+  if (rows.length && !valid.length) throw Error("No readable manifests");
+  return valid;
+}
+let pendingTrial = false;
+async function runTrial(id) {
+  const item = trialItems.find(t => t.id === id);
+  if (!item || pendingTrial) return;
+  pendingTrial = true;
+  try {
+    const html = await (await marketFile(item.entry, AbortSignal.timeout(15000))).text();
+    if (route === "market" && trialItems.includes(item))
+      openPlugin({id, name: L(item.name.zh,item.name.en), html, capabilities:item.capabilities});
+  } catch {
+    toast(L("试用插件加载失败，请重试","Could not load trial. Try again."));
+  } finally {
+    pendingTrial = false;
+  }
+}
+function trialCards(items) {
+  if (items.length) return items.map(trialCard).join("");
+  if (loading) return L("正在读取插件…","Loading plugins…");
+  if (trialError) return L("无法读取试用插件","Trials unavailable") + btn("refresh",L("重试","Retry"));
+  return L("暂无匹配插件","No matching plugins");
+}
+function trialCard({id,name,platforms,capabilities,badges}) {
   const group = keys => keys.map(k => badges[k]).sort((a,b) => a.order-b.order).map(d => {
     const text = L(d.zh+" · "+d.description.zh,d.en+" · "+d.description.en);
     return '<button class="ability" aria-label="'+esc(text)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+
       esc(d.icon)+'"/></svg></button>';
   }).join("");
-  return '<article class="box percentDemo"><div><h3>'+esc(L(name.zh,name.en))+'</h3>'+
-    btn("runPercent",L("试用","Try"),"","primary")+'</div><p>'+
+  return '<article class="box trialCard"><div><h3>'+esc(L(name.zh,name.en))+'</h3>'+
+    btn("runTrial",L("试用","Try"),"","primary",id)+'</div><p>'+
     L("权限演示 · 仅展示全部标识，不会申请权限。","Permission demo · All badges shown. No permissions requested.")+
     '</p><div class="devices">'+group(platforms)+'</div><div>'+group(capabilities)+
     '</div><span class="abilityTip" hidden aria-hidden="true"></span></article>';
 }
 function clearAbility() {
-  const tip = $(".abilityTip");
-  if (tip) tip.hidden = true;
+  for (const tip of all(".abilityTip")) tip.hidden = true;
 }
 function explainAbility(e) {
   const badge = e.target.closest(".ability");
   if (!badge) return;
-  const tip = $(".abilityTip"), r = badge.getBoundingClientRect();
+  const tip = badge.closest("article").querySelector(".abilityTip"), r = badge.getBoundingClientRect();
   tip.textContent = badge.getAttribute("aria-label");
   tip.hidden = false;
   tip.style.left = Math.max(8, Math.min(innerWidth-tip.offsetWidth-8, r.left+(r.width-tip.offsetWidth)/2))+"px";

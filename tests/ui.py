@@ -17,7 +17,7 @@ def exercise(browser, width, height, locale, scheme):
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("request", lambda req: network.append(req.url) if req.url.startswith("http") else None)
     source = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/"
-    for filename in ("categories.json", "icons.json"):
+    for filename in ("categories.json", "icons.json", "capabilities.json", "index.json", "plugins/percent/manifest.json"):
         page.route(source + filename, lambda route, request, file=filename: route.fulfill(
             path=HTML.parents[1] / "market" / file, content_type="application/json",
             headers={"Access-Control-Allow-Origin": "*"}))
@@ -153,7 +153,7 @@ def exercise(browser, width, height, locale, scheme):
     assert loc("html").get_attribute("data-density") == "compact"
     assert loc("html").get_attribute("lang") == ("en" if zh else "zh-CN")
     assert not errors, errors
-    assert set(network) == {source+"categories.json", source+"icons.json"}, network
+    assert set(network) == {source+f for f in ("categories.json", "icons.json", "capabilities.json", "index.json", "plugins/percent/manifest.json")}, network
     print("PASS", width, height, locale, scheme)
     page.close()
 

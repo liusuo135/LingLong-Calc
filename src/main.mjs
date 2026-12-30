@@ -36,10 +36,8 @@ async function dispatch(action, id) {
   switch (action) {
     case "home":
       return activate(desk[0]);
-    case "runPercent": {
-      const { id, name, html, capabilities } = percentPreview;
-      return openPlugin({ id, name: L(name.zh, name.en), html, capabilities });
-    }
+    case "runTrial":
+      return runTrial(id);
     case "market":
       return navigate("market");
     case "search":
