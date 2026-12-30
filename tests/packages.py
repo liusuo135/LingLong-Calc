@@ -210,6 +210,7 @@ def check(browser, width):
     click("close")
     click("packageDetail")
     assert loc("#policy").input_value() == "on"
+    assert loc("[data-section=favorites] [data-do=openPackage]").count() == 1
     click("remove")
     click("confirmRemove")
     loc(".products").wait_for(state="detached")
@@ -218,6 +219,10 @@ def check(browser, width):
     click("tab","browse")
     loc(".products [data-do=install]").first.wait_for()
     assert not loc("[data-section=installed] [data-do=openPackage]").count()
+    assert not loc("[data-section=favorites] [data-do=openPackage]").count()
+    library = page.evaluate("""() => JSON.parse(localStorage.getItem(
+        Object.keys(localStorage).find(key => key.endsWith(':favorites'))))""")
+    assert not library["favorites"] and library["folders"][0]["name"] == "11"
     assert not errors, errors
     print("PASS packages", width)
     page.close()

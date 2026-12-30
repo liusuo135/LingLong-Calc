@@ -175,7 +175,7 @@ async function manage(action, ids) {
     removal = ids;
     return pop(L("卸载插件？","Uninstall plugins?"),
       "<p>"+ids.map(id => esc(pluginName(installed.get(id)))).join(" · ")+"</p><p>"+
-      L("将关闭相关标签并移除插件，保留插件数据。","Closes open tabs and removes packages. Saved data is kept.")+
+      L("将关闭相关标签、卸载插件并取消收藏，保留收藏夹和插件数据。","Closes related tabs and removes plugins from installations and favorites. Folders and saved data are kept.")+
       "</p>"+btn("confirmRemove",L("确认卸载","Uninstall"),"","primary"));
   }
   dialog.close();
@@ -194,6 +194,11 @@ async function manage(action, ids) {
       }
       return req;
     });
+    if (action === "uninstall") {
+      const removed = new Set(ids);
+      state.favorites = state.favorites.filter(f => !removed.has(f.id));
+      save();
+    }
     finishSelection();
     for (const id of ids) jobs.delete(id);
     await restorePackages();

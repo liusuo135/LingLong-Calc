@@ -210,9 +210,10 @@ function favoriteButton(id) {
     "folder","nav",id);
 }
 function favoriteRows(key) {
-  return state.favorites.filter(f => f.folder === key).map(({id}) => {
+  // Keep unmatched backup references dormant until the plugin is installed.
+  return state.favorites.filter(f => f.folder === key && installed.has(f.id)).map(({id}) => {
     const p = installed.get(id);
-    return '<div class="row">'+btn("openPackage",p ? pluginName(p) : id,"calc","nav grow",id,!p || p.disabled)+
+    return '<div class="row">'+btn("openPackage",pluginName(p),"calc","nav grow",id,p.disabled)+
       iconBtn("favorite","dots",L("管理收藏","Manage favorites"),id)+'</div>';
   }).join("");
 }
