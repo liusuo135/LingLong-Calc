@@ -166,7 +166,7 @@ async function dispatch(action, id) {
 }
 function headForTabs() {
   renderTabs();
-  if (route === "home") $(".phoneTitle").textContent = tabName(current);
+  if (route !== "market") $(".phoneTitle").textContent = tabName(current);
 }
 // Expand existing markup without requiring a category model or a fixed depth.
 function toggleBranch(button) {
@@ -213,6 +213,7 @@ document.addEventListener("change", (e) => {
     case "language":
       state.language = field.value;
       applyLanguage();
+      syncPlugins();
       sidebar();
       if (route === "market") market();
       else home();

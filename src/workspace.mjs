@@ -4,8 +4,9 @@ let serial = 0,
 const tabName = (t) => t.name;
 
 function remember() {
-  state.tabs = state.resume ? desk.slice(1).map((t) => t.name) : [];
-  state.selected = state.resume ? desk.indexOf(current) : 0;
+  const restorable = state.resume ? desk.filter(t => !t.plugin) : [];
+  state.tabs = restorable.slice(1).map(t => t.name);
+  state.selected = Math.max(0, restorable.indexOf(current));
   save();
 }
 function addTab(name) {
@@ -17,8 +18,10 @@ function addTab(name) {
 function navigate(next) {
   dialog.close();
   drawer(false);
-  route = next;
-  page.className = next;
+  route = next === "home" && current.plugin ? "plugin" : next;
+  page.style.display = route === "plugin" ? "none" : "";
+  page.className = route;
+  syncPlugins();
   page.scrollTop = 0;
   sidebar();
   if (next === "market") market();
@@ -36,7 +39,11 @@ function bootDesk() {
 }
 function prune(keep) {
   const index = desk.indexOf(current);
-  for (let i = desk.length - 1; i > 0; i--) if (!keep(desk[i], i)) desk.splice(i, 1);
+  for (let i = desk.length - 1; i > 0; i--) {
+    if (keep(desk[i], i)) continue;
+    desk[i].plugin?.dispose();
+    desk.splice(i, 1);
+  }
   if (!desk.includes(current)) {
     if (route !== "market") return activate(desk[Math.min(index, desk.length - 1)]);
     current = desk[0];
@@ -117,7 +124,7 @@ function tabOptions(t) {
         esc(tabName(t)) +
         '">' +
         btn("rename", L("重命名", "Rename"), "", "nav", t.key) +
-        btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key)
+        (t.plugin ? "" : btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key))
       : "") +
       btn("others", L("关闭其他标签页", "Close other tabs"), "", "nav", t.key) +
       btn("right", L("关闭右侧标签页", "Close tabs to the right"), "", "nav", t.key),

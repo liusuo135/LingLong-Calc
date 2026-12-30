@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/; manifest-src 'self'; worker-src 'self'; frame-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f6f7f9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="玲珑计算器">
@@ -1300,11 +1300,13 @@ function theme() {
   document.documentElement.dataset.density = state.density;
   document.documentElement.dataset.theme =
     state.theme === "system" ? (darkScheme.matches ? "dark" : "light") : state.theme;
+  syncPlugins();
   $("#shell").classList.toggle("fold", state.fold);
   all(".modes button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === state.theme));
 }
 darkScheme.addEventListener("change", theme);
 function home() {
+  if (route === "plugin") return head(tabName(current));
   head(tabName(current), iconBtn("history", "history", L("计算历史", "History")));
   page.innerHTML =
     '<div class="pad"><div class="display"><div id="expression"></div><output aria-live="polite"></output></div><div class="edit">' +
@@ -1426,14 +1428,147 @@ function press(k) {
       ?.animate([{ transform: "scale(.96)" }, { transform: "none" }], 120);
 }
 
+// Host-only entry point. The caller supplies a verified installation identity,
+// a resolved, self-contained HTML entry, and explicitly approved host functions.
+// Never populate grants or the storage identity from an incoming message.
+function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
+  if (typeof id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/.test(id) ||
+      typeof name !== "string" || !name.trim() || typeof html !== "string" || !html.trim() ||
+      !Array.isArray(capabilities) || !capabilities.every(k => typeof k === "string"))
+    throw Error("Invalid plugin entry");
+
+  const allowed = new Map();
+  for (const key of capabilities)
+    if (typeof grants.get(key) === "function") allowed.set(key, grants.get(key));
+
+  const frame = document.createElement("iframe");
+  frame.title = name;
+  frame.hidden = true;
+  frame.style.cssText = "border:0;width:100%;flex:1;min-height:0";
+  frame.sandbox = "allow-scripts";
+  frame.referrerPolicy = "no-referrer";
+  const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
+    "img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+  frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy + '">' + html;
+
+  const row = { key: String(++serial), name, plugin: { sync, dispose } };
+  const prefix = slot + ":plugin:" + id + ":";
+  const { port1: port, port2 } = new MessageChannel();
+  const lifetime = new AbortController();
+  let foreground, connected = false, closed = false;
+  function environment() {
+    return {
+      language: L("zh-CN", "en"),
+      theme: document.documentElement.dataset.theme,
+      density: state.density,
+      reducedMotion: pluginMotion.matches,
+      active: !frame.hidden && !document.hidden && !leavingPage,
+    };
+  }
+  function sync() {
+    frame.hidden = current !== row || route !== "plugin";
+    frame.title = row.name;
+    if (!connected || closed) return;
+    const env = environment();
+    if (foreground && !env.active) foreground.abort();
+    if (env.active && !foreground) foreground = new AbortController();
+    if (!env.active) foreground = null;
+    port.postMessage({ type: "environment", ...env });
+  }
+  function dispose() {
+    if (closed) return;
+    closed = true;
+    foreground?.abort();
+    lifetime.abort();
+    if (connected) port.postMessage({ type: "dispose" });
+    port.close();
+    port2.close();
+    // Removal is authoritative even when the guest ignores dispose.
+    frame.remove();
+  }
+
+  // The port belongs to this frame alone. No global window message dispatcher.
+  frame.addEventListener("load", () => {
+    if (closed) return;
+    if (connected) {
+      // Do not give a navigated document a fresh channel.
+      prune(t => t !== row);
+      return;
+    }
+    connected = true;
+    frame.contentWindow.postMessage({
+      type: "init", version: 1, capabilities: [...allowed.keys()], ...environment(),
+    }, "*", [port2]);
+    if (environment().active) foreground = new AbortController();
+  }, { signal: lifetime.signal });
+
+  port.onmessage = async ({ data }) => {
+    if (closed || !data || typeof data !== "object") return;
+    const { requestId, type, key, value } = data;
+    if (!Number.isSafeInteger(requestId)) return;
+    function reply(result) {
+      if (!closed) port.postMessage({ type: "result", requestId, ...result });
+    }
+    try {
+      if (typeof key !== "string" || !key) return reply({ error: "invalid_key" });
+      const storageKey = prefix + key;
+      switch (type) {
+        case "get":
+          return reply({ value: JSON.parse(localStorage.getItem(storageKey)) });
+        case "set": {
+          const json = JSON.stringify(value);
+          if (json === undefined) return reply({ error: "invalid_value" });
+          localStorage.setItem(storageKey, json);
+          return reply({ value: true });
+        }
+        case "delete":
+          localStorage.removeItem(storageKey);
+          return reply({ value: true });
+        case "capability": {
+          if (!allowed.has(key)) return reply({ error: "denied" });
+          if (!foreground) return reply({ error: "inactive" });
+          const { signal } = foreground;
+          const result = await allowed.get(key)(value, signal);
+          return reply(signal.aborted ? { error: "inactive" } : { value: result });
+        }
+        default:
+          reply({ error: "unknown_request" });
+      }
+    } catch {
+      reply({ error: type === "capability" ? "capability_failed" : "storage_failed" });
+    }
+  };
+  desk.push(row);
+  page.after(frame);
+  activate(row);
+  return row;
+}
+
+const pluginMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let leavingPage = false;
+function syncPlugins() {
+  for (const t of desk) t.plugin?.sync();
+}
+pluginMotion.addEventListener("change", syncPlugins);
+document.addEventListener("visibilitychange", syncPlugins);
+window.addEventListener("pagehide", () => { leavingPage = true; syncPlugins(); });
+window.addEventListener("pageshow", () => { leavingPage = false; syncPlugins(); });
+window.addEventListener("languagechange", () => {
+  if (state.language === "system") {
+    applyLanguage();
+    syncPlugins();
+  }
+});
+
 const desk = [{ key: "0", name: "", calc: new Calculator() }];
 let serial = 0,
   current = desk[0];
 const tabName = (t) => t.name;
 
 function remember() {
-  state.tabs = state.resume ? desk.slice(1).map((t) => t.name) : [];
-  state.selected = state.resume ? desk.indexOf(current) : 0;
+  const restorable = state.resume ? desk.filter(t => !t.plugin) : [];
+  state.tabs = restorable.slice(1).map(t => t.name);
+  state.selected = Math.max(0, restorable.indexOf(current));
   save();
 }
 function addTab(name) {
@@ -1445,8 +1580,10 @@ function addTab(name) {
 function navigate(next) {
   dialog.close();
   drawer(false);
-  route = next;
-  page.className = next;
+  route = next === "home" && current.plugin ? "plugin" : next;
+  page.style.display = route === "plugin" ? "none" : "";
+  page.className = route;
+  syncPlugins();
   page.scrollTop = 0;
   sidebar();
   if (next === "market") market();
@@ -1464,7 +1601,11 @@ function bootDesk() {
 }
 function prune(keep) {
   const index = desk.indexOf(current);
-  for (let i = desk.length - 1; i > 0; i--) if (!keep(desk[i], i)) desk.splice(i, 1);
+  for (let i = desk.length - 1; i > 0; i--) {
+    if (keep(desk[i], i)) continue;
+    desk[i].plugin?.dispose();
+    desk.splice(i, 1);
+  }
   if (!desk.includes(current)) {
     if (route !== "market") return activate(desk[Math.min(index, desk.length - 1)]);
     current = desk[0];
@@ -1545,7 +1686,7 @@ function tabOptions(t) {
         esc(tabName(t)) +
         '">' +
         btn("rename", L("重命名", "Rename"), "", "nav", t.key) +
-        btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key)
+        (t.plugin ? "" : btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key))
       : "") +
       btn("others", L("关闭其他标签页", "Close other tabs"), "", "nav", t.key) +
       btn("right", L("关闭右侧标签页", "Close tabs to the right"), "", "nav", t.key),
@@ -2521,7 +2662,7 @@ async function dispatch(action, id) {
 }
 function headForTabs() {
   renderTabs();
-  if (route === "home") $(".phoneTitle").textContent = tabName(current);
+  if (route !== "market") $(".phoneTitle").textContent = tabName(current);
 }
 // Expand existing markup without requiring a category model or a fixed depth.
 function toggleBranch(button) {
@@ -2568,6 +2709,7 @@ document.addEventListener("change", (e) => {
     case "language":
       state.language = field.value;
       applyLanguage();
+      syncPlugins();
       sidebar();
       if (route === "market") market();
       else home();

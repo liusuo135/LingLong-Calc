@@ -114,11 +114,13 @@ function theme() {
   document.documentElement.dataset.density = state.density;
   document.documentElement.dataset.theme =
     state.theme === "system" ? (darkScheme.matches ? "dark" : "light") : state.theme;
+  syncPlugins();
   $("#shell").classList.toggle("fold", state.fold);
   all(".modes button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === state.theme));
 }
 darkScheme.addEventListener("change", theme);
 function home() {
+  if (route === "plugin") return head(tabName(current));
   head(tabName(current), iconBtn("history", "history", L("计算历史", "History")));
   page.innerHTML =
     '<div class="pad"><div class="display"><div id="expression"></div><output aria-live="polite"></output></div><div class="edit">' +

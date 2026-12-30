@@ -11,6 +11,7 @@ const js = bundle(
     "locale",
     "calculator",
     "ui",
+    "runtime",
     "workspace",
     "folders",
     "catalog",
