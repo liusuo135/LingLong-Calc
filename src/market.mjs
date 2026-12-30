@@ -218,7 +218,7 @@ function packageDetail(id) {
     (update ? "<br>"+L("新版本 ","New version ")+esc(latest.version)+" · "+text(latest.changes) : "")+'</small><p>'+
     p.platforms.map(k => badge(p,k)+" "+esc(L(p.badges[k].zh,p.badges[k].en))).join("　")+'</p>'+
     (p.capabilities.length ? btn("permissions",L("查看权限与功能","Permissions and features")+" ("+p.capabilities.length+")","more","nav",id) : "")+
-    (old ? policySelect(old) : "")+
+    (old ? favoriteButton(id)+policySelect(old) : "")+
     '<div class="packageActions">'+actionFor(id)+
     (old && !busy(id) ? (hasUpdate(id) && !old.disabled ? btn("openPackage",L("打开","Open"),"","",id) : "")+
       (!old.disabled ? btn("disable",L("禁用","Disable"),"","",id) : hasUpdate(id) ? btn("enable",L("启用","Enable"),"","",id) : "")+

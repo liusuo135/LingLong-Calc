@@ -727,6 +727,9 @@ header { height:66px; padding:0 16px; gap:4px }
 }
 #sideScroll details[open] > summary > svg.catArt,
 #sideScroll summary > svg.catArt { display:block; width:19px; height:19px }
+dialog #folderName { display:block; width:100%; margin:12px 0 20px; }
+dialog #folderName + .bar { justify-content:flex-end; gap:12px; }
+dialog [data-do=saveFolder], dialog [data-do=saveFavorites] { min-width:84px; min-height:42px; }
 
 /* Settings */
 dialog:has(.prefs) {
@@ -1069,6 +1072,7 @@ function restore() {
     resume: false,
     auto: false,
     folders: [],
+    favorites: [],
     sections: {},
     grouping: "auto",
     categoryView: "grid",
@@ -1077,7 +1081,18 @@ function restore() {
     selected: 0,
   };
   try {
-    const raw = JSON.parse(localStorage.getItem(slot));
+    const raw = JSON.parse(localStorage.getItem(slot)) || {};
+    const read = key => {
+      try { return JSON.parse(localStorage.getItem(slot + ":" + key)); }
+      catch { return null; }
+    };
+    const library = read("favorites");
+    const session = read("session");
+    if (library) raw.folders = library.folders;
+    if (session) {
+      raw.tabs = session.tabs;
+      raw.selected = session.selected;
+    }
     if (!raw || typeof raw !== "object") return data;
     for (const key of ["fold", "startupMotion", "resume", "auto"])
       if (typeof raw[key] === "boolean") data[key] = raw[key];
@@ -1091,7 +1106,12 @@ function restore() {
     }))
       if (allowed.includes(raw[key])) data[key] = raw[key];
     if (data.resume && Array.isArray(raw.tabs)) {
-      data.tabs = raw.tabs.filter((n) => typeof n === "string" && n.trim() && n.length <= 40);
+      for (const tab of raw.tabs) {
+        const name = typeof tab === "string" ? tab : tab?.name;
+        if (typeof name !== "string" || !name.trim()) continue;
+        if (tab?.packageId && typeof tab.packageId !== "string") continue;
+        data.tabs.push({name, packageId:tab?.packageId || ""});
+      }
       if (Number.isInteger(raw.selected)) data.selected = raw.selected;
     }
     const seen = new Set([""]);
@@ -1112,6 +1132,9 @@ function restore() {
         seen.add(f.key);
         if (data.folders.length === 500) break;
       }
+    if (Array.isArray(library?.favorites))
+      data.favorites = library.favorites.filter(f => f && seen.has(f.folder) &&
+        typeof f.id === "string" && /^[a-z0-9][a-z0-9._-]*$/.test(f.id));
     for (const k of ["favorites", "installed", ...data.folders.map((f) => "group:" + f.key)])
       if (typeof raw.sections?.[k] === "boolean") data.sections[k] = raw.sections[k];
     for (const [key, open] of Object.entries(raw.sections || {}))
@@ -1125,7 +1148,12 @@ const state = restore();
 let warned = false;
 function save() {
   try {
-    localStorage.setItem(slot, JSON.stringify(state));
+    const { folders, favorites, tabs, selected, ...preferences } = state;
+    const put = (key, data) => localStorage.setItem(slot + ":" + key, JSON.stringify(data));
+    put("favorites", {folders, favorites});
+    if (state.resume) put("session", {tabs, selected});
+    else localStorage.removeItem(slot + ":session");
+    localStorage.setItem(slot, JSON.stringify(preferences));
   } catch {
     if (!warned) toast(L("偏好设置仅在本次打开期间生效", "Preferences are temporary"));
     warned = true;
@@ -1510,7 +1538,7 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
     "img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy + '">' + html;
 
-  const row = { key: String(++serial), name, plugin: { sync, dispose } };
+  const row = { key: String(++serial), name, packageId:id, plugin: { sync, dispose } };
   const prefix = slot + ":plugin:" + id + ":";
   const { port1: port, port2 } = new MessageChannel();
   const lifetime = new AbortController();
@@ -1599,7 +1627,6 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
   };
   desk.push(row);
   page.after(frame);
-  activate(row);
   return row;
 }
 
@@ -1625,9 +1652,8 @@ let serial = 0,
 const tabName = (t) => t.name;
 
 function remember() {
-  const restorable = state.resume ? desk.filter(t => !t.plugin) : [];
-  state.tabs = restorable.slice(1).map(t => t.name);
-  state.selected = Math.max(0, restorable.indexOf(current));
+  state.tabs = state.resume ? desk.slice(1).map(({name,packageId}) => ({name,packageId})) : [];
+  state.selected = state.resume ? desk.indexOf(current) : 0;
   save();
 }
 function addTab(name) {
@@ -1659,8 +1685,13 @@ function activate(t) {
   remember();
 }
 function bootDesk() {
-  for (const name of state.tabs) addTab(name);
-  activate(desk[state.selected] || desk[0]);
+  const rows = [desk[0]];
+  for (const {name,packageId} of state.tabs) {
+    try { rows.push(packageId ? installedTab(packageId,name) : addTab(name)); }
+    catch { rows.push(null); }
+  }
+  current = rows[state.selected] || desk[0];
+  navigate("home");
 }
 function prune(keep) {
   const index = desk.indexOf(current);
@@ -1748,6 +1779,7 @@ function tabOptions(t) {
         ) +
         esc(tabName(t)) +
         '">' +
+        (t.packageId ? favoriteButton(t.packageId) : "") +
         btn("rename", L("重命名", "Rename"), "", "nav", t.key) +
         (t.plugin ? "" : btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key))
       : "") +
@@ -1830,10 +1862,11 @@ function storeFolders(msg) {
   save();
   if (msg) toast(msg);
 }
-function editGroup(f, parent = "") {
+function editGroup(f, parent = "", favoriteId = "") {
   draft = f ? { ...f } : { key: newKey(), parent, name: "" };
+  draft.favoriteId = favoriteId;
   pop(
-    f ? L("管理收藏夹", "Manage folder") : L("新建收藏夹", "New folder"),
+    f ? L("重命名收藏夹", "Rename folder") : L("新建收藏夹", "New folder"),
     L(
       '<input id="folderName" aria-label="收藏夹名称" maxlength="40" placeholder="例如：常用计算" value="',
       '<input id="folderName" aria-label="Folder name" maxlength="40" placeholder="e.g. Daily tools" value="',
@@ -1844,7 +1877,7 @@ function editGroup(f, parent = "") {
       btn("close", L("取消", "Cancel"), "", "soft") +
       "</div>",
   );
-  $("#folderName").focus();
+  $("#folderName").select();
 }
 function saveFolder() {
   const field = $("#folderName");
@@ -1862,10 +1895,14 @@ function saveFolder() {
   else {
     if (state.folders.length >= 500)
       return pop(L("无法保存", "Save failed"), L("收藏夹已满", "Folder limit reached"));
-    state.folders.push({ ...draft, name });
+    state.folders.push({ key:draft.key, parent:draft.parent, name });
   }
   state.sections.favorites = true;
   if (draft.parent) state.sections["group:" + draft.parent] = true;
+  if (draft.favoriteId) {
+    state.favorites.push({folder:draft.key,id:draft.favoriteId});
+    state.sections["group:"+draft.key] = true;
+  }
   storeFolders(L("收藏夹已保存", "Folder saved"));
 }
 function groupMenu(f) {
@@ -1894,6 +1931,7 @@ function moveGroup(f, step) {
 function deleteGroup(f) {
   const removed = new Set(descendants(f));
   for (const row of removed) delete state.sections["group:" + row.key];
+  state.favorites = state.favorites.filter(item => !removed.has(folderBy(item.folder)));
   state.folders = state.folders.filter((row) => !removed.has(row));
   storeFolders();
 }
@@ -1924,7 +1962,7 @@ function renderFolders(parent = "") {
       section(
         "group:" + f.key,
         f.name,
-        renderFolders(f.key) || L("<small>空收藏夹</small>", "<small>Empty folder</small>"),
+        renderFolders(f.key) + favoriteRows(f.key) || L("<small>空收藏夹</small>", "<small>Empty folder</small>"),
         iconBtn("groupMenu", "dots", L("管理 ", "Manage ") + f.name, f.key),
         true,
         true,
@@ -1976,7 +2014,7 @@ function sidebar() {
     section(
       "favorites",
       L("我的收藏", "Favorites"),
-      renderFolders() || L("<small>新建收藏夹</small>", "<small>Create a folder</small>"),
+      renderFolders() + favoriteRows("") || L("<small>新建收藏夹</small>", "<small>Create a folder</small>"),
       iconBtn("newGroup", "plus", L("新建收藏夹", "New folder")),
     ) +
     section(
@@ -2008,6 +2046,43 @@ $("aside").addEventListener(
   },
   true,
 );
+
+function favoriteButton(id) {
+  const marked = state.favorites.some(f => f.id === id);
+  return btn("favorite", marked ? L("管理收藏","Manage favorites") : L("添加到收藏","Add to favorites"),
+    "folder","nav",id);
+}
+function favoriteRows(key) {
+  return state.favorites.filter(f => f.folder === key).map(({id}) => {
+    const p = installed.get(id);
+    return '<div class="row">'+btn("openPackage",p ? pluginName(p) : id,"calc","nav grow",id,!p || p.disabled)+
+      iconBtn("favorite","dots",L("管理收藏","Manage favorites"),id)+'</div>';
+  }).join("");
+}
+function editFavorites(id) {
+  function option(key,name) {
+    const checked = state.favorites.some(f => f.id === id && f.folder === key);
+    return '<label class="prefRow">'+esc(name)+'<input type="checkbox" data-favorite="'+esc(key)+'"'+
+      (checked ? " checked" : "")+'></label>';
+  }
+  function list(parent="",path="") {
+    return children(parent).map(f => option(f.key,path+f.name)+list(f.key,path+f.name+" › ")).join("");
+  }
+  pop(L("收藏位置","Save to favorites"),option("",L("我的收藏","Favorites"))+list()+
+    btn("favoriteNew",L("新建收藏夹并收藏","Save to a new folder"),"plus","nav",id)+
+    '<div class="bar">'+btn("saveFavorites",L("保存","Save"),"","primary",id)+
+    btn("close",L("取消","Cancel"),"","soft")+'</div>');
+}
+function saveFavorites(id) {
+  state.favorites = state.favorites.filter(f => f.id !== id);
+  for (const box of all("dialog [data-favorite]:checked")) {
+    const folder = box.dataset.favorite;
+    state.favorites.push({folder,id});
+    for (let f = folderBy(folder); f; f = folderBy(f.parent)) state.sections["group:"+f.key] = true;
+  }
+  state.sections.favorites = true;
+  storeFolders(L("收藏已更新","Favorites updated"));
+}
 
 // Load the public directory independently of the host. Never send search terms.
 const catalogBase = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/";
@@ -2329,15 +2404,23 @@ async function restorePackages() {
   refreshProducts();
 }
 function startManager() {
+  let pending = state.tabs.some(t => t.packageId);
+  if (!pending) bootDesk();
+  const finish = () => {
+    if (!pending) return;
+    pending = false;
+    bootDesk();
+  };
   try {
     const req = indexedDB.open(pluginSpace,1);
+    req.onerror = req.onblocked = finish;
     req.onupgradeneeded = () => req.result.createObjectStore("plugins",{keyPath:"id"});
     req.onsuccess = () => {
       database = req.result;
       database.onversionchange = () => { database.close(); storeReady = false; };
-      restorePackages().then(autoCheck);
+      restorePackages().finally(finish).then(autoCheck);
     };
-  } catch { /* Read-only marketplace when browser storage is blocked. */ }
+  } catch { finish(); }
 }
 window.addEventListener("storage", e => {
   if (database && e.key === pluginSpace) restorePackages();
@@ -2345,13 +2428,14 @@ window.addEventListener("storage", e => {
 function notifyPackages() {
   try { localStorage.setItem(pluginSpace, String(Date.now())); } catch {}
 }
-function launchInstalled(id) {
+function installedTab(id, name) {
   const p = installed.get(id);
   if (!p || p.disabled) return;
   const running = desk.find(t => t.packageId === id);
-  if (running) return activate(running);
-  const row = openPlugin({id, name:pluginName(p), html:p.html, capabilities:p.capabilities});
-  row.packageId = id;
+  return running || openPlugin({id, name:name || pluginName(p), html:p.html, capabilities:p.capabilities});
+}
+function launchInstalled(id) {
+  activate(installedTab(id));
 }
 function finishSelection() {
   chosen.clear();
@@ -2713,7 +2797,7 @@ function packageDetail(id) {
     (update ? "<br>"+L("新版本 ","New version ")+esc(latest.version)+" · "+text(latest.changes) : "")+'</small><p>'+
     p.platforms.map(k => badge(p,k)+" "+esc(L(p.badges[k].zh,p.badges[k].en))).join("　")+'</p>'+
     (p.capabilities.length ? btn("permissions",L("查看权限与功能","Permissions and features")+" ("+p.capabilities.length+")","more","nav",id) : "")+
-    (old ? policySelect(old) : "")+
+    (old ? favoriteButton(id)+policySelect(old) : "")+
     '<div class="packageActions">'+actionFor(id)+
     (old && !busy(id) ? (hasUpdate(id) && !old.disabled ? btn("openPackage",L("打开","Open"),"","",id) : "")+
       (!old.disabled ? btn("disable",L("禁用","Disable"),"","",id) : hasUpdate(id) ? btn("enable",L("启用","Enable"),"","",id) : "")+
@@ -2917,8 +3001,8 @@ function settings(key = "look") {
       toggleRow("resume", L("恢复标签页", "Restore tabs")) +
       "</div>" +
       L(
-        "<p>只保存标签名称和顺序，不保存输入。</p>",
-        "<p>Only tab names and order are saved. Inputs are never stored.</p>",
+        "<p>恢复基础计算器和已启用插件的标签、顺序及当前标签，不保存输入。</p>",
+        "<p>Restore calculator and enabled plugin tabs, order and active tab. Inputs are not saved.</p>",
       ),
     plugins:
       '<div class="prefBox">' +
@@ -3207,6 +3291,9 @@ async function dispatch(action, id) {
       return prune((row) => row === t);
     case "right":
       return prune((row, i) => i <= desk.indexOf(t));
+    case "favorite": return editFavorites(id);
+    case "saveFavorites": return saveFavorites(id);
+    case "favoriteNew": return editGroup(null,"",id);
     case "newGroup":
       return editGroup();
     case "saveFolder":
@@ -3408,7 +3495,6 @@ window.addEventListener("resize", () => {
 });
 applyLanguage();
 theme();
-bootDesk();
 startManager();
 playStartup();
 setupPWA();

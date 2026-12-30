@@ -10,6 +10,7 @@ function restore() {
     resume: false,
     auto: false,
     folders: [],
+    favorites: [],
     sections: {},
     grouping: "auto",
     categoryView: "grid",
@@ -18,7 +19,18 @@ function restore() {
     selected: 0,
   };
   try {
-    const raw = JSON.parse(localStorage.getItem(slot));
+    const raw = JSON.parse(localStorage.getItem(slot)) || {};
+    const read = key => {
+      try { return JSON.parse(localStorage.getItem(slot + ":" + key)); }
+      catch { return null; }
+    };
+    const library = read("favorites");
+    const session = read("session");
+    if (library) raw.folders = library.folders;
+    if (session) {
+      raw.tabs = session.tabs;
+      raw.selected = session.selected;
+    }
     if (!raw || typeof raw !== "object") return data;
     for (const key of ["fold", "startupMotion", "resume", "auto"])
       if (typeof raw[key] === "boolean") data[key] = raw[key];
@@ -32,7 +44,12 @@ function restore() {
     }))
       if (allowed.includes(raw[key])) data[key] = raw[key];
     if (data.resume && Array.isArray(raw.tabs)) {
-      data.tabs = raw.tabs.filter((n) => typeof n === "string" && n.trim() && n.length <= 40);
+      for (const tab of raw.tabs) {
+        const name = typeof tab === "string" ? tab : tab?.name;
+        if (typeof name !== "string" || !name.trim()) continue;
+        if (tab?.packageId && typeof tab.packageId !== "string") continue;
+        data.tabs.push({name, packageId:tab?.packageId || ""});
+      }
       if (Number.isInteger(raw.selected)) data.selected = raw.selected;
     }
     const seen = new Set([""]);
@@ -53,6 +70,9 @@ function restore() {
         seen.add(f.key);
         if (data.folders.length === 500) break;
       }
+    if (Array.isArray(library?.favorites))
+      data.favorites = library.favorites.filter(f => f && seen.has(f.folder) &&
+        typeof f.id === "string" && /^[a-z0-9][a-z0-9._-]*$/.test(f.id));
     for (const k of ["favorites", "installed", ...data.folders.map((f) => "group:" + f.key)])
       if (typeof raw.sections?.[k] === "boolean") data.sections[k] = raw.sections[k];
     for (const [key, open] of Object.entries(raw.sections || {}))
@@ -66,7 +86,12 @@ const state = restore();
 let warned = false;
 function save() {
   try {
-    localStorage.setItem(slot, JSON.stringify(state));
+    const { folders, favorites, tabs, selected, ...preferences } = state;
+    const put = (key, data) => localStorage.setItem(slot + ":" + key, JSON.stringify(data));
+    put("favorites", {folders, favorites});
+    if (state.resume) put("session", {tabs, selected});
+    else localStorage.removeItem(slot + ":session");
+    localStorage.setItem(slot, JSON.stringify(preferences));
   } catch {
     if (!warned) toast(L("偏好设置仅在本次打开期间生效", "Preferences are temporary"));
     warned = true;

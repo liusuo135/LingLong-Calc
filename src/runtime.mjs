@@ -21,7 +21,7 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
     "img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy + '">' + html;
 
-  const row = { key: String(++serial), name, plugin: { sync, dispose } };
+  const row = { key: String(++serial), name, packageId:id, plugin: { sync, dispose } };
   const prefix = slot + ":plugin:" + id + ":";
   const { port1: port, port2 } = new MessageChannel();
   const lifetime = new AbortController();
@@ -110,7 +110,6 @@ function openPlugin({ id, name, html, capabilities = [] }, grants = new Map()) {
   };
   desk.push(row);
   page.after(frame);
-  activate(row);
   return row;
 }
 

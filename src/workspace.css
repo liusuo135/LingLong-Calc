@@ -111,3 +111,6 @@ header { height:66px; padding:0 16px; gap:4px }
 }
 #sideScroll details[open] > summary > svg.catArt,
 #sideScroll summary > svg.catArt { display:block; width:19px; height:19px }
+dialog #folderName { display:block; width:100%; margin:12px 0 20px; }
+dialog #folderName + .bar { justify-content:flex-end; gap:12px; }
+dialog [data-do=saveFolder], dialog [data-do=saveFavorites] { min-width:84px; min-height:42px; }

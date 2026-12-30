@@ -83,8 +83,8 @@ function settings(key = "look") {
       toggleRow("resume", L("恢复标签页", "Restore tabs")) +
       "</div>" +
       L(
-        "<p>只保存标签名称和顺序，不保存输入。</p>",
-        "<p>Only tab names and order are saved. Inputs are never stored.</p>",
+        "<p>恢复基础计算器和已启用插件的标签、顺序及当前标签，不保存输入。</p>",
+        "<p>Restore calculator and enabled plugin tabs, order and active tab. Inputs are not saved.</p>",
       ),
     plugins:
       '<div class="prefBox">' +

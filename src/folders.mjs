@@ -11,10 +11,11 @@ function storeFolders(msg) {
   save();
   if (msg) toast(msg);
 }
-function editGroup(f, parent = "") {
+function editGroup(f, parent = "", favoriteId = "") {
   draft = f ? { ...f } : { key: newKey(), parent, name: "" };
+  draft.favoriteId = favoriteId;
   pop(
-    f ? L("管理收藏夹", "Manage folder") : L("新建收藏夹", "New folder"),
+    f ? L("重命名收藏夹", "Rename folder") : L("新建收藏夹", "New folder"),
     L(
       '<input id="folderName" aria-label="收藏夹名称" maxlength="40" placeholder="例如：常用计算" value="',
       '<input id="folderName" aria-label="Folder name" maxlength="40" placeholder="e.g. Daily tools" value="',
@@ -25,7 +26,7 @@ function editGroup(f, parent = "") {
       btn("close", L("取消", "Cancel"), "", "soft") +
       "</div>",
   );
-  $("#folderName").focus();
+  $("#folderName").select();
 }
 function saveFolder() {
   const field = $("#folderName");
@@ -43,10 +44,14 @@ function saveFolder() {
   else {
     if (state.folders.length >= 500)
       return pop(L("无法保存", "Save failed"), L("收藏夹已满", "Folder limit reached"));
-    state.folders.push({ ...draft, name });
+    state.folders.push({ key:draft.key, parent:draft.parent, name });
   }
   state.sections.favorites = true;
   if (draft.parent) state.sections["group:" + draft.parent] = true;
+  if (draft.favoriteId) {
+    state.favorites.push({folder:draft.key,id:draft.favoriteId});
+    state.sections["group:"+draft.key] = true;
+  }
   storeFolders(L("收藏夹已保存", "Folder saved"));
 }
 function groupMenu(f) {
@@ -75,6 +80,7 @@ function moveGroup(f, step) {
 function deleteGroup(f) {
   const removed = new Set(descendants(f));
   for (const row of removed) delete state.sections["group:" + row.key];
+  state.favorites = state.favorites.filter(item => !removed.has(folderBy(item.folder)));
   state.folders = state.folders.filter((row) => !removed.has(row));
   storeFolders();
 }
@@ -105,7 +111,7 @@ function renderFolders(parent = "") {
       section(
         "group:" + f.key,
         f.name,
-        renderFolders(f.key) || L("<small>空收藏夹</small>", "<small>Empty folder</small>"),
+        renderFolders(f.key) + favoriteRows(f.key) || L("<small>空收藏夹</small>", "<small>Empty folder</small>"),
         iconBtn("groupMenu", "dots", L("管理 ", "Manage ") + f.name, f.key),
         true,
         true,
@@ -157,7 +163,7 @@ function sidebar() {
     section(
       "favorites",
       L("我的收藏", "Favorites"),
-      renderFolders() || L("<small>新建收藏夹</small>", "<small>Create a folder</small>"),
+      renderFolders() + favoriteRows("") || L("<small>新建收藏夹</small>", "<small>Create a folder</small>"),
       iconBtn("newGroup", "plus", L("新建收藏夹", "New folder")),
     ) +
     section(
@@ -189,3 +195,40 @@ $("aside").addEventListener(
   },
   true,
 );
+
+function favoriteButton(id) {
+  const marked = state.favorites.some(f => f.id === id);
+  return btn("favorite", marked ? L("管理收藏","Manage favorites") : L("添加到收藏","Add to favorites"),
+    "folder","nav",id);
+}
+function favoriteRows(key) {
+  return state.favorites.filter(f => f.folder === key).map(({id}) => {
+    const p = installed.get(id);
+    return '<div class="row">'+btn("openPackage",p ? pluginName(p) : id,"calc","nav grow",id,!p || p.disabled)+
+      iconBtn("favorite","dots",L("管理收藏","Manage favorites"),id)+'</div>';
+  }).join("");
+}
+function editFavorites(id) {
+  function option(key,name) {
+    const checked = state.favorites.some(f => f.id === id && f.folder === key);
+    return '<label class="prefRow">'+esc(name)+'<input type="checkbox" data-favorite="'+esc(key)+'"'+
+      (checked ? " checked" : "")+'></label>';
+  }
+  function list(parent="",path="") {
+    return children(parent).map(f => option(f.key,path+f.name)+list(f.key,path+f.name+" › ")).join("");
+  }
+  pop(L("收藏位置","Save to favorites"),option("",L("我的收藏","Favorites"))+list()+
+    btn("favoriteNew",L("新建收藏夹并收藏","Save to a new folder"),"plus","nav",id)+
+    '<div class="bar">'+btn("saveFavorites",L("保存","Save"),"","primary",id)+
+    btn("close",L("取消","Cancel"),"","soft")+'</div>');
+}
+function saveFavorites(id) {
+  state.favorites = state.favorites.filter(f => f.id !== id);
+  for (const box of all("dialog [data-favorite]:checked")) {
+    const folder = box.dataset.favorite;
+    state.favorites.push({folder,id});
+    for (let f = folderBy(folder); f; f = folderBy(f.parent)) state.sections["group:"+f.key] = true;
+  }
+  state.sections.favorites = true;
+  storeFolders(L("收藏已更新","Favorites updated"));
+}

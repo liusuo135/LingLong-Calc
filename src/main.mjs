@@ -164,6 +164,9 @@ async function dispatch(action, id) {
       return prune((row) => row === t);
     case "right":
       return prune((row, i) => i <= desk.indexOf(t));
+    case "favorite": return editFavorites(id);
+    case "saveFavorites": return saveFavorites(id);
+    case "favoriteNew": return editGroup(null,"",id);
     case "newGroup":
       return editGroup();
     case "saveFolder":
@@ -365,7 +368,6 @@ window.addEventListener("resize", () => {
 });
 applyLanguage();
 theme();
-bootDesk();
 startManager();
 playStartup();
 setupPWA();

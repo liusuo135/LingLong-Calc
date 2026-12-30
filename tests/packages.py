@@ -76,11 +76,26 @@ def check(browser, width):
     click("install")
     loc(".products [data-do=openPackage]").wait_for()
     assert len(entries) == 1
+    click("packageDetail")
+    click("favorite")
+    click("favoriteNew")
+    loc("#folderName").fill("11")
+    assert loc("[data-do=saveFolder]").bounding_box()["y"] > loc("#folderName").bounding_box()["y"] + loc("#folderName").bounding_box()["height"]
+    click("saveFolder")
+    if mobile:
+        click("toggle", parent="header")
+    click("settings",parent="aside")
+    click("panel","desk",parent="dialog")
+    loc("#resume").check()
+    click("close")
     click("openPackage",parent=".products")
     page.frame_locator("iframe").locator("output").wait_for()
     assert page.frame_locator("iframe").locator("output").inner_text() == "30"
     offline = True
     page.reload()
+    page.frame_locator("iframe").locator("output").wait_for()
+    assert loc("[data-section=favorites] [data-do=openPackage]").count() == 1
+    assert loc("#rail .sheet").count() == 2
     market()
     click("tab", "local")
     click("openPackage", parent=".products")
@@ -117,7 +132,7 @@ def check(browser, width):
     click("install")
     click("queue")
     loc("#jobs [data-do=install]").wait_for()
-    assert loc("#sideScroll [data-do=openPackage]").count() == 1
+    assert loc("[data-section=installed] [data-do=openPackage]").count() == 1
     corrupt = False
     click("install",parent="#jobs")
     click("tab","local")
@@ -146,7 +161,7 @@ def check(browser, width):
     market()
     click("tab","browse")
     loc(".products [data-do=install]").first.wait_for()
-    assert not loc("#sideScroll [data-do=openPackage]").count()
+    assert not loc("[data-section=installed] [data-do=openPackage]").count()
     assert not errors, errors
     print("PASS packages", width)
     page.close()

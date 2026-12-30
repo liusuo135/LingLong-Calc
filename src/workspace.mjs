@@ -4,9 +4,8 @@ let serial = 0,
 const tabName = (t) => t.name;
 
 function remember() {
-  const restorable = state.resume ? desk.filter(t => !t.plugin) : [];
-  state.tabs = restorable.slice(1).map(t => t.name);
-  state.selected = Math.max(0, restorable.indexOf(current));
+  state.tabs = state.resume ? desk.slice(1).map(({name,packageId}) => ({name,packageId})) : [];
+  state.selected = state.resume ? desk.indexOf(current) : 0;
   save();
 }
 function addTab(name) {
@@ -38,8 +37,13 @@ function activate(t) {
   remember();
 }
 function bootDesk() {
-  for (const name of state.tabs) addTab(name);
-  activate(desk[state.selected] || desk[0]);
+  const rows = [desk[0]];
+  for (const {name,packageId} of state.tabs) {
+    try { rows.push(packageId ? installedTab(packageId,name) : addTab(name)); }
+    catch { rows.push(null); }
+  }
+  current = rows[state.selected] || desk[0];
+  navigate("home");
 }
 function prune(keep) {
   const index = desk.indexOf(current);
@@ -127,6 +131,7 @@ function tabOptions(t) {
         ) +
         esc(tabName(t)) +
         '">' +
+        (t.packageId ? favoriteButton(t.packageId) : "") +
         btn("rename", L("重命名", "Rename"), "", "nav", t.key) +
         (t.plugin ? "" : btn("duplicate", L("新建独立副本", "Duplicate"), "plus", "nav", t.key))
       : "") +

@@ -43,15 +43,23 @@ async function restorePackages() {
   refreshProducts();
 }
 function startManager() {
+  let pending = state.tabs.some(t => t.packageId);
+  if (!pending) bootDesk();
+  const finish = () => {
+    if (!pending) return;
+    pending = false;
+    bootDesk();
+  };
   try {
     const req = indexedDB.open(pluginSpace,1);
+    req.onerror = req.onblocked = finish;
     req.onupgradeneeded = () => req.result.createObjectStore("plugins",{keyPath:"id"});
     req.onsuccess = () => {
       database = req.result;
       database.onversionchange = () => { database.close(); storeReady = false; };
-      restorePackages().then(autoCheck);
+      restorePackages().finally(finish).then(autoCheck);
     };
-  } catch { /* Read-only marketplace when browser storage is blocked. */ }
+  } catch { finish(); }
 }
 window.addEventListener("storage", e => {
   if (database && e.key === pluginSpace) restorePackages();
@@ -59,13 +67,14 @@ window.addEventListener("storage", e => {
 function notifyPackages() {
   try { localStorage.setItem(pluginSpace, String(Date.now())); } catch {}
 }
-function launchInstalled(id) {
+function installedTab(id, name) {
   const p = installed.get(id);
   if (!p || p.disabled) return;
   const running = desk.find(t => t.packageId === id);
-  if (running) return activate(running);
-  const row = openPlugin({id, name:pluginName(p), html:p.html, capabilities:p.capabilities});
-  row.packageId = id;
+  return running || openPlugin({id, name:name || pluginName(p), html:p.html, capabilities:p.capabilities});
+}
+function launchInstalled(id) {
+  activate(installedTab(id));
 }
 function finishSelection() {
   chosen.clear();
