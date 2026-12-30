@@ -51,6 +51,11 @@ async function dispatch(action, id) {
       chosen.delete(id);
       selectionTray();
       return chosen.size ? reviewPicks() : dialog.close();
+    case "timeline":
+      timeline = id;
+      listing();
+      if (selecting) selectionTray();
+      return;
     case "foldStatus":
       if (foldedStatus.has(id)) foldedStatus.delete(id);
       else foldedStatus.add(id);
@@ -255,6 +260,13 @@ document.addEventListener("change", (e) => {
     return selectionTray();
   }
   switch (field.id) {
+    case "policy":
+      return setPolicy(field);
+    case "auto":
+      state.auto = field.checked;
+      save();
+      autoCheck();
+      return;
     case "grouping":
       state.grouping = field.value;
       sidebar();

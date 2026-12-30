@@ -8,6 +8,7 @@ function restore() {
     startupMotion: true,
     fold: false,
     resume: false,
+    auto: false,
     folders: [],
     sections: {},
     grouping: "auto",
@@ -19,7 +20,7 @@ function restore() {
   try {
     const raw = JSON.parse(localStorage.getItem(slot));
     if (!raw || typeof raw !== "object") return data;
-    for (const key of ["fold", "startupMotion", "resume"])
+    for (const key of ["fold", "startupMotion", "resume", "auto"])
       if (typeof raw[key] === "boolean") data[key] = raw[key];
     for (const [key, allowed] of Object.entries({
       theme: ["light", "dark", "system"],

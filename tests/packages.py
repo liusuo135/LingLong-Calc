@@ -50,7 +50,9 @@ def check(browser, width):
     math = loc('.choice:has([data-id="math"]) input:enabled')
     math.check()
     click("tab","browse")
-    assert loc('.products input:checked').count() == 1
+    if mobile:
+        click("timeline","updated")
+    assert loc('.products input:checked').count() == (1 if mobile else 2)
     click("tab","categories")
     assert math.is_checked()
     click("multi")
@@ -75,6 +77,12 @@ def check(browser, width):
     assert len(entries) == 1
     market()
     click("tab","local")
+    click("packageDetail")
+    for mode in ["pin","off"]:
+        loc("#policy").select_option(mode)
+        page.wait_for_selector("#policy:enabled")
+        assert loc("#policy").input_value() == mode
+    click("close")
     click("multi")
     assert not loc('[data-status="disabled"]').count()
     click("toggleLocal")
@@ -87,6 +95,7 @@ def check(browser, width):
     loc(".products [data-do=enable]").wait_for()
     assert not loc("iframe").count()
     assert loc(".statusGroup").first.get_attribute("data-status") == "disabled"
+    assert loc(".disabledPackage .tile").evaluate("e=>getComputedStyle(e).filter")=="grayscale(1)"
     click("enable")
     offline, corrupt, version = False, True, "1.1.0"
     click("marketMenu")
@@ -101,13 +110,29 @@ def check(browser, width):
     click("tab","local")
     loc(".productText").get_by_text("v1.1.0",exact=False).wait_for()
     click("packageDetail")
+    loc("#policy").select_option("pin")
+    page.wait_for_selector("#policy:enabled")
+    click("close")
+    version = "1.2.0"
+    click("marketMenu")
+    click("refresh",parent="dialog")
+    click("tab","updates")
+    click("tab","local")
+    click("packageDetail")
+    assert loc("#policy").input_value() == "pin"
+    assert not loc("dialog [data-do=install]").count()
+    loc("#policy").select_option("on")
+    loc(".productText").get_by_text("v1.2.0",exact=False).wait_for()
+    click("close")
+    click("packageDetail")
+    assert loc("#policy").input_value() == "on"
     click("remove")
     click("confirmRemove")
     loc(".products").wait_for(state="detached")
     page.reload()
     market()
     click("tab","browse")
-    loc(".products [data-do=install]").wait_for()
+    loc(".products [data-do=install]").first.wait_for()
     assert not loc("#sideScroll [data-do=openPackage]").count()
     assert not errors, errors
     print("PASS packages", width)

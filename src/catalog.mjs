@@ -82,6 +82,7 @@ async function loadDirectory(force = false) {
     if (!directory.allNodes.has(selectedPath)) selectedPath = "";
     lastSync = Date.now();
     offline = false;
+    if (result) autoUpdate();
     try {
       localStorage.setItem(catalogCache, JSON.stringify(data));
     } catch {

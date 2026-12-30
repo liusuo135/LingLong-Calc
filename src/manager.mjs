@@ -12,7 +12,7 @@ function newer(p, old) {
   for (let i = 0; i < 3; i++) if (+a[i] !== +b[i]) return +a[i] > +b[i];
   return false;
 }
-const hasUpdate = id => newer(remote(id), installed.get(id));
+const hasUpdate = id => installed.get(id)?.policy !== "pin" && newer(remote(id), installed.get(id));
 let database, storeReady = false, processing = false;
 function packages(mode, operation) {
   return new Promise((resolve, reject) => {
@@ -49,7 +49,7 @@ function startManager() {
     req.onsuccess = () => {
       database = req.result;
       database.onversionchange = () => { database.close(); storeReady = false; };
-      restorePackages();
+      restorePackages().then(autoCheck);
     };
   } catch { /* Read-only marketplace when browser storage is blocked. */ }
 }
@@ -74,15 +74,15 @@ function finishSelection() {
     market();
   }
 }
-function enqueue(ids) {
+function enqueue(ids, automatic = false) {
   if (!storeReady) return toast(L("本地存储不可用，请检查浏览器设置","Local storage unavailable"));
-  dialog.close();
+  if (!automatic) dialog.close();
   for (const id of ids) {
     const item = remote(id);
     if (!item || busy(id) || (installed.has(id) && !hasUpdate(id))) continue;
-    jobs.set(id,{item,status:"waiting"});
+    jobs.set(id,{item,automatic,status:"waiting"});
   }
-  finishSelection();
+  if (!automatic) finishSelection();
   processQueue();
 }
 async function processQueue() {
@@ -114,9 +114,10 @@ async function processQueue() {
           const req = s.get(p.id);
           req.onsuccess = () => {
             const old = req.result;
-            if (old && !newer(p,old)) return;
+            if (old?.policy === "pin" || (old && !newer(p,old))) return;
+            if (job.automatic && (!old || !allowsAuto(old))) return;
             const categoryPath = directory?.allNodes.get(p.category)?.line.map(({id,name,en,d,ink}) => ({id,name,en,d,ink}));
-            saved = {...p,html,categoryPath,disabled:old?.disabled || false};
+            saved = {...p,html,categoryPath,policy:old?.policy || "global",disabled:old?.disabled || false};
             s.put(saved);
           };
           return req;
@@ -126,9 +127,9 @@ async function processQueue() {
           installed.set(p.id,saved);
           notifyPackages();
         } else await restorePackages();
-        job.status = "done";
+        job.status = saved ? "done" : "cancelled";
         sidebar();
-        toast(pluginName(p)+L(" 已安装"," installed"));
+        if (saved) toast(pluginName(p)+L(" 已安装"," installed"));
       } catch (err) {
         job.status = job.cancelled ? "cancelled" :
           err?.message === "integrity" ? "integrity" : job.controller ? "failed" : "storage";
@@ -137,6 +138,7 @@ async function processQueue() {
         clearTimeout(timer);
         job.controller = null;
         refreshProducts();
+        if (dialog.open && $("#policy")?.dataset.id === p.id) packageDetail(p.id);
       }
     }
   } finally { processing = false; }
@@ -173,4 +175,34 @@ async function manage(action, ids) {
     await restorePackages();
     notifyPackages();
   } catch { toast(L("无法修改本地插件","Could not modify installed plugins")); }
+}
+
+function allowsAuto(p) {
+  return (p.policy === "on" || ((p.policy || "global") === "global" && state.auto)) &&
+    !desk.some(t => t.packageId === p.id);
+}
+function autoUpdate() {
+  const ids = [...installed.values()].filter(p => allowsAuto(p) && hasUpdate(p.id) && !busy(p.id)).map(p => p.id);
+  if (ids.length) enqueue(ids,true);
+}
+function autoCheck() {
+  if (![...installed.values()].some(allowsAuto)) return;
+  if (lastSync) autoUpdate();
+  else if (!loading) loadDirectory();
+}
+async function setPolicy(field) {
+  const id = field.dataset.id, policy = field.value;
+  if (busy(id) || !installed.has(id)) return;
+  field.disabled = true;
+  try {
+    await packages("readwrite", store => {
+      const req = store.get(id);
+      req.onsuccess = () => { if (req.result) store.put({...req.result,policy}); };
+      return req;
+    });
+    await restorePackages();
+    notifyPackages();
+    autoCheck();
+  } catch { toast(L("更新设置保存失败","Could not save update policy")); }
+  if (dialog.open && field.isConnected) packageDetail(id);
 }

@@ -88,6 +88,7 @@ function settings(key = "look") {
       ),
     plugins:
       '<div class="prefBox">' +
+      toggleRow("auto", L("自动安装同源更新", "Auto-update from the same source")) +
       btn("market", L("插件市场", "Marketplace"), "market", "nav") +
       "</div><p>" +
       catalogName() +

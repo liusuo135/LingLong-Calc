@@ -97,7 +97,7 @@ async function loadPlugins(signal) {
     return true;
   });
   const results = await Promise.allSettled(rows.map(async row => {
-    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo} = await json(row.manifest);
+    const {id,category,name,platforms,capabilities=[],version,sha256,description,author,permissionDemo,details,changes} = await json(row.manifest);
     if (typeof version !== "string" || !versionPattern.test(version) || !/^[a-f0-9]{64}$/.test(sha256) || id !== row.id || category !== row.category || !Array.isArray(platforms) ||
         !Array.isArray(capabilities) || ![name.zh,name.en].every(v => typeof v === "string" && v.trim()))
       throw Error("Invalid manifest");
@@ -107,7 +107,8 @@ async function loadPlugins(signal) {
           !/^M[MLHVCSQTAZmlhvcsqtaz0-9., +\-]{1,2000}$/.test(badge.icon))
         throw Error("Invalid badge");
     }
-    return {id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,
+    return {id,category,name,platforms,capabilities,version,sha256,description,author,permissionDemo,details,changes,
+      first:row.first, updated:row.updated,
       badges:Object.fromEntries([...platforms,...capabilities].map(k => [k,badges[k]])),entry:row.entry};
   }));
   const valid = results.filter(r => r.status === "fulfilled").map(r => r.value);
@@ -142,6 +143,10 @@ function listing() {
   let items = tab === "local" ? [...installed.values()].filter(p =>
     normalize([p.name.zh,p.name.en,p.id,p.description?.zh,p.description?.en].join(" ")).includes(q)) : matchingPlugins(q);
   if (tab === "updates") items = items.filter(p => hasUpdate(p.id));
+  if (tab === "browse" && !q && items.length) {
+    $("#listing").innerHTML = rankings(items);
+    return;
+  }
   $("#listing").innerHTML = tab === "local" && items.length ? installedGroups(items) : productCards(items);
 }
 function productCards(items, silent=false) {
@@ -166,7 +171,8 @@ function actionFor(id) {
   if (!old || hasUpdate(id)) return btn("install",old ? L("升级","Update") : L("安装","Install"),"","",id);
   return old.disabled ? btn("enable",L("启用","Enable"),"","",id) : btn("openPackage",L("打开","Open"),"","",id);
 }
-function productCard(p) {
+function productCard(p, rank, date) {
+  const ranked = typeof date === "string";
   const id = p.id, old = installed.get(id);
   const versionText = hasUpdate(id) ? "v"+old.version+" → "+remote(id).version :
     (old?.disabled ? L("已禁用 · ","Disabled · ") : "") + (tab === "local" ? "v"+p.version+" · " : "") +
@@ -178,9 +184,9 @@ function productCard(p) {
   const status = canPick(id) ? "" : "<small>"+(busy(id) ? L("队列中","Queued") :
     old ? L("已安装","Installed") : L("不可选","Unavailable"))+"</small>";
   const tile = directory?.allNodes.get(p.category);
-  return '<article>'+check+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
+  return '<article'+(old?.disabled ? ' class="disabledPackage"' : '')+'>'+check+(ranked ? '<b class="rank">'+rank+'</b>' : '')+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
     (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
-    esc(pluginName(p))+'</strong><small>'+esc(versionText)+'</small><span class="badgeStrip">'+
+    esc(pluginName(p))+'</strong><small>'+esc((old?.policy === "pin" ? L("已锁定 · ","Pinned · ") : "")+(ranked && date ? date+" · " : "")+versionText)+'</small><span class="badgeStrip">'+
     p.platforms.map(k => badge(p,k)).join("")+(p.capabilities.includes("network") ? badge(p,"network") : "")+
     '</span></span></button><div class="productActions">'+
     (selecting ? status : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
@@ -192,10 +198,20 @@ function packageInfo(id) {
 function packageDetail(id) {
   const p = packageInfo(id), old = installed.get(id);
   if (!p) return;
-  pop(pluginName(p),'<p>'+esc(L(p.description?.zh,p.description?.en) || "")+'</p><small>'+
-    esc([p.author,"v"+p.version].filter(Boolean).join(" · "))+'</small><p>'+
+  const latest = remote(id), meta = old || p;
+  const info = latest?.version === meta.version ? latest : meta;
+  const path = directory?.allNodes.get(meta.category)?.line || meta.categoryPath || [];
+  const text = v => esc(L(v?.zh,v?.en) || "");
+  const update = newer(latest,old);
+  pop(pluginName(p),'<p>'+text(info.details || info.description)+'</p><small>'+
+    esc([meta.author,"v"+meta.version,path.map(labelOf).join(" › ")].filter(Boolean).join(" · "))+
+    (info.first ? "<br>"+L("首次上传 ","Uploaded ")+esc(info.first) : "")+
+    (info.updated ? " · "+L("最近更新 ","Updated ")+esc(info.updated) : "")+
+    (info.changes ? "<br>"+text(info.changes) : "")+
+    (update ? "<br>"+L("新版本 ","New version ")+esc(latest.version)+" · "+text(latest.changes) : "")+'</small><p>'+
     p.platforms.map(k => badge(p,k)+" "+esc(L(p.badges[k].zh,p.badges[k].en))).join("　")+'</p>'+
     (p.capabilities.length ? btn("permissions",L("查看权限与功能","Permissions and features")+" ("+p.capabilities.length+")","more","nav",id) : "")+
+    (old ? policySelect(old) : "")+
     '<div class="packageActions">'+actionFor(id)+
     (old && !busy(id) ? (hasUpdate(id) && !old.disabled ? btn("openPackage",L("打开","Open"),"","",id) : "")+
       (!old.disabled ? btn("disable",L("禁用","Disable"),"","",id) : hasUpdate(id) ? btn("enable",L("启用","Enable"),"","",id) : "")+
@@ -288,4 +304,28 @@ function selectionTray() {
   const toggle = $("#allPackages");
   toggle.disabled = !visible.size;
   syncBox(toggle);
+}
+
+let timeline = "first";
+const wideRanks = matchMedia("(min-width:1160px)");
+wideRanks.addEventListener("change", () => {
+  if (route === "market" && tab === "browse") refreshProducts();
+});
+function rankings(items) {
+  const titles = {first:L("最新上传","New arrivals"),updated:L("最近更新","Recently updated")};
+  const keys = Object.keys(titles);
+  const tabs = wideRanks.matches ? "" : '<div class="timeline">'+keys.map(k =>
+    '<button data-do="timeline" data-id="'+k+'" aria-pressed="'+(timeline===k)+'">'+titles[k]+'</button>').join("")+'</div>';
+  return tabs+'<div class="ranks">'+(wideRanks.matches ? keys : [timeline]).map(key => {
+    const date = p => typeof p[key] === "string" ? p[key] : "";
+    const sorted = [...items].sort((a,b) => date(b).localeCompare(date(a)) || a.id.localeCompare(b.id));
+    return '<section>'+(wideRanks.matches ? '<h3>'+titles[key]+'</h3>' : '')+
+      '<div class="products">'+sorted.slice(0,10).map((p,i)=>productCard(p,i+1,date(p))).join("")+'</div></section>';
+  }).join("")+'</div>';
+}
+function policySelect(p) {
+  const modes = {global:L("跟随全局","Global"),on:L("开启","On"),off:L("关闭","Off"),pin:L("锁定版本","Pin version")};
+  return '<label class="prefRow">'+L("自动更新","Auto-update")+'<select id="policy" data-id="'+p.id+'" '+
+    (busy(p.id) ? "disabled" : "")+'>'+Object.entries(modes).map(([key,title]) =>
+      '<option value="'+key+'" '+((p.policy || "global")===key ? "selected" : "")+'>'+title+'</option>').join("")+'</select></label>';
 }

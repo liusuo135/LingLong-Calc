@@ -306,3 +306,18 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
   .picking .pick { min-width:30px }
   .picking .productActions { max-width:68px }
 }
+.ranks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.ranks .rank { color:var(--sub); font-size:14px; min-width:18px; text-align:center }
+.ranks article:nth-child(-n+3) .rank { color:var(--green) }
+.ranks .products { padding:0 12px }
+.ranks .products article { gap:7px }
+@media(max-width:1159px) { .ranks { grid-template-columns:minmax(0,1fr) } }
+.ranks section { min-width:0 }
+.ranks .tile { width:40px;height:40px;border-radius:12px }
+.ranks .product { gap:9px }
+.ranks .productActions { flex-direction:column-reverse; gap:0 }
+.ranks .productText small { white-space:normal; overflow-wrap:anywhere }
+.timeline { display:flex; background:var(--muted); padding:4px; border-radius:14px; margin:8px 0 16px }
+.timeline button { flex:1; padding:9px 4px; color:var(--sub) }
+.timeline [aria-pressed=true] { background:var(--card); color:var(--green); font-weight:600 }
+.products .disabledPackage .tile { filter:grayscale(1) }
