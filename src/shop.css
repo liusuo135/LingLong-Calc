@@ -205,7 +205,7 @@ section > .subcats { border-left:none; border-top:1px solid var(--border); margi
 .directory .product{ gap:9px }
 .directory .productText strong,.directory .productText small { white-space:normal; font-size:14px }
 .directory .productActions button { width:auto; justify-content:center; padding:4px 12px; min-height:34px }
-.directory .products article,.picking .products article { gap:4px; padding:8px 0 }
+.directory .products article { gap:4px; padding:8px 0 }
 .categoryTitle { flex-wrap:wrap; gap:4px; margin:8px 0 }
 .categoryTitle h3,.categoryTitle small { margin:0 }
 #tray { position:sticky; bottom:8px; z-index:2 }
@@ -217,10 +217,6 @@ section > .subcats { border-left:none; border-top:1px solid var(--border); margi
   .picking .shelves span { width:calc(100% - 26px) }
   .directory section { padding:4px 6px }
   .subcats { margin-left:6px; padding-left:5px }
-  .picking .products { padding:0 6px }
-  .picking .products .tile { width:34px; height:34px; border-radius:10px }
-  .picking .product { gap:6px }
-  .picking .productText strong{ font-size:14px; white-space:normal; overflow-wrap:anywhere }
   #tray .batch { gap:4px; padding:5px }
 }
 .directory { grid-template-columns:minmax(0,1fr) }
@@ -228,7 +224,6 @@ section > .subcats { border-left:none; border-top:1px solid var(--border); margi
 .stacked { display:grid; gap:12px; min-width:0 }
 body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-bottom)) }
 .picking .branch:has(input:checked) .catArt { stroke-width:2 }
-.picking .products article:has(input:checked) strong { color:var(--green) }
 
 /* Batch actions */
 .management { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; min-width:0 }
@@ -295,16 +290,11 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 .statusHead [aria-expanded=false] svg { transform:rotate(0deg) }
 .statusHead [aria-expanded=true] svg { transform:rotate(90deg) }
 .statusGroup[data-status=disabled] .product { opacity:.64 }
-.picking .products article { flex-direction:row; align-items:center; gap:8px }
-.picking .products.cards article { padding:12px }
-.picking .productActions:empty { display:none }
 .picking .productActions small { white-space:normal; overflow-wrap:anywhere }
 .picking .trayText button { justify-content:flex-start; color:var(--green) }
 .picking .choice > .pick { top:2px }
 @media(max-width:760px) {
-  .picking .products.cards article { padding:10px 0 }
   .picking .pick { min-width:30px }
-  .picking .productActions { max-width:68px }
 }
 .ranks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
 .ranks .rank { color:var(--sub); font-size:14px; min-width:18px; text-align:center }
@@ -321,3 +311,16 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
 .timeline button { flex:1; padding:9px 4px; color:var(--sub) }
 .timeline [aria-pressed=true] { background:var(--card); color:var(--green); font-weight:600 }
 .products .disabledPackage .tile { filter:grayscale(1) }
+
+/* Keep the original action footprint, including translated labels and wrapping. */
+.picking .productActions { position:relative }
+.picking .productActions > button { visibility:hidden }
+.pickActions { position:absolute; inset:0; display:flex; align-items:center; justify-content:flex-end; gap:4px }
+.pickActions .pick { min-height:0; height:100%; min-width:34px }
+.ranks .pickActions { flex-direction:column; justify-content:center; gap:0 }
+.ranks .pickActions .pick { height:34px }
+@media(max-width:760px) {
+  .pickActions { flex-direction:column; justify-content:center; gap:0 }
+  .pickActions .pick { height:34px }
+}
+#page.market { scrollbar-gutter:stable }

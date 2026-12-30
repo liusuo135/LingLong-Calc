@@ -45,7 +45,18 @@ def check(browser, width):
             click("toggle", parent="header")
         click("market", parent="aside")
 
+    def sizes():
+        return loc(".products article, .products .tile, .productText").evaluate_all(
+            "els=>els.map(e=>[e.offsetWidth,e.offsetHeight])")
+
     market()
+    click("tab","browse")
+    loc(".products article").first.wait_for()
+    normal = sizes()
+    click("multi")
+    assert sizes() == normal, (normal, sizes())
+    click("multi")
+    click("tab","categories")
     click("multi")
     math = loc('.choice:has([data-id="math"]) input:enabled')
     math.check()
@@ -83,13 +94,15 @@ def check(browser, width):
         page.wait_for_selector("#policy:enabled")
         assert loc("#policy").input_value() == mode
     click("close")
+    if not mobile:
+        click("layout","grid")
+    normal = sizes()
     click("multi")
     assert not loc('[data-status="disabled"]').count()
     click("toggleLocal")
     assert loc("#allPackages").is_checked()
     assert loc(".statusHead input").is_checked()
-    assert loc(".products article").first.evaluate(
-        "el => getComputedStyle(el).flexDirection === 'row'")
+    assert sizes() == normal, (normal, sizes())
 
     click("bulk","disable")
     loc(".products [data-do=enable]").wait_for()

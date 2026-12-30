@@ -150,7 +150,7 @@ function listing() {
   $("#listing").innerHTML = tab === "local" && items.length ? installedGroups(items) : productCards(items);
 }
 function productCards(items, silent=false) {
-  if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" && (!selecting || tab === "local") ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
+  if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
   if (silent) return "";
   if (tab !== "local" && loading) return L("正在读取插件…","Loading plugins…");
   if (tab !== "local" && marketError)
@@ -190,12 +190,13 @@ function productCard(p, rank, date) {
   const status = canPick(id) ? "" : "<small>"+(busy(id) ? L("队列中","Queued") :
     old ? L("已安装","Installed") : L("不可选","Unavailable"))+"</small>";
   const tile = directory?.allNodes.get(p.category);
-  return '<article'+(old?.disabled ? ' class="disabledPackage"' : '')+'>'+check+(ranked ? '<b class="rank">'+rank+'</b>' : '')+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
+  return '<article'+(old?.disabled ? ' class="disabledPackage"' : '')+'>'+(ranked ? '<b class="rank">'+rank+'</b>' : '')+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
     (tile ? art({...tile,ink:"#ffffff"}) : ico("calc"))+'</span><span class="productText"><strong>'+
     esc(pluginName(p))+'</strong><small>'+esc((old?.policy === "pin" ? L("已锁定 · ","Pinned · ") : "")+(ranked && date ? date+" · " : "")+versionText)+'</small><span class="badgeStrip">'+
     cardBadges(p)+
     '</span></span></button><div class="productActions">'+
-    (selecting ? status : (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id))+
+    (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id)+
+    (selecting ? '<div class="pickActions">'+check+status+'</div>' : "")+
     '</div></article>';
 }
 function packageInfo(id) {
