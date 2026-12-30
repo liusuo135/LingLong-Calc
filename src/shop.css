@@ -287,3 +287,11 @@ body:has(.picking) #toast:not(:empty) { bottom:calc(95px + env(safe-area-inset-b
   .products .productActions { flex-direction:column-reverse; gap:0; flex:none }
   .productActions .permissionLink { padding:6px 0 }
 }
+.statusGroup + .statusGroup { margin-top:20px }
+.statusHead { display:flex; align-items:center; gap:6px; margin:0 0 6px }
+.statusHead button { display:flex; flex:1; align-items:center; gap:9px; min-height:44px; font-weight:650; font-size:16px; padding:0 6px }
+.statusHead small { font-size:13px; background:var(--muted); border-radius:12px; padding:2px 9px }
+.statusHead svg { margin-left:auto; color:var(--sub); width:17px }
+.statusHead [aria-expanded=false] svg { transform:rotate(0deg) }
+.statusHead [aria-expanded=true] svg { transform:rotate(90deg) }
+.statusGroup[data-status=disabled] .product { opacity:.64 }

@@ -10,6 +10,7 @@ function restore() {
     resume: false,
     folders: [],
     sections: {},
+    grouping: "auto",
     categoryView: "grid",
     layout: "list",
     tabs: [],
@@ -26,6 +27,7 @@ function restore() {
       language: ["zh", "en", "system"],
       layout: ["list", "grid"],
       categoryView: ["grid", "list"],
+      grouping: ["auto", "0", "1", "2", "3"],
     }))
       if (allowed.includes(raw[key])) data[key] = raw[key];
     if (data.resume && Array.isArray(raw.tabs)) {
@@ -52,6 +54,8 @@ function restore() {
       }
     for (const k of ["favorites", "installed", ...data.folders.map((f) => "group:" + f.key)])
       if (typeof raw.sections?.[k] === "boolean") data.sections[k] = raw.sections[k];
+    for (const [key, open] of Object.entries(raw.sections || {}))
+      if (/^cat:[a-z0-9_.-]+$/.test(key) && typeof open === "boolean") data.sections[key] = open;
   } catch {
     /* Invalid or unavailable storage leaves the shell usable in memory. */
   }

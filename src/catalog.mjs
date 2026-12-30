@@ -75,6 +75,7 @@ async function loadDirectory(force = false) {
       }),
     );
     directory = parseDirectory(data);
+    if (installed.size && state.grouping !== "0") sidebar();
     const result = await plugins;
     marketError = !result;
     if (result) marketItems = result.filter(item => directory.allNodes.get(item.category)?.line.length === 3);

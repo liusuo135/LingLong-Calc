@@ -72,6 +72,14 @@ function settings(key = "look") {
       "</div>",
     desk:
       '<div class="prefBox">' +
+      '<label class="prefRow">' + L("已安装分类", "Group plugins") +
+      options("grouping", [
+        ["auto", L("自动", "Auto")], ["0", L("平铺", "Flat")],
+        ["1", L("一级", "1 level")], ["2", L("二级", "2 levels")], ["3", L("三级", "3 levels")],
+      ]) + "</label></div>" +
+      L("<p>侧栏按已启用插件数自动分组。10 个以内平铺，11–50 个显示一级，51–150 个显示二级，151 个起显示三级。</p>",
+        "<p>Auto groups enabled plugins in the sidebar. Up to 10 stay flat, 11–50 use one level, 51–150 use two, and 151 or more use three.</p>") +
+      '<div class="prefBox">' +
       toggleRow("resume", L("恢复标签页", "Restore tabs")) +
       "</div>" +
       L(

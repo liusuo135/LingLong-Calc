@@ -115,7 +115,8 @@ async function processQueue() {
           req.onsuccess = () => {
             const old = req.result;
             if (old && !newer(p,old)) return;
-            saved = {...p,html,disabled:old?.disabled || false};
+            const categoryPath = directory?.allNodes.get(p.category)?.line.map(({id,name,en}) => ({id,name,en}));
+            saved = {...p,html,categoryPath,disabled:old?.disabled || false};
             s.put(saved);
           };
           return req;

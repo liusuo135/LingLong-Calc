@@ -113,7 +113,33 @@ function renderFolders(parent = "") {
     )
     .join("");
 }
+function installedTree(items) {
+  const count = items.length;
+  const limit = state.grouping === "auto"
+    ? (count <= 10 ? 0 : count <= 50 ? 1 : count <= 150 ? 2 : 3)
+    : Number(state.grouping);
+  function branch(rows, level) {
+    const groups = new Map();
+    let html = "";
+    for (const p of rows) {
+      const path = directory?.allNodes.get(p.category)?.line || p.categoryPath;
+      const node = level < limit && path?.[level];
+      if (!node) {
+        html += btn("openPackage", pluginName(p), "calc", "nav", p.id);
+        continue;
+      }
+      if (!groups.has(node.id)) groups.set(node.id, { node, members: [] });
+      groups.get(node.id).members.push(p);
+    }
+    for (const { node, members } of groups.values())
+      html += section("cat:" + node.id, labelOf(node), branch(members, level + 1),
+        "<small>" + members.length + "</small>", true, true);
+    return html;
+  }
+  return branch(items, 0);
+}
 function sidebar() {
+  const enabled = [...installed.values()].filter(p => !p.disabled);
   const scroll = $("#sideScroll")?.scrollTop || 0;
   const nav = (a, n, i) => btn(a, n, i, "nav " + (route === a ? "on" : ""));
   $("aside").innerHTML =
@@ -137,9 +163,10 @@ function sidebar() {
     section(
       "installed",
       L("已安装", "Installed"),
-      [...installed.values()].map(p => btn("openPackage",pluginName(p),"calc","nav",p.id,p.disabled)).join("") ||
-      L("<small>还没有安装插件</small>", "<small>No installed plugins</small>"),
-      "<small>"+installed.size+"</small>",
+      installedTree(enabled) ||
+      (installed.size ? L("<small>暂无已启用插件</small>", "<small>No enabled plugins</small>")
+        : L("<small>还没有安装插件</small>", "<small>No installed plugins</small>")),
+      "<small>"+enabled.length+"</small>",
     ) +
     '</div><div class="foot">' +
     nav("market", L("插件市场", "Marketplace"), "market") +

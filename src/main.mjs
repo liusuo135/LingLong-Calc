@@ -36,6 +36,12 @@ async function dispatch(action, id) {
   switch (action) {
     case "home":
       return activate(desk[0]);
+    case "foldStatus":
+      if (foldedStatus.has(id)) foldedStatus.delete(id);
+      else foldedStatus.add(id);
+      listing();
+      if (selecting) selectionTray();
+      return;
     case "openPackage": return launchInstalled(id);
     case "packageDetail": return packageDetail(id);
     case "permissions": return showPermissions(id);
@@ -223,8 +229,10 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const field = e.target;
-  if (field.matches("[data-pick],#allPackages")) {
-    const boxes = field.id === "allPackages" ? all("[data-pick]:enabled") : [field];
+  if (field.matches("[data-pick],#allPackages,[data-group-pick]")) {
+    const boxes = field.hasAttribute("data-group-pick")
+      ? field.closest(".statusGroup").querySelectorAll("[data-pick]:enabled")
+      : field.id === "allPackages" ? all("[data-pick]:enabled") : [field];
     for (const box of boxes) {
       box.checked = field.checked;
       if (field.checked) chosen.add(box.dataset.pick);
@@ -233,6 +241,10 @@ document.addEventListener("change", (e) => {
     return selectionTray();
   }
   switch (field.id) {
+    case "grouping":
+      state.grouping = field.value;
+      sidebar();
+      break;
     case "startupMotion":
       state.startupMotion = field.checked;
       break;

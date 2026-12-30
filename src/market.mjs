@@ -121,13 +121,28 @@ function refreshProducts() {
   }
   if (dialog.open && $("#jobs")) $("#jobs").innerHTML = queueRows();
 }
+const foldedStatus = new Set();
+function installedGroups(items) {
+  return ["disabled", "enabled"].map(status => {
+    const disabled = status === "disabled";
+    const rows = items.filter(p => !!p.disabled === disabled);
+    if (!rows.length) return "";
+    const label = disabled ? L("已禁用", "Disabled") : L("已启用", "Enabled");
+    const check = selecting ? '<label class="pick"><input type="checkbox" data-group-pick aria-label="' +
+      label + '"></label>' : "";
+    return '<section class="statusGroup" data-status="' + status + '"><div class="statusHead">' +
+      check + '<button data-do="foldStatus" data-id="' + status + '" aria-expanded="' +
+      !foldedStatus.has(status) + '">' + label + '<small>' + rows.length + '</small>' + ico("more") +
+      '</button></div><div' + (foldedStatus.has(status) ? " hidden" : "") + '>' +
+      productCards(rows) + '</div></section>';
+  }).join("");
+}
 function listing() {
   const q = normalize($("#filter").value);
   let items = tab === "local" ? [...installed.values()].filter(p =>
-    normalize([p.name.zh,p.name.en,p.id,p.description?.zh,p.description?.en].join(" ")).includes(q))
-    .sort((a,b) => Number(b.disabled)-Number(a.disabled)) : matchingPlugins(q);
+    normalize([p.name.zh,p.name.en,p.id,p.description?.zh,p.description?.en].join(" ")).includes(q)) : matchingPlugins(q);
   if (tab === "updates") items = items.filter(p => hasUpdate(p.id));
-  $("#listing").innerHTML = productCards(items);
+  $("#listing").innerHTML = tab === "local" && items.length ? installedGroups(items) : productCards(items);
 }
 function productCards(items, silent=false) {
   if (items.length) return '<div class="products'+(tab !== "categories" && state.layout === "grid" ? " cards" : "")+'">'+items.map(productCard).join("")+'</div>';
@@ -236,4 +251,11 @@ function selectionTray() {
   toggle.disabled = !boxes.length;
   toggle.checked = boxes.length > 0 && chosen.size === boxes.length;
   toggle.indeterminate = chosen.size > 0 && !toggle.checked;
+  for (const group of all("[data-group-pick]")) {
+    const rows = [...group.closest(".statusGroup").querySelectorAll("[data-pick]:enabled")];
+    const count = rows.filter(box => box.checked).length;
+    group.disabled = !rows.length;
+    group.checked = count > 0 && count === rows.length;
+    group.indeterminate = count > 0 && !group.checked;
+  }
 }
