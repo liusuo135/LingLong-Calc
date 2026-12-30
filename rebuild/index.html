@@ -731,6 +731,27 @@ dialog #folderName { display:block; width:100%; margin:12px 0 20px; }
 dialog #folderName + .bar { justify-content:flex-end; gap:12px; }
 dialog [data-do=saveFolder], dialog [data-do=saveFavorites] { min-width:84px; min-height:42px; }
 
+#sideScroll .row .nav { min-width:0; width:auto; flex:1 }
+#sideScroll .star { flex:none; color:var(--text); opacity:.55 }
+#sideScroll .star.marked, #sideScroll .star:hover { color:var(--green); opacity:1 }
+.star.marked svg { fill:currentColor }
+@media (hover:hover) and (pointer:fine) {
+  #sideScroll .row:not(:hover):not(:focus-within) .star:not(.marked) { opacity:0 }
+}
+#sideScroll { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+#sideScroll .dropTarget { background:var(--muted); outline:1px solid var(--green); outline-offset:-2px }
+#sideScroll .sideGap { background:var(--muted); border-radius:10px; opacity:.65 }
+#sideScroll .sideOrigin { display:none }
+.sideFloat {
+  position:fixed; pointer-events:none; z-index:9999; display:flex; align-items:center;
+  background:var(--card); color:var(--text); border-radius:12px; gap:8px;
+  box-shadow:0 12px 30px #0003; padding:0 10px; font-size:14px; overflow:hidden;
+  transform:rotate(-3deg) scale(1.04); transition:transform .16s;
+}
+.sideFloat span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.sideFloat svg { width:19px; height:19px; flex:none }
+@media (prefers-reduced-motion:reduce) { .sideFloat { transform:none; transition:none } }
+
 /* Settings */
 dialog:has(.prefs) {
   width:min(780px,94vw); max-width:none; padding:0; overflow:hidden;
@@ -1075,6 +1096,7 @@ function restore() {
     favorites: [],
     sections: {},
     grouping: "auto",
+    installedOrder: {},
     categoryView: "grid",
     layout: "list",
     tabs: [],
@@ -1114,6 +1136,9 @@ function restore() {
       }
       if (Number.isInteger(raw.selected)) data.selected = raw.selected;
     }
+    for (const [key, ids] of Object.entries(raw.installedOrder || {}))
+      if (/^(installed|cat:[a-z0-9_.-]+)$/.test(key) && Array.isArray(ids))
+        data.installedOrder[key] = ids.filter(id => typeof id === "string");
     const seen = new Set([""]);
     if (Array.isArray(raw.folders))
       for (const f of raw.folders) {
@@ -1304,6 +1329,7 @@ const shapes = {
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",
   back: "M2 12l6-8h14v16H8ZM11 9l6 6m0-6-6 6",
   close: "M5 5l14 14M19 5L5 19",
+  star: "M12 2.5l3 6.2 6.8 1-4.9 4.8 1.15 6.8L12 18.1l-6.05 3.2 1.15-6.8-4.9-4.8 6.8-1Z",
   dots: "M5 12h.1M12 12h.1M19 12h.1",
   more: "M9 5l7 7-7 7",
   plus: "M12 4v16M4 12h16",
@@ -1975,21 +2001,27 @@ function installedTree(items) {
   const limit = state.grouping === "auto"
     ? (count <= 10 ? 0 : count <= 50 ? 1 : count <= 150 ? 2 : 3)
     : Number(state.grouping);
-  function branch(rows, level) {
+  function branch(rows, level, parent = "installed") {
+    const order = new Map((state.installedOrder[parent] || []).map((id,i)=>[id,i]));
+    const rank = id => order.get(id) ?? Infinity;
+    if (level >= limit) rows.sort((a,b)=>rank(a.id)-rank(b.id));
     const groups = new Map();
     let html = "";
     for (const p of rows) {
       const path = directory?.allNodes.get(p.category)?.line || p.categoryPath;
       const node = level < limit && path?.[level];
       if (!node) {
-        html += btn("openPackage", pluginName(p), "calc", "nav", p.id);
+        const marked = state.favorites.some(f => f.id === p.id);
+        html += '<div class="row">'+btn("openPackage", pluginName(p), "calc", "nav grow", p.id)+
+          iconBtn("favorite","star",marked ? L("管理收藏","Manage favorites") : L("添加到收藏","Add to favorites"),
+            p.id,marked ? "star marked" : "star")+'</div>';
         continue;
       }
       if (!groups.has(node.id)) groups.set(node.id, { node, members: [] });
       groups.get(node.id).members.push(p);
     }
-    for (const { node, members } of groups.values())
-      html += section("cat:" + node.id, labelOf(node), branch(members, level + 1),
+    for (const { node, members } of [...groups.values()].sort((a,b)=>rank("cat:"+a.node.id)-rank("cat:"+b.node.id)))
+      html += section("cat:" + node.id, labelOf(node), branch(members, level + 1, "cat:"+node.id),
         "<small>" + members.length + "</small>", true, true, node.d ? art(node) : "");
     return html;
   }
@@ -2074,15 +2106,202 @@ function editFavorites(id) {
     btn("close",L("取消","Cancel"),"","soft")+'</div>');
 }
 function saveFavorites(id) {
-  state.favorites = state.favorites.filter(f => f.id !== id);
+  const selected = [...all("dialog [data-favorite]:checked")].map(box=>box.dataset.favorite);
+  state.favorites = state.favorites.filter(f => f.id !== id || selected.includes(f.folder));
   for (const box of all("dialog [data-favorite]:checked")) {
     const folder = box.dataset.favorite;
-    state.favorites.push({folder,id});
+    if (!state.favorites.some(f=>f.id===id && f.folder===folder)) state.favorites.push({folder,id});
     for (let f = folderBy(folder); f; f = folderBy(f.parent)) state.sections["group:"+f.key] = true;
   }
   state.sections.favorites = true;
   storeFolders(L("收藏已更新","Favorites updated"));
 }
+
+// Use a temporary gap while dragging. Commit only after a valid drop.
+function bindSideSorting() {
+  const aside = $("aside");
+  const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+  const key = row => row.dataset.section || row.querySelector(".nav").dataset.id;
+  const heading = row => row.matches("details") ? row.firstElementChild : row;
+  const folder = list => list.parentElement.dataset.section.replace(/^(group:|favorites$)/,"");
+  const rows = list => [...list.children].filter(r=>r.matches("details,.row"));
+  let drag, blockClick = false;
+
+  function animateChange(change) {
+    const items = reduced.matches ? [] : [...aside.querySelectorAll("#sideScroll summary,#sideScroll .row")];
+    const tops = items.map(r=>r.getBoundingClientRect().top);
+    change();
+    items.forEach((r,i)=>{
+      const dy = tops[i]-r.getBoundingClientRect().top;
+      if (dy && r.offsetHeight && tops[i]) r.animate([{translate:"0 "+dy+"px"},{translate:"0 0"}],
+        {duration:175,easing:"ease-out"});
+    });
+  }
+  function hover(target) {
+    if (drag.hover === target) return;
+    clearTimeout(drag.expand);
+    drag.hover?.classList.remove("dropTarget");
+    drag.hover = target;
+    if (!target) return;
+    target.classList.add("dropTarget");
+    const group = target.parentElement;
+    if (!group.open) drag.expand = setTimeout(()=>{ group.open = true; },550);
+  }
+  function preview() {
+    const {x,y,root,row,origin,isFolder,library,gap} = drag;
+    const hit = document.elementFromPoint(x,y);
+    const item = hit?.closest("summary,.row");
+    drag.valid = false;
+    if (!root.contains(hit)) return hover(null);
+    if (hit === gap) { drag.valid = true; return; }
+    let list, before = null, target = null;
+    const sibling = item?.matches("summary") ? item.parentElement : item;
+    if (sibling && root.contains(sibling)) {
+      const rect = item.getBoundingClientRect();
+      const ratio = (y-rect.top)/rect.height;
+      if (library && sibling.matches("details") &&
+          (sibling===root || !isFolder || (ratio>.25 && ratio<.75))) {
+        target = item;
+        list = sibling.lastElementChild;
+      } else {
+        if (sibling===root || sibling.matches("details")!==isFolder) return hover(null);
+        list = sibling.parentElement;
+        before = ratio<.5 ? sibling : sibling.nextElementSibling;
+      }
+    } else if (library && hit.closest("details")) {
+      list = hit.closest("details").lastElementChild;
+    } else return hover(null);
+    if (!library && list!==origin) return hover(null);
+    if (library) {
+      const dest = folder(list);
+      if (isFolder) {
+        const f = folderBy(key(row).slice(6));
+        if (row.contains(list) || children(dest).some(o=>o!==f && o.name===f.name)) return hover(null);
+        if (!before) before = rows(list).find(r=>r.matches(".row")) || null;
+      } else if (list!==origin && state.favorites.some(f=>f.folder===dest && f.id===key(row))) return hover(null);
+    }
+    hover(target);
+    drag.valid = true;
+    if (before===gap || (gap.parentElement===list && gap.nextElementSibling===before)) return;
+    animateChange(()=>list.insertBefore(gap,before));
+  }
+  function commit() {
+    const {row,gap,origin,library,isFolder} = drag;
+    const list = gap.parentElement;
+    gap.replaceWith(row);
+    if (!library) {
+      const parent = origin.parentElement.dataset.section;
+      const other = (state.installedOrder[parent] || []).filter(id=>id.startsWith("cat:")!==isFolder);
+      state.installedOrder[parent] = rows(origin).map(key).concat(other);
+      return;
+    }
+    const dest = folder(list);
+    const data = isFolder ? state.folders : state.favorites;
+    const find = (r,parent) => isFolder ? folderBy(key(r).slice(6)) :
+      data.find(f=>f.id===key(r) && f.folder===parent);
+    const moved = find(row,folder(origin));
+    const peers = rows(list).filter(r=>r.matches("details")===isFolder);
+    const next = peers[peers.indexOf(row)+1];
+    data.splice(data.indexOf(moved),1);
+    moved[isFolder ? "parent" : "folder"] = dest;
+    data.splice(next ? data.indexOf(find(next,dest)) : data.length,0,moved);
+    if (isFolder) state.folders = children("").flatMap(descendants);
+    if (dest) state.sections["group:"+dest] = true;
+    state.sections.favorites = true;
+  }
+  function finish(drop=false) {
+    if (!drag) return;
+    clearTimeout(drag.timer);
+    const {ghost,row,gap,origin,root,frame,valid} = drag;
+    if (ghost) {
+      cancelAnimationFrame(frame);
+      hover(null);
+      const ok = drop && valid && root.isConnected;
+      if (ok) { commit(); save(); }
+      const rect = (ok ? row : gap).getBoundingClientRect();
+      const end = ok ? rect : drag.start;
+      const id = key(row), parent = (ok ? row.parentElement : origin).parentElement.dataset.section;
+      sidebar();
+      const list = [...aside.querySelectorAll("details")].find(d=>key(d)===parent)?.lastElementChild;
+      const landed = list && rows(list).find(r=>key(r)===id);
+      const dest = landed && heading(landed).getBoundingClientRect();
+      if (reduced.matches) ghost.remove();
+      else {
+        const pos = dest?.height ? dest : end;
+        ghost.animate([{}, {left:pos.left+"px",top:pos.top+"px",transform:"none"}],
+          {duration:200,easing:"cubic-bezier(.2,.85,.3,1.15)",fill:"forwards"}).onfinish=()=>ghost.remove();
+      }
+    }
+    drag = null;
+  }
+  function lift() {
+    const {row,start,origin} = drag;
+    if (!row.isConnected) return finish();
+    blockClick = true;
+    touch = null;
+    const ghost = drag.ghost = document.createElement("div");
+    ghost.className = "sideFloat";
+    ghost.setAttribute("aria-hidden","true");
+    const label = document.createElement("span");
+    label.textContent = row.querySelector("summary span,.nav").textContent;
+    ghost.append(row.querySelector(".nav svg,summary svg:nth-child(2)").cloneNode(true),label);
+    Object.assign(ghost.style,{width:start.width+"px",height:start.height+"px",left:start.left+"px",top:start.top+"px"});
+    document.body.append(ghost);
+    if (!reduced.matches) ghost.animate([{transform:"none"},{}],150);
+    const gap = drag.gap = document.createElement("div");
+    gap.className = "sideGap";
+    gap.style.height = start.height+"px";
+    origin.insertBefore(gap,row);
+    row.classList.add("sideOrigin");
+    if (drag.touch) navigator.vibrate?.(12);
+    const scroll = $("#sideScroll");
+    const box = getComputedStyle(scroll).overflowY==="visible" ? aside : scroll;
+    function tick() {
+      if (!row.isConnected) return finish();
+      const r = box.getBoundingClientRect(), y = drag.y;
+      if (y>=r.top && y<=r.bottom) {
+        const dy = y<r.top+34 ? -6 : y>r.bottom-34 ? 6 : 0;
+        if (dy) { box.scrollTop+=dy; preview(); }
+      }
+      drag.frame = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  aside.addEventListener("pointerdown",e=>{
+    blockClick=false;
+    if (drag || !e.isPrimary || e.button!==0 || e.target.closest(".icon")) return;
+    const item = e.target.closest("#sideScroll summary,#sideScroll .row");
+    if (!item) return;
+    const row = item.matches("summary") ? item.parentElement : item;
+    const root = row.closest("#sideScroll > details");
+    if (!root || root===row) return;
+    drag = {row,root,origin:row.parentElement,isFolder:row.matches("details"),
+      library:key(root)==="favorites",start:item.getBoundingClientRect(),touch:e.pointerType==="touch",
+      pointer:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,timer:setTimeout(lift,350)};
+  });
+  document.addEventListener("pointermove",e=>{
+    if (!drag || drag.pointer!==e.pointerId) return;
+    const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+    if (!drag.ghost) {
+      if (Math.hypot(dx,dy)>8) finish();
+      return;
+    }
+    drag.x=e.clientX; drag.y=e.clientY;
+    drag.ghost.style.left=drag.start.left+dx+"px";
+    drag.ghost.style.top=drag.start.top+dy+"px";
+    preview();
+  });
+  aside.addEventListener("touchmove",e=>{if (drag?.ghost && e.cancelable) e.preventDefault();},{passive:false});
+  aside.addEventListener("contextmenu",e=>{if (drag) e.preventDefault();});
+  document.addEventListener("pointerup",e=>{if (drag?.pointer===e.pointerId) finish(true);});
+  document.addEventListener("pointercancel",()=>finish());
+  window.addEventListener("blur",()=>finish());
+  document.addEventListener("keydown",e=>{if (drag && e.key==="Escape") finish();});
+  aside.addEventListener("click",e=>{
+    if (blockClick && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); blockClick=false; }
+  },true);
+}
+bindSideSorting();
 
 // Load the public directory independently of the host. Never send search terms.
 const catalogBase = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/";
