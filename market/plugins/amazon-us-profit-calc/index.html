@@ -1,0 +1,3062 @@
+<meta charset="utf-8">
+<title>Amazon US Profit</title>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1a222b;
+  --sub: #6b7482;
+  --border: #e5e8ec;
+  --muted: #edf0f3;
+  --green: #08794c;
+  --mint: #dff6e9;
+  --accent: #13b870;
+  --shadow: #1327390d;
+  --red: #c0353d;
+  --red-bg: #fdecee;
+  --amber-bg: #fff6e5;
+  --amber: #8a5b00;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #141719;
+  --card: #24292d;
+  --text: #f3f5f6;
+  --sub: #acb6bc;
+  --border: #333a40;
+  --muted: #30363b;
+  --green: #64e4aa;
+  --mint: #183e31;
+  --accent: #129960;
+  --shadow: #0003;
+  --red: #ff9a9e;
+  --red-bg: #442226;
+  --amber-bg: #3d3322;
+  --amber: #f5cd7a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; background: var(--bg); overflow-x: hidden; }
+body, button, input, select, textarea {
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+button { cursor: pointer; border: 0; background: transparent; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: .5; cursor: default; }
+button:hover:not(:disabled) { filter: brightness(.96); }
+:root[data-theme="dark"] button:hover:not(:disabled) { filter: brightness(1.1); }
+button:active:not(:disabled) { transform: scale(.98); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+p, h2, h3 { margin: 0; }
+p { color: var(--sub); line-height: 1.65; }
+
+#app { width: 100%; max-width: 980px; margin: 0 auto; padding: 14px 18px 32px; }
+.topRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.sitePill { font-size: 12.5px; color: var(--green); background: var(--mint); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+
+.softBtn, .primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 13px; border-radius: 10px; font-size: 14px; white-space: nowrap; min-height: 40px;
+}
+.softBtn { background: var(--muted); color: var(--text); }
+.primary { background: var(--accent); color: #fff; font-weight: 600; }
+.primary:hover:not(:disabled) { background: #0ea563; filter: none; }
+.softBtn.small, .primary.small { padding: 6px 11px; font-size: 13px; min-height: 36px; }
+
+.helpPanel {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 4px 16px var(--shadow);
+}
+.helpPanel p { font-size: 13px; margin: 6px 0; }
+.helpPanel b, .helpPanel code { color: var(--text); font-weight: 600; }
+.bridgeNote { background: var(--amber-bg); color: var(--amber); padding: 8px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 2px 8px var(--shadow);
+}
+.card.dropOver { outline: 2px dashed var(--accent); outline-offset: -4px; }
+.secHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.secTitle { font-size: 16px; font-weight: 650; }
+
+.lblRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.lbl { font-size: 13px; font-weight: 550; color: var(--text); }
+.unitTag { font-size: 11.5px; color: var(--sub); background: var(--muted); padding: 1px 7px; border-radius: 6px; }
+.solvedBadge { font-size: 11.5px; color: var(--green); background: var(--mint); padding: 1px 8px; border-radius: 999px; font-weight: 600; }
+
+.priceBlock { background: var(--bg); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+.numBox {
+  display: flex; align-items: center; border: 1px solid var(--border); background: var(--card);
+  border-radius: 10px; padding: 0 12px; min-height: 44px; transition: border-color .15s, box-shadow .15s;
+}
+.numBox.big { min-height: 52px; padding: 0 14px; }
+.numBox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.numBox input {
+  width: 100%; min-width: 0; border: 0; outline: none; background: transparent;
+  padding: 9px 0; font-size: 16px; color: var(--text); font-variant-numeric: tabular-nums;
+}
+.numBox.big input { font-size: 26px; font-weight: 650; letter-spacing: -.02em; padding: 8px 0; }
+.numBox .pre, .numBox .suf { color: var(--sub); font-weight: 600; flex: none; }
+.numBox.big .pre { font-size: 22px; margin-right: 6px; }
+.numBox .suf { margin-left: 6px; }
+.hint { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.costGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.field .lbl { display: block; margin-bottom: 5px; }
+
+.errBox {
+  margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: var(--red-bg);
+  color: var(--red); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere;
+}
+.emptyHint { margin-top: 12px; color: var(--sub); font-size: 12.5px; }
+
+.kpiGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.kpi { background: var(--bg); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.kpiTitle { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+.kpiView { cursor: pointer; border-radius: 10px; padding: 2px 0; min-height: 78px; touch-action: manipulation; }
+.rollLine { font-size: clamp(25px, 5.5vw, 36px); font-weight: 650; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; min-height: 1.2em; display: flex; align-items: center; }
+.rollDigits { display: inline-flex; align-items: center; justify-content: flex-start; line-height: 1.2; height: 1.2em; }
+.valSuffix { margin-left: 2px; }
+.rs { display: inline-block; flex: none; height: 1.2em; line-height: 1.2em; overflow: hidden; vertical-align: top; transition: width 240ms cubic-bezier(.2,.7,.25,1), opacity 200ms ease; }
+.rs.d { width: .62em; }
+.rs.sign { width: .52em; }
+.rs.cur { width: auto; min-width: .62em; }
+.rs.dot, .rs.comma { width: .28em; }
+.rs.dash { width: .8em; text-align: center; }
+.rt { display: block; height: 12em; width: 100%; transform: translateY(calc(var(--d, 0) * -10%)); transition: transform 250ms cubic-bezier(.2,.7,.25,1); }
+.rt > b { display: block; height: 1.2em; line-height: 1.2em; font-weight: inherit; text-align: center; }
+.rs .rc { display: block; text-align: center; height: 1.2em; line-height: 1.2em; }
+.rs.pre, .rs.pre .rt { transition: none !important; }
+.rs.out { width: 0 !important; opacity: 0; }
+.kpiHint { display: block; font-size: 11.5px; color: var(--sub); font-weight: 400; margin-top: 4px; line-height: 1.4; }
+
+.inlineEdit .editLabel { font-size: 12px; color: var(--sub); margin-bottom: 6px; }
+.inlineEdit .editBtns { display: flex; gap: 8px; margin-top: 8px; }
+.inlineErr { margin-top: 6px; font-size: 12px; color: var(--red); line-height: 1.45; }
+
+.subMetrics { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.subItem { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--sub); }
+.subItem b { color: var(--text); font-size: 15px; font-weight: 650; }
+.subMetrics .softBtn { margin-left: auto; }
+
+.mixBox { margin-top: 12px; }
+.mixBar { display: flex; width: 100%; height: 12px; border-radius: 999px; overflow: hidden; background: var(--muted); }
+.mixBar > div { height: 100%; transition: width 250ms ease; min-width: 0; }
+.mixLegend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
+.mixChip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--sub); padding: 3px 4px; border-radius: 6px; min-height: 28px; }
+.mixDot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.mixNote { font-size: 11.5px; color: var(--red); margin-top: 4px; }
+
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.colRules { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.ruleIntro { font-size: 12.5px; color: var(--text); margin-bottom: 6px; }
+.colList { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; font-size: 12px; color: var(--sub); }
+.colItem { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--border); padding: 2px 0; }
+.colItem b { color: var(--text); font-weight: 550; }
+.colItem span { white-space: nowrap; }
+
+.dropHint { border: 1.5px dashed var(--border); border-radius: 12px; padding: 18px 14px; text-align: center; color: var(--sub); font-size: 13px; }
+.fileMeta { font-size: 12.5px; color: var(--sub); margin-bottom: 10px; overflow-wrap: anywhere; }
+.batchActions { margin-bottom: 8px; }
+.progressRow { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.progTrack { flex: 1; height: 8px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+.progFill { height: 100%; width: 0; background: var(--accent); transition: width .12s linear; }
+.progressRow .hint { margin-top: 0; min-width: 90px; }
+.summaryLine { font-size: 13px; font-weight: 600; margin: 6px 0 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.summaryLine span.ok { color: var(--green); }
+.summaryLine span.bad { color: var(--red); }
+
+.tableScroll { overflow: auto; max-height: 380px; border: 1px solid var(--border); border-radius: 10px; -webkit-overflow-scrolling: touch; }
+.batchTable { border-collapse: separate; border-spacing: 0; font-size: 12px; width: max-content; min-width: 100%; }
+.batchTable th {
+  position: sticky; top: 0; background: var(--muted); color: var(--text); font-weight: 600;
+  padding: 8px 10px; text-align: left; white-space: nowrap; z-index: 1; border-bottom: 1px solid var(--border);
+}
+.batchTable td { padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.batchTable tr:last-child td { border-bottom: 0; }
+.batchTable td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.batchTable td.errCell { color: var(--red); white-space: normal; min-width: 180px; max-width: 300px; }
+.batchTable tr.rowErr td { background: var(--red-bg); }
+.stBadge { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11.5px; background: var(--muted); color: var(--sub); }
+.stBadge.ok { background: var(--mint); color: var(--green); }
+.stBadge.bad { background: var(--red-bg); color: var(--red); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50;
+  background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: 13px;
+  max-width: 90vw; pointer-events: none; box-shadow: 0 6px 20px #0003;
+}
+.modalBackdrop { position: fixed; inset: 0; background: #07152366; display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+.modalBox { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: min(440px, 100%); }
+.modalBox h3 { font-size: 16px; margin-bottom: 6px; }
+.modalBox p { font-size: 13px; margin-bottom: 10px; }
+.modalBox textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; font-size: 14px; }
+
+.srOnly { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition: none !important; animation: none !important; }
+
+:root[data-density="compact"] .card { padding: 14px 16px; margin-bottom: 10px; }
+:root[data-density="compact"] #app { padding-top: 10px; }
+:root[data-density="compact"] .kpiView { min-height: 64px; }
+
+
+/* Profit funnel beside unit calculator */
+.calcSplit { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.calcLeft { min-width: 0; }
+.funnelPanel {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px 13px; min-width: 0; display: flex; flex-direction: column;
+  container-type: inline-size;
+}
+.fHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.fTitle { font-size: 14px; font-weight: 650; margin: 0; }
+.fScaleRow {
+  display: grid; grid-template-columns: 74px minmax(52px, 1fr) 80px 78px; gap: 6px;
+  align-items: end; font-size: 11px; color: var(--sub); margin-bottom: 4px;
+}
+#funnelScale { grid-column: 1 / 3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fColH { text-align: right; }
+.fRows { display: flex; flex-direction: column; gap: 8px; justify-content: flex-start; }
+.fRow { min-width: 0; position: relative; flex: none; }
+.fTop {
+  display: grid; grid-template-columns: 74px minmax(52px, 1fr) 80px 78px; gap: 6px;
+  align-items: center; min-height: 40px;
+}
+.fName { font-size: 12px; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fTrack {
+  position: relative; height: 28px; background: var(--muted); border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden;
+}
+.fShape {
+  position: relative; height: 20px; min-width: 0; border-radius: 5px; cursor: ew-resize;
+  touch-action: none; transition: width 220ms cubic-bezier(.2,.7,.25,1), opacity .15s; overflow: hidden;
+}
+.fShape::after {
+  content: ""; position: absolute; right: 4px; top: 5px; bottom: 5px; width: 3px;
+  border-radius: 2px; background: rgba(255,255,255,.65);
+}
+.fShape.negBar { background: var(--red) !important; }
+.fShape.negBar::after { display: none; }
+.fShape:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.fTrack.dragging { background: color-mix(in srgb, var(--accent) 16%, var(--muted)); }
+.fTrack.dragging .fShape { transition: none; }
+.fNumBtn {
+  background: var(--card); border: 1px solid var(--border); border-radius: 7px;
+  padding: 3px 5px; min-height: 32px; font-size: 12px; font-weight: 600; color: var(--text);
+  text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fNumBtn:hover:not(:disabled) { border-color: var(--accent); filter: none; }
+.fShareWrap {
+  display: flex; align-items: center; background: var(--card); border: 1px solid var(--border);
+  border-radius: 7px; padding: 0 4px; min-height: 32px; min-width: 0;
+}
+.fShareWrap:focus-within { border-color: var(--accent); }
+.fShareWrap.invalid { border-color: var(--red); background: var(--red-bg); }
+.fShareWrap input {
+  width: 100%; flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; overflow: hidden;
+  font-size: 12px; text-align: right; padding: 4px 0; color: var(--text); font-variant-numeric: tabular-nums;
+}
+.fShareWrap input:disabled { color: var(--sub); cursor: default; }
+.fPct { font-size: 10.5px; color: var(--sub); margin-left: 1px; flex: none; }
+.fEditBox {
+  position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 40;
+  margin: 0; padding: 8px 9px; background: var(--card);
+  border: 1px solid var(--accent); border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.28);
+}
+.fEditBox[hidden] { display: none !important; }
+:root[data-density="compact"] .fRows { gap: 6px; }
+.fEditRow { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.fEditRow .numBox { flex: 1; min-width: 110px; min-height: 36px; }
+.fEditRow .numBox input { font-size: 14px; padding: 5px 0; }
+.fEditRow .softBtn.small, .fEditRow .primary.small { min-height: 34px; padding: 4px 10px; font-size: 12.5px; }
+.fErrBox { margin-top: 8px; font-size: 12px; padding: 7px 10px; }
+.fHint { font-size: 11.5px; margin-top: 8px; }
+.funnelPanel.fDisabled .fShape { opacity: 0; }
+.funnelPanel.fDisabled .fTrack { cursor: default; }
+:root[data-density="compact"] .fTop { min-height: 34px; }
+:root[data-density="compact"] .fTrack { height: 23px; }
+:root[data-density="compact"] .fShape { height: 16px; }
+
+@media (max-width: 879px) {
+  .calcSplit { grid-template-columns: minmax(0, 1fr); }
+  .costGrid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 380px) {
+  .fScaleRow, .fTop { grid-template-columns: minmax(0, 1fr) 76px 64px; }
+  #funnelScale { grid-column: 1 / 2; }
+  .fName { grid-column: 1; grid-row: 1; }
+  .fNumBtn { grid-column: 2; grid-row: 1; }
+  .fShareWrap { grid-column: 3; grid-row: 1; }
+  .fTrack { grid-column: 1 / -1; grid-row: 2; height: 24px; margin-bottom: 4px; }
+  .fShape { height: 16px; }
+}
+
+@media (max-width: 859px) {
+  .costGrid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 600px) {
+  #app { padding: 10px 11px 24px; }
+  .card { padding: 14px 13px; border-radius: 15px; }
+  .costGrid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpiGrid { gap: 8px; }
+  .kpi { padding: 10px 10px; }
+  .rollLine { font-size: clamp(22px, 7vw, 30px); }
+  .colList { grid-template-columns: 1fr; }
+  .subMetrics { gap: 8px 12px; }
+  .subMetrics .softBtn { margin-left: 0; }
+  .softBtn, .primary { min-height: 42px; padding: 8px 11px; font-size: 13px; }
+}
+@media (max-width: 340px) {
+  .kpiGrid { grid-template-columns: 1fr; }
+}
+
+/* Multi-currency controls */
+.curSel {
+  font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--sub);
+  background: var(--muted); border: 1px solid transparent; border-radius: 6px;
+  padding: 1px 3px; cursor: pointer; max-width: 68px; flex: none;
+}
+.curSel:hover { color: var(--text); }
+.curSel:focus-visible { outline: none; border-color: var(--accent); color: var(--text); }
+.fieldHead { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px; }
+.fieldHead .lbl { margin-bottom: 0; }
+.fxBar { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
+.fxBarHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.fxTitle { font-size: 12px; font-weight: 600; color: var(--text); }
+.fxNote { font-size: 11px; color: var(--sub); }
+.fxChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.fxChips:empty { display: none; margin-top: 0; }
+.fxNone { font-size: 11.5px; color: var(--sub); }
+.fxChip { display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; font-size: 11.5px; }
+.fxChip b { font-weight: 650; color: var(--text); }
+.fxIn { width: 72px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 5px; padding: 2px 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.fxIn:focus { outline: none; border-color: var(--accent); }
+.fxIn.invalid { border-color: var(--red, #ef4444); background: var(--red-bg); }
+.fxErr { margin-top: 6px; padding: 5px 8px; font-size: 11.5px; }
+.fxHint { font-size: 11px; margin-top: 4px; }
+.rs.cur { width: auto; min-width: .62em; }
+.rs.cur .rc { padding: 0 .04em; }
+
+/* Unified page currency selector (single dropdown, never clipped) */
+.mainCurSel {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 5px 28px 5px 10px; min-width: 128px; width: auto; max-width: 100%;
+  cursor: pointer; line-height: 1.4;
+}
+.mainCurSel:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.fxRateRow { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--sub); }
+.fxRateRow .fxIn { width: 110px; font-size: 13px; padding: 4px 8px; }
+.fxRateRow .fxIn:disabled { opacity: .7; cursor: not-allowed; }
+.fxTargetCode { font-weight: 650; color: var(--text); font-size: 12.5px; }
+
+/* Narrow funnel panel: two-line row (label+amount+share on line 1, full-width track on line 2) */
+@container (max-width: 470px) {
+  .fScaleRow, .fTop { grid-template-columns: minmax(0, 1fr) 88px 78px; column-gap: 7px; }
+  .fTop { min-height: 0; padding: 2px 0; row-gap: 6px; }
+  #funnelScale { grid-column: 1 / 2; }
+  .fName { grid-column: 1; grid-row: 1; }
+  .fNumBtn { grid-column: 2; grid-row: 1; }
+  .fShareWrap { grid-column: 3; grid-row: 1; }
+  .fTrack { grid-column: 1 / -1; grid-row: 2; height: 24px; margin-bottom: 2px; }
+  .fShape { height: 16px; }
+}
+
+/* KPI big rolling numbers: never bleed outside card, auto-shrink font to fit width */
+.kpi { overflow: hidden; position: relative; }
+.kpiView { min-width: 0; max-width: 100%; }
+.rollLine { max-width: 100%; overflow: hidden; }
+.rollDigits { flex: none; max-width: 100%; }
+.valSuffix { flex: none; }
+
+</style>
+<main id="app">
+  <div class="topRow">
+    <span class="sitePill" data-i18n="sitePill">亚马逊美国站 · USD</span>
+    <button type="button" id="helpBtn" class="softBtn small" aria-expanded="false" aria-controls="helpPanel" data-i18n="helpBtn">ⓘ 使用说明</button>
+  </div>
+  <div id="helpPanel" class="helpPanel" hidden>
+    <p data-i18n-html="help1"></p>
+    <p data-i18n-html="help2"></p>
+    <p data-i18n-html="help3"></p>
+    <p data-i18n-html="help4"></p>
+    <p data-i18n-html="help5"></p>
+    <p data-i18n-html="help6"></p>
+    <p data-i18n-html="help7"></p>
+    <p data-i18n-html="help8"></p>
+  </div>
+  <div id="bridgeNote" class="bridgeNote" hidden data-i18n="bridgeNote"></div>
+
+  <section class="card" id="unitCard" aria-label="Unit calculation">
+    <div class="secHead">
+      <h2 class="secTitle" data-i18n="unitSec">单件测算</h2>
+      <button type="button" id="resetBtn" class="softBtn small" data-i18n="reset">重置</button>
+    </div>
+
+    <div class="calcSplit">
+      <div class="calcLeft">
+      <div class="fxBar" id="fxBar">
+        <div class="fxBarHead">
+          <label class="fxTitle" for="mainCurSel" data-i18n="curLabel">页面币种</label>
+          <select id="mainCurSel" class="mainCurSel" aria-label="页面币种"></select>
+          <span class="fxNote" data-i18n="fxOfflineNote">离线参考汇率，不自动联网</span>
+        </div>
+        <div class="fxRateRow">
+          <span class="fxBase">1 USD =</span>
+          <input class="fxIn" id="fxMainRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1" disabled aria-label="USD 汇率">
+          <span class="fxTargetCode" id="fxTargetCode">USD</span>
+        </div>
+        <div class="errBox fxErr" id="fxErr" data-i18n="fxInvalid" role="alert" hidden></div>
+        <div class="hint fxHint" data-i18n="fxHint"></div>
+      </div>
+      <div class="priceBlock">
+        <div class="lblRow">
+          <label class="lbl" for="priceInput" data-i18n="priceLbl">商品售价</label>
+          <span class="unitTag" data-cur-badge>USD ($)</span>
+          <span id="solvedBadge" class="solvedBadge" hidden></span>
+        </div>
+        <div class="numBox big">
+          <span class="pre">$</span>
+          <input id="priceInput" data-key="price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="25">
+        </div>
+        <div class="hint" data-i18n="priceHint"></div>
+      </div>
+
+      <div class="costGrid">
+        <div class="field">
+          <label class="lbl" for="costInput" data-i18n="costLbl"></label>
+          <div class="numBox"><span class="pre">$</span><input id="costInput" data-key="cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="6"></div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="shipInput" data-i18n="shipLbl"></label>
+          <div class="numBox"><span class="pre">$</span><input id="shipInput" data-key="ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1.8"></div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="fbaInput" data-i18n="fbaLbl"></label>
+          <div class="numBox"><span class="pre">$</span><input id="fbaInput" data-key="fba" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="4.25"></div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="referralInput" data-i18n="referralLbl"></label>
+          <div class="numBox"><input id="referralInput" data-key="referral" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="15"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="adInput" data-i18n="adLbl"></label>
+          <div class="numBox"><input id="adInput" data-key="ad" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="5"><span class="suf">%</span></div>
+        </div>
+      </div>
+
+      <div id="mainError" class="errBox" role="alert" hidden></div>
+      <div id="emptyHint" class="emptyHint" data-i18n="emptyHint" hidden></div>
+
+      <div class="kpiGrid">
+        <div class="kpi" id="profitKpi">
+          <div class="kpiTitle"><span data-i18n="profitLbl"></span><span class="unitTag" id="profitCurTag">USD</span></div>
+          <div class="kpiView" id="profitView" data-tap role="button" tabindex="0">
+            <div class="rollLine" id="profitRollLine" aria-hidden="true"></div>
+            <span class="srOnly" id="profitSr" aria-live="polite"></span>
+            <span class="kpiHint" id="profitHint" data-i18n="profitHint"></span>
+          </div>
+          <div class="inlineEdit" id="profitEdit" hidden>
+            <div class="editLabel" data-i18n="profitEditLbl"></div>
+            <div class="numBox"><span class="pre">$</span><input id="profitInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+            <div class="editBtns">
+              <button type="button" id="profitOk" class="primary small" data-i18n="confirm"></button>
+              <button type="button" id="profitCancel" class="softBtn small" data-i18n="cancel"></button>
+            </div>
+            <div class="inlineErr" id="profitErr" role="alert" hidden></div>
+          </div>
+        </div>
+
+        <div class="kpi" id="marginKpi">
+          <div class="kpiTitle"><span data-i18n="marginLbl"></span><span class="unitTag">%</span></div>
+          <div class="kpiView" id="marginView" data-tap role="button" tabindex="0">
+            <div class="rollLine" id="marginRollLine" aria-hidden="true"></div>
+            <span class="srOnly" id="marginSr" aria-live="polite"></span>
+            <span class="kpiHint" data-i18n="marginHint"></span>
+          </div>
+          <div class="inlineEdit" id="marginEdit" hidden>
+            <div class="editLabel" data-i18n="marginEditLbl"></div>
+            <div class="numBox"><input id="marginInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="suf">%</span></div>
+            <div class="editBtns">
+              <button type="button" id="marginOk" class="primary small" data-i18n="confirm"></button>
+              <button type="button" id="marginCancel" class="softBtn small" data-i18n="cancel"></button>
+            </div>
+            <div class="inlineErr" id="marginErr" role="alert" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subMetrics">
+        <div class="subItem"><span data-i18n="roiLbl"></span><b id="roiVal">—</b></div>
+        <div class="subItem"><span data-i18n="beLbl"></span><b id="beVal">—</b></div>
+        <button type="button" id="copyBtn" class="softBtn small" data-i18n="copyBtn"></button>
+      </div>
+
+      <div class="mixBox" id="mixBox" hidden>
+        <div class="mixBar" id="mixBar" aria-hidden="true"></div>
+        <div class="mixLegend" id="mixLegend"></div>
+        <div class="mixNote" id="mixNote" hidden></div>
+      </div>
+
+      </div>
+      <aside class="funnelPanel" id="funnelPanel" aria-label="利润漏斗">
+        <div class="fHead">
+          <h3 class="fTitle" data-i18n="funnelTitle">利润漏斗</h3>
+          <span class="unitTag" id="funnelUnitTag" data-i18n="funnelUnitTag">金额 $ · 占比 %</span>
+        </div>
+        <div class="fScaleRow">
+          <span id="funnelScale">满宽 $25.00</span>
+          <span class="fColH" data-i18n="fAmtCol">金额</span>
+          <span class="fColH" data-i18n="fShareCol">占比</span>
+        </div>
+        <div class="fRows" id="funnelRows"></div>
+        <div class="errBox fErrBox" id="funnelErr" role="alert" hidden></div>
+        <div class="hint fHint" data-i18n="funnelHint"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="card" id="batchCard" aria-label="Excel batch">
+    <div class="secHead">
+      <h2 class="secTitle" data-i18n="batchSec"></h2>
+    </div>
+    <div class="bar">
+      <button type="button" id="tplBtn" class="softBtn" data-i18n="tplBtn"></button>
+      <button type="button" id="uploadBtn" class="primary" data-i18n="uploadBtn"></button>
+      <input type="file" id="fileInput" accept=".xlsx" hidden>
+    </div>
+
+    <div class="colRules">
+      <p class="ruleIntro" data-i18n="batchRuleIntro"></p>
+      <div class="colList" id="colList"></div>
+      <p class="hint" data-i18n="batchDefaultNote"></p>
+    </div>
+
+    <div id="batchFileErr" class="errBox" role="alert" hidden></div>
+    <div id="batchEmpty" class="dropHint" data-i18n="batchEmpty"></div>
+
+    <div id="batchPanel" hidden>
+      <div class="fileMeta" id="fileMeta"></div>
+      <div class="bar batchActions">
+        <button type="button" id="calcAllBtn" class="primary" data-i18n="calcAll"></button>
+        <button type="button" id="cancelCalcBtn" class="softBtn" data-i18n="cancel" hidden></button>
+        <button type="button" id="exportBtn" class="softBtn" data-i18n="exportBtn" disabled></button>
+        <button type="button" id="clearBatchBtn" class="softBtn small" data-i18n="clearBatch"></button>
+      </div>
+      <div class="progressRow" id="progressRow" hidden>
+        <div class="progTrack"><div class="progFill" id="progFill"></div></div>
+        <span id="progText" class="hint"></span>
+      </div>
+      <div class="summaryLine" id="batchSummary"></div>
+      <div class="tableScroll" tabindex="0">
+        <table class="batchTable">
+          <thead id="batchHead"></thead>
+          <tbody id="batchBody"></tbody>
+        </table>
+      </div>
+      <div class="hint" id="previewNote"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="copyModal" class="modalBackdrop" hidden>
+  <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+    <h3 id="copyModalTitle" data-i18n="copyManualTitle"></h3>
+    <p data-i18n="copyManualHint"></p>
+    <textarea id="copyTextarea" readonly rows="3"></textarea>
+    <div class="bar"><button type="button" id="copyCloseBtn" class="primary" data-i18n="close"></button></div>
+  </div>
+</div>
+
+<script>
+/* fflate v0.8.2 | MIT License | Copyright (c) 2023 Arjun Barrett */
+!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads").Worker}catch(e){}exports.default=e?function(r,n,o,a,s){var u=!1,i=new e(r+t,{eval:!0}).on("error",(function(e){return s(e,null)})).on("message",(function(e){return s(null,e)})).on("exit",(function(e){e&&!u&&s(Error("exited with code "+e),null)}));return i.postMessage(o,a),i.terminate=function(){return u=!0,e.prototype.terminate.call(i)},i}:function(e,t,r,n,o){setImmediate((function(){return o(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)}));var a=function(){};return{terminate:a,postMessage:a}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a,n){var o=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return o.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],n(s,null)}else n(null,r)},o.postMessage(s,a),o};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var l=a(o,0),c=l.b,p=l.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],l=n-t[o],c=u[t[o]-1]++<<l,p=c|(1<<l)-1;c<=p;++c)a[v[c]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},T=function(t){return(t+7)/8|0},D=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,ExtraFieldTooLong:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14};var C=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","extra field too long","date not in range 1980-2099","filename too long","stream finishing","invalid zip data"],I=function(t,n,r){var e=Error(n||C[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0;if(!u||r.f&&!r.l)return e||new n(0);var l=!e,p=l||2!=r.i,v=r.i;l&&(e=new n(3*u));var d=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}},g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,C=r.m,U=r.n,F=8*u;do{if(!w){g=S(t,m,1);var E=S(t,m+1,3);if(m+=3,!E){var Z=t[(J=T(m)+4)-4]|t[J-3]<<8,q=J+Z;if(q>u){v&&I(0);break}p&&d(b+Z),e.set(t.subarray(J,q),b),r.b=b+=Z,r.p=m=8*q,r.f=g;continue}if(1==E)w=x,z=k,C=9,U=5;else if(2==E){var O=S(t,m,31)+257,G=S(t,m+10,15)+4,L=O+S(t,m+5,31)+1;m+=14;for(var H=new n(L),j=new n(19),N=0;N<G;++N)j[s[N]]=S(t,m+3*N,7);m+=3*G;var P=M(j),B=(1<<P)-1,Y=y(j,P,1);for(N=0;N<L;){var J,K=Y[S(t,m,B)];if(m+=15&K,(J=K>>4)<16)H[N++]=J;else{var Q=0,R=0;for(16==J?(R=3+S(t,m,3),m+=2,Q=H[N-1]):17==J?(R=3+S(t,m,7),m+=3):18==J&&(R=11+S(t,m,127),m+=7);R--;)H[N++]=Q}}var V=H.subarray(0,O),W=H.subarray(O);C=M(V),U=M(W),w=y(V,C,1),z=y(W,U,1)}else I(1);if(m>F){v&&I(0);break}}p&&d(b+131072);for(var X=(1<<C)-1,$=(1<<U)-1,_=m;;_=m){var tt=(Q=w[A(t,m)&X])>>4;if((m+=15&Q)>F){v&&I(0);break}if(Q||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[N=tt-257]))-1)+h[N],m+=it);var rt=z[A(t,m)&$],et=rt>>4;if(rt||I(3),m+=15&rt,W=c[et],et>3){var it=o[et];W+=A(t,m)&(1<<it)-1,m+=it}if(m>F){v&&I(0);break}p&&d(b+131072);var ot=b+nt;if(b<W){var st=f-W,at=Math.min(W,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-W]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=C,r.d=z,r.n=U)}while(!g);return b!=e.length&&l?D(e,0,b):e.subarray(0,b)},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},E=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},Z=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(!s)return{t:N,l:0};if(1==s){var u=new n(i[0].s+1);return u[i[0].s]=1,{t:u,l:1}}i.sort((function(t,n){return t.f-n.f})),i.push({s:-1,f:25001});var h=i[0],f=i[1],l=0,c=1,p=2;for(i[0]={s:-1,f:h.f+f.f,l:h,r:f};c!=s-1;)h=i[i[l].f<i[p].f?l++:p++],f=i[l!=c&&i[l].f<i[p].f?l++:p++],i[c++]={s:-1,f:h.f+f.f,l:h,r:f};var v=a[0].s;for(o=1;o<s;++o)a[o].s>v&&(v=a[o].s);var d=new r(v+1),g=q(i[c-1],d,0);if(g>e){o=0;var y=0,m=g-e,b=1<<m;for(a.sort((function(t,n){return d[n.s]-d[t.s]||t.f-n.f}));o<s;++o){var w=a[o].s;if(!(d[w]>e))break;y+=b-(1<<g-d[w]),d[w]=e}for(y>>=m;y>0;){var x=a[o].s;d[x]<e?y-=1<<e-d[x]++-1:++o}for(;o>=0&&y;--o){var z=a[o].s;d[z]==e&&(--d[z],++y)}g=e}return{t:new n(d),l:g}},q=function(t,n,r){return-1==t.s?Math.max(q(t.l,n,r+1),q(t.r,n,r+1)):n[t.s]=r},O=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},G=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},L=function(t,n,r){var e=r.length,i=T(n+2);t[i]=255&e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},H=function(t,n,e,a,u,h,f,l,c,p,v){F(n,v++,e),++u[256];for(var d=Z(u,15),g=d.t,x=d.l,k=Z(h,15),M=k.t,S=k.l,A=O(g),T=A.c,D=A.n,C=O(M),I=C.c,U=C.n,q=new r(19),H=0;H<T.length;++H)++q[31&T[H]];for(H=0;H<I.length;++H)++q[31&I[H]];for(var j=Z(q,7),N=j.t,P=j.l,B=19;B>4&&!N[s[B-1]];--B);var Y,J,K,Q,R=p+5<<3,V=G(u,m)+G(h,b)+f,W=G(u,g)+G(h,M)+f+14+3*B+G(q,N)+2*q[16]+3*q[17]+7*q[18];if(c>=0&&R<=V&&R<=W)return L(n,v,t.subarray(c,c+p));if(F(n,v,1+(W<V)),v+=2,W<V){Y=y(g,x,0),J=g,K=y(M,S,0),Q=M;var X=y(N,P,0);for(F(n,v,D-257),F(n,v+5,U-1),F(n,v+10,B-4),v+=14,H=0;H<B;++H)F(n,v+3*H,N[s[H]]);v+=3*B;for(var $=[T,I],_=0;_<2;++_){var tt=$[_];for(H=0;H<tt.length;++H)F(n,v,X[rt=31&tt[H]]),v+=N[rt],rt>15&&(F(n,v,tt[H]>>5&127),v+=tt[H]>>12)}}else Y=w,J=m,K=z,Q=b;for(H=0;H<l;++H){var nt=a[H];if(nt>255){var rt;E(n,v,Y[257+(rt=nt>>18&31)]),v+=J[rt+257],rt>7&&(F(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;E(n,v,K[et]),v+=Q[et],et>3&&(E(n,v,nt>>5&8191),v+=o[et])}else E(n,v,Y[nt]),v+=J[nt]}return E(n,v,Y[256]),v+J[256]},j=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),N=new n(0),P=function(t,s,a,u,h,l){var c=l.z||t.length,v=new n(u+c+5*(1+Math.ceil(c/7e3))+h),d=v.subarray(u,v.length-h),g=l.l,y=7&(l.r||0);if(s){y&&(d[0]=l.r>>3);for(var m=j[s-1],b=m>>13,w=8191&m,x=(1<<a)-1,z=l.p||new r(32768),k=l.h||new r(x+1),M=Math.ceil(a/3),S=2*M,A=function(n){return(t[n]^t[n+1]<<M^t[n+2]<<S)&x},C=new e(25e3),I=new r(288),U=new r(32),F=0,E=0,Z=l.i||0,q=0,O=l.w||0,G=0;Z+2<c;++Z){var N=A(Z),P=32767&Z,B=k[N];if(z[P]=B,k[N]=P,O<=Z){var Y=c-Z;if((F>7e3||q>24576)&&(Y>423||!g)){y=H(t,d,0,C,I,U,E,q,G,Z-G,y),q=F=E=0,G=Z;for(var J=0;J<286;++J)I[J]=0;for(J=0;J<30;++J)U[J]=0}var K=2,Q=0,R=w,V=P-B&32767;if(Y>2&&N==A(Z-V))for(var W=Math.min(b,Y)-1,X=Math.min(32767,Z),$=Math.min(258,Y);V<=X&&--R&&P!=B;){if(t[Z+K]==t[Z+K-V]){for(var _=0;_<$&&t[Z+_]==t[Z+_-V];++_);if(_>K){if(K=_,Q=V,_>W)break;var tt=Math.min(V,_-2),nt=0;for(J=0;J<tt;++J){var rt=Z-V+J&32767,et=rt-z[rt]&32767;et>nt&&(nt=et,B=rt)}}}V+=(P=B)-(B=z[P])&32767}if(Q){C[q++]=268435456|f[K]<<18|p[Q];var it=31&f[K],ot=31&p[Q];E+=i[it]+o[ot],++I[257+it],++U[ot],O=Z+K,++F}else C[q++]=t[Z],++I[t[Z]]}}for(Z=Math.max(Z,O);Z<c;++Z)C[q++]=t[Z],++I[t[Z]];y=H(t,d,g,C,I,U,E,q,G,Z-G,y),g||(l.r=7&y|d[y/8|0]<<3,y-=7,l.h=k,l.p=z,l.i=Z,l.w=O)}else{for(Z=l.w||0;Z<c+g;Z+=65535){var st=Z+65535;st>=c&&(d[y/8|0]=g,st=c),y=L(d,y+1,t.subarray(Z,st))}l.i=c}return D(v,0,u+T(y)+h)},B=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),Y=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=B[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},J=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},K=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return P(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},Q=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},R=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var l in n+=h,a.prototype)n+=";"+u+".prototype."+l+"="+a.prototype[l];else n+=h}else r[u]=a}return n},V=[],W=function(t){var n=[];for(var r in t)t[r].buffer&&n.push((t[r]=new t[r].constructor(t[r])).buffer);return n},X=function(n,r,e,i){if(!V[e]){for(var o="",s={},a=n.length-1,u=0;u<a;++u)o=R(n[u],o,s);V[e]={c:R(n[a],o,s),e:s}}var h=Q({},V[e].e);return(0,t.default)(V[e].c+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage="+r+"}",e,h,W(h),i)},$=function(){return[n,r,e,i,o,s,h,c,x,k,v,C,y,M,S,A,T,D,I,U,Tt,it,ot]},_=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,j,N,y,F,E,Z,q,O,G,L,H,T,D,P,K,kt,it]},tt=function(){return[pt,gt,ct,Y,B]},nt=function(){return[vt,dt]},rt=function(){return[yt,ct,J]},et=function(){return[mt]},it=function(t){return postMessage(t,[t.buffer])},ot=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},st=function(t,n,r,e,i,o){var s=X(r,e,i,(function(t,n){s.terminate(),o(t,n)}));return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},at=function(t){return t.ondata=function(t,n){return postMessage([t,n],[t.buffer])},function(n){n.data.length?(t.push(n.data[0],n.data[1]),postMessage([n.data[0].length])):t.flush()}},ut=function(t,n,r,e,i,o,s){var a,u=X(t,e,i,(function(t,r){t?(u.terminate(),n.ondata.call(n,t)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0])):(r[1]&&u.terminate(),n.ondata.call(n,t,r[0],r[1])):s(r)}));u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,!!r),n.queuedSize+=t.length,u.postMessage([t,a=r],[t.buffer])},n.terminate=function(){u.terminate()},o&&(n.flush=function(){u.postMessage([])})},ht=function(t,n){return t[n]|t[n+1]<<8},ft=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},lt=function(t,n){return ft(t,n)+4294967296*ft(t,n+4)},ct=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},pt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ct(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},vt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},dt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},gt=function(t){return 10+(t.filename?t.filename.length+1:0)},yt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=J();i.p(n.dictionary),ct(t,2,i.d())}},mt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function bt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var wt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,i:32768,w:32768,z:32768},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e,32768-e.length),this.s.i=32768-e.length}}return t.prototype.p=function(t,n){this.ondata(K(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2)},t.prototype.flush=function(){this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2},t}();_e.Deflate=wt;var xt=function(){return function(t,n){ut([_,function(){return[at,wt]}],this,bt.call(this,t,n),(function(t){var n=new wt(t.data);onmessage=at(n)}),6,1)}}();function zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_],(function(t){return it(kt(t.data[0],t.data[1]))}),0,r)}function kt(t,n){return K(t,n||{},0,0)}_e.AsyncDeflate=xt,_e.deflate=zt,_e.deflateSync=kt;var Mt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var n=this.s.b,r=U(this.p,this.s,this.o);this.ondata(D(r,n,this.s.b),this.d),this.o=D(r,this.s.b-32768),this.s.b=this.o.length,this.p=D(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=Mt;var St=function(){return function(t,n){ut([$,function(){return[at,Mt]}],this,bt.call(this,t,n),(function(t){var n=new Mt(t.data);onmessage=at(n)}),7,0)}}();function At(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$],(function(t){return it(Tt(t.data[0],ot(t.data[1])))}),1,r)}function Tt(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=St,_e.inflate=At,_e.inflateSync=Tt;var Dt=function(){function t(t,n){this.c=Y(),this.l=0,this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&gt(this.o),n&&8,this.s);this.v&&(pt(r,this.o),this.v=0),n&&(ct(r,r.length-8,this.c.d()),ct(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){ut([_,tt,function(){return[at,wt,Dt]}],this,bt.call(this,t,n),(function(t){var n=new Dt(t.data);onmessage=at(n)}),8,1)}}();function It(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,tt,function(){return[Ut]}],(function(t){return it(Ut(t.data[0],t.data[1]))}),2,r)}function Ut(t,n){n||(n={});var r=Y(),e=t.length;r.p(t);var i=K(t,n,gt(n),8),o=i.length;return pt(i,n),ct(i,o-8,r.d()),ct(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct,_e.gzip=It,_e.compress=It,_e.gzipSync=Ut,_e.compressSync=Ut;var Ft=function(){function t(t,n){this.v=1,this.r=0,Mt.call(this,t,n)}return t.prototype.push=function(t,r){if(Mt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?vt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}Mt.prototype.c.call(this,r),!this.s.f||this.s.l||r||(this.v=T(this.s.p)+9,this.s={i:0},this.o=new n(0),this.push(new n(0),r))},t}();_e.Gunzip=Ft;var Et=function(){return function(t,n){var r=this;ut([$,nt,function(){return[at,Mt,Ft]}],this,bt.call(this,t,n),(function(t){var n=new Ft(t.data);n.onmember=function(t){return postMessage(t)},onmessage=at(n)}),9,0,(function(t){return r.onmember&&r.onmember(t)}))}}();function Zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,nt,function(){return[qt]}],(function(t){return it(qt(t.data[0],t.data[1]))}),3,r)}function qt(t,r){var e=vt(t);return e+8>t.length&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(dt(t)),r&&r.dictionary)}_e.AsyncGunzip=Et,_e.gunzip=Zt,_e.gunzipSync=qt;var Ot=function(){function t(t,n){this.c=J(),this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(yt(r,this.o),this.v=0),n&&ct(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Zlib=Ot;var Gt=function(){return function(t,n){ut([_,rt,function(){return[at,wt,Ot]}],this,bt.call(this,t,n),(function(t){var n=new Ot(t.data);onmessage=at(n)}),10,1)}}();function Lt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,rt,function(){return[Ht]}],(function(t){return it(Ht(t.data[0],t.data[1]))}),4,r)}function Ht(t,n){n||(n={});var r=J();r.p(t);var e=K(t,n,n.dictionary?6:2,4);return yt(e,n),ct(e,e.length-4,r.d()),e}_e.AsyncZlib=Gt,_e.zlib=Lt,_e.zlibSync=Ht;var jt=function(){function t(t,n){Mt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(Mt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(mt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),Mt.prototype.c.call(this,n)},t}();_e.Unzlib=jt;var Nt=function(){return function(t,n){ut([$,et,function(){return[at,Mt,jt]}],this,bt.call(this,t,n),(function(t){var n=new jt(t.data);onmessage=at(n)}),11,0)}}();function Pt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,et,function(){return[Bt]}],(function(t){return it(Bt(t.data[0],ot(t.data[1])))}),5,r)}function Bt(t,n){return U(t.subarray(mt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Nt,_e.unzlib=Pt,_e.unzlibSync=Bt;var Yt=function(){function t(t,n){this.o=bt.call(this,t,n)||{},this.G=Ft,this.I=Mt,this.Z=jt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length)}else this.p=t;this.p.length>2&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Yt;var Jt=function(){function t(t,n){Yt.call(this,t,n),this.queuedSize=0,this.G=Et,this.I=St,this.Z=Nt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Yt.prototype.push.call(this,t,n)},t}();function Kt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Zt(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n,r):Pt(t,n,r)}function Qt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?Tt(t,n):Bt(t,n)}_e.AsyncDecompress=Jt,_e.decompress=Kt,_e.decompressSync=Qt;var Rt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=Q(i,s[1]),s=s[0]),s instanceof n?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Rt(s,a,e,i))}},Vt="undefined"!=typeof TextEncoder&&new TextEncoder,Wt="undefined"!=typeof TextDecoder&&new TextDecoder,Xt=0;try{Wt.decode(N,{stream:!0}),Xt=1}catch(t){}var $t=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:D(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},_t=function(){function t(t){this.ondata=t,Xt?this.t=new TextDecoder:this.p=N}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=$t(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=_t;var tn=function(){function t(t){this.ondata=t}return t.prototype.push=function(t,n){this.ondata||I(5),this.d&&I(4),this.ondata(nn(t),this.d=n||!1)},t}();function nn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Vt)return Vt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+(1047552&f)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return D(s,0,a)}function rn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Wt)return Wt.decode(t);var i=$t(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=tn,_e.strToU8=nn,_e.strFromU8=rn;var en=function(t){return 1==t?3:t<6?2:9==t?1:0},on=function(t,n){return n+30+ht(t,n+26)+ht(t,n+28)},sn=function(t,n,r){var e=ht(t,n+28),i=rn(t.subarray(n+46,n+46+e),!(2048&ht(t,n+8))),o=n+46+e,s=ft(t,n+20),a=r&&4294967295==s?an(t,o):[s,ft(t,n+24),ft(t,n+42)],u=a[0],h=a[1],f=a[2];return[ht(t,n+10),u,h,i,o+ht(t,n+30)+ht(t,n+32),f]},an=function(t,n){for(;1!=ht(t,n);n+=4+ht(t,n+2));return[lt(t,n+12),lt(t,n+4),lt(t,n+20)]},un=function(t){var n=0;if(t)for(var r in t){var e=t[r].length;e>65535&&I(9),n+=e+4}return n},hn=function(t,n,r,e,i,o,s,a){var u=e.length,h=r.extra,f=a&&a.length,l=un(h);ct(t,n,null!=s?33639248:67324752),n+=4,null!=s&&(t[n++]=20,t[n++]=r.os),t[n]=20,n+=2,t[n++]=r.flag<<1|(o<0&&8),t[n++]=i&&8,t[n++]=255&r.compression,t[n++]=r.compression>>8;var c=new Date(null==r.mtime?Date.now():r.mtime),p=c.getFullYear()-1980;if((p<0||p>119)&&I(10),ct(t,n,p<<25|c.getMonth()+1<<21|c.getDate()<<16|c.getHours()<<11|c.getMinutes()<<5|c.getSeconds()>>1),n+=4,-1!=o&&(ct(t,n,r.crc),ct(t,n+4,o<0?-o-2:o),ct(t,n+8,r.size)),ct(t,n+12,u),ct(t,n+14,l),n+=16,null!=s&&(ct(t,n,f),ct(t,n+6,r.attrs),ct(t,n+10,s),n+=14),t.set(e,n),n+=u,l)for(var v in h){var d=h[v],g=d.length;ct(t,n,+v),ct(t,n+2,g),t.set(d,n+4),n+=4+g}return f&&(t.set(a,n),n+=f),n},fn=function(t,n,r,e,i){ct(t,n,101010256),ct(t,n+8,r),ct(t,n+10,r),ct(t,n+12,e),ct(t,n+16,i)},ln=function(){function t(t){this.filename=t,this.c=Y(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=ln;var cn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new wt(n,(function(t,n){r.ondata(null,t,n)})),this.compression=8,this.flag=en(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,n)}},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=cn;var pn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new xt(n,(function(t,n,e){r.ondata(t,n,e)})),this.compression=8,this.flag=en(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=pn;var vn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;if(this.ondata||I(5),2&this.d)this.ondata(I(4+8*(1&this.d),0,1),null,!1);else{var e=nn(t.filename),i=e.length,o=t.comment,s=o&&nn(o),a=i!=t.filename.length||s&&o.length!=s.length,u=i+un(t.extra)+30;i>65535&&this.ondata(I(11,0,1),null,!1);var h=new n(u);hn(h,0,t,e,a,-1);var f=[h],l=function(){for(var t=0,n=f;t<n.length;t++)r.ondata(null,n[t],!1);f=[]},c=this.d;this.d=0;var p=this.u.length,v=Q(t,{f:e,u:a,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),c){var t=r.u[p+1];t?t.r():r.d=1}c=1}}),d=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(d+=i.length,f.push(i),o){var s=new n(16);ct(s,0,134695760),ct(s,4,t.crc),ct(s,8,d),ct(s,12,t.size),f.push(s),v.c=d,v.b=u+d+16,v.crc=t.crc,v.size=t.size,c&&v.r(),c=1}else c&&l()},this.u.push(v)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,!0):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=this.u;i<o.length;i++)e+=46+(h=o[i]).f.length+un(h.extra)+(h.o?h.o.length:0);for(var s=new n(e+22),a=0,u=this.u;a<u.length;a++){var h;hn(s,t,h=u[a],h.f,h.u,-h.c-2,r,h.o),t+=46+h.f.length+un(h.extra)+(h.o?h.o.length:0),r+=h.b}fn(s,t,this.u.length,e,r),this.ondata(null,s,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function dn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i={};Rt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),l=[],c=function(){for(var t=0;t<l.length;++t)l[t]()},p=function(t,n){xn((function(){e(t,n)}))};xn((function(){p=e}));var v=function(){var t=new n(u+22),r=a,e=u-a;u=0;for(var i=0;i<h;++i){var o=f[i];try{var s=o.c.length;hn(t,u,o,o.f,o.u,s);var l=30+o.f.length+un(o.extra),c=u+l;t.set(o.c,c),hn(t,a,o,o.f,o.u,s,u,o.m),a+=16+l+(o.m?o.m.length:0),u=c+s}catch(t){return p(t,null)}}fn(t,a,f.length,e,r),p(null,t)};s||v();for(var d=function(t){var n=o[t],r=i[n],e=r[0],h=r[1],d=Y(),g=e.length;d.p(e);var y=nn(n),m=y.length,b=h.comment,w=b&&nn(b),x=w&&w.length,z=un(h.extra),k=0==h.level?0:8,M=function(r,e){if(r)c(),p(r,null);else{var i=e.length;f[t]=Q(h,{size:g,crc:d.d(),c:e,f:y,m:w,u:m!=n.length||w&&b.length!=x,compression:k}),a+=30+m+z+i,u+=76+2*(m+z)+(x||0)+i,--s||v()}};if(m>65535&&M(I(11,0,1),null),k)if(g<16e4)try{M(null,kt(e,h))}catch(t){M(t,null)}else l.push(zt(e,h,M));else M(null,e)},g=0;g<h;++g)d(g);return c}function gn(t,r){r||(r={});var e={},i=[];Rt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],l=0==f.level?0:8,c=(M=nn(a)).length,p=f.comment,v=p&&nn(p),d=v&&v.length,g=un(f.extra);c>65535&&I(11);var y=l?kt(h,f):h,m=y.length,b=Y();b.p(h),i.push(Q(f,{size:h.length,crc:b.d(),c:y,f:M,m:v,u:c!=a.length||v&&p.length!=d,o:o,compression:l})),o+=30+c+g+m,s+=76+2*(c+g)+(d||0)+m}for(var w=new n(s+22),x=o,z=s-o,k=0;k<i.length;++k){var M;hn(w,(M=i[k]).o,M,M.f,M.u,M.c.length);var S=30+M.f.length+un(M.extra);w.set(M.c,M.o+S),hn(w,o,M,M.f,M.u,M.c.length,M.o,M.m),o+=16+S+(M.m?M.m.length:0)}return fn(w,o,i.length,z,x),w}_e.Zip=vn,_e.zip=dn,_e.zipSync=gn;var yn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=yn;var mn=function(){function t(){var t=this;this.i=new Mt((function(n,r){t.ondata(null,n,r)}))}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,n)}},t.compression=8,t}();_e.UnzipInflate=mn;var bn=function(){function t(t,n){var r=this;n<32e4?this.i=new Mt((function(t,n){r.ondata(null,t,n)})):(this.i=new St((function(t,n,e){r.ondata(t,n,e)})),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=D(t,0)),this.i.push(t,n)},t.compression=8,t}();_e.AsyncUnzipInflate=bn;var wn=function(){function t(t){this.onfile=t,this.k=[],this.o={0:yn},this.p=N}return t.prototype.push=function(t,r){var e=this;if(this.onfile||I(5),this.p||I(4),this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),(t=t.subarray(i)).length)return this.push(t,r)}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,l=this.c,c=l&&this.d,p=function(){var t,n=ft(h,a);if(67324752==n){s=1,u=a,v.d=null,v.c=0;var r=ht(h,a+6),i=ht(h,a+8),o=2048&r,c=8&r,p=ht(h,a+26),d=ht(h,a+28);if(f>a+30+p+d){var g=[];v.k.unshift(g),s=2;var y,m=ft(h,a+18),b=ft(h,a+22),w=rn(h.subarray(a+30,a+=30+p),!o);4294967295==m?(t=c?[-2]:an(h,a),m=t[0],b=t[1]):c&&(m=-1),a+=d,v.c=m;var x={name:w,compression:i,start:function(){if(x.ondata||I(5),m){var t=e.o[i];t||x.ondata(I(14,"unknown compression type "+i,1),null,!1),(y=m<0?new t(w):new t(w,m,b)).ondata=function(t,n,r){x.ondata(t,n,r)};for(var n=0,r=g;n<r.length;n++)y.push(r[n],!1);e.k[0]==g&&e.c?e.d=y:y.push(N,!0)}else x.ondata(null,N,!0)},terminate:function(){y&&y.terminate&&y.terminate()}};m>=0&&(x.size=m,x.originalSize=b),v.onfile(x)}return"break"}if(l){if(134695760==n)return u=a+=12+(-2==l&&8),s=3,v.c=0,"break";if(33639248==n)return u=a-=4,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=N,l<0){var d=h.subarray(0,s?u-12-(-2==l&&8)-(134695760==ft(h,u-16)&&4):a);c?c.push(d,!!s):this.k[+(2==s)].push(d)}if(2&s)return this.push(h.subarray(a),r);this.p=h.subarray(a)}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=wn;var xn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function zn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s={},a=function(t,n){xn((function(){e(t,n)}))};xn((function(){a=e}));for(var u=t.length-22;101010256!=ft(t,u);--u)if(!u||t.length-u>65558)return a(I(13,0,1),null),o;var h=ht(t,u+8);if(h){var f=h,l=ft(t,u+16),c=4294967295==l||65535==f;if(c){var p=ft(t,u-12);(c=101075792==ft(t,p))&&(f=h=ft(t,p+32),l=ft(t,p+48))}for(var v=r&&r.filter,d=function(r){var e=sn(t,l,c),u=e[0],f=e[1],p=e[2],d=e[3],g=e[4],y=on(t,e[5]);l=g;var m=function(t,n){t?(o(),a(t,null)):(n&&(s[d]=n),--h||a(null,s))};if(!v||v({name:d,size:f,originalSize:p,compression:u}))if(u)if(8==u){var b=t.subarray(y,y+f);if(p<524288||f>.8*p)try{m(null,Tt(b,{out:new n(p)}))}catch(t){m(t,null)}else i.push(At(b,{size:p},m))}else m(I(14,"unknown compression type "+u,1),null);else m(null,D(t,y,y+f));else m(null,null)},g=0;g<f;++g)d()}else a(null,{});return o}function kn(t,r){for(var e={},i=t.length-22;101010256!=ft(t,i);--i)(!i||t.length-i>65558)&&I(13);var o=ht(t,i+8);if(!o)return{};var s=ft(t,i+16),a=4294967295==s||65535==o;if(a){var u=ft(t,i-12);(a=101075792==ft(t,u))&&(o=ft(t,u+32),s=ft(t,u+48))}for(var h=r&&r.filter,f=0;f<o;++f){var l=sn(t,s,a),c=l[0],p=l[1],v=l[2],d=l[3],g=l[4],y=on(t,l[5]);s=g,h&&!h({name:d,size:p,originalSize:v,compression:c})||(c?8==c?e[d]=Tt(t.subarray(y,y+p),{out:new n(v)}):I(14,"unknown compression type "+c):e[d]=D(t,y,y+p))}return e}_e.unzip=zn,_e.unzipSync=kn;return _e});
+</script>
+<script>
+// Pure business model & bilingual error messages. Shared by UI and Excel batch.
+(function (root) {
+  "use strict";
+
+  const DEFAULTS = Object.freeze({
+    price: "25",
+    cost: "6",
+    ship: "1.8",
+    fba: "4.25",
+    referral: "15",
+    ad: "5",
+  });
+
+  const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
+  const PARTIAL_RE = /^[+-]?\.?$/;
+
+  function parseNum(raw) {
+    if (typeof raw === "number") {
+      return Number.isFinite(raw) ? { state: "num", value: raw } : { state: "invalid" };
+    }
+    if (typeof raw !== "string") return { state: "invalid" };
+    const s = raw.trim();
+    if (!s) return { state: "empty" };
+    if (PARTIAL_RE.test(s)) return { state: "partial" };
+    const t = s.replaceAll(",", "");
+    if (!NUM_RE.test(t)) return { state: "invalid" };
+    const n = Number(t);
+    return Number.isFinite(n) ? { state: "num", value: n } : { state: "invalid" };
+  }
+
+  const FIELD_LABELS = {
+    zh: {
+      price: "商品售价", targetProfit: "目标利润", targetMargin: "目标利润率",
+      cost: "采购成本", ship: "头程运费", fba: "FBA配送费", referral: "销售佣金率", ad: "广告及其他费率",
+    },
+    en: {
+      price: "Price", targetProfit: "Target profit", targetMargin: "Target margin",
+      cost: "Product cost", ship: "Inbound shipping", fba: "FBA fee", referral: "Referral rate", ad: "Ad & other rate",
+    },
+  };
+
+  function fieldLabel(key, lang) {
+    return (FIELD_LABELS[lang === "en" ? "en" : "zh"] || FIELD_LABELS.zh)[key] || key;
+  }
+
+  function errText(err, lang) {
+    if (!err) return "";
+    const en = lang === "en";
+    const f = err.field ? fieldLabel(err.field, lang) : "";
+    const r2 = (n) => (typeof n === "number" ? Number(n.toFixed(4)) : n);
+    switch (err.code) {
+      case "FIELD_INVALID":
+        return en ? `${f} is not a valid number. Enter a numeric value.` : `${f}不是有效数字，请输入数值。`;
+      case "NEG_COST":
+        return en ? `${f} cannot be negative (${r2(err.val)}). Use a value ≥ 0.` : `${f}不能为负数（当前 ${r2(err.val)}），请改为不小于 0 的数值。`;
+      case "NEG_RATE":
+        return en ? `${f} cannot be negative (${r2(err.val)}). Use a percentage ≥ 0.` : `${f}不能为负数（当前 ${r2(err.val)}%），请改为不小于 0 的百分比。`;
+      case "PRICE_NONPOS":
+        return en ? `Selling price must be greater than 0 (got ${r2(err.val)}).` : `商品售价须大于 0（当前 ${r2(err.val)}），请输入正数售价。`;
+      case "VAR_RATE_HIGH":
+        return en
+          ? `Referral rate + ad/other rate must be below 100% (currently ${r2(err.sum)}%), so target price cannot be solved.`
+          : `销售佣金率与广告及其他费率之和须小于 100%（当前合计 ${r2(err.sum)}%），无法按固定目标反推售价。`;
+      case "PRICE_NONPOS_SOLVED":
+        return en
+          ? "The target with current costs yields a non-positive price. Lower target profit or check costs."
+          : "按当前成本与目标利润算出的售价不大于 0，请调低目标利润或核对成本。";
+      case "MARGIN_UNREACHABLE":
+        return en
+          ? `Target margin (${r2(err.target)}%) + variable fees (${r2(err.rate)}%) = ${r2(err.sum)}%. The sum must be < 100%.`
+          : `目标利润率（${r2(err.target)}%）+ 变动费率（${r2(err.rate)}%）= ${r2(err.sum)}%，合计须小于 100% 才能反推出正售价。`;
+      case "MARGIN_NONPOS_PRICE":
+        return en
+          ? "Current costs and target margin do not produce a positive selling price."
+          : "当前成本与目标利润率组合无法得到正售价，请调整目标利润率或固定费用。";
+      case "ZERO_COST_MARGIN_DIFF":
+        return en
+          ? `With zero fixed costs, margin is always ${r2(err.natural)}% regardless of price. Target ${r2(err.target)}% cannot be reached by changing price.`
+          : `固定成本合计为 0 时，任意正售价的利润率恒为 ${r2(err.natural)}%，无法通过调整售价达到目标利润率 ${r2(err.target)}%。`;
+      case "ZERO_COST_MARGIN_MULTI":
+        return en
+          ? `Fixed costs are zero and target margin equals natural margin ${r2(err.natural)}%. Any positive price satisfies it (infinitely many solutions). Enter a price directly.`
+          : `固定成本合计为 0，且目标利润率等于自然利润率 ${r2(err.natural)}%，此时任意正售价均成立（解不唯一）。请直接填写商品售价。`;
+      case "OVERFLOW":
+        return en ? "Value is outside the computable range. Check the magnitude of inputs." : "数值超出可计算范围，请检查输入的数量级。";
+      case "BATCH_NUM_INVALID":
+        return en
+          ? `Column "${f}": value "${err.raw}" is not a valid number.`
+          : `「${f}」列的值「${err.raw}」不是有效数字，请改为数值或留空。`;
+      case "BATCH_TARGET_COUNT":
+        return en
+          ? `Fill exactly one of Price, Target Margin or Target Profit per row (currently ${err.count} filled).`
+          : `每行需在「商品售价 / 目标利润率 / 目标利润」中且只填写一项（当前填写了 ${err.count} 项）。`;
+      default:
+        return en ? "Unable to calculate with the given values." : "当前输入无法完成计算。";
+    }
+  }
+
+  /**
+   * knownType: 'price' | 'profit' | 'margin'
+   * values: raw strings (UI) or numbers (already defaulted for batch)
+   * Returns { ok:true, state:'ok', price, profit, margin, roi, referralFee, adFee, fixedCost, totalOut, breakEven, vPct }
+   *   or { ok:false, state:'empty'|'invalid'|'nosolution', err? }
+   */
+  function solveBusiness(knownType, values) {
+    const costKeys = ["cost", "ship", "fba", "referral", "ad"];
+    const parsed = {};
+    for (const k of costKeys) {
+      const p = parseNum(values[k]);
+      if (p.state !== "num") {
+        return p.state === "empty" || p.state === "partial"
+          ? { ok: false, state: "empty" }
+          : { ok: false, state: "invalid", err: { code: "FIELD_INVALID", field: k } };
+      }
+      parsed[k] = p.value;
+    }
+    for (const k of ["cost", "ship", "fba"]) {
+      if (parsed[k] < 0) return { ok: false, state: "invalid", err: { code: "NEG_COST", field: k, val: parsed[k] } };
+    }
+    for (const k of ["referral", "ad"]) {
+      if (parsed[k] < 0) return { ok: false, state: "invalid", err: { code: "NEG_RATE", field: k, val: parsed[k] } };
+    }
+
+    const K = parsed.cost + parsed.ship + parsed.fba;
+    const vPct = parsed.referral + parsed.ad;
+    const v = vPct / 100;
+    let P;
+
+    if (knownType === "price") {
+      const p = parseNum(values.price);
+      if (p.state !== "num") {
+        return p.state === "empty" || p.state === "partial"
+          ? { ok: false, state: "empty" }
+          : { ok: false, state: "invalid", err: { code: "FIELD_INVALID", field: "price" } };
+      }
+      if (p.value <= 0) return { ok: false, state: "invalid", err: { code: "PRICE_NONPOS", val: p.value } };
+      P = p.value;
+    } else if (knownType === "profit") {
+      const p = parseNum(values.targetProfit);
+      if (p.state !== "num") {
+        return p.state === "empty" || p.state === "partial"
+          ? { ok: false, state: "empty" }
+          : { ok: false, state: "invalid", err: { code: "FIELD_INVALID", field: "targetProfit" } };
+      }
+      if (1 - v <= 1e-12) return { ok: false, state: "nosolution", err: { code: "VAR_RATE_HIGH", sum: vPct } };
+      P = (K + p.value) / (1 - v);
+      if (!Number.isFinite(P) || P > 1e12) return { ok: false, state: "nosolution", err: { code: "OVERFLOW" } };
+      if (P <= 0) return { ok: false, state: "nosolution", err: { code: "PRICE_NONPOS_SOLVED" } };
+    } else if (knownType === "margin") {
+      const p = parseNum(values.targetMargin);
+      if (p.state !== "num") {
+        return p.state === "empty" || p.state === "partial"
+          ? { ok: false, state: "empty" }
+          : { ok: false, state: "invalid", err: { code: "FIELD_INVALID", field: "targetMargin" } };
+      }
+      if (K === 0) {
+        const natural = 100 - vPct;
+        if (Math.abs(natural - p.value) < 1e-9) {
+          return { ok: false, state: "nosolution", err: { code: "ZERO_COST_MARGIN_MULTI", natural } };
+        }
+        return { ok: false, state: "nosolution", err: { code: "ZERO_COST_MARGIN_DIFF", natural, target: p.value } };
+      }
+      const denomPct = 100 - vPct - p.value;
+      if (denomPct <= 0) {
+        return { ok: false, state: "nosolution", err: { code: "MARGIN_UNREACHABLE", target: p.value, rate: vPct, sum: vPct + p.value } };
+      }
+      P = K * 100 / denomPct;
+      if (!Number.isFinite(P) || P > 1e12) return { ok: false, state: "nosolution", err: { code: "OVERFLOW" } };
+      if (P <= 0) return { ok: false, state: "nosolution", err: { code: "MARGIN_NONPOS_PRICE" } };
+    } else {
+      return { ok: false, state: "empty" };
+    }
+
+    const referralFee = P * parsed.referral / 100;
+    const adFee = P * parsed.ad / 100;
+    const profit = P * (1 - v) - K;
+    const margin = profit / P * 100;
+    const roi = K > 0 ? profit / K * 100 : null;
+    const breakEven = (1 - v) > 1e-12 ? K / (1 - v) : null;
+    const totalOut = P - profit;
+    return { ok: true, state: "ok", price: P, profit, margin, roi, referralFee, adFee, fixedCost: K, totalOut, breakEven, vPct };
+  }
+
+  // Canonical Excel column schema
+  const COL_KEYS = ["sku", "price", "targetMargin", "targetProfit", "cost", "ship", "fba", "referral", "ad", "notes"];
+  const COL_HEADERS = {
+    zh: ["SKU", "商品售价(USD)", "目标利润率(%)", "目标利润(USD)", "采购成本(USD)", "头程运费(USD)", "FBA配送费(USD)", "销售佣金率(%)", "广告及其他费率(%)", "备注"],
+    en: ["SKU", "Price (USD)", "Target Margin (%)", "Target Profit (USD)", "Product Cost (USD)", "Inbound Shipping (USD)", "FBA Fee (USD)", "Referral Rate (%)", "Ad & Other Rate (%)", "Notes"],
+  };
+  const OUT_KEYS = ["rowNo", "status", "error", "calcPrice", "calcProfit", "calcMargin", "calcRoi", "totalOut"];
+  const OUT_HEADERS = {
+    zh: ["原行号", "计算状态", "错误原因", "计算售价(USD)", "单件利润(USD)", "利润率(%)", "ROI(%)", "费用合计(USD)"],
+    en: ["Source Row", "Status", "Error Reason", "Solved Price (USD)", "Net Profit (USD)", "Margin (%)", "ROI (%)", "Total Fees (USD)"],
+  };
+
+  function normHeader(h) {
+    return String(h == null ? "" : h)
+      .replace(/[（]/g, "(").replace(/[）]/g, ")")
+      .replace(/\s+/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
+  const HEADER_ALIAS = {};
+  (function buildAliases() {
+    const extra = {
+      sku: ["sku", "SKU编码"],
+      price: ["price", "商品售价", "售价", "selling price", "sellingprice", "item price"],
+      targetMargin: ["目标利润率", "目标毛利率", "target margin", "margin target"],
+      targetProfit: ["目标利润", "目标单件利润", "target profit"],
+      cost: ["采购成本", "产品成本", "成本", "product cost", "unit cost", "采购成本($)"],
+      ship: ["头程运费", "头程", "物流头程", "shipping cost", "inbound shipping", "head freight"],
+      fba: ["fba配送费", "配送费", "fba fee", "fba fulfillment fee", "fulfillment fee"],
+      referral: ["销售佣金率", "佣金率", "平台佣金率", "referral fee %", "referral rate", "commission rate"],
+      ad: ["广告及其他费率", "广告费率", "广告率", "acos", "ad rate", "ad & other rate"],
+      notes: ["备注", "说明", "notes", "note", "remark"],
+    };
+    for (const k of COL_KEYS) {
+      const list = [...extra[k]];
+      COL_HEADERS.zh[COL_KEYS.indexOf(k)] && list.push(COL_HEADERS.zh[COL_KEYS.indexOf(k)]);
+      list.push(COL_HEADERS.en[COL_KEYS.indexOf(k)]);
+      for (const a of list) HEADER_ALIAS[normHeader(a)] = k;
+    }
+  })();
+
+  // Output headers that should not be duplicated when re-importing an exported file
+  const OUT_ONLY_HEADERS = new Set();
+  for (const h of [...OUT_HEADERS.zh, ...OUT_HEADERS.en]) OUT_ONLY_HEADERS.add(normHeader(h));
+
+  function readCellNum(raw) {
+    if (raw === null || raw === undefined || (typeof raw === "string" && !raw.trim())) return { blank: true, value: null };
+    const p = parseNum(raw);
+    if (p.state === "num") return { blank: false, value: p.value, num: p.value };
+    return { blank: false, value: raw, invalid: true };
+  }
+
+  /**
+   * Validate and prepare one Excel row against single-calculation rule.
+   * cellsByKey: map canonical key -> raw cell value
+   */
+  function prepareBatchRow(cellsByKey) {
+    const numericKeys = ["price", "targetMargin", "targetProfit", "cost", "ship", "fba", "referral", "ad"];
+    const cellNums = {};
+    const orig = {};
+    for (const k of numericKeys) {
+      const c = readCellNum(cellsByKey[k]);
+      cellNums[k] = c;
+      orig[k] = cellsByKey[k];
+    }
+    // Invalid numeric entries in cost columns first (explicit and actionable)
+    for (const k of ["cost", "ship", "fba", "referral", "ad"]) {
+      if (cellNums[k].invalid) {
+        return { valid: false, err: { code: "BATCH_NUM_INVALID", field: k, raw: String(orig[k]).slice(0, 60) } };
+      }
+    }
+    const knowns = [
+      !cellNums.price.blank ? "price" : null,
+      !cellNums.targetMargin.blank ? "margin" : null,
+      !cellNums.targetProfit.blank ? "profit" : null,
+    ].filter(Boolean);
+    for (const k of ["price", "targetMargin", "targetProfit"]) {
+      if (!cellNums[k].blank && cellNums[k].invalid) {
+        return { valid: false, err: { code: "BATCH_NUM_INVALID", field: k, raw: String(orig[k]).slice(0, 60) } };
+      }
+    }
+    if (knowns.length !== 1) {
+      return { valid: false, err: { code: "BATCH_TARGET_COUNT", count: knowns.length } };
+    }
+    const knownType = knowns[0];
+    const values = {
+      price: cellNums.price.blank ? null : cellNums.price.value,
+      targetProfit: cellNums.targetProfit.blank ? null : cellNums.targetProfit.value,
+      targetMargin: cellNums.targetMargin.blank ? null : cellNums.targetMargin.value,
+      cost: cellNums.cost.blank ? 0 : cellNums.cost.value,
+      ship: cellNums.ship.blank ? 0 : cellNums.ship.value,
+      fba: cellNums.fba.blank ? 0 : cellNums.fba.value,
+      referral: cellNums.referral.blank ? 15 : cellNums.referral.value,
+      ad: cellNums.ad.blank ? 0 : cellNums.ad.value,
+    };
+    const result = solveBusiness(knownType, values);
+    return { valid: result.ok, knownType, values, result, err: result.err || null, state: result.state };
+  }
+
+  // Multi-currency helpers: DEFAULT_FX[c] = units of currency c per 1 USD (editable offline reference rates)
+  const CURRENCIES = ["USD", "CNY", "EUR", "GBP", "CAD", "JPY", "MXN"];
+  const CURRENCY_META = {
+    USD: { symbol: "$" },
+    CNY: { symbol: "¥" },
+    EUR: { symbol: "€" },
+    GBP: { symbol: "£" },
+    CAD: { symbol: "C$" },
+    JPY: { symbol: "JP¥" },
+    MXN: { symbol: "MX$" },
+  };
+  const DEFAULT_FX = { USD: 1, CNY: 7.2, EUR: 0.92, GBP: 0.79, CAD: 1.36, JPY: 155, MXN: 17.2 };
+  function convertCurrency(amount, fromCode, toCode, fxMap) {
+    const f = (fxMap && fxMap[fromCode]) || DEFAULT_FX[fromCode];
+    const t = (fxMap && fxMap[toCode]) || DEFAULT_FX[toCode];
+    if (typeof amount !== "number" || !Number.isFinite(amount) || !(f > 0) || !(t > 0)) return NaN;
+    return amount * (t / f);
+  }
+
+  const api = {
+    DEFAULTS, parseNum, solveBusiness, errText, fieldLabel,
+    CURRENCIES, CURRENCY_META, DEFAULT_FX, convertCurrency,
+    COL_KEYS, COL_HEADERS, OUT_KEYS, OUT_HEADERS, normHeader, HEADER_ALIAS, OUT_ONLY_HEADERS, prepareBatchRow,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.BizCore = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// Minimal, self-contained OOXML (.xlsx) reader/writer using fflate for ZIP32.
+// Third-party: fflate v0.8.2 (MIT License, Copyright (c) 2023 Arjun Barrett) — bundled inline in index.html.
+(function (root) {
+  "use strict";
+  const C = root.BizCore;
+  const NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const NS_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+
+  function xmlEsc(s) {
+    return String(s)
+      .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+
+  function colLetter(idx0) {
+    let n = idx0 + 1, s = "";
+    while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+
+  function colIndexFromRef(ref) {
+    const m = /^([A-Za-z]+)/.exec(ref || "");
+    if (!m) return -1;
+    let n = 0;
+    for (const ch of m[1].toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
+    return n - 1;
+  }
+
+  // Cell spec helpers for writer: {t:'n', v:number, money?:bool} | {t:'s', v:string} | null
+  function cellXml(spec, r) {
+    if (!spec || spec.v === null || spec.v === undefined || spec.v === "") return "";
+    const ref = r.ref;
+    if (spec.t === "n" && typeof spec.v === "number" && Number.isFinite(spec.v)) {
+      const s = spec.money ? ' s="2"' : "";
+      return `<c r="${ref}"${s}><v>${String(spec.v)}</v></c>`;
+    }
+    // Everything else is written strictly as inline string text (never a formula)
+    const s = spec.header ? ' s="1"' : "";
+    return `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${xmlEsc(String(spec.v))}</t></is></c>`;
+  }
+
+  function numCell(v, money) { return (typeof v === "number" && Number.isFinite(v)) ? { t: "n", v, money: !!money } : (v == null ? null : strCell(v)); }
+  function strCell(v) { return v == null || v === "" ? null : { t: "s", v: String(v) }; }
+  function rawCell(v, money) {
+    if (v === null || v === undefined || v === "") return null;
+    if (typeof v === "number" && Number.isFinite(v)) return numCell(v, money);
+    if (typeof v === "boolean") return strCell(v ? "TRUE" : "FALSE");
+    return strCell(v);
+  }
+
+  const STYLES_XML = XML_DECL +
+    `<styleSheet xmlns="${NS_MAIN}">` +
+    `<numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts>` +
+    `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>` +
+    `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FF08794C"/><bgColor indexed="64"/></patternFill></fill></fills>` +
+    `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
+    `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+    `<cellXfs count="3">` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+    `<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+    `<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
+    `</cellXfs>` +
+    `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+    `</styleSheet>`;
+
+  function sheetXml(rows, opts = {}) {
+    const maxCols = rows.reduce((m, r) => Math.max(m, r.length), 1);
+    const widths = [];
+    for (let c = 0; c < maxCols; c++) {
+      let best = 8;
+      for (let r = 0; r < Math.min(rows.length, 40); r++) {
+        const v = rows[r] && rows[r][c] ? rows[r][c].v : "";
+        const s = String(v == null ? "" : v);
+        let w = 0;
+        for (const ch of s) w += ch.charCodeAt(0) > 255 ? 2.1 : 1.05;
+        best = Math.max(best, w + 3);
+      }
+      widths.push(Math.min(56, Math.max(8, Math.round(best))));
+    }
+    const colsXml = `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>`;
+    const body = rows.map((row, ri) => {
+      const cells = [];
+      for (let ci = 0; ci < row.length; ci++) {
+        const xml = cellXml(row[ci], { ref: colLetter(ci) + (ri + 1), colIdx: "" });
+        if (xml) cells.push(xml);
+      }
+      return `<row r="${ri + 1}"${ri === 0 && opts.header !== false ? ' ht="26" customHeight="1"' : ""}>${cells.join("")}</row>`;
+    }).join("");
+    return XML_DECL +
+      `<worksheet xmlns="${NS_MAIN}" xmlns:r="${NS_REL}">` +
+      `<sheetViews><sheetView workbookViewId="0">${opts.freeze !== false ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : ""}</sheetView></sheetViews>` +
+      `<sheetFormatPr defaultRowHeight="19"/>${colsXml}` +
+      `<sheetData>${body}</sheetData>` +
+      `</worksheet>`;
+  }
+
+  function buildZip(sheets) {
+    // sheets: [{name, rows, opts}]
+    const enc = (s) => new TextEncoder().encode(s);
+    const overrides = sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
+    const types = XML_DECL +
+      `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+      `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+      `<Default Extension="xml" ContentType="application/xml"/>` +
+      `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+      overrides +
+      `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+      `<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>` +
+      `<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>` +
+      `</Types>`;
+    const rootRels = XML_DECL +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+      `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+      `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>` +
+      `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>` +
+      `</Relationships>`;
+    const wbSheets = sheets.map((s, i) => `<sheet name="${xmlEsc(s.name.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("");
+    const wbXml = XML_DECL + `<workbook xmlns="${NS_MAIN}" xmlns:r="${NS_REL}"><sheets>${wbSheets}</sheets></workbook>`;
+    const wbRels = XML_DECL +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+      sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") +
+      `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+      `</Relationships>`;
+    const core = XML_DECL +
+      `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` +
+      `<dc:creator>LingLong Calc Plugin</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString()}</dcterms:created>` +
+      `</cp:coreProperties>`;
+    const app = XML_DECL +
+      `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>LingLong Calc Plugin</Application></Properties>`;
+
+    const entries = {
+      "[Content_Types].xml": enc(types),
+      "_rels/.rels": enc(rootRels),
+      "docProps/core.xml": enc(core),
+      "docProps/app.xml": enc(app),
+      "xl/workbook.xml": enc(wbXml),
+      "xl/_rels/workbook.xml.rels": enc(wbRels),
+      "xl/styles.xml": enc(STYLES_XML),
+    };
+    sheets.forEach((s, i) => { entries[`xl/worksheets/sheet${i + 1}.xml`] = enc(sheetXml(s.rows, s.opts || {})); });
+    const out = {};
+    for (const [k, v] of Object.entries(entries)) out[k] = [v, { level: 6 }];
+    return root.fflate.zipSync(out);
+  }
+
+  // ---------- Reader ----------
+  function parseXml(text) {
+    const doc = new DOMParser().parseFromString(text, "application/xml");
+    if (doc.getElementsByTagName("parsererror").length) throw new Error("XML_PARSE");
+    return doc;
+  }
+  function childrenByLocal(el, name) {
+    return Array.from(el.children || []).filter((c) => c.localName === name);
+  }
+  function descendantsByLocal(el, name) {
+    const out = [];
+    (function walk(n) {
+      for (const ch of n.children || []) {
+        if (ch.localName === name) out.push(ch);
+        walk(ch);
+      }
+    })(el);
+    return out;
+  }
+  function textOf(el) { return el ? el.textContent || "" : ""; }
+
+  function readWorkbook(arrayBuffer) {
+    let files;
+    try { files = root.fflate.unzipSync(new Uint8Array(arrayBuffer)); }
+    catch { throw { code: "BAD_ZIP" }; }
+    const dec = new TextDecoder("utf-8");
+    const readText = (p) => files[p] ? dec.decode(files[p]) : null;
+    const wbBytes = readText("xl/workbook.xml");
+    const relBytes = readText("xl/_rels/workbook.xml.rels");
+    if (!wbBytes || !relBytes) throw { code: "BAD_XLSX" };
+
+    let wb, rels;
+    try { wb = parseXml(wbBytes); rels = parseXml(relBytes); } catch { throw { code: "BAD_XLSX" }; }
+    const relMap = {};
+    for (const r of descendantsByLocal(rels, "Relationship")) {
+      relMap[r.getAttribute("Id")] = r.getAttribute("Target") || "";
+    }
+    function resolveTarget(target) {
+      if (target.startsWith("/")) return target.slice(1);
+      const parts = ("xl/" + target).split("/");
+      const out = [];
+      for (const p of parts) {
+        if (!p || p === ".") continue;
+        if (p === "..") out.pop(); else out.push(p);
+      }
+      return out.join("/");
+    }
+
+    const shared = [];
+    if (files["xl/sharedStrings.xml"]) {
+      try {
+        const sst = parseXml(dec.decode(files["xl/sharedStrings.xml"]));
+        for (const si of descendantsByLocal(sst, "si")) {
+          shared.push(descendantsByLocal(si, "t").map(textOf).join(""));
+        }
+      } catch { throw { code: "BAD_XLSX" }; }
+    }
+
+    const sheets = [];
+    const sheetEls = descendantsByLocal(wb, "sheet");
+    for (const se of sheetEls) {
+      const name = se.getAttribute("name") || "";
+      const rid = se.getAttributeNS(NS_REL, "id") || se.getAttribute("r:id");
+      const path = resolveTarget(relMap[rid] || "");
+      if (!files[path]) continue;
+      let ws;
+      try { ws = parseXml(dec.decode(files[path])); } catch { throw { code: "BAD_XLSX" }; }
+      const rows = [];
+      let autoRow = 0;
+      for (const rowEl of descendantsByLocal(ws, "row")) {
+        let rNum = parseInt(rowEl.getAttribute("r") || "", 10);
+        if (!Number.isFinite(rNum) || rNum < 1) rNum = autoRow + 1;
+        autoRow = rNum;
+        const cells = [];
+        let autoCol = 0;
+        for (const c of childrenByLocal(rowEl, "c")) {
+          const refIdx = colIndexFromRef(c.getAttribute("r") || "");
+          const ci = refIdx >= 0 ? refIdx : autoCol;
+          autoCol = ci + 1;
+          const t = c.getAttribute("t") || "n";
+          let val = null;
+          if (t === "s") {
+            const idx = parseInt(textOf(childrenByLocal(c, "v")[0]), 10);
+            val = Number.isFinite(idx) ? (shared[idx] !== undefined ? shared[idx] : "") : "";
+          } else if (t === "inlineStr") {
+            const isEl = childrenByLocal(c, "is")[0];
+            val = isEl ? descendantsByLocal(isEl, "t").map(textOf).join("") : "";
+          } else if (t === "str") {
+            val = textOf(childrenByLocal(c, "v")[0]);
+          } else if (t === "b") {
+            val = textOf(childrenByLocal(c, "v")[0]) === "1";
+          } else if (t === "e") {
+            val = textOf(childrenByLocal(c, "v")[0]) || "#ERR";
+          } else {
+            const vt = textOf(childrenByLocal(c, "v")[0]);
+            if (vt !== "") { const n = Number(vt); val = Number.isFinite(n) ? n : vt; }
+          }
+          cells[ci] = val;
+        }
+        for (let i = 0; i < cells.length; i++) if (cells[i] === undefined) cells[i] = null;
+        if (cells.some((v) => v !== null && v !== "")) rows.push({ rowNum: rNum, cells });
+      }
+      sheets.push({ name, rows });
+    }
+    if (!sheets.length) throw { code: "NO_SHEET" };
+    return { sheets };
+  }
+
+  // ---------- Template & Export builders ----------
+  function headerRow(lang) {
+    return C.COL_HEADERS[lang === "en" ? "en" : "zh"].map((h) => ({ t: "s", v: h, header: true }));
+  }
+
+  function exampleRows(lang) {
+    const en = lang === "en";
+    const p = en ? "Sample" : "示例";
+    // Columns: sku, price, targetMargin, targetProfit, cost, ship, fba, referral, ad, notes
+    const rows = [
+      [strCell(`${p}-1` + (en ? " Forward" : "-正算")), numCell(25, true), null, null, numCell(6, true), numCell(1.8, true), numCell(4.25, true), numCell(15), numCell(5), strCell(en ? "Enter price only → profit $7.95, margin 31.80%" : "只填商品售价 → 单件利润 $7.95，利润率 31.80%")],
+      [strCell(`${p}-2` + (en ? " Margin" : "-反推利润率")), null, numCell(30), null, numCell(6, true), numCell(1.8, true), numCell(4.25, true), numCell(15), numCell(5), strCell(en ? "Target margin 30% → price $24.10, profit $7.23" : "只填目标利润率 30% → 目标售价 $24.10，利润 $7.23")],
+      [strCell(`${p}-3` + (en ? " Profit" : "-反推利润")), null, null, numCell(5, true), numCell(6, true), numCell(1.8, true), numCell(4.25, true), numCell(15), numCell(5), strCell(en ? "Target profit $5 → price $21.3125, margin 23.4605%" : "只填目标利润 $5 → 目标售价 $21.3125，利润率 23.4605%")],
+      [strCell(`${p}-4` + (en ? " Invalid demo" : "-异常演示")), numCell(20, true), numCell(30), null, numCell(6, true), numCell(1.8, true), numCell(4.25, true), numCell(15), numCell(5), strCell(en ? "Intentional error: price and target margin both filled" : "故意同时填写售价与目标利润率，演示错误隔离与原因提示")],
+    ];
+    return [headerRow(lang), ...rows];
+  }
+
+  function instructionRows(lang, summary) {
+    const en = lang === "en";
+    const L = C.COL_HEADERS[en ? "en" : "zh"], Z = C.COL_HEADERS.zh;
+    const rows = [];
+    const add = (a, b) => rows.push([strCell(a), strCell(b)]);
+    rows.push([{ t: "s", v: en ? "Item / 项目" : "项目 / Item", header: true }, { t: "s", v: en ? "Description / 说明" : "说明 / Description", header: true }]);
+    add(en ? "Sheet & rows" : "工作表与行", en
+      ? "Enter pending data starting at row 2 of 'Batch'. Upload reads sheet '批量计算' or 'Batch' first (otherwise the first sheet). 'Examples' is reference only."
+      : "待算数据从「批量计算」表第 2 行起填写。上传时优先读取「批量计算」（英文为 Batch）工作表，不存在时读取第一个工作表；「示例」表仅供参考，不会被当作待算数据导入。");
+    add(en ? "Three-choice rule" : "三选一规则", en
+      ? "In each row fill EXACTLY ONE of Price (USD), Target Margin (%) or Target Profit (USD). Filling 0 or 2+ of them causes a row error with explanation."
+      : "每行必须在「商品售价(USD)」「目标利润率(%)」「目标利润(USD)」中且只填写一项。填 0 项或同时填多项会在该行报错并写明原因，不影响其他行计算。");
+    add(en ? "Percent unit" : "百分比格式", en
+      ? "Rates and margins are plain percentage-point numbers: enter 15 for 15% (do NOT enter 0.15)."
+      : "所有比率与利润率直接填写百分数数值：15 表示 15%，不要填 0.15。");
+    add(en ? "Defaults" : "空白默认值", en
+      ? "Blank Product Cost / Inbound Shipping / FBA Fee / Ad & Other Rate default to 0; blank Referral Rate defaults to 15. SKU and Notes are optional."
+      : "采购成本、头程运费、FBA配送费、广告及其他费率留空按 0 处理；销售佣金率留空按 15% 处理；SKU 与备注为选填项。");
+    add(en ? "Non-negative rules" : "非负约束", en
+      ? "Product cost, shipping, FBA fee and rates must be ≥ 0; forward selling price must be > 0."
+      : "采购成本、头程运费、FBA配送费及各费率须不小于 0；正算商品售价须大于 0。");
+    for (let i = 0; i < C.COL_KEYS.length; i++) {
+      const required = ["price", "targetMargin", "targetProfit"].includes(C.COL_KEYS[i]) ? (en ? "1 of 3 required" : "三选一") : (["sku", "notes"].includes(C.COL_KEYS[i]) ? (en ? "Optional" : "选填") : (en ? "Optional (default applies)" : "可留空(见默认值)"));
+      const unit = [1, 3, 4, 5, 6].includes(i) ? "USD ($)" : ([2, 7, 8].includes(i) ? "%" : (en ? "Text" : "文本"));
+      const bothNames = Z[i] === L[i] ? L[i] : `${Z[i]} / ${L[i]}`;
+      add((en ? "Column: " : "列名：") + bothNames, `${en ? "Unit" : "单位"}: ${unit} · ${en ? "Rule" : "规则"}: ${required}`);
+    }
+    add(en ? "Forward formula" : "正算公式", en
+      ? "Net profit π = P × (1 − referral% − ad%) − (Product cost + Inbound shipping + FBA fee); Margin = π / P × 100%; ROI = π / (fixed costs) × 100%."
+      : "单件净利润 π = P × (1 − 佣金率 − 广告费率) − (采购成本 + 头程运费 + FBA配送费)；利润率 m = π ÷ P × 100%；ROI = π ÷ 固定费用合计 × 100%。");
+    add(en ? "Reverse formulas" : "反推公式", en
+      ? "By target profit: P = (K + target profit) / (1 − v). By target margin: P = K / (1 − v − m), where K = sum of fixed per-unit costs and v = (referral% + ad%)/100. Requires 1 − v − m > 0 (or 1 − v > 0 for target profit)."
+      : "按目标利润反推：P = (K + 目标利润) ÷ (1 − v)；按目标利润率反推：P = K ÷ (1 − v − m)。其中 K = 采购+头程+FBA，v = (佣金率 + 广告费率) ÷ 100。需分母大于 0。");
+    add(en ? "Precision" : "精度", en
+      ? "Calculations keep full floating-point precision internally and round only for display/export number format (money shows 2 decimals, cell value keeps full precision)."
+      : "内部全程保留未舍入数值参与计算，仅显示与 Excel 数字格式保留 2 位小数；导出的数值单元格写入完整数值精度。");
+    add(en ? "Result columns" : "导出结果列", en
+      ? "Source Row (original Excel row number), original input columns and extra columns (kept in order), Status (Success/Error), Error Reason (empty on success), Solved Price (USD), Net Profit (USD), Margin (%), ROI (%), Total Fees (USD). Blank numeric results on failed rows."
+      : "原行号（上传表中的真实 Excel 行号）、原始输入列与额外列（保留原顺序和输入值）、计算状态（成功/失败）、错误原因（成功时留空）、计算售价(USD)、单件利润(USD)、利润率(%)、ROI(%)、费用合计(USD)。失败行结果数值留空。");
+    if (summary) {
+      add(en ? "Batch summary" : "本次批量汇总", en
+        ? `Total ${summary.total} rows: ${summary.ok} succeeded, ${summary.fail} failed.`
+        : `共 ${summary.total} 行：成功 ${summary.ok} 行，失败 ${summary.fail} 行。`);
+    }
+    add(en ? "Privacy & permissions" : "离线与权限说明", en
+      ? "All parsing and calculation run locally in your browser (offline). File import, file export and template download use their respective host capabilities. Nothing is uploaded."
+      : "所有文件解析与计算均在本地浏览器离线完成，不上传任何数据。文件导入、导出与模板下载分别对应宿主声明的文件权限。");
+    return rows;
+  }
+
+  function buildTemplate(lang) {
+    const en = lang === "en";
+    const s1 = { name: en ? "Batch" : "批量计算", rows: [headerRow(lang)], opts: { header: true } };
+    const s2 = { name: en ? "Examples" : "示例", rows: exampleRows(lang), opts: { header: true } };
+    const s3 = { name: en ? "Instructions" : "填写说明", rows: instructionRows(lang, null), opts: { header: true, freeze: false } };
+    return buildZip([s1, s2, s3]);
+  }
+
+  function buildResult(state, lang) {
+    const en = lang === "en";
+    const labels = C.OUT_HEADERS[en ? "en" : "zh"];
+    const [hRowNo, hStatus, hErr, hPrice, hProfit, hMargin, hRoi, hOut] = labels;
+    const head = [
+      { t: "s", v: hRowNo, header: true },
+      ...headerRow(lang),
+    ];
+    for (const eh of state.extraHeaders) head.push({ t: "s", v: eh, header: true });
+    for (const h of [hStatus, hErr, hPrice, hProfit, hMargin, hRoi, hOut]) head.push({ t: "s", v: h, header: true });
+
+    const rows = [head];
+    let okCount = 0, failCount = 0;
+    for (const r of state.rows) {
+      const done = r.ran === true;
+      const ok = done && r.result && r.result.ok;
+      if (ok) okCount++; else if (done) failCount++;
+      const statusText = !done
+        ? (r.formatInvalid ? (en ? "Invalid input" : "格式错误") : (en ? "Pending" : "待计算"))
+        : (ok ? (en ? "Success" : "成功") : (en ? "Error" : "失败"));
+      const errObj = (r.result && r.result.err) ? r.result.err : (r.prep && r.prep.err ? r.prep.err : null);
+      const rowArr = [
+        numCell(r.rowNum),
+        ...C.COL_KEYS.map((k) => rawCell(r.orig[k], ["price", "targetProfit", "cost", "ship", "fba"].includes(k))),
+        ...r.extraVals.map((v) => rawCell(v)),
+        strCell(statusText),
+        strCell(errObj ? C.errText(errObj, lang) : null),
+        ok ? numCell(r.result.price, true) : null,
+        ok ? numCell(r.result.profit, true) : null,
+        ok ? numCell(r.result.margin) : null,
+        ok && r.result.roi !== null ? numCell(r.result.roi) : null,
+        ok ? numCell(r.result.totalOut, true) : null,
+      ];
+      rows.push(rowArr);
+    }
+    const summary = { total: state.rows.length, ok: okCount, fail: failCount };
+    const s1 = { name: en ? "Results" : "计算结果", rows, opts: { header: true } };
+    const s2 = { name: en ? "Notes" : "说明", rows: instructionRows(lang, summary), opts: { header: true, freeze: false } };
+    return buildZip([s1, s2]);
+  }
+
+  root.XlsxTool = { readWorkbook, buildTemplate, buildResult };
+})(window);
+
+</script>
+<script>
+(function () {
+  "use strict";
+  const C = window.BizCore, XT = window.XlsxTool;
+  const doc = document, rootEl = doc.documentElement;
+  const $ = (id) => doc.getElementById(id);
+
+  // Environment & host bridge state
+  const env = { language: "zh-CN", theme: "light", density: "normal", reducedMotion: false, active: true, hostVersion: "" };
+  const hostInfo = { capabilities: [], declared: [], resources: [] };
+  let port = null, disposed = false, initReceived = false;
+  const ac = new AbortController();
+  const { signal } = ac;
+  const timers = new Set();
+  const activeUrls = new Set();
+  const later = (fn, ms) => {
+    const t = setTimeout(() => { timers.delete(t); fn(); }, ms);
+    timers.add(t);
+    return t;
+  };
+
+  // Batch state (declared before bridge handlers so env handlers can reference it)
+  let batch = null;
+  let batchRunSeq = 0;
+  let batchRunState = { running: false };
+
+  function lang() { return String(env.language || "zh-CN").toLowerCase().startsWith("en") ? "en" : "zh"; }
+
+  // ---- Bridge: listen immediately on window for init v1 ----
+  function onInitMessage(e) {
+    if (e.source !== parent || !e.data || typeof e.data !== "object" || e.data.type !== "init" || e.data.version !== 1 || !e.ports || !e.ports[0]) return;
+    removeEventListener("message", onInitMessage);
+    initReceived = true;
+    const t = $("bridgeNote");
+    if (t) t.hidden = true;
+    port = e.ports[0];
+    hostInfo.capabilities = Array.isArray(e.data.capabilities) ? e.data.capabilities : [];
+    hostInfo.declared = Array.isArray(e.data.declared) ? e.data.declared : [];
+    hostInfo.resources = Array.isArray(e.data.resources) ? e.data.resources : [];
+    port.onmessage = (ev) => {
+      if (disposed) return;
+      const d = ev.data;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "environment") applyEnv(d);
+      else if (d.type === "dispose") cleanup();
+    };
+    if (typeof port.start === "function") port.start();
+    applyEnv(e.data);
+  }
+  addEventListener("message", onInitMessage);
+
+  later(() => {
+    if (!initReceived && !disposed) {
+      const n = $("bridgeNote");
+      if (n) { n.textContent = I18N[lang()].bridgeNote; n.hidden = false; }
+    }
+  }, 2500);
+
+  function cleanup() {
+    if (disposed) return;
+    disposed = true;
+    batchRunSeq++;
+    batchRunState.running = false;
+    fDrag = null;
+    removeEventListener("message", onInitMessage);
+    try { ac.abort(); } catch (_) {}
+    for (const t of timers) clearTimeout(t);
+    timers.clear();
+    for (const u of activeUrls) { try { URL.revokeObjectURL(u); } catch (_) {} }
+    activeUrls.clear();
+    for (const r of rollInstances) r.dispose();
+    if (port) { try { port.close(); } catch (_) {} port = null; }
+  }
+
+  // ---- I18N ----
+  const I18N = {
+    zh: {
+      sitePill: "亚马逊美国站 · USD",
+      helpBtn: "ⓘ 使用说明",
+      help1: "<b>正算与反推（同一公式，无需切换模式）</b>：单件净利润 π = 售价 P × (1 − 佣金率 − 广告及其他费率) − (采购成本 + 头程运费 + FBA配送费)；利润率 = π ÷ P × 100%。修改售价正算利润；点按利润或利润率卡片数值可就地编辑，Enter 确认、Esc 取消，取消不改动原状态。",
+      help2: "<b>反推目标售价 / 目标利润</b>：点改「单件利润」填入目标利润金额，反推出目标售价 P = (K + 目标利润) ÷ (1 − v)；点改「利润率」填入目标利润率 %，反推出目标售价 P = K ÷ (1 − v − m) 与对应单件利润。其中 K 为采购+头程+FBA，v 为佣金率+广告费率。反推锁定目标不变，再改成本会同步重算售价。",
+      help3: "<b>边界与精度</b>：目标利润反推要求佣金率+广告费率 &lt; 100%；目标利润率反推要求目标利润率 + 佣金率 + 广告费率 &lt; 100%，且算出的售价须大于 0，否则明确提示无解。空值与 0 分开处理（留空不当作 0），输入过程中的负号与小数点保留。内部保留完整精度，仅在显示时四舍五入到 2 位小数。",
+      help4: "<b>费率口径</b>：单位为美元（USD）与百分数（15 表示 15%）。默认佣金率 15%、FBA $4.25、广告及其他费率 5% 仅为可修改的起始示例，实际亚马逊类目佣金、尺寸重量分段配送费及广告退货费用请以 Seller Central 数据为准自行填写。费用构成条在亏损时按费用合计归一，保证比例不失真。",
+      help5: "<b>Excel 批量</b>：下载模板（含「批量计算」「示例」「填写说明」三表）→ 按列填写并三选一 → 上传 .xlsx → 预览校验 → 一键计算 → 导出真实 .xlsx 结果。比率直接填 15 表示 15%；留空的采购/头程/FBA/广告费率默认 0，销售佣金率默认 15。错误逐行隔离并写明行号与原因，数值写为数值单元格，文本不会作为公式执行。",
+      help6: "<b>权限与数据</b>：声明文件导入（读取你选择的 .xlsx）、文件导出（保存计算结果 .xlsx）、模板下载（保存空白模板 .xlsx）和剪贴板（复制测算结果，失败时提供手动复制框）四项能力；无需联网，全部离线本地计算，不保存你的输入数据。",
+      help7: "<b>利润漏斗（右侧联动）</b>：漏斗 7 层顺序固定（售价、采购、头程、FBA、佣金、广告、利润），不随金额大小上下跳动。拖动漏斗色条实时调金额（最小步长 0.01（对应层币种），相对拖动起点计算不跳变；Esc 取消还原）；轻点色条或点金额数字可就地精确编辑（Enter 确认，Esc/取消还原）；聚焦色条后用方向键每次调 0.05（Shift 每次 1，单位均为当前币种）。各层占比以商品售价为 100% 分母（售价层为基准只读），其余层占比可直接输入（Esc 还原草稿）；佣金/广告层显示费用金额、占比即对应费率，利润层金额与占比编辑分别等同于按目标利润、目标利润率反推售价。宽度满尺刻度标在漏斗上方；亏损时负利润以红色警示小标显示。无解或输入无效时保留草稿并在漏斗内提示，不改动已确认结果。",
+      funnelTitle: "利润漏斗", funnelUnitTag: "USD $ · 占比 %", fAmtCol: "金额", fShareCol: "占比",
+      funnelHint: "条宽按最大金额层满尺归一。拖色条调金额（Esc 还原），点金额或轻点色条精确编辑；占比以售价为分母可直接输入（Esc 还原）。方向键可微调。",
+      fScale: (s) => "满尺 " + s, fScaleNone: "计算未就绪，图形暂停",
+      fNames: { price: "商品售价", cost: "采购成本", ship: "头程运费", fba: "FBA配送费", referral: "销售佣金", ad: "广告及其他", profit: "单件利润" },
+      fEditTitle: (n, c) => "编辑「" + n + "」金额（" + (c || "USD") + "）",
+      curLabel: "页面币种", fxOfflineNote: "离线参考汇率，不自动联网",
+      fxHint: "切换币种会把整页所有金额输入、利润与漏斗统一按汇率折算成所选币种（利润率和占比不变）。改汇率仅影响之后切换币种时的换算，不改当前数值。Excel 批量表保持 USD 口径。",
+      fxInvalid: "汇率须为大于 0 的有效数字，当前沿用上次有效汇率；移开焦点将恢复有效值。",
+      help8: "<b>页面统一币种切换</b>：在左上方「页面币种」选择一个币种（USD/CNY/EUR/GBP/CAD/JPY/MXN），整页商品售价、各项成本、利润、保本价、反推目标与右侧利润漏斗全部按汇率统一折算成该币种，不再分层单独切换。选中非美元币种时可修改下方「1 USD 兑换汇率」：当前已填数字保持不变，汇率在下次切换币种时生效（汇率均为离线参考值）。Excel 批量模板列保持 USD 口径。",
+      fInvalidNum: "请输入有效数字（留空或未完成小数请补全后再确认）。",
+      fBaseTip: "商品售价为占比基准 100%，可点金额修改",
+      fShareAria: (n, v) => n + " 占售价比（%），当前 " + v + "%，可直接输入修改",
+      fShapeAria: (n, v) => n + " 漏斗图形，当前金额 " + v + "；左右拖动或按方向键调整金额，Enter 精确编辑，Esc 取消拖动",
+      fTrackTitle: (n, v, s) => n + " " + v + "（占售价 " + s + "%）— 左右拖动调金额，轻点精确编辑",
+      fLossTip: "当前单件利润为负（亏损），红色小条仅作亏损位置标记，不代表正比例宽度",
+      fPanelAria: "利润漏斗图，与左侧数值联动",
+      bridgeNote: "未检测到宿主连接，当前为独立运行模式：本地计算与 Excel 功能可正常使用。",
+      unitSec: "单件测算", reset: "重置",
+      priceLbl: "商品售价", priceHint: "直接修改售价正算；也可点按下方利润或利润率数值反推售价。",
+      costLbl: "采购成本", shipLbl: "头程运费", fbaLbl: "FBA 配送费", referralLbl: "销售佣金率", adLbl: "广告及其他费率",
+      emptyHint: "存在留空或未输完的项目（空值不按 0 处理），补全后自动计算。",
+      profitLbl: "单件利润", profitHint: "点按输入目标利润 $，反推目标售价",
+      profitEditLbl: "输入目标单件利润（USD），反推目标售价",
+      marginLbl: "利润率", marginHint: "点按输入目标利润率 %，反推目标售价与利润",
+      marginEditLbl: "输入目标利润率（%），反推目标售价与利润",
+      confirm: "确认", cancel: "取消",
+      roiLbl: "成本回报率 ROI", beLbl: "保本售价", copyBtn: "复制结果",
+      solvedByProfit: "由目标利润反推", solvedByMargin: "由目标利润率反推",
+      batchSec: "Excel 批量计算",
+      tplBtn: "下载模板 (.xlsx)", uploadBtn: "上传 Excel",
+      batchRuleIntro: "列名、单位与必填规则（上传读取「批量计算 / Batch」表第 2 行起；若无该表则读首个工作表）：",
+      batchDefaultNote: "比率直接填百分数（15 = 15%，勿填 0.15）。留空默认：采购/头程/FBA/广告费率 = 0，销售佣金率 = 15。支持上传本工具导出的结果文件重新计算。",
+      batchEmpty: "点击「上传 Excel」选择 .xlsx 文件，或将文件拖到本卡片。支持本工具模板及导出的结果文件。",
+      calcAll: "一键计算", exportBtn: "导出结果 (.xlsx)", clearBatch: "清空",
+      copyManualTitle: "手动复制", copyManualHint: "浏览器未开放自动剪贴板，已为你选中下方文本，请按 Ctrl/Cmd+C 或长按复制。", close: "关闭",
+      tplDone: "模板已生成下载", expDone: "结果文件已导出", copyDone: "已复制测算结果",
+      cancelDone: "已取消本次批量计算，可重新点击「一键计算」。", calcFirst: "请先点击「一键计算」完成计算后再导出。",
+      noSolutionBadge: "无解",
+      th: ["行号", "SKU", "售价(输入)", "目标利润率", "目标利润", "状态", "计算售价", "单件利润", "利润率", "错误原因"],
+      stPending: "待计算", stInvalid: "格式错误", stOk: "成功", stErr: "失败",
+      totalN: (n) => `共 ${n} 行`,
+      sumOk: (n) => `成功 ${n}`,
+      sumFail: (n) => `失败 ${n}`,
+      sumPend: (n) => `待计算 ${n}`,
+      sumFmtErr: (n) => `格式未通过 ${n}`,
+      previewCap: (shown, total) => `预览仅显示前 ${shown} 行；一键计算与导出覆盖全部 ${total} 行，导出另含全部成本输入列与备注列。`,
+      summaryBefore: (n) => `上传后先预览校验，点击「一键计算」后统计成功与失败。`,
+      sheetInfo: (f, s, n) => `文件：${f} · 工作表：${s} · 识别数据行：${n}`,
+      ariaProfit: (v) => `单件利润 ${v}，点按输入目标利润反推售价`,
+      ariaMargin: (v) => `利润率 ${v}，点按输入目标利润率反推售价`,
+      mixNames: ["采购成本", "头程运费", "FBA配送费", "销售佣金", "广告其他", "单件利润"],
+      mixLoss: (p) => `当前处于亏损状态，条宽按费用合计归一；净利润占售价 ${p}%。`,
+      colReq: { sku: "文本 · 选填", price: "USD · 三选一", targetMargin: "% · 三选一", targetProfit: "USD · 三选一", cost: "USD · 可空=0", ship: "USD · 可空=0", fba: "USD · 可空=0", referral: "% · 可空=15", ad: "% · 可空=0", notes: "文本 · 选填" },
+      fileErr: {
+        BAD_EXT: "请选择 .xlsx 格式文件（旧版 .xls 或 .csv 请先在 Excel 中另存为 .xlsx）。",
+        BAD_ZIP: "文件无法作为有效的 .xlsx 压缩包读取，文件可能损坏或并非真正的 .xlsx。",
+        BAD_XLSX: "缺少有效的 Excel 工作簿结构（workbook/sheet XML 解析失败）。",
+        NO_SHEET: "未在文件中找到可读取的工作表。",
+        NO_HEADER: "前 20 行内未找到可识别的模板表头。请使用本工具下载的模板，保留标准列名（如 商品售价(USD)、目标利润率(%) 等）。",
+        DUP_HEADER: (h) => `表头「${h}」重复映射到同一字段，请保留唯一列名。`,
+        MISS_COLS: (list) => `缺少必需的输入列：${list.join("、")}。请下载最新模板核对列名（可中英文表头，顺序不限）。`,
+        EMPTY_DATA: "「批量计算」工作表中没有待算数据行。请从第 2 行起填写数据（「示例」表仅作参考，不会被当作待算数据）。",
+        TOO_MANY: "单次批量最多支持 20,000 行，请拆分文件后重试。",
+        READ_FAIL: "读取文件失败，请确认文件未被损坏且未被加密。",
+      },
+    },
+    en: {
+      sitePill: "Amazon US · USD",
+      helpBtn: "ⓘ Help",
+      help1: "<b>Forward &amp; reverse (one model, no mode switch)</b>: Net profit π = price P × (1 − referral rate − ad/other rate) − (product cost + inbound shipping + FBA fee); margin = π ÷ P × 100%. Edit price to compute profit, or click the profit / margin value to edit in place. Enter confirms, Esc cancels (restoring original state).",
+      help2: "<b>Reverse target price / target profit</b>: Click Net profit and enter a target profit $ to solve price P = (K + target profit) ÷ (1 − v). Click Margin and enter a target margin % to solve target price P = K ÷ (1 − v − m) and its per-unit profit. K = product + shipping + FBA cost; v = referral + ad rate. While a target is held, editing costs re-solves the price.",
+      help3: "<b>Bounds &amp; precision</b>: Target-profit reverse requires referral + ad rate &lt; 100%; target-margin reverse requires target margin + referral + ad rate &lt; 100%, and a positive solved price — otherwise a clear no-solution reason is shown. Empty values are never treated as 0; partial '-' or '.' typing is preserved. Full precision is kept internally and rounded only for display.",
+      help4: "<b>Fee basis</b>: Units are USD ($) and percentage points (15 means 15%). Defaults (15% referral, $4.25 FBA, 5% ad/other) are editable starting examples only — confirm your actual category referral fee, size-tier FBA fee and ad/return costs in Seller Central. When loss-making, the cost bar normalizes to total outlay to avoid distortion.",
+      help5: "<b>Excel batch</b>: Download template (sheets Batch, Examples, Instructions) → fill rows (three-choice target) → upload .xlsx → preview validation → Calculate all → export real .xlsx results. Enter 15 for 15%. Blank product/shipping/FBA/ad cells default to 0; blank referral defaults to 15. Row errors are isolated with original row numbers. Numbers are written as numeric cells and text is never evaluated as formulas.",
+      help6: "<b>Permissions &amp; data</b>: Declares file import (read .xlsx you pick), file export (save results .xlsx), template download (save blank template .xlsx) and clipboard (copy summary, with manual fallback). Works fully offline and never stores your inputs.",
+      help7: "<b>Profit funnel (right side)</b>: The 7 funnel layers stay in a fixed order (price, cost, shipping, FBA, referral, ad, profit) and never reorder as amounts change. Drag a bar to adjust its amount in real time (0.01 minimum step in layer currency, relative to drag start with no jump; Esc restores). Tap the bar or click its money value to edit precisely in place (Enter to confirm, Esc/Cancel to restore). With a bar focused, arrow keys step $0.05 ($1 with Shift). Shares use selling price as the 100% denominator (price share is fixed at 100%; every other share is editable, Esc reverts draft). Referral/ad bars show fee amounts in USD while their shares equal the rates; editing profit amount or share solves price from target profit or target margin. Track max scale is shown above; negative profit uses a red loss marker instead of positive width. Invalid or unsolvable drafts stay local to the funnel with a reason and never overwrite committed results.",
+      funnelTitle: "Profit funnel", funnelUnitTag: "USD $ · Share %", fAmtCol: "Amount", fShareCol: "Share",
+      funnelHint: "Widths normalize to the largest layer. Drag bars for amount (Esc restores), click amount or tap bar to edit in place. Shares are % of price and directly editable (Esc reverts). Arrow keys nudge a focused bar.",
+      fScale: (s) => "Scale " + s, fScaleNone: "Paused until inputs are valid",
+      fNames: { price: "Selling price", cost: "Product cost", ship: "Shipping", fba: "FBA fee", referral: "Referral fee", ad: "Ad & other", profit: "Net profit" },
+      fEditTitle: (n, c) => "Edit " + n + " amount (" + (c || "USD") + ")",
+      curLabel: "Page currency", fxOfflineNote: "Offline reference rates, never fetched online",
+      fxHint: "Switching currency converts all money inputs, profit and the funnel together into the selected currency (margin and shares stay unchanged). Editing the rate only affects future currency switches, never current numbers. Excel batch sheets stay in USD.",
+      fxInvalid: "Rate must be a positive valid number; last valid rate is used meanwhile and restored on blur.",
+      help8: "<b>Unified page currency</b>: Pick one currency under Page currency (USD/CNY/EUR/GBP/CAD/JPY/MXN) and every price, cost, profit, break-even, reverse target and funnel layer is converted together by the exchange rate. With a non-USD currency selected you can edit the per-USD rate below: current numbers stay untouched and the new rate is applied the next time you switch currency (rates are offline references). Excel batch templates keep USD columns.",
+      fInvalidNum: "Enter a valid number (complete any blank or unfinished decimal first).",
+      fBaseTip: "Selling price is the 100% share baseline; click amount to edit",
+      fShareAria: (n, v) => n + " share of price (%), currently " + v + "%, directly editable",
+      fShapeAria: (n, v) => n + " funnel bar, current amount " + v + "; drag horizontally or use arrow keys to adjust, Enter to edit precisely, Esc to cancel drag",
+      fTrackTitle: (n, v, s) => n + " " + v + " (" + s + "% of price) — drag to adjust amount, tap to edit",
+      fLossTip: "Negative net profit: the small red marker indicates a loss and is not drawn to positive scale",
+      fPanelAria: "Profit funnel linked to the inputs on the left",
+      bridgeNote: "Host bridge not detected — standalone mode active. Local calculation and Excel tools still work.",
+      unitSec: "Unit economics", reset: "Reset",
+      priceLbl: "Selling price", priceHint: "Edit price for forward profit, or click profit / margin below to reverse-solve the price.",
+      costLbl: "Product cost", shipLbl: "Inbound shipping", fbaLbl: "FBA fee", referralLbl: "Referral rate", adLbl: "Ad & other rate",
+      emptyHint: "Some fields are empty or incomplete (blank is not treated as 0). Results update once filled.",
+      profitLbl: "Net profit", profitHint: "Click to enter target profit → solve target price",
+      profitEditLbl: "Target net profit per unit (USD) → solve price",
+      marginLbl: "Profit margin", marginHint: "Click to enter target margin % → solve price & profit",
+      marginEditLbl: "Target profit margin (%) → solve price & profit",
+      confirm: "OK", cancel: "Cancel",
+      roiLbl: "ROI on cost", beLbl: "Break-even price", copyBtn: "Copy summary",
+      solvedByProfit: "Solved from target profit", solvedByMargin: "Solved from target margin",
+      batchSec: "Excel batch",
+      tplBtn: "Template (.xlsx)", uploadBtn: "Upload Excel",
+      batchRuleIntro: "Columns, units & rules (reads rows from row 2 of sheet 'Batch' / '批量计算', else first sheet):",
+      batchDefaultNote: "Enter percentages as numbers (15 = 15%, not 0.15). Blank defaults: cost/shipping/FBA/ad = 0, referral = 15. Re-uploading exported result files is supported.",
+      batchEmpty: "Click 'Upload Excel' to choose a .xlsx file, or drop it onto this card. Template and exported result files are supported.",
+      calcAll: "Calculate all", exportBtn: "Export results (.xlsx)", clearBatch: "Clear",
+      copyManualTitle: "Manual copy", copyManualHint: "Automatic clipboard is unavailable. Text below is selected — press Ctrl/Cmd+C or long-press to copy.", close: "Close",
+      tplDone: "Template download started", expDone: "Results exported", copyDone: "Summary copied",
+      cancelDone: "Batch run cancelled. Click 'Calculate all' to run again.", calcFirst: "Run 'Calculate all' before exporting.",
+      noSolutionBadge: "No solution",
+      th: ["Row", "SKU", "Price (in)", "Target margin", "Target profit", "Status", "Solved price", "Profit", "Margin", "Error reason"],
+      stPending: "Pending", stInvalid: "Invalid", stOk: "Success", stErr: "Error",
+      totalN: (n) => `Total ${n} rows`,
+      sumOk: (n) => `Success ${n}`,
+      sumFail: (n) => `Failed ${n}`,
+      sumPend: (n) => `Pending ${n}`,
+      sumFmtErr: (n) => `Invalid ${n}`,
+      previewCap: (shown, total) => `Preview shows the first ${shown} rows. Calculate all and export cover all ${total} rows, and export includes every cost column and notes.`,
+      summaryBefore: () => "Preview validated. Click 'Calculate all' to compute and report success/failure counts.",
+      sheetInfo: (f, s, n) => `File: ${f} · Sheet: ${s} · Data rows: ${n}`,
+      ariaProfit: (v) => `Net profit ${v}, click to enter target profit and solve price`,
+      ariaMargin: (v) => `Profit margin ${v}, click to enter target margin and solve price`,
+      mixNames: ["Product cost", "Shipping", "FBA fee", "Referral", "Ads/other", "Net profit"],
+      mixLoss: (p) => `Loss-making: bar widths normalized to total outlay. Net margin is ${p}% of price.`,
+      colReq: { sku: "Text · optional", price: "USD · 1 of 3", targetMargin: "% · 1 of 3", targetProfit: "USD · 1 of 3", cost: "USD · blank=0", ship: "USD · blank=0", fba: "USD · blank=0", referral: "% · blank=15", ad: "% · blank=0", notes: "Text · optional" },
+      fileErr: {
+        BAD_EXT: "Please choose a .xlsx file (save legacy .xls or .csv as .xlsx in Excel first).",
+        BAD_ZIP: "Not a readable .xlsx ZIP archive — the file may be corrupt or renamed.",
+        BAD_XLSX: "Missing valid Excel workbook structure (workbook or worksheet XML failed to parse).",
+        NO_SHEET: "No readable worksheet found in the workbook.",
+        NO_HEADER: "Could not find template headers in the first 20 rows. Use our template and keep standard column headers (Chinese or English).",
+        DUP_HEADER: (h) => `Header "${h}" maps to the same field twice. Keep column names unique.`,
+        MISS_COLS: (list) => `Missing required input columns: ${list.join(", ")}. Download the latest template to check headers.`,
+        EMPTY_DATA: "No pending data rows found in the batch sheet. Enter data from row 2 (the Examples sheet is reference only).",
+        TOO_MANY: "Maximum 20,000 rows per batch. Split the file and retry.",
+        READ_FAIL: "Failed to read the file. Check it is not corrupted or password-protected.",
+      },
+    },
+  };
+  function t(key) { return I18N[lang()][key]; }
+
+  // ---- RollingNumber: fixed-key per-place slots, track reuse, width transitions ----
+  const rollInstances = [];
+  class RollingNumber {
+    constructor(container, currency = false) {
+      this.currency = currency;
+      this.root = doc.createElement("div");
+      this.root.className = "rollDigits";
+      container.prepend(this.root);
+      this.map = new Map();
+      this.hasValue = false;
+      this.lastNum = null;
+      this.removeTimers = new Set();
+      rollInstances.push(this);
+    }
+    tokenize(text) {
+      const m = text.match(/^(-?)([^\d]*)(.*)$/);
+      const neg = m[1] === "-";
+      const body = m[3];
+      const parts = body.split(".");
+      const digitsOnly = parts[0].replace(/[^0-9]/g, "");
+      const nInt = digitsOnly.length;
+      const out = [];
+      if (neg) out.push({ key: "sign", cls: "sign", char: "-", digit: false });
+      if (this.currency) out.push({ key: "cur", cls: "cur", char: (m[2] || curSym(profitCur())), digit: false });
+      let seen = 0;
+      for (const ch of parts[0]) {
+        if (ch >= "0" && ch <= "9") {
+          out.push({ key: "i" + (nInt - 1 - seen), cls: "d", char: ch, digit: true, d: Number(ch) });
+          seen++;
+        } else if (ch === ",") {
+          out.push({ key: "g" + (nInt - seen), cls: "comma", char: ",", digit: false });
+        }
+      }
+      if (parts.length > 1) {
+        out.push({ key: "dot", cls: "dot", char: ".", digit: false });
+        for (let i = 0; i < parts[1].length; i++) {
+          const ch = parts[1][i];
+          if (ch >= "0" && ch <= "9") out.push({ key: "f" + (i + 1), cls: "d", char: ch, digit: true, d: Number(ch) });
+        }
+      }
+      return out;
+    }
+    makeSlot(tok) {
+      const el = doc.createElement("span");
+      el.className = "rs " + tok.cls;
+      el.setAttribute("data-key", tok.key);
+      let track = null;
+      if (tok.digit) {
+        track = doc.createElement("div");
+        track.className = "rt";
+        for (let d = 0; d <= 9; d++) { const b = doc.createElement("b"); b.textContent = String(d); track.appendChild(b); }
+        track.style.setProperty("--d", String(tok.d));
+        el.appendChild(track);
+      } else {
+        const c = doc.createElement("span");
+        c.className = "rc";
+        c.textContent = tok.char;
+        el.appendChild(c);
+      }
+      return { key: tok.key, el, track, d: tok.d, timer: null };
+    }
+    clear() {
+      for (const [, s] of this.map) { if (s.timer) clearTimeout(s.timer); s.el.remove(); }
+      this.map.clear();
+      this.hasValue = false;
+      this.lastNum = null;
+      this.root.replaceChildren();
+      const dash = doc.createElement("span");
+      dash.className = "rs dash";
+      dash.innerHTML = '<span class="rc">—</span>';
+      this.root.appendChild(dash);
+    }
+    update(text, animate) {
+      if (text === null || text === undefined) { this.clear(); return; }
+      const prevHad = this.hasValue;
+      const doAnim = !!animate && !env.reducedMotion && env.active !== false && prevHad;
+      const tokens = this.tokenize(text);
+      const numVal = Number(text.replace(/,/g, "").replace(/[^0-9.\-]/g, ""));
+      const dir = this.lastNum !== null && numVal < this.lastNum ? -1 : 1;
+      this.lastNum = numVal;
+      this.hasValue = true;
+      // Remove dash placeholder if present
+      for (const ch of Array.from(this.root.children)) {
+        if (ch.classList.contains("dash")) ch.remove();
+      }
+      const nextMap = new Map();
+      const newEntries = [];
+
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        let slot = this.map.get(tok.key);
+        const isNew = !slot;
+        if (isNew) {
+          slot = this.makeSlot(tok);
+          if (doAnim) {
+            slot.el.classList.add("pre");
+            slot.el.style.width = "0px";
+            slot.el.style.opacity = "0";
+            if (slot.track) slot.track.style.setProperty("--d", String(Math.max(0, Math.min(9, tok.d - dir))));
+          }
+        } else if (slot.timer) {
+          clearTimeout(slot.timer);
+          timers.delete(slot.timer);
+          slot.timer = null;
+          slot.el.classList.remove("out");
+          slot.el.style.opacity = "";
+        }
+        nextMap.set(tok.key, slot);
+        if (this.root.children[i] !== slot.el) {
+          this.root.insertBefore(slot.el, this.root.children[i] || null);
+        }
+        if (isNew) {
+          if (doAnim) newEntries.push({ slot, d: tok.d });
+          else { slot.el.style.width = ""; slot.el.style.opacity = ""; }
+        } else if (tok.digit && slot.d !== tok.d) {
+          slot.track.style.setProperty("--d", String(tok.d));
+          slot.d = tok.d;
+        } else if (!tok.digit && !isNew) {
+          const rc = slot.el.querySelector(".rc");
+          if (rc && rc.textContent !== tok.char) rc.textContent = tok.char;
+        }
+      }
+      // Outgoing slots -> collapse & fade, remove after transition
+      for (const [key, slot] of this.map) {
+        if (nextMap.has(key)) continue;
+        this.map.delete(key);
+        if (!doAnim) { slot.el.remove(); continue; }
+        slot.el.classList.add("out");
+        slot.el.style.opacity = "0";
+        slot.timer = later(() => {
+          slot.el.remove();
+          timers.delete(slot.timer);
+        }, 280);
+        this.removeTimers.add(slot.timer);
+      }
+      this.map = nextMap;
+      if (newEntries.length) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (disposed) return;
+          for (const { slot, d } of newEntries) {
+            if (!slot.el.isConnected) continue;
+            slot.el.classList.remove("pre");
+            slot.el.style.width = "";
+            slot.el.style.opacity = "";
+            if (slot.track) { slot.track.style.setProperty("--d", String(d)); slot.d = d; }
+          }
+        }));
+      }
+    }
+    dispose() {
+      for (const t of this.removeTimers) clearTimeout(t);
+      this.removeTimers.clear();
+    }
+  }
+
+  const profitRoll = new RollingNumber($("profitRollLine"), true);
+  const marginRoll = new RollingNumber($("marginRollLine"), false);
+  // Static % suffix after margin rolling container
+  const marginSuffix = doc.createElement("span");
+  marginSuffix.className = "valSuffix";
+  marginSuffix.textContent = "%";
+  $("marginRollLine").appendChild(marginSuffix);
+
+  // Auto-fit KPI rolling numbers so very large values (e.g. -112,920.00%) shrink font instead of overflowing the card
+  const rollFitCanvas = doc.createElement("canvas");
+  const rollFitCtx = rollFitCanvas.getContext("2d");
+  function fitOneRollLine(line) {
+    if (!line) return;
+    const parent = line.parentElement;
+    if (!parent || !(parent.clientWidth > 20)) return;
+    line.style.fontSize = "";
+    const basePx = parseFloat(getComputedStyle(line).fontSize) || 30;
+    rollFitCtx.font = getComputedStyle(line).fontWeight + " " + basePx + "px " + getComputedStyle(line).fontFamily;
+    let em = 0.14; // letter-spacing / rounding buffer
+    for (const el of line.querySelectorAll(".rollDigits .rs")) {
+      if (el.classList.contains("out")) continue;
+      if (el.classList.contains("d")) em += 0.62;
+      else if (el.classList.contains("comma") || el.classList.contains("dot")) em += 0.28;
+      else if (el.classList.contains("sign")) em += 0.52;
+      else if (el.classList.contains("dash")) em += 0.8;
+      else if (el.classList.contains("cur")) em += Math.max(0.62, rollFitCtx.measureText(el.textContent || "").width / basePx + 0.06);
+    }
+    const suf = line.querySelector(".valSuffix");
+    if (suf) em += rollFitCtx.measureText(suf.textContent || "%").width / basePx + 0.09;
+    const avail = parent.clientWidth - 4;
+    const fitPx = Math.max(13, Math.min(basePx, avail / em));
+    line.style.fontSize = fitPx.toFixed(2) + "px";
+    line.title = line.textContent || "";
+  }
+  function fitRollLines() {
+    fitOneRollLine($("profitRollLine"));
+    fitOneRollLine($("marginRollLine"));
+  }
+  try {
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => requestAnimationFrame(fitRollLines));
+      ro.observe($("profitKpi"));
+      ro.observe($("marginKpi"));
+    }
+  } catch (_) {}
+  window.addEventListener("resize", () => requestAnimationFrame(fitRollLines), { signal });
+
+  // ---- Formatting ----
+  function groupFixed(absVal, digits) {
+    return absVal.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  const CURRENCIES = C.CURRENCIES, CUR_META = C.CURRENCY_META;
+  const fxRates = { ...C.DEFAULT_FX }; // units per 1 USD, editable offline
+  let curCode = "USD";
+  const curSym = (code) => (CUR_META[code] || CUR_META.USD).symbol;
+  const profitCur = () => curCode;
+  const layerCur = () => curCode;
+  function convertC(val, fromCode, toCode) { return C.convertCurrency(val, fromCode, toCode, fxRates); }
+
+  function formatMoney(n, code) {
+    const sym = curSym(code || profitCur());
+    const cents = Math.round(n * 100);
+    const neg = cents < 0;
+    const abs = Math.abs(cents) / 100;
+    return (neg ? "-" : "") + sym + groupFixed(abs, 2);
+  }
+  function formatPlain(n, digits = 2) {
+    const neg = n < 0 && Number(Math.abs(n).toFixed(digits)) !== 0;
+    return (neg ? "-" : "") + groupFixed(Math.abs(n), digits);
+  }
+  function numToInput(n) { return String(Number(n.toFixed(6))); }
+  function numToClean(n) { return String(Number(n.toFixed(8))); }
+  function numToShareText(n) { return String(Number(n.toFixed(2))); }
+
+  // ---- Single calculator state ----
+  const uiState = { mode: "price", targetProfit: 0, targetMargin: 0, priceExact: Number(C.DEFAULTS.price), priceDirty: true };
+  let lastCalc = null;
+
+  function readCostRaw() {
+    return {
+      cost: $("costInput").value, ship: $("shipInput").value, fba: $("fbaInput").value,
+      referral: $("referralInput").value, ad: $("adInput").value,
+    };
+  }
+
+  function readCalcCosts() { return readCostRaw(); }
+
+  function computeCurrent() {
+    const costs = readCalcCosts();
+    if (uiState.mode === "price") {
+      return C.solveBusiness("price", { ...costs, price: uiState.priceDirty ? $("priceInput").value : uiState.priceExact });
+    }
+    if (uiState.mode === "profit") {
+      return C.solveBusiness("profit", { ...costs, targetProfit: uiState.targetProfit });
+    }
+    return C.solveBusiness("margin", { ...costs, targetMargin: uiState.targetMargin });
+  }
+
+  // Breakdown segments (persistent DOM)
+  const mixSegEls = [], mixChipBtns = [], mixChipLabels = [];
+  const segColors = ["#3b82f6", "#60a5fa", "#f59e0b", "#a78bfa", "#94a3b8", "#13b870"];
+  (function buildMix() {
+    const bar = $("mixBar"), leg = $("mixLegend");
+    const targets = ["costInput", "shipInput", "fbaInput", "referralInput", "adInput", null];
+    for (let i = 0; i < 6; i++) {
+      const seg = doc.createElement("div");
+      seg.style.background = segColors[i];
+      bar.appendChild(seg);
+      mixSegEls.push(seg);
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "mixChip";
+      const dot = doc.createElement("span");
+      dot.className = "mixDot";
+      dot.style.background = segColors[i];
+      const lbl = doc.createElement("span");
+      b.append(dot, lbl);
+      const focusTarget = targets[i];
+      b.addEventListener("click", () => {
+        if (focusTarget) $(focusTarget).focus();
+        else openInline("profit");
+      }, { signal });
+      leg.appendChild(b);
+      mixChipBtns.push(b);
+      mixChipLabels.push(lbl);
+    }
+  })();
+
+  function renderMix(res) {
+    const box = $("mixBox");
+    if (!res || !res.ok) { box.hidden = true; return; }
+    box.hidden = false;
+    const names = t("mixNames");
+    const pc = profitCur();
+    const nativeCostVals = ["cost", "ship", "fba"].map(k => { const p = C.parseNum($(k + "Input").value); return p.state === "num" ? p.value : 0; });
+    const amounts = [nativeCostVals[0], nativeCostVals[1], nativeCostVals[2], res.referralFee, res.adFee, Math.max(0, res.profit)];
+    const costSum = res.totalOut; // P - profit = sum of all cost/fee components
+    const scale = res.profit >= 0 ? res.price : (costSum > 0 ? costSum : 1);
+    for (let i = 0; i < 6; i++) {
+      const w = Math.max(0, Math.min(100, amounts[i] / scale * 100));
+      mixSegEls[i].style.width = w + "%";
+      mixSegEls[i].style.background = (i === 5 && res.profit < 0) ? "#ef4444" : segColors[i];
+      const pctText = formatPlain(res.price > 0 ? amounts[i] / res.price * 100 : 0, 1) + "%";
+      mixChipLabels[i].textContent = names[i] + " " + pctText;
+      const tipAmt = formatMoney(amounts[i], pc);
+      mixChipBtns[i].title = tipAmt;
+      mixChipBtns[i].setAttribute("aria-label", names[i] + " " + tipAmt + " (" + pctText + ")");
+    }
+    $("mixNote").hidden = res.profit >= 0;
+    if (res.profit < 0) $("mixNote").textContent = t("mixLoss")(formatPlain(res.margin, 2));
+  }
+
+  function renderCalc(animate = true) {
+    const res = computeCurrent();
+    lastCalc = res;
+    const errBox = $("mainError"), emptyHint = $("emptyHint");
+    const badge = $("solvedBadge");
+    if (res.ok) {
+      errBox.hidden = true;
+      emptyHint.hidden = true;
+      const pStr = formatMoney(res.profit), mStr = formatPlain(res.margin, 2);
+      profitRoll.update(pStr, animate);
+      marginRoll.update(mStr, animate);
+      $("profitSr").textContent = pStr;
+      $("marginSr").textContent = mStr + "%";
+      $("profitKpi").setAttribute("data-value", String(res.profit));
+      $("marginKpi").setAttribute("data-value", String(res.margin));
+      $("profitView").setAttribute("aria-label", t("ariaProfit")(pStr));
+      $("marginView").setAttribute("aria-label", t("ariaMargin")(mStr + "%"));
+      $("roiVal").textContent = res.roi === null ? "—" : formatPlain(res.roi, 2) + "%";
+      $("beVal").textContent = res.breakEven === null ? "—" : formatMoney(res.breakEven, profitCur());
+      $("copyBtn").disabled = false;
+      $("profitView").setAttribute("aria-disabled", "false");
+      $("marginView").setAttribute("aria-disabled", "false");
+      if (uiState.mode === "profit") { badge.hidden = false; badge.textContent = t("solvedByProfit"); }
+      else if (uiState.mode === "margin") { badge.hidden = false; badge.textContent = t("solvedByMargin"); }
+      else badge.hidden = true;
+      if (uiState.mode !== "price") {
+        uiState.priceExact = res.price;
+        $("priceInput").value = numToInput(res.price);
+      }
+      renderMix(res);
+    } else {
+      profitRoll.clear();
+      marginRoll.clear();
+      $("profitSr").textContent = "—";
+      $("marginSr").textContent = "—";
+      $("profitKpi").removeAttribute("data-value");
+      $("marginKpi").removeAttribute("data-value");
+      $("roiVal").textContent = "—";
+      $("beVal").textContent = "—";
+      $("copyBtn").disabled = true;
+      $("profitView").setAttribute("aria-disabled", "true");
+      $("marginView").setAttribute("aria-disabled", "true");
+      badge.hidden = true;
+      if (res.state === "empty") { errBox.hidden = true; emptyHint.hidden = false; }
+      else { emptyHint.hidden = true; errBox.hidden = false; errBox.textContent = C.errText(res.err, lang()); }
+      renderMix(null);
+    }
+    syncCurLabels();
+    fitRollLines();
+    renderFunnel();
+  }
+
+  // Main input listeners: persistent DOM nodes, never re-inserted
+  for (const input of doc.querySelectorAll("#unitCard input[data-key]")) {
+    input.addEventListener("input", () => {
+      if (input.dataset.key === "price") { uiState.mode = "price"; uiState.priceDirty = true; }
+      renderCalc(true);
+    }, { signal });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        input.blur();
+      }
+    }, { signal });
+  }
+
+  // Inline reverse editors
+  let activeEdit = null; // 'profit' | 'margin' | null
+  function openInline(kind) {
+    if (!lastCalc || !lastCalc.ok) return;
+    if (activeEdit && activeEdit !== kind) closeInline(activeEdit);
+    activeEdit = kind;
+    const isP = kind === "profit";
+    $(isP ? "profitEdit" : "marginEdit").hidden = false;
+    $(isP ? "profitView" : "marginView").hidden = true;
+    const input = $(isP ? "profitInput" : "marginInput");
+    input.value = numToInput(isP ? lastCalc.profit : lastCalc.margin);
+    $(isP ? "profitErr" : "marginErr").hidden = true;
+    input.focus({ preventScroll: true });
+    input.select();
+  }
+  function closeInline(kind) {
+    if (!kind) return;
+    $(kind === "profit" ? "profitEdit" : "marginEdit").hidden = true;
+    $(kind === "profit" ? "profitView" : "marginView").hidden = false;
+    if (activeEdit === kind) activeEdit = null;
+  }
+  function applyReverseTarget(kind, targetVal, res) {
+    uiState.mode = kind;
+    uiState.priceDirty = false;
+    if (kind === "profit") uiState.targetProfit = targetVal; else uiState.targetMargin = targetVal;
+    uiState.priceExact = res.price;
+    renderCalc(true);
+  }
+
+  function confirmInline(kind) {
+    const isP = kind === "profit";
+    const raw = $(isP ? "profitInput" : "marginInput").value;
+    const errEl = $(isP ? "profitErr" : "marginErr");
+    const p = C.parseNum(raw);
+    const costs = readCalcCosts();
+    let res;
+    if (p.state !== "num") {
+      res = { ok: false, err: { code: "FIELD_INVALID", field: isP ? "targetProfit" : "targetMargin" } };
+    } else {
+      res = C.solveBusiness(kind, { ...costs, ...(isP ? { targetProfit: p.value } : { targetMargin: p.value }) });
+    }
+    if (!res.ok) {
+      errEl.textContent = C.errText(res.err, lang());
+      errEl.hidden = false;
+      return;
+    }
+    closeInline(kind);
+    applyReverseTarget(kind, p.value, res);
+  }
+
+  $("profitView").addEventListener("click", () => openInline("profit"), { signal });
+  $("marginView").addEventListener("click", () => openInline("margin"), { signal });
+  for (const [viewId, kind] of [["profitView", "profit"], ["marginView", "margin"]]) {
+    $(viewId).addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && !e.isComposing) { e.preventDefault(); openInline(kind); }
+    }, { signal });
+  }
+  $("profitOk").addEventListener("click", () => confirmInline("profit"), { signal });
+  $("marginOk").addEventListener("click", () => confirmInline("margin"), { signal });
+  $("profitCancel").addEventListener("click", () => { closeInline("profit"); renderCalc(false); }, { signal });
+  $("marginCancel").addEventListener("click", () => { closeInline("margin"); renderCalc(false); }, { signal });
+  for (const [id, kind] of [["profitInput", "profit"], ["marginInput", "margin"]]) {
+    $(id).addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") { e.preventDefault(); confirmInline(kind); }
+      else if (e.key === "Escape") { e.preventDefault(); closeInline(kind); renderCalc(false); }
+    }, { signal });
+  }
+
+  $("resetBtn").addEventListener("click", () => {
+    if (activeEdit) closeInline(activeEdit);
+    resetCurrencies();
+    for (const k of ["price", "cost", "ship", "fba", "referral", "ad"]) $(k + "Input").value = C.DEFAULTS[k];
+    uiState.mode = "price";
+    uiState.priceExact = Number(C.DEFAULTS.price);
+    uiState.priceDirty = true;
+    renderCalc(true);
+  }, { signal });
+
+  // Help panel
+  $("helpBtn").addEventListener("click", () => {
+    const p = $("helpPanel");
+    p.hidden = !p.hidden;
+    $("helpBtn").setAttribute("aria-expanded", String(!p.hidden));
+  }, { signal });
+
+  // Toast
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = later(() => { el.hidden = true; }, 2800);
+  }
+
+  // Touch tap guard for srcdoc iframe coordinate offset on synthesized clicks
+  const touchPoints = new Map();
+  doc.addEventListener("touchstart", (e) => {
+    for (const tch of e.changedTouches) {
+      const target = tch.target && tch.target.closest ? tch.target.closest("button, [data-tap]") : null;
+      touchPoints.set(tch.identifier, { x: tch.clientX, y: tch.clientY, target, cancelled: !target });
+    }
+  }, { passive: true, signal });
+  doc.addEventListener("touchmove", (e) => {
+    for (const tch of e.changedTouches) {
+      const s = touchPoints.get(tch.identifier);
+      if (s && Math.hypot(tch.clientX - s.x, tch.clientY - s.y) > 10) s.cancelled = true;
+    }
+  }, { passive: true, signal });
+  doc.addEventListener("touchend", (e) => {
+    for (const tch of e.changedTouches) {
+      const s = touchPoints.get(tch.identifier);
+      touchPoints.delete(tch.identifier);
+      if (!s || s.cancelled || !s.target || !s.target.isConnected) continue;
+      if (s.target.disabled || s.target.getAttribute("aria-disabled") === "true") { e.preventDefault(); continue; }
+      e.preventDefault();
+      s.target.click();
+    }
+  }, { passive: false, signal });
+  doc.addEventListener("touchcancel", (e) => {
+    for (const tch of e.changedTouches) touchPoints.delete(tch.identifier);
+  }, { passive: true, signal });
+  addEventListener("pagehide", () => cleanup(), { signal });
+
+  // Copy summary with manual fallback
+  function summaryText() {
+    if (!lastCalc || !lastCalc.ok) return "";
+    const L = lang() === "en";
+    const r = lastCalc;
+    return (L ? "Amazon US | " : "亚马逊美国站 | ") +
+      (L ? "Price " : "售价 ") + formatMoney(r.price) + " | " +
+      t("profitLbl") + " " + formatMoney(r.profit) + " | " +
+      t("marginLbl") + " " + formatPlain(r.margin, 2) + "%" +
+      (r.roi !== null ? " | ROI " + formatPlain(r.roi, 2) + "%" : "");
+  }
+  $("copyBtn").addEventListener("click", async () => {
+    const text = summaryText();
+    if (!text) return;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("unavailable");
+      await navigator.clipboard.writeText(text);
+      toast(t("copyDone"));
+    } catch (_) {
+      $("copyTextarea").value = text;
+      $("copyModal").hidden = false;
+      const ta = $("copyTextarea");
+      ta.focus({ preventScroll: true });
+      ta.select();
+    }
+  }, { signal });
+  $("copyCloseBtn").addEventListener("click", () => { $("copyModal").hidden = true; }, { signal });
+  doc.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("copyModal").hidden) { $("copyModal").hidden = true; }
+  }, { signal });
+
+  // ---- Downloads ----
+  function downloadBytes(bytes, mime, filename) {
+    const blob = new Blob([bytes], { type: mime });
+    const url = URL.createObjectURL(blob);
+    activeUrls.add(url);
+    const a = doc.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    later(() => { activeUrls.delete(url); try { URL.revokeObjectURL(url); } catch (_) {} }, 30000);
+  }
+  const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  function stamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+  }
+
+  $("tplBtn").addEventListener("click", () => {
+    try {
+      const bytes = XT.buildTemplate(lang());
+      const name = lang() === "en" ? `amazon-us-profit-template-${stamp()}.xlsx` : `亚马逊美国站利润模板-${stamp()}.xlsx`;
+      downloadBytes(bytes, XLSX_MIME, name);
+      toast(t("tplDone"));
+    } catch (err) {
+      $("batchFileErr").textContent = String(err && err.message || err);
+      $("batchFileErr").hidden = false;
+    }
+  }, { signal });
+
+  // ---- Batch upload, validation, preview, calculate, export ----
+  const PREVIEW_LIMIT = 300;
+  const MAX_ROWS = 20000;
+  const REQ_NUM_KEYS = ["price", "targetMargin", "targetProfit", "cost", "ship", "fba", "referral", "ad"];
+
+  function setBatchFileError(codeOrText, arg) {
+    const box = $("batchFileErr");
+    const dict = t("fileErr");
+    let msg = codeOrText;
+    if (codeOrText && typeof codeOrText === "string" && Object.hasOwn(dict, codeOrText)) {
+      msg = typeof dict[codeOrText] === "function" ? dict[codeOrText](arg) : dict[codeOrText];
+    }
+    box.textContent = msg;
+    box.hidden = false;
+  }
+
+  function clearBatch(keepError) {
+    batchRunSeq++;
+    batchRunState.running = false;
+    batch = null;
+    $("batchPanel").hidden = true;
+    $("batchEmpty").hidden = false;
+    $("batchBody").replaceChildren();
+    $("batchHead").replaceChildren();
+    $("cancelCalcBtn").hidden = true;
+    $("progressRow").hidden = true;
+    if (!keepError) $("batchFileErr").hidden = true;
+  }
+
+  $("clearBatchBtn").addEventListener("click", () => clearBatch(false), { signal });
+  $("uploadBtn").addEventListener("click", () => $("fileInput").click(), { signal });
+  $("fileInput").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleFile(f);
+    e.target.value = "";
+  }, { signal });
+
+  const batchCard = $("batchCard");
+  for (const evName of ["dragenter", "dragover"]) {
+    batchCard.addEventListener(evName, (e) => {
+      e.preventDefault();
+      batchCard.classList.add("dropOver");
+    }, { signal });
+  }
+  batchCard.addEventListener("dragleave", (e) => {
+    if (!batchCard.contains(e.relatedTarget)) batchCard.classList.remove("dropOver");
+  }, { signal });
+  batchCard.addEventListener("drop", (e) => {
+    e.preventDefault();
+    batchCard.classList.remove("dropOver");
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  }, { signal });
+
+  function fileErrText(code) {
+    const v = t("fileErr")[code];
+    return typeof v === "string" ? v : String(v || code);
+  }
+
+  async function handleFile(file) {
+    if (disposed) return;
+    if (!/\.xlsx$/i.test(file.name)) { clearBatch(true); setBatchFileError("BAD_EXT"); return; }
+    let wb;
+    try {
+      const buf = await file.arrayBuffer();
+      wb = XT.readWorkbook(buf);
+    } catch (err) {
+      clearBatch(true);
+      const code = err && err.code;
+      setBatchFileError(["BAD_ZIP", "BAD_XLSX", "NO_SHEET"].includes(code) ? code : "BAD_ZIP");
+      return;
+    }
+    if (!wb.sheets.length) { clearBatch(true); setBatchFileError("NO_SHEET"); return; }
+    const preferred = wb.sheets.find((s) => s.name === "批量计算") || wb.sheets.find((s) => s.name === "Batch") || wb.sheets[0];
+
+    // Find header row within first 20 non-empty rows
+    let headerRowObj = null, headerMap = new Map(), dupKey = null;
+    const limit = Math.min(preferred.rows.length, 20);
+    for (let ri = 0; ri < limit; ri++) {
+      const rObj = preferred.rows[ri];
+      const map = new Map(), seenKey = new Set();
+      let score = 0, dup = null;
+      rObj.cells.forEach((val, ci) => {
+        if (val === null || val === undefined || String(val).trim() === "") return;
+        const key = C.HEADER_ALIAS[C.normHeader(val)];
+        if (!key) return;
+        score++;
+        if (seenKey.has(key)) dup = val;
+        seenKey.add(key);
+        map.set(ci, key);
+      });
+      if (score >= 2 && (seenKey.has("price") || seenKey.has("targetMargin") || seenKey.has("targetProfit"))) {
+        headerRowObj = rObj;
+        headerMap = map;
+        dupKey = dup;
+        break;
+      }
+    }
+    if (!headerRowObj) { clearBatch(true); setBatchFileError("NO_HEADER"); return; }
+    if (dupKey !== null) {
+      clearBatch(true);
+      const dict = t("fileErr").DUP_HEADER;
+      setBatchFileError(dict(dupKey));
+      return;
+    }
+    const mappedKeys = new Set(headerMap.values());
+    const missing = REQ_NUM_KEYS.filter((k) => !mappedKeys.has(k));
+    if (missing.length) {
+      clearBatch(true);
+      const idxList = missing.map((k) => C.COL_HEADERS[lang()][C.COL_KEYS.indexOf(k)]);
+      const dict = t("fileErr").MISS_COLS;
+      setBatchFileError(dict(idxList));
+      return;
+    }
+
+    const extraCols = [];
+    let rowNumColIdx = -1;
+    const rowNumColNames = new Set(["原行号", "Source Row"].map((s) => C.normHeader(s)));
+    headerRowObj.cells.forEach((val, ci) => {
+      if (headerMap.has(ci) || val === null || val === undefined || String(val).trim() === "") return;
+      const nh = C.normHeader(val);
+      if (rowNumColNames.has(nh)) { rowNumColIdx = ci; return; }
+      if (C.OUT_ONLY_HEADERS.has(nh)) return;
+      if (extraCols.length < 20) extraCols.push({ ci, header: String(val) });
+    });
+
+    const startIdx = preferred.rows.indexOf(headerRowObj) + 1;
+    const rows = [];
+    for (let i = startIdx; i < preferred.rows.length; i++) {
+      const rObj = preferred.rows[i];
+      const orig = {};
+      let hasAny = false;
+      for (const k of C.COL_KEYS) {
+        const ci = Array.from(headerMap.entries()).find(([, key]) => key === k)?.[0];
+        const v = ci !== undefined ? rObj.cells[ci] : null;
+        orig[k] = v === undefined ? null : v;
+        if (v !== null && v !== undefined && String(v).trim() !== "") hasAny = true;
+      }
+      const extraVals = extraCols.map((ec) => { const v = rObj.cells[ec.ci]; return v === undefined ? null : v; });
+      if (!hasAny && !extraVals.some((v) => v !== null && v !== undefined && String(v).trim() !== "")) continue;
+      let srcRowNum = rObj.rowNum;
+      if (rowNumColIdx >= 0) {
+        const rawRn = rObj.cells[rowNumColIdx];
+        const nRn = typeof rawRn === "number" ? rawRn : (rawRn !== null && rawRn !== undefined && String(rawRn).trim() !== "" ? Number(rawRn) : NaN);
+        if (Number.isFinite(nRn) && nRn > 0) srcRowNum = Math.floor(nRn);
+      }
+      const prep = C.prepareBatchRow(orig);
+      const formatInvalid = !prep.valid && (!prep.err || prep.err.code === "BATCH_NUM_INVALID" || prep.err.code === "BATCH_TARGET_COUNT");
+      rows.push({ rowNum: srcRowNum, orig, extraVals, prep, formatInvalid, ran: false, result: null });
+      if (rows.length > MAX_ROWS) { clearBatch(true); setBatchFileError("TOO_MANY"); return; }
+    }
+    if (!rows.length) { clearBatch(true); setBatchFileError("EMPTY_DATA"); return; }
+
+    batch = { fileName: file.name, sheetName: preferred.name, rows, extraHeaders: extraCols.map((e) => e.header), complete: false };
+    $("batchFileErr").hidden = true;
+    $("batchEmpty").hidden = true;
+    $("batchPanel").hidden = false;
+    renderBatchTable();
+  }
+
+  function batchStatusOf(r) {
+    const d = I18N[lang()];
+    if (r.ran) {
+      const ok = r.result && r.result.ok;
+      return ok ? { text: d.stOk, cls: "ok" } : { text: d.stErr, cls: "bad" };
+    }
+    if (r.formatInvalid) return { text: d.stInvalid, cls: "bad" };
+    return { text: d.stPending, cls: "" };
+  }
+
+  function rowErrorObj(r) {
+    if (r.ran) {
+      if (r.result && r.result.ok) return null;
+      return (r.result && r.result.err) || r.prep.err || null;
+    }
+    return r.prep && !r.prep.valid ? r.prep.err : null;
+  }
+
+  function renderBatchTable() {
+    if (!batch) return;
+    const d = I18N[lang()];
+    $("fileMeta").textContent = d.sheetInfo(batch.fileName, batch.sheetName, batch.rows.length);
+
+    // Summary
+    const sum = $("batchSummary");
+    sum.replaceChildren();
+    const addSpan = (text, cls) => { const s = doc.createElement("span"); if (cls) s.className = cls; s.textContent = text; sum.appendChild(s); };
+    addSpan(d.totalN(batch.rows.length));
+    if (batch.complete || batch.rows.some((r) => r.ran)) {
+      const okN = batch.rows.filter((r) => r.ran && r.result && r.result.ok).length;
+      const failN = batch.rows.filter((r) => r.ran && (!r.result || !r.result.ok)).length;
+      addSpan(d.sumOk(okN), "ok");
+      addSpan(d.sumFail(failN), "bad");
+    } else {
+      const fmtN = batch.rows.filter((r) => r.formatInvalid).length;
+      addSpan(d.sumPend(batch.rows.length - fmtN));
+      if (fmtN) addSpan(d.sumFmtErr(fmtN), "bad");
+      sum.appendChild(doc.createTextNode(d.summaryBefore(batch.rows.length)));
+    }
+
+    // Header
+    const thead = $("batchHead"), tbody = $("batchBody");
+    thead.replaceChildren();
+    const trh = doc.createElement("tr");
+    for (const h of d.th) { const th = doc.createElement("th"); th.textContent = h; trh.appendChild(th); }
+    thead.appendChild(trh);
+
+    tbody.replaceChildren();
+    const frag = doc.createDocumentFragment();
+    const shown = batch.rows.slice(0, PREVIEW_LIMIT);
+    const fmt2 = (v) => (typeof v === "number" && Number.isFinite(v)) ? formatPlain(v, 2) : "—";
+    for (const r of shown) {
+      const tr = doc.createElement("tr");
+      const st = batchStatusOf(r);
+      if (st.cls === "bad") tr.className = "rowErr";
+      const knownIn = (val) => (val === null || val === undefined || val === "") ? "—" : String(val);
+      const cells = [
+        { v: String(r.rowNum), num: true },
+        { v: r.orig.sku === null || r.orig.sku === undefined || r.orig.sku === "" ? "—" : String(r.orig.sku) },
+        { v: knownIn(r.orig.price), num: true },
+        { v: r.orig.targetMargin === null || r.orig.targetMargin === undefined || r.orig.targetMargin === "" ? "—" : String(r.orig.targetMargin), num: true },
+        { v: r.orig.targetProfit === null || r.orig.targetProfit === undefined || r.orig.targetProfit === "" ? "—" : String(r.orig.targetProfit), num: true },
+      ];
+      for (const c of cells) { const td = doc.createElement("td"); td.textContent = c.v; if (c.num) td.className = "num"; tr.appendChild(td); }
+      const stTd = doc.createElement("td");
+      const b = doc.createElement("span"); b.className = "stBadge " + st.cls; b.textContent = st.text;
+      stTd.appendChild(b); tr.appendChild(stTd);
+
+      const ok = r.ran && r.result && r.result.ok;
+      for (const v of [ok ? fmt2(r.result.price) : "—", ok ? fmt2(r.result.profit) : "—", ok ? formatPlain(r.result.margin, 2) + "%" : "—"]) {
+        const td = doc.createElement("td"); td.className = "num"; td.textContent = v; tr.appendChild(td);
+      }
+      const eTd = doc.createElement("td");
+      const eo = rowErrorObj(r);
+      if (eo) { eTd.className = "errCell"; eTd.textContent = C.errText(eo, lang()); } else eTd.textContent = "";
+      tr.appendChild(eTd);
+      frag.appendChild(tr);
+    }
+    tbody.appendChild(frag);
+    $("previewNote").textContent = batch.rows.length > PREVIEW_LIMIT ? d.previewCap(PREVIEW_LIMIT, batch.rows.length) : "";
+
+    // Button & export states
+    $("exportBtn").disabled = !(batch.complete && !batchRunState.running);
+    $("calcAllBtn").disabled = batchRunState.running;
+    $("cancelCalcBtn").hidden = !batchRunState.running;
+    $("progressRow").hidden = !batchRunState.running;
+  }
+
+  $("calcAllBtn").addEventListener("click", () => runBatchCalc(), { signal });
+  $("cancelCalcBtn").addEventListener("click", () => cancelBatchRun(), { signal });
+
+  async function runBatchCalc() {
+    if (!batch || batchRunState.running || disposed) return;
+    if (env.active === false) { toast(I18N[lang()].cancelDone); return; }
+    const token = ++batchRunSeq;
+    batchRunState.running = true;
+    batch.complete = false;
+    renderBatchTable();
+    const rows = batch.rows;
+    const total = rows.length;
+    for (const r of rows) { r.ran = false; r.result = null; }
+    const chunk = Math.max(200, Math.min(1000, Math.ceil(total / 25)));
+    for (let i = 0; i < total; i += chunk) {
+      if (disposed || token !== batchRunSeq || env.active === false) { cancelBatchRun(true); return; }
+      const end = Math.min(total, i + chunk);
+      for (let j = i; j < end; j++) {
+        const r = rows[j];
+        const prep = C.prepareBatchRow(r.orig);
+        r.prep = prep;
+        r.ran = true;
+        r.result = prep.result;
+      }
+      const doneN = end;
+      $("progFill").style.width = ((doneN / total) * 100).toFixed(1) + "%";
+      $("progText").textContent = `${doneN} / ${total}`;
+      await new Promise((res) => setTimeout(res, 16));
+    }
+    if (disposed || token !== batchRunSeq) return;
+    batchRunState.running = false;
+    batch.complete = true;
+    renderBatchTable();
+  }
+
+  function cancelBatchRun(silent) {
+    batchRunSeq++;
+    batchRunState.running = false;
+    if (batch) {
+      batch.complete = false;
+      // Reset un-run consistency: rows already computed keep ran=true, summary reflects partial run; export stays disabled until full run.
+      renderBatchTable();
+    }
+    if (!silent) toast(t("cancelDone"));
+  }
+
+  $("exportBtn").addEventListener("click", () => {
+    if (!batch || !batch.complete || batchRunState.running) { toast(t("calcFirst")); return; }
+    try {
+      const bytes = XT.buildResult(batch, lang());
+      const prefix = lang() === "en" ? "amazon-us-profit-results" : "亚马逊利润计算结果";
+      downloadBytes(bytes, XLSX_MIME, `${prefix}-${stamp()}.xlsx`);
+      toast(t("expDone"));
+    } catch (err) {
+      setBatchFileError(String(err && err.message || err));
+    }
+  }, { signal });
+
+  // ---- Unified page currency control (one global selector + editable USD rate) ----
+  const mainCurSel = $("mainCurSel");
+  const fxMainRate = $("fxMainRate");
+
+  function syncFxRateInput() {
+    fxMainRate.disabled = curCode === "USD";
+    fxMainRate.value = numToClean(fxRates[curCode]);
+    fxMainRate.classList.remove("invalid");
+    $("fxErr").hidden = true;
+    $("fxTargetCode").textContent = curCode;
+    fxMainRate.setAttribute("aria-label", "1 USD in " + curCode);
+  }
+
+  function syncCurLabels() {
+    if (!$("profitCurTag")) return;
+    const sym = curSym(curCode);
+    for (const k of ["price", "cost", "ship", "fba"]) {
+      const pre = $(k + "Input").closest(".numBox").querySelector(".pre");
+      if (pre) pre.textContent = sym;
+    }
+    const priceBadge = doc.querySelector("[data-cur-badge]");
+    if (priceBadge) priceBadge.textContent = curCode + " (" + sym + ")";
+    $("profitCurTag").textContent = curCode;
+    const pPre = $("profitEdit").querySelector(".numBox .pre");
+    if (pPre) pPre.textContent = sym;
+    const pLbl = $("profitEdit").querySelector(".editLabel");
+    if (pLbl) pLbl.textContent = lang() === "en" ? `Target net profit per unit (${curCode}) → solve price` : `输入目标单件利润（${curCode}），反推目标售价`;
+    const sitePill = doc.querySelector(".sitePill");
+    if (sitePill) sitePill.textContent = (lang() === "en" ? "Amazon US · " : "亚马逊美国站 · ") + curCode;
+    if ($("profitHint")) $("profitHint").textContent = lang() === "en" ? `Click to enter target profit ${sym} → solve target price` : `点按输入目标利润 ${sym}，反推目标售价`;
+  }
+
+  function resetCurrencies() {
+    curCode = "USD";
+    for (const k of Object.keys(C.DEFAULT_FX)) fxRates[k] = C.DEFAULT_FX[k];
+    mainCurSel.value = "USD";
+    syncFxRateInput();
+    syncCurLabels();
+  }
+
+  (function initMainCurrency() {
+    for (const code of CURRENCIES) {
+      const opt = doc.createElement("option");
+      opt.value = code;
+      opt.textContent = code + " (" + curSym(code) + ")";
+      mainCurSel.appendChild(opt);
+    }
+    mainCurSel.value = "USD";
+    syncFxRateInput();
+    syncCurLabels();
+
+    mainCurSel.addEventListener("change", () => {
+      const oldCur = curCode, newCur = mainCurSel.value;
+      if (!CURRENCIES.includes(newCur) || oldCur === newCur) { mainCurSel.value = curCode; return; }
+      if (typeof fActiveEditKey !== "undefined" && fActiveEditKey) closeFEdit(fActiveEditKey);
+      for (const k of ["price", "cost", "ship", "fba"]) {
+        const input = $(k + "Input");
+        const p = C.parseNum(input.value);
+        if (p.state === "num") input.value = numToClean(convertC(p.value, oldCur, newCur));
+      }
+      uiState.priceExact = convertC(uiState.priceExact, oldCur, newCur);
+      uiState.targetProfit = convertC(uiState.targetProfit, oldCur, newCur);
+      if (activeEdit === "profit") {
+        const pi = $("profitInput"), pp = C.parseNum(pi.value);
+        if (pp.state === "num") pi.value = numToClean(convertC(pp.value, oldCur, newCur));
+      }
+      curCode = newCur;
+      syncFxRateInput();
+      syncCurLabels();
+      renderCalc(true);
+    }, { signal });
+
+    fxMainRate.addEventListener("input", () => {
+      if (curCode === "USD") return;
+      const p = C.parseNum(fxMainRate.value);
+      if (p.state === "num" && p.value > 0 && p.value <= 1e9) {
+        fxRates[curCode] = p.value;
+        fxMainRate.classList.remove("invalid");
+        $("fxErr").hidden = true;
+      } else if (p.state === "invalid" || (p.state === "num" && p.value <= 0)) {
+        fxMainRate.classList.add("invalid");
+        $("fxErr").textContent = t("fxInvalid");
+        $("fxErr").hidden = false;
+      }
+    }, { signal });
+    fxMainRate.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); fxMainRate.blur(); }
+    }, { signal });
+    fxMainRate.addEventListener("blur", () => {
+      fxMainRate.value = numToClean(fxRates[curCode]);
+      fxMainRate.classList.remove("invalid");
+      $("fxErr").hidden = true;
+    }, { signal });
+  })();
+
+  // ---- Profit funnel: linked visual/editor view of the same unit state ----
+  const F_KEYS = ["price", "cost", "ship", "fba", "referral", "ad", "profit"];
+  const F_COLORS = { price: "#0d9488", cost: "#3b82f6", ship: "#60a5fa", fba: "#f59e0b", referral: "#a78bfa", ad: "#94a3b8", profit: "#13b870" };
+  const fRows = new Map();
+  let fActiveEditKey = null;
+  let funnelErrObj = null, funnelErrSrc = null;
+  let fDrag = null;
+
+  function fInvalidPair() {
+    return { custom: { zh: "请输入有效数字（金额或占比须为有效数值）。", en: "Enter a valid number for amount or share." } };
+  }
+  function formatFunnelErr(obj) {
+    if (!obj) return "";
+    if (obj.custom) return obj.custom[lang()];
+    return C.errText(obj.err || obj, lang());
+  }
+  function setFunnelErr(errObj, srcId) {
+    funnelErrObj = errObj || null;
+    funnelErrSrc = srcId || null;
+    const el = $("funnelErr");
+    if (funnelErrObj && !fActiveEditKey) { el.textContent = formatFunnelErr(funnelErrObj); el.hidden = false; }
+    else { el.hidden = true; el.textContent = ""; }
+  }
+
+  function fMetrics() {
+    const P = lastCalc.price;
+    const nativeVal = (id) => { const p = C.parseNum($(id).value); return p.state === "num" ? p.value : 0; };
+    const native = {
+      price: P, cost: nativeVal("costInput"), ship: nativeVal("shipInput"), fba: nativeVal("fbaInput"),
+      referral: lastCalc.referralFee, ad: lastCalc.adFee, profit: lastCalc.profit,
+    };
+    const refRate = C.parseNum($("referralInput").value).value || 0;
+    const adRate = C.parseNum($("adInput").value).value || 0;
+    const amounts = {
+      price: P, cost: native.cost, ship: native.ship, fba: native.fba,
+      referral: lastCalc.referralFee, ad: lastCalc.adFee, profit: lastCalc.profit,
+    };
+    const shares = {
+      price: 100, cost: amounts.cost / P * 100, ship: amounts.ship / P * 100, fba: amounts.fba / P * 100,
+      referral: refRate, ad: adRate, profit: lastCalc.margin,
+    };
+    const scaleMax = Math.max(P, amounts.cost, amounts.ship, amounts.fba, lastCalc.referralFee, lastCalc.adFee, amounts.profit > 0 ? amounts.profit : 0, 1e-6);
+    return { P, amounts, native, shares, scaleMax };
+  }
+
+  function makeFSnap() {
+    const inputs = {};
+    for (const k of ["price", "cost", "ship", "fba", "referral", "ad"]) inputs[k] = $(k + "Input").value;
+    return {
+      inputs, mode: uiState.mode, targetProfit: uiState.targetProfit,
+      targetMargin: uiState.targetMargin, priceExact: uiState.priceExact, priceDirty: uiState.priceDirty,
+    };
+  }
+  function restoreFSnap(snap) {
+    for (const k of ["price", "cost", "ship", "fba", "referral", "ad"]) $(k + "Input").value = snap.inputs[k];
+    uiState.mode = snap.mode;
+    uiState.targetProfit = snap.targetProfit;
+    uiState.targetMargin = snap.targetMargin;
+    uiState.priceExact = snap.priceExact;
+    uiState.priceDirty = snap.priceDirty;
+    renderCalc(true);
+  }
+
+  function solverMode() { return uiState.mode === "price" ? "price" : (uiState.mode === "profit" ? "profit" : "margin"); }
+  function solverValsWithCosts(testCosts) {
+    const v = { ...testCosts };
+    if (uiState.mode === "price") v.price = lastCalc.price;
+    else if (uiState.mode === "profit") v.targetProfit = uiState.targetProfit;
+    else v.targetMargin = uiState.targetMargin;
+    return v;
+  }
+
+  function tryFunnelCandidate(key, kindMode, val) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return { ok: false, err: fInvalidPair() };
+    if (!lastCalc || !lastCalc.ok) {
+      return { ok: false, err: { custom: { zh: "请先补全左侧输入使计算有效，再编辑漏斗。", en: "Complete the left inputs with a valid calculation before editing the funnel." } } };
+    }
+    const pc = profitCur();
+    const P = lastCalc.price; // in price currency
+    if (key === "price") {
+      if (val <= 0) return { ok: false, err: { code: "PRICE_NONPOS", val } };
+      if (val > 1e12) return { ok: false, err: { code: "OVERFLOW" } };
+      const res = C.solveBusiness("price", { ...readCalcCosts(), price: val });
+      if (!res.ok) return { ok: false, err: res.err || { code: "OVERFLOW" } };
+      return { ok: true, apply() {
+        const el = $("priceInput");
+        el.value = numToClean(val);
+        el.dispatchEvent(new Event("input", { bubbles: false }));
+      } };
+    }
+    if (key === "profit") {
+      if (Math.abs(val) > 1e12) return { ok: false, err: { code: "OVERFLOW" } };
+      const isShare = kindMode === "share";
+      const res = C.solveBusiness(isShare ? "margin" : "profit", { ...readCalcCosts(), ...(isShare ? { targetMargin: val } : { targetProfit: val }) });
+      if (!res.ok) return { ok: false, err: res.err || { code: "OVERFLOW" } };
+      return { ok: true, apply() { applyReverseTarget(isShare ? "margin" : "profit", val, res); } };
+    }
+    const isRateKey = key === "referral" || key === "ad";
+    let newInputVal, testCostInPC;
+    if (val < 0) return { ok: false, err: { code: isRateKey ? "NEG_RATE" : "NEG_COST", field: key, val } };
+    if (isRateKey) {
+      newInputVal = kindMode === "share" ? val : (val / P * 100);
+      testCostInPC = null;
+    } else if (kindMode === "share") {
+      testCostInPC = P * val / 100; // in price currency
+      newInputVal = convertC(testCostInPC, pc, layerCur(key)); // native layer currency
+    } else {
+      newInputVal = val; // native layer currency (matches left input)
+      testCostInPC = convertC(val, layerCur(key), pc);
+    }
+    if (!Number.isFinite(newInputVal) || newInputVal > 1e12 || !Number.isFinite(testCostInPC === null ? 0 : testCostInPC)) {
+      return { ok: false, err: { code: "OVERFLOW" } };
+    }
+    const testCosts = readCalcCosts();
+    testCosts[key] = isRateKey ? newInputVal : testCostInPC;
+    const dry = C.solveBusiness(solverMode(), solverValsWithCosts(testCosts));
+    if (!dry.ok) return { ok: false, err: dry.err || { code: "OVERFLOW" } };
+    return { ok: true, apply() {
+      const el = $(key + "Input");
+      el.value = numToClean(newInputVal);
+      el.dispatchEvent(new Event("input", { bubbles: false }));
+    } };
+  }
+
+  // Build 7 persistent row DOM nodes once (visual order via CSS order only)
+  (function buildFunnelRows() {
+    const wrap = $("funnelRows");
+    for (const key of F_KEYS) {
+      const row = doc.createElement("div");
+      row.className = "fRow";
+      row.dataset.fkey = key;
+
+      const top = doc.createElement("div");
+      top.className = "fTop";
+
+      const nameEl = doc.createElement("span");
+      nameEl.className = "fName";
+
+      const track = doc.createElement("div");
+      track.className = "fTrack";
+      track.dataset.fkey = key;
+      const shape = doc.createElement("div");
+      shape.className = "fShape";
+      shape.setAttribute("role", "slider");
+      shape.tabIndex = 0;
+      shape.style.background = F_COLORS[key];
+      track.appendChild(shape);
+
+      const numBtn = doc.createElement("button");
+      numBtn.type = "button";
+      numBtn.className = "fNumBtn";
+      numBtn.id = "fnum-" + key;
+
+      const shareWrap = doc.createElement("div");
+      shareWrap.className = "fShareWrap";
+      const shareInput = doc.createElement("input");
+      shareInput.type = "text";
+      shareInput.inputMode = "decimal";
+      shareInput.autocomplete = "off";
+      shareInput.spellcheck = false;
+      shareInput.id = "fshare-" + key;
+      const pct = doc.createElement("span");
+      pct.className = "fPct";
+      pct.textContent = "%";
+      shareWrap.append(shareInput, pct);
+
+      top.append(nameEl, track, numBtn, shareWrap);
+
+      const editBox = doc.createElement("div");
+      editBox.className = "fEditBox";
+      editBox.id = "fedit-" + key;
+      editBox.hidden = true;
+      const editLabel = doc.createElement("div");
+      editLabel.className = "editLabel";
+      const editRow = doc.createElement("div");
+      editRow.className = "fEditRow";
+      const numBox = doc.createElement("div");
+      numBox.className = "numBox";
+      const pre = doc.createElement("span");
+      pre.className = "pre";
+      pre.textContent = "$";
+      const editInput = doc.createElement("input");
+      editInput.type = "text";
+      editInput.inputMode = "decimal";
+      editInput.autocomplete = "off";
+      editInput.spellcheck = false;
+      editInput.id = "feinput-" + key;
+      numBox.append(pre, editInput);
+      const okBtn = doc.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "primary small";
+      okBtn.setAttribute("data-i18n", "confirm");
+      okBtn.textContent = "确认";
+      const cancelBtn = doc.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "softBtn small";
+      cancelBtn.setAttribute("data-i18n", "cancel");
+      cancelBtn.textContent = "取消";
+      editRow.append(numBox, okBtn, cancelBtn);
+      const editErr = doc.createElement("div");
+      editErr.className = "inlineErr";
+      editErr.setAttribute("role", "alert");
+      editErr.hidden = true;
+      editBox.append(editLabel, editRow, editErr);
+
+      row.append(top, editBox);
+      wrap.appendChild(row);
+
+      const entry = { row, nameEl, track, shape, numBtn, shareWrap, shareInput, editBox, editLabel, editPre: pre, editInput, okBtn, cancelBtn, editErr, editErrObj: null };
+      fRows.set(key, entry);
+
+      numBtn.addEventListener("click", () => openFEdit(key), { signal });
+      okBtn.addEventListener("click", () => confirmFEdit(key), { signal });
+      cancelBtn.addEventListener("click", () => closeFEdit(key), { signal });
+      editInput.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter") { e.preventDefault(); confirmFEdit(key); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeFEdit(key); renderFunnel(); }
+      }, { signal });
+
+      shareInput.addEventListener("input", () => {
+        shareUserTyped = true;
+        const p = C.parseNum(shareInput.value);
+        if (p.state === "num") {
+          const r = tryFunnelCandidate(key, "share", p.value);
+          if (r.ok) {
+            r.apply();
+            shareInput.classList.remove("invalid");
+            if (funnelErrSrc === shareInput.id) setFunnelErr(null);
+          } else {
+            shareInput.classList.add("invalid");
+            setFunnelErr(r.err, shareInput.id);
+          }
+        } else if (p.state === "invalid") {
+          shareInput.classList.add("invalid");
+          setFunnelErr(fInvalidPair(), shareInput.id);
+        } else {
+          shareInput.classList.remove("invalid");
+          if (funnelErrSrc === shareInput.id) setFunnelErr(null);
+        }
+      }, { signal });
+      let shareSelArmed = false, shareSelToken = 0, shareUserTyped = false;
+      const selectShareAll = () => { try { shareInput.select(); } catch (_) {} };
+      shareInput.addEventListener("focus", () => {
+        if (shareInput.disabled) return;
+        shareUserTyped = false;
+        selectShareAll();
+        shareSelArmed = true;
+      }, { signal });
+      shareInput.addEventListener("pointerup", () => {
+        if (shareSelArmed && !shareInput.disabled) {
+          shareSelArmed = false;
+          const tok = ++shareSelToken;
+          selectShareAll();
+          setTimeout(() => { if (shareSelToken === tok && !shareUserTyped && doc.activeElement === shareInput) selectShareAll(); }, 0);
+          setTimeout(() => { if (shareSelToken === tok && !shareUserTyped && doc.activeElement === shareInput) selectShareAll(); }, 80);
+        }
+      }, { signal });
+      shareInput.addEventListener("click", () => {
+        if (shareSelArmed && doc.activeElement === shareInput && !shareInput.disabled) {
+          shareSelArmed = false;
+          selectShareAll();
+        }
+      }, { signal });
+      let shareTouchId = null, shareTouchX = 0, shareTouchY = 0, shareTouchMoved = false;
+      shareInput.addEventListener("touchstart", (e) => {
+        if (shareInput.disabled) return;
+        const t = e.changedTouches && e.changedTouches[0];
+        shareTouchId = t ? t.identifier : null;
+        shareTouchX = t ? t.clientX : 0; shareTouchY = t ? t.clientY : 0;
+        shareTouchMoved = false;
+      }, { passive: true, signal });
+      shareInput.addEventListener("touchmove", (e) => {
+        if (shareTouchId === null) return;
+        for (const t of e.changedTouches) {
+          if (t.identifier === shareTouchId && Math.hypot(t.clientX - shareTouchX, t.clientY - shareTouchY) > 10) shareTouchMoved = true;
+        }
+      }, { passive: true, signal });
+      shareInput.addEventListener("touchend", (e) => {
+        if (shareTouchId === null) return;
+        let ended = false;
+        for (const t of e.changedTouches) if (t.identifier === shareTouchId) ended = true;
+        if (!ended) return;
+        shareTouchId = null;
+        if (shareTouchMoved || shareInput.disabled) return;
+        e.preventDefault();
+        try { shareInput.focus({ preventScroll: false }); } catch (_) { shareInput.focus(); }
+        shareUserTyped = false;
+        selectShareAll();
+        shareSelArmed = false;
+        const tok = ++shareSelToken;
+        setTimeout(() => { if (shareSelToken === tok && !shareUserTyped && doc.activeElement === shareInput) selectShareAll(); }, 0);
+        setTimeout(() => { if (shareSelToken === tok && !shareUserTyped && doc.activeElement === shareInput) selectShareAll(); }, 120);
+      }, { passive: false, signal });
+      shareInput.addEventListener("touchcancel", () => { shareTouchId = null; }, { passive: true, signal });
+      shareInput.addEventListener("blur", () => {
+        shareSelArmed = false;
+        shareSelToken++;
+        shareInput.classList.remove("invalid");
+        if (funnelErrSrc === shareInput.id) setFunnelErr(null);
+        renderFunnel();
+      }, { signal });
+      shareInput.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (!shareInput.classList.contains("invalid")) shareInput.blur();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          shareInput.classList.remove("invalid");
+          if (funnelErrSrc === shareInput.id) setFunnelErr(null);
+          renderFunnel();
+          shareInput.blur();
+        }
+      }, { signal });
+
+      // Pointer-based bar drag (no click event dependency -> immune to synthesized click offset)
+      track.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (!lastCalc || !lastCalc.ok || fDrag) return;
+        if (fActiveEditKey) closeFEdit(fActiveEditKey);
+        e.preventDefault();
+        const rect = track.getBoundingClientRect();
+        if (!(rect.width > 10)) return;
+        try { track.setPointerCapture(e.pointerId); } catch (_) {}
+        shape.focus({ preventScroll: true });
+        const m = fMetrics();
+        fDrag = {
+          key, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+          halfW: rect.width / 2, scaleMaxNative: convertC(m.scaleMax, profitCur(), layerCur(key)), startVal: m.native[key],
+          moved: false, snap: makeFSnap(), lastAmt: m.native[key],
+        };
+        track.classList.add("dragging");
+      }, { signal });
+
+      track.addEventListener("pointermove", (e) => {
+        if (!fDrag || fDrag.pointerId !== e.pointerId) return;
+        if (!fDrag.moved) {
+          if (Math.hypot(e.clientX - fDrag.startX, e.clientY - fDrag.startY) < 4) return;
+          fDrag.moved = true;
+        }
+        const raw = fDrag.startVal + ((e.clientX - fDrag.startX) / fDrag.halfW) * fDrag.scaleMaxNative;
+        let nextAmt = Math.round(raw * 100) / 100;
+        if (key === "price" || (key !== "profit" && nextAmt < 0)) nextAmt = Math.max(key === "price" ? 0.01 : 0, nextAmt);
+        if (nextAmt === fDrag.lastAmt) return;
+        const cand = tryFunnelCandidate(fDrag.key, "amount", nextAmt);
+        if (cand.ok) {
+          cand.apply();
+          fDrag.lastAmt = nextAmt;
+          setFunnelErr(null);
+        }
+      }, { signal });
+
+      function endPointerDrag(e, cancelled) {
+        if (!fDrag || fDrag.pointerId !== e.pointerId) return;
+        const d = fDrag;
+        fDrag = null;
+        track.classList.remove("dragging");
+        try { if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (cancelled) {
+          if (d.moved) restoreFSnap(d.snap);
+          return;
+        }
+        if (!d.moved) openFEdit(d.key);
+      }
+      track.addEventListener("pointerup", (e) => endPointerDrag(e, false), { signal });
+      track.addEventListener("pointercancel", (e) => endPointerDrag(e, true), { signal });
+      track.addEventListener("lostpointercapture", (e) => {
+        if (fDrag && fDrag.pointerId === e.pointerId) endPointerDrag(e, true);
+      }, { signal });
+
+      shape.addEventListener("keydown", (e) => {
+        if (e.isComposing) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          if (fDrag) {
+            const d = fDrag;
+            fDrag = null;
+            track.classList.remove("dragging");
+            try { if (track.hasPointerCapture(d.pointerId)) track.releasePointerCapture(d.pointerId); } catch (_) {}
+            restoreFSnap(d.snap);
+          }
+          return;
+        }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openFEdit(key); return; }
+        const arrows = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+        if (Object.prototype.hasOwnProperty.call(arrows, e.key)) {
+          e.preventDefault();
+          if (!lastCalc || !lastCalc.ok) return;
+          const m = fMetrics();
+          const step = (e.shiftKey ? 1 : 0.05) * arrows[e.key];
+          let next = Math.round((m.native[key] + step) * 100) / 100;
+          if (key === "price") next = Math.max(0.01, next);
+          else if (key !== "profit") next = Math.max(0, next);
+          const cand = tryFunnelCandidate(key, "amount", next);
+          if (cand.ok) { cand.apply(); setFunnelErr(null); }
+          else setFunnelErr(cand.err, null);
+        }
+      }, { signal });
+    }
+    doc.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && fDrag) {
+        const d = fDrag;
+        fDrag = null;
+        const tr = fRows.get(d.key).track;
+        tr.classList.remove("dragging");
+        try { if (tr.hasPointerCapture(d.pointerId)) tr.releasePointerCapture(d.pointerId); } catch (_) {}
+        e.preventDefault();
+        e.stopPropagation();
+        restoreFSnap(d.snap);
+      }
+    }, { capture: true, signal });
+    addEventListener("blur", () => {
+      if (fDrag) {
+        const d = fDrag;
+        fDrag = null;
+        fRows.get(d.key).track.classList.remove("dragging");
+        restoreFSnap(d.snap);
+      }
+    }, { signal });
+  })();
+
+  function openFEdit(key) {
+    if (!lastCalc || !lastCalc.ok || !fRows.has(key)) return;
+    if (activeEdit) closeInline(activeEdit);
+    if (fActiveEditKey && fActiveEditKey !== key) closeFEdit(fActiveEditKey);
+    const r = fRows.get(key);
+    fActiveEditKey = key;
+    r.editErrObj = null;
+    r.editErr.hidden = true;
+    r.editBox.hidden = false;
+    const lc = layerCur(key);
+    r.editLabel.textContent = t("fEditTitle")(t("fNames")[key], lc);
+    r.editPre.textContent = curSym(lc);
+    r.editInput.value = numToClean(fMetrics().native[key]);
+    r.editInput.focus({ preventScroll: true });
+    r.editInput.select();
+  }
+
+  function closeFEdit(key) {
+    const k = key || fActiveEditKey;
+    if (!k || !fRows.has(k)) return;
+    const r = fRows.get(k);
+    r.editBox.hidden = true;
+    r.editErrObj = null;
+    r.editErr.hidden = true;
+    if (fActiveEditKey === k) fActiveEditKey = null;
+  }
+
+  function confirmFEdit(key) {
+    const r = fRows.get(key);
+    const p = C.parseNum(r.editInput.value);
+    if (p.state !== "num") {
+      r.editErrObj = { custom: { zh: t("fInvalidNum"), en: I18N.en.fInvalidNum } };
+      r.editErr.textContent = formatFunnelErr(r.editErrObj);
+      r.editErr.hidden = false;
+      return;
+    }
+    const cand = tryFunnelCandidate(key, "amount", p.value);
+    if (!cand.ok) {
+      r.editErrObj = cand.err;
+      r.editErr.textContent = formatFunnelErr(cand.err);
+      r.editErr.hidden = false;
+      return;
+    }
+    closeFEdit(key);
+    setFunnelErr(null);
+    cand.apply();
+  }
+
+  function renderFunnel() {
+    const panel = $("funnelPanel");
+    if (!panel) return;
+    panel.setAttribute("aria-label", t("fPanelAria"));
+    const ready = !!(lastCalc && lastCalc.ok);
+    panel.classList.toggle("fDisabled", !ready);
+    const fErr = $("funnelErr");
+    if (funnelErrObj && !fActiveEditKey) { fErr.textContent = formatFunnelErr(funnelErrObj); fErr.hidden = false; }
+    else { fErr.hidden = true; fErr.textContent = ""; }
+
+    const m = ready ? fMetrics() : null;
+    $("funnelScale").textContent = m ? t("fScale")(formatMoney(m.scaleMax, profitCur())) : t("fScaleNone");
+    const uTag = $("funnelUnitTag");
+    if (uTag) uTag.textContent = profitCur() + " " + curSym(profitCur()) + (lang() === "en" ? " · Share %" : " · 占比 %");
+    const fScaleEl = $("funnelScale");
+    fScaleEl.title = lang() === "en" ? "Bar widths and shares are all in the current page currency" : "全部层级与占比均按当前页面币种计算";
+    for (const key of F_KEYS) {
+      const r = fRows.get(key);
+      const nm = t("fNames")[key];
+      if (r.nameEl.textContent !== nm) r.nameEl.textContent = nm;
+
+      if (!m) {
+        if (fActiveEditKey === key) closeFEdit(key);
+        r.shape.style.width = "0%";
+        r.shape.classList.remove("negBar");
+        r.numBtn.textContent = "—";
+        r.numBtn.disabled = true;
+        r.shareInput.disabled = true;
+        r.shape.setAttribute("aria-disabled", "true");
+        r.shape.tabIndex = -1;
+        r.track.title = "";
+        if (document.activeElement !== r.shareInput) r.shareInput.value = "";
+        continue;
+      }
+
+      r.numBtn.disabled = false;
+      r.shape.setAttribute("aria-disabled", "false");
+      r.shape.tabIndex = 0;
+      const amt = m.amounts[key], sh = m.shares[key];
+      r.numBtn.textContent = formatMoney(m.native[key], layerCur(key));
+      const isNegP = key === "profit" && amt < 0;
+      r.shape.classList.toggle("negBar", isNegP);
+      r.shape.style.background = F_COLORS[key];
+      const wPct = Math.min(100, Math.max(amt > 0 ? 0.6 : 0, amt / m.scaleMax * 100));
+      r.shape.style.width = isNegP ? "14px" : wPct.toFixed(2) + "%";
+      if (isNegP) r.track.title = t("fLossTip");
+      else r.track.title = t("fTrackTitle")(nm, formatMoney(m.native[key], layerCur(key)), formatPlain(sh, 2));
+      r.shape.setAttribute("aria-valuemin", key === "price" ? "0.01" : "0");
+      r.shape.setAttribute("aria-valuemax", numToClean(m.scaleMax));
+      r.shape.setAttribute("aria-valuenow", String(Number(m.native[key].toFixed(4))));
+      r.shape.setAttribute("aria-label", t("fShapeAria")(nm, formatMoney(m.native[key], layerCur(key))));
+
+      r.numBtn.setAttribute("aria-label", nm + " " + formatMoney(m.native[key], layerCur(key)));
+      r.shareInput.disabled = key === "price";
+      r.shareInput.title = key === "price" ? t("fBaseTip") : t("fShareAria")(nm, numToShareText(sh));
+      r.shareInput.setAttribute("aria-label", t("fShareAria")(nm, numToShareText(sh)));
+      if (document.activeElement !== r.shareInput) {
+        r.shareInput.value = key === "price" ? "100" : numToShareText(sh);
+        r.shareInput.classList.remove("invalid");
+      }
+      if (fActiveEditKey === key) {
+        r.editLabel.textContent = t("fEditTitle")(nm, layerCur(key));
+        r.editPre.textContent = curSym(layerCur(key));
+        if (r.editErrObj) { r.editErr.textContent = formatFunnelErr(r.editErrObj); r.editErr.hidden = false; }
+      }
+    }
+  }
+
+  // ---- I18n & Environment application ----
+  function applyI18n() {
+    const dict = I18N[lang()];
+    rootEl.lang = lang() === "en" ? "en" : "zh-CN";
+    for (const el of doc.querySelectorAll("[data-i18n]")) {
+      const k = el.getAttribute("data-i18n");
+      if (typeof dict[k] === "string") el.textContent = dict[k];
+    }
+    for (const el of doc.querySelectorAll("[data-i18n-html]")) {
+      const k = el.getAttribute("data-i18n-html");
+      if (typeof dict[k] === "string") el.innerHTML = dict[k];
+    }
+    // Column rules list
+    const colList = $("colList");
+    colList.replaceChildren();
+    for (const k of C.COL_KEYS) {
+      const idx = C.COL_KEYS.indexOf(k);
+      const item = doc.createElement("div");
+      item.className = "colItem";
+      const b = doc.createElement("b");
+      b.textContent = C.COL_HEADERS[lang()][idx];
+      const s = doc.createElement("span");
+      s.textContent = dict.colReq[k];
+      item.append(b, s);
+      colList.appendChild(item);
+    }
+    if (bridgeShown()) $("bridgeNote").textContent = dict.bridgeNote;
+    renderCalc(false);
+    if (batch) renderBatchTable();
+  }
+  function bridgeShown() { return !$("bridgeNote").hidden; }
+
+  function applyEnv(data) {
+    if (disposed) return;
+    const prevActive = env.active;
+    if (typeof data.language === "string") env.language = data.language.toLowerCase().startsWith("en") ? "en" : "zh-CN";
+    if (data.theme === "dark" || data.theme === "light") env.theme = data.theme;
+    if (data.density === "compact" || data.density === "normal") env.density = data.density;
+    if (typeof data.reducedMotion === "boolean") env.reducedMotion = data.reducedMotion;
+    if (typeof data.active === "boolean") env.active = data.active;
+    if (typeof data.hostVersion === "string") env.hostVersion = data.hostVersion;
+
+    rootEl.dataset.theme = env.theme;
+    rootEl.dataset.density = env.density;
+    rootEl.classList.toggle("reduce-motion", !!env.reducedMotion);
+    rootEl.lang = lang() === "en" ? "en" : "zh-CN";
+
+    if (prevActive && !env.active && batchRunState.running) cancelBatchRun(true);
+    applyI18n();
+  }
+
+  applyI18n();
+  renderCalc(false);
+})();
+
+</script>

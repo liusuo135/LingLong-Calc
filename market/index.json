@@ -31,6 +31,14 @@
       "entry": "plugins/linglong.noise-meter/index.html",
       "first": "2026-12-31",
       "updated": "2026-12-31"
+    },
+    {
+      "id": "amazon-us-profit-calc",
+      "category": "business.e-commerce.amazon",
+      "manifest": "plugins/amazon-us-profit-calc/manifest.json",
+      "entry": "plugins/amazon-us-profit-calc/index.html",
+      "first": "2026-12-31",
+      "updated": "2026-12-31"
     }
   ]
 }

@@ -1,0 +1,34 @@
+{
+  "id": "amazon-us-profit-calc",
+  "version": "1.3.1",
+  "name": {
+    "zh": "亚马逊利润反推",
+    "en": "Amazon US Profit"
+  },
+  "description": {
+    "zh": "亚马逊美国站利润与利润率测算，支持按目标利润或目标利润率反推售价，以及 Excel 批量计算与导出。",
+    "en": "Amazon US profit and margin calculator with reverse target-price solving and Excel batch calculation."
+  },
+  "author": "Doubao",
+  "category": "business.e-commerce.amazon",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "capabilities": [
+    "import",
+    "export",
+    "template",
+    "clipboard"
+  ],
+  "icon": "M20.6 13.4L11 3H4a1 1 0 0 0-1 1v7l9.6 10.4a2 2 0 0 0 2.8 0l5.2-5.2a2 2 0 0 0 0-2.8ZM8 16l8-8M16 12V8h-4",
+  "details": {
+    "zh": "亚马逊美国站单件利润测算与目标反推（目标利润/目标售价/目标利润率），右侧固定 7 层利润漏斗联动编辑，整页统一多币种切换，Excel 批量计算与导出。",
+    "en": "Amazon US profit calculator with target price/profit/margin reverse solving, fixed-order linked profit funnel, unified page currency switch, and Excel batch calculation."
+  },
+  "changes": {
+    "zh": "v1.3.1：漏斗行间距固定不跳动，就地编辑器改为浮层；占比最多显示 2 位小数、占比框加宽且窄面板自动换行，点击占比自动全选；超大利润或利润率数字自动缩字号收进卡片内。",
+    "en": "v1.3.1: Fixed funnel row spacing with non-displacing overlay editor; shares capped at 2 decimals in wider boxes with narrow-panel wrap and tap-to-select-all; oversized KPI values auto-fit inside cards."
+  },
+  "sha256": "511f28889b806f95b85504c82d03a908fd6d43b06de87bdcae00d733103bf049"
+}
