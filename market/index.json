@@ -39,6 +39,14 @@
       "entry": "plugins/amazon-us-profit-calc/index.html",
       "first": "2026-12-31",
       "updated": "2026-12-31"
+    },
+    {
+      "id": "battery-runtime-flow",
+      "category": "engineering.batteries.runtime",
+      "manifest": "plugins/battery-runtime-flow/manifest.json",
+      "entry": "plugins/battery-runtime-flow/index.html",
+      "first": "2027-01-01",
+      "updated": "2027-01-01"
     }
   ]
 }

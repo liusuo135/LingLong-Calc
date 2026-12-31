@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>电池续航计算器</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #fff;
+    --text: #1a222b;
+    --sub: #6b7482;
+    --border: #e5e8ec;
+    --muted: #edf0f3;
+    --green: #08794c;
+    --mint: #dff6e9;
+    --accent: #13b870;
+    --loss: #d97706;
+    --loss-soft: rgba(217, 119, 6, .18);
+    --shadow: #1327390d;
+    --danger: #c2410c;
+    --danger-bg: #fff4ed;
+    --danger-border: #fdba74;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #141719;
+    --card: #24292d;
+    --text: #f3f5f6;
+    --sub: #acb6bc;
+    --border: #333a40;
+    --muted: #30363b;
+    --green: #64e4aa;
+    --mint: #183e31;
+    --accent: #129960;
+    --loss: #f59e0b;
+    --loss-soft: rgba(245, 158, 11, .2);
+    --shadow: #0005;
+    --danger: #fb923c;
+    --danger-bg: #3a2418;
+    --danger-border: #7c3f1d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); max-width: 100%; overflow-x: hidden; }
+  body, button, input, select {
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  button, input, select { border: 0; border-radius: 10px; padding: 0; background: transparent; }
+  button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  button:hover:not(:disabled) { background: var(--muted); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h2, h3, p { margin: 0; }
+
+  #app { max-width: 1060px; margin: 0 auto; padding: 12px 16px 24px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 2px 10px var(--shadow); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .top-left, .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn { min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  :root[data-theme="dark"] .btn.primary { background: var(--accent); border-color: var(--accent); color: #0d1f16; }
+  .bridge-status { font-size: 12px; color: var(--sub); }
+
+  .help-panel { padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: var(--sub); line-height: 1.65; }
+  .help-panel ul { margin: 6px 0; padding-left: 18px; }
+  .help-panel strong { color: var(--text); }
+
+  .hero { padding: 14px 16px 12px; margin-bottom: 12px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  h2 { font-size: 17px; font-weight: 650; }
+  h3 { font-size: 14px; font-weight: 600; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--muted); color: var(--sub); white-space: nowrap; }
+  .tag.on { background: var(--mint); color: var(--green); font-weight: 600; }
+  .head-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .select-wrap { position: relative; display: inline-flex; }
+  select.unit-sel {
+    height: 32px; min-width: 78px; padding: 0 28px 0 10px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--card); cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+  }
+  .select-wrap::after {
+    content: ""; position: absolute; right: 10px; top: 50%; width: 6px; height: 6px;
+    border-right: 1.6px solid var(--sub); border-bottom: 1.6px solid var(--sub);
+    transform: translateY(-70%) rotate(45deg); pointer-events: none;
+  }
+  .solve-btn {
+    min-height: 32px; padding: 0 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--card); color: var(--sub);
+  }
+  .solve-btn[aria-pressed="true"], .solve-btn.on { background: var(--mint); border-color: var(--accent); color: var(--green); }
+
+  .input-wrap { display: flex; align-items: center; gap: 8px; min-height: 46px; }
+  .val-input {
+    flex: 1 1 0; min-width: 0; height: 46px; padding: 0 12px; font-size: 24px; font-weight: 650;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .val-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(19,184,112,.16); }
+  .val-input.bad { border-color: var(--danger); }
+  .suffix { flex: none; font-size: 14px; font-weight: 600; color: var(--sub); }
+  .hero .val-input { font-size: 28px; height: 50px; }
+  .target-box { min-height: 46px; display: flex; align-items: center; }
+  .hero .target-box { min-height: 50px; }
+  .res-line { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 8px; width: 100%; min-width: 0; cursor: pointer; border-radius: 8px; padding: 2px 0; }
+  .res-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .num-box { flex: 1 1 0; min-width: 0; max-width: 100%; font-size: 24px; font-weight: 700; color: var(--green); line-height: 1.25; padding: 0; }
+  .hero .num-box { font-size: 36px; }
+  .res-unit { flex: none; font-size: 15px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+  .pencil { flex: none; font-size: 14px; color: var(--sub); opacity: .8; align-self: center; }
+  .formula-line { margin-top: 8px; font-size: 12px; color: var(--sub); overflow-wrap: anywhere; }
+
+  .param-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .param-card { padding: 11px 12px 10px; min-width: 0; transition: border-color .15s, background .15s; }
+  .param-card.is-target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .param-card .card-head { margin-bottom: 8px; gap: 6px; }
+  .param-card .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; min-height: 32px; }
+  .param-card .num-box { font-size: 22px; }
+  .param-card .val-input { font-size: 21px; }
+  .param-card .suffix { font-size: 13px; }
+
+  .err-bar {
+    margin-bottom: 12px; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5;
+    background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border);
+  }
+
+  .viz-card { padding: 12px 12px 12px; min-width: 0; }
+  .viz-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .viz-title { font-size: 14px; font-weight: 600; }
+  .scale-note { font-size: 11px; color: var(--loss); }
+  .viz-wrap { position: relative; width: 100%; height: 294px; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; }
+  #vizSvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; overflow: visible; }
+  .flow-dash { stroke-dasharray: 5 7; animation: flowMove 1.1s linear infinite; }
+  body.paused .flow-dash, body.reduced-motion .flow-dash { animation: none !important; }
+  body.reduced-motion .flow-dash { opacity: 0; }
+  @keyframes flowMove { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+
+  .gpill {
+    position: absolute; transform: translate(-50%, -50%); min-height: 28px; padding: 0 9px;
+    border-radius: 999px; background: var(--card); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 650; color: var(--text); white-space: nowrap; line-height: 1.2;
+    box-shadow: 0 1px 4px var(--shadow); z-index: 3; touch-action: manipulation; max-width: 118px;
+  }
+  .gpill:hover:not(:disabled) { border-color: var(--accent); background: var(--card); }
+  .gpill.is-target { border-color: var(--accent); background: var(--mint); color: var(--green); }
+  .gpill.is-dim { opacity: .55; }
+
+  .hbtn {
+    position: absolute; width: 24px; height: 24px; transform: translate(-50%, -50%);
+    border-radius: 50%; background: var(--card); border: 2px solid var(--green);
+    box-shadow: 0 2px 6px rgba(0,0,0,.14); z-index: 4; cursor: grab; touch-action: none;
+  }
+  .hbtn::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+  .hbtn:active { cursor: grabbing; }
+  .hbtn .grip, .hbtn .grip::before, .hbtn .grip::after { display: block; }
+  .hbtn .grip { width: 10px; height: 2px; background: var(--green); position: relative; border-radius: 2px; }
+  .hbtn .grip::before { content: ""; position: absolute; left: 0; top: -3.5px; width: 10px; height: 2px; background: var(--green); border-radius: 2px; }
+  .hbtn .grip::after { content: ""; position: absolute; left: 0; top: 3.5px; width: 10px; height: 2px; background: var(--green); border-radius: 2px; }
+
+  .energy-bar-wrap { margin-top: 4px; }
+  .energy-bar { display: flex; width: 100%; height: 8px; border-radius: 999px; overflow: hidden; background: var(--muted); }
+  .energy-bar i { display: block; height: 100%; }
+  #ebUse { background: var(--accent); }
+  #ebLoss { background: var(--loss); }
+  .energy-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin-top: 7px; font-size: 12px; color: var(--sub); }
+  .energy-legend b { color: var(--text); font-weight: 600; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .edit-pop {
+    position: fixed; z-index: 120; width: min(300px, calc(100vw - 16px)); padding: 12px;
+    background: var(--card); border: 1px solid var(--accent); border-radius: 12px;
+    box-shadow: 0 10px 32px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 9px;
+  }
+  .ep-title { font-size: 14px; font-weight: 650; }
+  .ep-input-row { display: flex; align-items: center; gap: 8px; }
+  #epInput { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--border); background: var(--bg); font-size: 18px; font-weight: 600; }
+  #epInput:focus { outline: none; border-color: var(--accent); }
+  #epUnit { flex: none; font-size: 14px; color: var(--sub); font-weight: 600; }
+  .ep-targets { font-size: 12px; color: var(--sub); }
+  .ep-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ep-chip { min-height: 30px; padding: 0 10px; font-size: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+  .ep-chip.on { border-color: var(--accent); background: var(--mint); color: var(--green); font-weight: 600; }
+  .ep-err { font-size: 12px; color: var(--danger); }
+  .ep-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 150;
+    background: var(--text); color: var(--card); font-size: 13px; padding: 8px 14px; border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.2); max-width: calc(100vw - 24px); text-align: center; pointer-events: none;
+  }
+
+  body[data-density="compact"] #app { padding-top: 8px; }
+  body[data-density="compact"] .param-grid { gap: 8px; margin-bottom: 8px; }
+  body[data-density="compact"] .hero { padding: 10px 12px 8px; margin-bottom: 8px; }
+  body[data-density="compact"] .param-card { padding: 8px 10px; }
+
+  @media (max-width: 860px) {
+    .param-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 420px) {
+    .param-card .sub-head { gap: 4px; }
+    .solve-btn { padding: 0 7px; font-size: 11.5px; }
+    .tag { padding: 2px 6px; font-size: 10.5px; }
+  }
+  @media (max-width: 380px) {
+    #app { padding: 10px 10px 18px; }
+    .hero { padding: 12px 12px 10px; }
+    .param-card { padding: 10px; }
+    .param-card .val-input { font-size: 19px; padding: 0 9px; }
+    select.unit-sel { min-width: 70px; padding-left: 8px; font-size: 12px; }
+    .solve-btn { padding: 0 8px; }
+    .viz-wrap { height: 294px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="top-left">
+      <button type="button" id="resetBtn" class="btn">重置</button>
+      <span id="bridgeStatus" class="bridge-status" hidden>未连接宿主端口，计算仍可离线使用</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="copyBtn" class="btn">复制结果</button>
+      <button type="button" id="helpBtn" class="btn" aria-expanded="false" aria-controls="helpPanel">ⓘ 使用说明</button>
+    </div>
+  </div>
+
+  <div id="helpPanel" class="help-panel card" hidden></div>
+
+  <section class="card hero" id="card-T">
+    <div class="card-head">
+      <div class="title-wrap">
+        <h2 id="title-T">续航时间</h2>
+        <span class="tag on" id="tag-T">计算结果</span>
+      </div>
+      <div class="head-controls">
+        <div class="select-wrap">
+          <select class="unit-sel" id="unit-T" aria-label="续航单位">
+            <option value="h">小时 (h)</option>
+            <option value="min">分钟 (min)</option>
+          </select>
+        </div>
+        <button type="button" class="solve-btn" id="solve-T" data-solve="T" hidden>设为求解目标</button>
+      </div>
+    </div>
+    <div class="input-wrap" id="iw-T">
+      <input class="val-input" id="in-T" data-field="T" type="text" inputmode="decimal" autocomplete="off" aria-label="续航时间">
+      <span class="suffix" id="suffix-T">h</span>
+    </div>
+    <div class="target-box" id="tb-T">
+      <div class="res-line" role="button" tabindex="0" id="resBtn-T" data-editres="T">
+        <div class="num-box" id="nf-T"></div>
+        <span class="res-unit" id="ru-T">h</span>
+        <span class="pencil" aria-hidden="true">✎</span>
+      </div>
+    </div>
+    <p class="formula-line" id="eqLine"></p>
+  </section>
+
+  <section class="param-grid">
+    <div class="card param-card" id="card-C">
+      <div class="card-head">
+        <h3 id="title-C">电池容量</h3>
+        <div class="select-wrap">
+          <select class="unit-sel" id="unit-C" aria-label="容量单位">
+            <option value="mAh">mAh</option>
+            <option value="Ah">Ah</option>
+          </select>
+        </div>
+      </div>
+      <div class="sub-head">
+        <button type="button" class="solve-btn" id="solve-C" data-solve="C" aria-pressed="false">◎ 反推容量</button>
+        <span class="tag" id="tag-C">已知量</span>
+      </div>
+      <div class="input-wrap" id="iw-C">
+        <input class="val-input" id="in-C" data-field="C" type="text" inputmode="decimal" autocomplete="off" aria-label="电池容量">
+        <span class="suffix" id="suffix-C">mAh</span>
+      </div>
+      <div class="target-box" id="tb-C" hidden>
+        <div class="res-line" role="button" tabindex="0" id="resBtn-C" data-editres="C">
+          <div class="num-box" id="nf-C"></div>
+          <span class="res-unit" id="ru-C">mAh</span>
+          <span class="pencil" aria-hidden="true">✎</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card param-card" id="card-U">
+      <div class="card-head">
+        <h3 id="title-U">电压</h3>
+        <span class="tag" style="background:transparent">V</span>
+      </div>
+      <div class="sub-head">
+        <button type="button" class="solve-btn" id="solve-U" data-solve="U" aria-pressed="false">◎ 反推电压</button>
+        <span class="tag" id="tag-U">已知量</span>
+      </div>
+      <div class="input-wrap" id="iw-U">
+        <input class="val-input" id="in-U" data-field="U" type="text" inputmode="decimal" autocomplete="off" aria-label="电压">
+        <span class="suffix" id="suffix-U">V</span>
+      </div>
+      <div class="target-box" id="tb-U" hidden>
+        <div class="res-line" role="button" tabindex="0" id="resBtn-U" data-editres="U">
+          <div class="num-box" id="nf-U"></div>
+          <span class="res-unit" id="ru-U">V</span>
+          <span class="pencil" aria-hidden="true">✎</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card param-card" id="card-P">
+      <div class="card-head">
+        <h3 id="title-P">负载功率</h3>
+        <div class="select-wrap">
+          <select class="unit-sel" id="unit-P" aria-label="功率单位">
+            <option value="W">W</option>
+            <option value="kW">kW</option>
+          </select>
+        </div>
+      </div>
+      <div class="sub-head">
+        <button type="button" class="solve-btn" id="solve-P" data-solve="P" aria-pressed="false">◎ 反推功率</button>
+        <span class="tag" id="tag-P">已知量</span>
+      </div>
+      <div class="input-wrap" id="iw-P">
+        <input class="val-input" id="in-P" data-field="P" type="text" inputmode="decimal" autocomplete="off" aria-label="负载功率">
+        <span class="suffix" id="suffix-P">W</span>
+      </div>
+      <div class="target-box" id="tb-P" hidden>
+        <div class="res-line" role="button" tabindex="0" id="resBtn-P" data-editres="P">
+          <div class="num-box" id="nf-P"></div>
+          <span class="res-unit" id="ru-P">W</span>
+          <span class="pencil" aria-hidden="true">✎</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card param-card" id="card-eta">
+      <div class="card-head">
+        <h3 id="title-eta">转换效率</h3>
+        <span class="tag" style="background:transparent">%</span>
+      </div>
+      <div class="sub-head">
+        <button type="button" class="solve-btn" id="solve-eta" data-solve="eta" aria-pressed="false">◎ 反推效率</button>
+        <span class="tag" id="tag-eta">已知量</span>
+      </div>
+      <div class="input-wrap" id="iw-eta">
+        <input class="val-input" id="in-eta" data-field="eta" type="text" inputmode="decimal" autocomplete="off" aria-label="转换效率">
+        <span class="suffix" id="suffix-eta">%</span>
+      </div>
+      <div class="target-box" id="tb-eta" hidden>
+        <div class="res-line" role="button" tabindex="0" id="resBtn-eta" data-editres="eta">
+          <div class="num-box" id="nf-eta"></div>
+          <span class="res-unit" id="ru-eta">%</span>
+          <span class="pencil" aria-hidden="true">✎</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="errBar" class="err-bar" role="alert" hidden></div>
+
+  <section class="card viz-card">
+    <div class="viz-head">
+      <span class="viz-title" id="vizTitle">电池与能量流动</span>
+      <span class="scale-note" id="scaleNote" hidden></span>
+    </div>
+    <div class="viz-wrap" id="vizWrap">
+      <svg id="vizSvg" aria-hidden="true"></svg>
+      <button type="button" class="gpill" id="gp-C" data-edit="C"><span id="gpText-C"></span></button>
+      <button type="button" class="gpill" id="gp-U" data-edit="U"><span id="gpText-U"></span></button>
+      <button type="button" class="gpill" id="gp-eta" data-edit="eta"><span id="gpText-eta"></span></button>
+      <button type="button" class="gpill" id="gp-P" data-edit="P"><span id="gpText-P"></span></button>
+      <button type="button" class="gpill" id="gp-T" data-edit="T"><span id="gpText-T"></span></button>
+
+      <button type="button" class="hbtn" id="h-C" data-handle="C" role="slider"><span class="grip" aria-hidden="true"></span></button>
+      <button type="button" class="hbtn" id="h-eta" data-handle="eta" role="slider"><span class="grip" aria-hidden="true"></span></button>
+      <button type="button" class="hbtn" id="h-P" data-handle="P" role="slider"><span class="grip" aria-hidden="true"></span></button>
+      <button type="button" class="hbtn" id="h-T" data-handle="T" role="slider"><span class="grip" aria-hidden="true"></span></button>
+    </div>
+    <div class="energy-bar-wrap">
+      <div class="energy-bar" aria-hidden="true"><i id="ebUse"></i><i id="ebLoss"></i></div>
+      <div class="energy-legend" id="energyLegend"></div>
+    </div>
+  </section>
+</div>
+
+<div id="editPop" class="edit-pop" role="dialog" aria-modal="false" hidden>
+  <div class="ep-title" id="epTitle"></div>
+  <div class="ep-input-row">
+    <input id="epInput" type="text" inputmode="decimal" autocomplete="off" aria-label="数值">
+    <span id="epUnit"></span>
+  </div>
+  <div class="ep-targets" id="epTargets" hidden>
+    <span id="epTargetsLabel"></span>
+    <div class="ep-chips" id="epChips"></div>
+  </div>
+  <p class="ep-err" id="epErr" hidden></p>
+  <div class="ep-actions">
+    <button type="button" class="btn" id="epCancel">取消</button>
+    <button type="button" class="btn primary" id="epOk">确认</button>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const FIELDS = ["C", "U", "P", "eta", "T"];
+  const PARAMS = ["C", "U", "P", "eta"];
+  const HANDLES = ["C", "eta", "P", "T"];
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  const SVG_TEXT_COLOR = "var(--sub)";
+
+  // Handle fixed scales and business steps (canonical units)
+  const SPEC = {
+    C:   { min: 0, max: 50, step: 0.1 },     // C in Ah on track
+    eta: { min: 0.005, max: 1, step: 0.005 }, // fraction on arc (0.5% .. 100%)
+    P:   { min: 1, max: 200, step: 1 },      // P in W on bar (1 .. 200 W)
+    T:   { min: 0, max: 24, step: 0.05 }     // T in hours on timeline (0 .. 24 h, 0.05 h snap)
+  };
+
+  const I18N = {
+    "zh-CN": {
+      title: "电池续航计算器",
+      reset: "重置", copy: "复制结果", copied: "已复制", copyFail: "自动复制不可用，请长按或按 Ctrl/Cmd+C 复制以下内容：",
+      close: "关闭", help: "ⓘ 使用说明",
+      helpHtml: `<ul>
+        <li><strong>正算与反推：</strong>默认由容量、电压、负载功率、效率正算续航。点击任一参数卡的「◎ 反推」按钮，该参数变为计算结果，其余四项（含续航）变为已知量；直接修改任一已知量即可实时求解。</li>
+        <li><strong>直接编辑：</strong>结果卡的大数字、计算图中的数值胶囊均可点击精确输入。修改「计算结果」时可选择接下来反推哪个量；点击「取消」或按 Esc 恢复原值，确认后其余已知量保持不变。</li>
+        <li><strong>图形拖动：</strong>电池左侧滑钮拖动容量 C（量程 0–50 Ah，步长 0.1 Ah）；转换圆弧滑钮拖动效率 η（0.5%–100%，步长 0.5%）；负载柱滑钮拖动功率 P（1–200 W，步长 1 W）；底部时间轴滑钮拖动续航 T（0–24 h，步长 0.05 h）。也可聚焦滑钮后用方向键 / PageUp / PageDown 操作。拖动当前求解目标对应滑钮时，会先把它固定为当前位置数值并自动切换求解目标（目标提示会说明），其余已知量不变。</li>
+        <li><strong>公式与条件：</strong>额定能量 E = C(Ah)×U，有效能量 E_out = E×η，续航 T = E_out ÷ P = C(Ah)×U×η÷P。已知电压、功率、效率须大于 0，效率不超过 100%，容量与目标续航不小于 0；反推电压要求 C&gt;0 且目标续航&gt;0，反推功率要求 T&gt;0 且 C&gt;0，反推效率要求算出的 η≤100%，否则提示无解并清除失效结果。</li>
+        <li><strong>单位与精度：</strong>内部始终以完整精度存储，显示时按需四舍五入；切换 mAh/Ah、W/kW、h/min 不改变实际物理量。图元位置采用固定量程，超出量程时滑钮贴边并在顶部提示，准确读数始终以数值为准。</li>
+        <li><strong>权限与隐私：</strong>仅在本地计算，不联网、不采集传感器。声明「剪贴板」权限仅用于点击「复制结果」时写入计算摘要；若浏览器拒绝，会弹出可手动复制的文本框。</li>
+      </ul>`,
+      fieldName: { C: "电池容量", U: "电压", P: "负载功率", eta: "转换效率", T: "续航时间" },
+      resultTag: "计算结果", knownTag: "已知量", targetHint: "当前求解",
+      solveBtn: { C: "◎ 反推容量", U: "◎ 反推电压", P: "◎ 反推功率", eta: "◎ 反推效率", T: "反推续航时间" },
+      solveAria: { C: "将电池容量设为求解目标", U: "将电压设为求解目标", P: "将负载功率设为求解目标", eta: "将转换效率设为求解目标", T: "将续航时间设为求解目标" },
+      unitH: "小时 (h)", unitMin: "分钟 (min)",
+      vizTitle: "电池与能量流动",
+      nodeC: "电池", nodeEta: "转换", nodeP: "负载",
+      scaleNote: "部分图元超出固定量程，滑钮已贴边（数值读数准确）",
+      scaleC: "Ah", etaSymbol: "η",
+      ratedText: v => `额定 ${v} Wh`, lossText: v => `损耗 ${v} W`, outText: v => `输出 ${v} Wh`,
+      legendRated: "额定储能", legendUse: "有效输出能量", legendLoss: "转换损耗能量",
+      unitName: { C: u => u, U: () => "V", P: u => u, eta: () => "%", T: u => (u === "h" ? "h" : "min") },
+      handleAria: { C: "拖动调整电池容量", eta: "拖动调整转换效率", P: "拖动调整负载功率", T: "拖动调整续航时间" },
+      gpAria: f => `图中数值，点击修改${I18N["zh-CN"].fieldName[f]}`,
+      resAria: f => `计算结果 ${I18N["zh-CN"].fieldName[f]}，点击修改`,
+      editTitle: f => `修改${I18N["zh-CN"].fieldName[f]}`,
+      editResTitle: f => `修改结果 ${I18N["zh-CN"].fieldName[f]}`,
+      nextSolve: "该值将作为已知量，接下来反推：",
+      ok: "确认", cancel: "取消",
+      draftErr: "输入不完整或不是有效数字（如 12、3.7）；可输入 0 检查零值，输完小数后自动恢复计算。",
+      neg_C: "电池容量不能为负，请输入不小于 0 的容量。",
+      zero_U: "电池电压需大于 0 V，请输入有效标称电压。",
+      zero_P: "负载功率需大于 0 W（零功率对应无限续航，无法给出有限结果）。",
+      bad_eta: "转换效率需大于 0% 且不超过 100%，请检查效率输入。",
+      neg_T: "目标续航不能为负，请输入不小于 0 的小时数。",
+      draftTargetErr: "已知量输入无效，请先修正标红输入框。",
+      overflow: "数值超出可计算范围（上限 10¹²），请缩小输入量级。",
+      res_zero_U: "无法反推出非零电压：请把目标续航设为大于 0 的数值。",
+      res_zero_P: "无法反推出正负载功率：请确认目标续航与电池容量均大于 0。",
+      res_zero_eta: "目标续航为 0 时反推效率无物理意义，请输入大于 0 的目标续航。",
+      etaOver: p => `无解：按目标续航反推需要 ${p}% 的转换效率，超过物理上限 100%。请增大电池容量/电压、降低负载功率或缩短目标续航。`,
+      toastToParam: (a, b) => `已固定${a}为当前数值，改为反推${b}`,
+      copyTitle: "电池续航计算",
+      eqText: (cStr, uStr, etaStr, pStr, eOutStr, tStr, tU) => `${cStr} mAh × ${uStr} V × ${etaStr}% ÷ ${pStr} W → 有效 ${eOutStr} Wh，续航 ${tStr} ${tU}`,
+      bridgeOff: "未连接宿主端口，计算仍可离线使用",
+      toastReset: "已恢复默认参数"
+    },
+    en: {
+      title: "Battery Runtime Calculator",
+      reset: "Reset", copy: "Copy result", copied: "Copied", copyFail: "Auto copy unavailable. Long-press or press Ctrl/Cmd+C to copy:",
+      close: "Close", help: "ⓘ Help",
+      helpHtml: `<ul>
+        <li><strong>Forward & reverse:</strong> Runtime is solved by default from capacity, voltage, load power and efficiency. Click “◎ Solve” on any parameter card to make it the result; the other four values (including runtime) become known inputs. Edit any known input for live solving.</li>
+        <li><strong>Direct edit:</strong> Click the large result number or any numeric pill in the diagram to type an exact value. Editing a computed result lets you pick the next quantity to solve for; “Cancel” or Esc restores the original state while all other knowns stay fixed.</li>
+        <li><strong>Diagram drag:</strong> Left battery handle sets capacity C (0–50 Ah, step 0.1 Ah); converter arc handle sets efficiency η (0.5%–100%, step 0.5%); load bar handle sets power P (1–200 W, step 1 W); bottom timeline handle sets runtime T (0–24 h, step 0.05 h). Handles also support Arrow keys and PageUp/PageDown when focused. Dragging the handle of the currently computed target pins it to that value and switches the target (shown in a toast) while keeping all other knowns unchanged.</li>
+        <li><strong>Formula & limits:</strong> Nominal energy E = C(Ah)×U, delivered energy E_out = E×η, runtime T = E_out ÷ P. Known voltage, power and efficiency must be &gt; 0, efficiency ≤ 100%, capacity and target runtime ≥ 0. Solving voltage requires C&gt;0 and target runtime &gt; 0; solving power requires T&gt;0 and C&gt;0; solving efficiency requires the result ≤ 100%, otherwise an infeasible message is shown and stale results are cleared.</li>
+        <li><strong>Units & precision:</strong> Values are stored at full precision and rounded only for display. Switching mAh/Ah, W/kW or h/min never changes physical values. Positions use fixed scales; beyond-scale markers pin to track ends with a notice while numeric readouts stay exact.</li>
+        <li><strong>Permissions & privacy:</strong> Everything runs offline with no network or sensors. The clipboard capability is used only when you press “Copy result”; if blocked, a manual-copy dialog opens.</li>
+      </ul>`,
+      fieldName: { C: "Battery capacity", U: "Voltage", P: "Load power", eta: "Efficiency", T: "Runtime" },
+      resultTag: "Result", knownTag: "Known", targetHint: "Solving",
+      solveBtn: { C: "◎ Solve capacity", U: "◎ Solve voltage", P: "◎ Solve power", eta: "◎ Solve efficiency", T: "Solve runtime" },
+      solveAria: { C: "Set battery capacity as solve target", U: "Set voltage as solve target", P: "Set load power as solve target", eta: "Set efficiency as solve target", T: "Set runtime as solve target" },
+      unitH: "Hours (h)", unitMin: "Minutes (min)",
+      vizTitle: "Battery & Energy Flow",
+      nodeC: "Battery", nodeEta: "Convert", nodeP: "Load",
+      scaleNote: "Some markers exceed fixed scales and are pinned at ends (numeric readouts are exact)",
+      scaleC: "Ah", etaSymbol: "η",
+      ratedText: v => `Rated ${v} Wh`, lossText: v => `Loss ${v} W`, outText: v => `Out ${v} Wh`,
+      legendRated: "Nominal energy", legendUse: "Delivered energy", legendLoss: "Conversion loss",
+      unitName: { C: u => u, U: () => "V", P: u => u, eta: () => "%", T: u => (u === "h" ? "h" : "min") },
+      handleAria: { C: "Drag to adjust battery capacity", eta: "Drag to adjust efficiency", P: "Drag to adjust load power", T: "Drag to adjust runtime" },
+      gpAria: f => `Diagram value, tap to edit ${I18N.en.fieldName[f]}`,
+      resAria: f => `Result ${I18N.en.fieldName[f]}, tap to edit`,
+      editTitle: f => `Edit ${I18N.en.fieldName[f]}`,
+      editResTitle: f => `Edit result ${I18N.en.fieldName[f]}`,
+      nextSolve: "Keep this as a known value, then solve for:",
+      ok: "Apply", cancel: "Cancel",
+      draftErr: "Incomplete or invalid number (e.g. 12, 3.7). Enter 0 to test zero or finish typing the number to resume.",
+      neg_C: "Capacity cannot be negative. Enter a capacity ≥ 0.",
+      zero_U: "Voltage must be greater than 0 V.",
+      zero_P: "Load power must be greater than 0 W (zero load implies unbounded runtime).",
+      bad_eta: "Efficiency must be above 0% and at most 100%.",
+      neg_T: "Target runtime cannot be negative. Enter hours ≥ 0.",
+      draftTargetErr: "A known input is invalid. Fix the highlighted field to resume.",
+      overflow: "Value exceeds the supported range (up to 10¹²). Reduce the magnitude.",
+      res_zero_U: "Cannot solve for zero voltage: set target runtime above 0.",
+      res_zero_P: "Cannot solve for positive load power: keep both target runtime and capacity above 0.",
+      res_zero_eta: "Efficiency is undefined at zero target runtime. Enter a target runtime above 0.",
+      etaOver: p => `No solution: the target runtime requires ${p}% efficiency, above the 100% physical limit. Increase capacity/voltage, lower load power or shorten target runtime.`,
+      toastToParam: (a, b) => `Pinned ${a} to dragged value; now solving ${b}`,
+      copyTitle: "Battery runtime summary",
+      eqText: (cStr, uStr, etaStr, pStr, eOutStr, tStr, tU) => `${cStr} mAh × ${uStr} V × ${etaStr}% ÷ ${pStr} W → ${eOutStr} Wh delivered, runtime ${tStr} ${tU}`,
+      bridgeOff: "Host port not connected; local calculation still works",
+      toastReset: "Default values restored"
+    }
+  };
+
+  // ---------- Environment & port bridge ----------
+  const env = {
+    language: "zh-CN", theme: "light", density: "normal", reducedMotion: false, active: true,
+    capabilities: [], declared: [], resources: [], hostVersion: ""
+  };
+  let lang = "zh-CN";
+  const t = () => I18N[lang];
+  let port = null, disposed = false, reqSeq = 1;
+  const pendingReqs = new Map();
+  const ac = new AbortController();
+
+  function rpc(type, key, value) {
+    return new Promise(resolve => {
+      if (!port || disposed) return resolve(null);
+      const requestId = reqSeq++;
+      const timer = setTimeout(() => { pendingReqs.delete(requestId); resolve(null); }, 2500);
+      pendingReqs.set(requestId, res => { clearTimeout(timer); resolve(res && !res.error ? res.value : null); });
+      try {
+        const msg = { type, requestId, key };
+        if (arguments.length >= 3) msg.value = value;
+        port.postMessage(msg);
+      } catch (_) { clearTimeout(timer); pendingReqs.delete(requestId); resolve(null); }
+    });
+  }
+
+  function onPortMessage(ev) {
+    const d = ev.data;
+    if (!d || typeof d !== "object") return;
+    if (d.type === "result" && Number.isSafeInteger(d.requestId)) {
+      const cb = pendingReqs.get(d.requestId);
+      if (cb) { pendingReqs.delete(d.requestId); cb(d); }
+    } else if (d.type === "environment") {
+      const keys = ["language", "theme", "density", "reducedMotion", "active", "capabilities", "declared", "hostVersion", "resources"];
+      for (const k of keys) if (k in d) env[k] = d[k];
+      if (!env.active) {
+        cancelActiveWork();
+        closeEdit(false);
+        applyMotionState();
+        return;
+      }
+      applyEnv();
+    } else if (d.type === "dispose") {
+      cleanup();
+    }
+  }
+
+  function onInitMessage(event) {
+    if (event.source !== parent || event.data?.type !== "init" || event.data.version !== 1 || !event.ports || !event.ports[0]) return;
+    window.removeEventListener("message", onInitMessage);
+    port = event.ports[0];
+    const d = event.data;
+    for (const k of ["language", "theme", "density", "reducedMotion", "active", "capabilities", "declared", "hostVersion", "resources", "nativeCapabilities"]) {
+      if (k in d) env[k] = d[k];
+    }
+    if (port.addEventListener) {
+      port.addEventListener("message", onPortMessage);
+      port.start();
+    } else {
+      port.onmessage = onPortMessage;
+    }
+    if (port) {
+      clearTimeout(bridgeTimer);
+      $("bridgeStatus").hidden = true;
+    }
+    applyEnv();
+    rpc("get", "unitPrefs").then(v => {
+      if (!v || typeof v !== "object" || disposed) return;
+      if (v.cap === "mAh" || v.cap === "Ah") state.units.cap = v.cap;
+      if (v.power === "W" || v.power === "kW") state.units.power = v.power;
+      if (v.time === "h" || v.time === "min") state.units.time = v.time;
+      syncRawFromVals();
+      renderAll(true);
+    });
+  }
+  window.addEventListener("message", onInitMessage);
+  const bridgeTimer = setTimeout(() => {
+    if (!port && !disposed) { $("bridgeStatus").textContent = t().bridgeOff; $("bridgeStatus").hidden = false; }
+  }, 3500);
+
+  // ---------- State & math ----------
+  const state = {
+    target: "T",
+    vals: { C: 10000, U: 3.7, P: 10, eta: 0.9, T: 3.33 }, // canonical: mAh, V, W, fraction, hour
+    raw: { C: "10000", U: "3.7", P: "10", eta: "90", T: "3.33" },
+    units: { cap: "mAh", power: "W", time: "h" },
+    draftBad: null,
+    sol: null, // { value: canonical result } when valid
+    error: null,
+    lastParam: "C"
+  };
+
+  function toDisplay(f, c) {
+    if (f === "C") return state.units.cap === "Ah" ? c / 1000 : c;
+    if (f === "P") return state.units.power === "kW" ? c / 1000 : c;
+    if (f === "T") return state.units.time === "min" ? c * 60 : c;
+    if (f === "eta") return c * 100;
+    return c;
+  }
+  function fromDisplay(f, d) {
+    if (f === "C") return state.units.cap === "Ah" ? d * 1000 : d;
+    if (f === "P") return state.units.power === "kW" ? d * 1000 : d;
+    if (f === "T") return state.units.time === "min" ? d / 60 : d;
+    if (f === "eta") return d / 100;
+    return d;
+  }
+  function unitLabel(f) { return t().unitName[f](f === "C" ? state.units.cap : f === "P" ? state.units.power : f === "T" ? state.units.time : ""); }
+
+  function trimZeros(s) {
+    if (!s.includes(".")) return s === "-0" ? "0" : s;
+    const out = s.replace(/0+$/, "").replace(/\.$/, "");
+    return out === "-0" ? "0" : out;
+  }
+  function toFixedSafe(v, maxDec) {
+    if (!Number.isFinite(v)) return "0";
+    const s = v.toFixed(maxDec);
+    return trimZeros(s);
+  }
+  function fmtInput(v) {
+    if (!Number.isFinite(v)) return "";
+    if (v !== 0 && (Math.abs(v) >= 1e10 || Math.abs(v) < 1e-6)) return String(Number(v.toPrecision(10)));
+    return toFixedSafe(v, 8);
+  }
+  function groupInt(s) {
+    return s.replace(/^(-?\d+)(\.\d+)?$/, (_, a, b) => a.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (b || ""));
+  }
+  function fmtResult(f, cval) {
+    if (!Number.isFinite(cval)) return "—";
+    if (cval !== 0 && (Math.abs(cval) >= 1e12 || Math.abs(cval) < 1e-5)) {
+      const exp = cval.toExponential(4);
+      return exp;
+    }
+    const disp = toDisplay(f, cval);
+    const maxDec = f === "eta" ? 2 : 2;
+    return groupInt(toFixedSafe(disp, maxDec));
+  }
+  function fmtShort(v, maxDec = 2) {
+    if (!Number.isFinite(v)) return "—";
+    if (v !== 0 && (Math.abs(v) >= 1e10 || Math.abs(v) < 1e-5)) return v.toExponential(2);
+    return groupInt(toFixedSafe(v, maxDec));
+  }
+
+  function checkKnownDomain(f, c) {
+    if (!Number.isFinite(c) || Math.abs(c) > 1e12) return { code: "overflow", field: f };
+    if (f === "C" && c < 0) return { code: "neg_C", field: f };
+    if (f === "U" && c <= 0) return { code: "zero_U", field: f };
+    if (f === "P" && c <= 0) return { code: "zero_P", field: f };
+    if (f === "eta" && (c <= 0 || c > 1)) return { code: "bad_eta", field: f };
+    if (f === "T" && c < 0) return { code: "neg_T", field: f };
+    return null;
+  }
+
+  function solveFrom(vals, target, draftBad) {
+    for (const f of FIELDS) {
+      if (f === target) continue;
+      if (draftBad === f) return { ok: false, error: { code: "draft", field: f } };
+      const e = checkKnownDomain(f, vals[f]);
+      if (e) return { ok: false, error: e };
+    }
+    const C_Ah = vals.C / 1000, U = vals.U, P = vals.P, eta = vals.eta, T = vals.T;
+    let out;
+    if (target === "T") out = (C_Ah * U * eta) / P;
+    else if (target === "C") out = ((T * P) / (U * eta)) * 1000;
+    else if (target === "U") out = (T * P) / (C_Ah * eta);
+    else if (target === "P") out = (C_Ah * U * eta) / T;
+    else out = (T * P) / (C_Ah * U);
+
+    if (!Number.isFinite(out) || Math.abs(out) > 1e12) return { ok: false, error: { code: "overflow", field: target } };
+    if (target === "U" && !(out > 0)) return { ok: false, error: { code: "res_zero_U", field: target } };
+    if (target === "P" && !(out > 0)) return { ok: false, error: { code: "res_zero_P", field: target } };
+    if (target === "eta") {
+      if (!(out > 0)) return { ok: false, error: { code: "res_zero_eta", field: target } };
+      if (out > 1) return { ok: false, error: { code: "eta_over", field: target, pct: out * 100 } };
+    }
+    return { ok: true, value: out };
+  }
+
+  function recompute() {
+    const r = solveFrom(state.vals, state.target, state.draftBad);
+    if (r.ok) {
+      state.vals[state.target] = r.value;
+      state.sol = r.value;
+      state.error = null;
+      state.raw[state.target] = fmtInput(toDisplay(state.target, r.value));
+    } else {
+      state.sol = null;
+      state.error = r.error;
+    }
+  }
+
+  function errorMessage(err) {
+    if (!err) return "";
+    const T = t();
+    switch (err.code) {
+      case "draft": return err.field === state.target ? T.draftTargetErr : T.draftErr;
+      case "neg_C": return T.neg_C;
+      case "zero_U": return T.zero_U;
+      case "zero_P": return T.zero_P;
+      case "bad_eta": return T.bad_eta;
+      case "neg_T": return T.neg_T;
+      case "overflow": return T.overflow;
+      case "res_zero_U": return T.res_zero_U;
+      case "res_zero_P": return T.res_zero_P;
+      case "res_zero_eta": return T.res_zero_eta;
+      case "eta_over": return T.etaOver(fmtShort(err.pct, 2));
+      default: return T.draftErr;
+    }
+  }
+
+  function parseInput(str) {
+    if (typeof str !== "string") return NaN;
+    const s = str.trim().replace(/,/g, "");
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return Number(s);
+  }
+
+  function syncRawFromVals() {
+    for (const f of FIELDS) state.raw[f] = fmtInput(toDisplay(f, state.vals[f]));
+  }
+
+  function showNumber(el, value) {
+    if (typeof window.LingLong?.numberFlow === "function") window.LingLong.numberFlow(el, value);
+    else el.textContent = String(value);
+  }
+
+  // ---------- Card rendering ----------
+  const inputEls = { C: $("in-C"), U: $("in-U"), P: $("in-P"), eta: $("in-eta"), T: $("in-T") };
+  const unitSelEls = { C: $("unit-C"), P: $("unit-P"), T: $("unit-T") };
+
+  function renderCards() {
+    const T = t(), target = state.target, valid = (state.sol !== null);
+    for (const f of FIELDS) {
+      const isT = f === target;
+      $("title-" + f).textContent = T.fieldName[f];
+      $("card-" + f).classList.toggle("is-target", isT);
+      $("tag-" + f).textContent = isT ? T.resultTag : T.knownTag;
+      $("tag-" + f).classList.toggle("on", isT);
+      $("iw-" + f).hidden = isT;
+      $("tb-" + f).hidden = !isT;
+
+      const sb = $("solve-" + f);
+      if (f === "T") {
+        sb.hidden = isT;
+        sb.textContent = T.solveBtn.T;
+        sb.setAttribute("aria-label", T.solveAria.T);
+      } else {
+        sb.textContent = T.solveBtn[f];
+        sb.setAttribute("aria-pressed", isT ? "true" : "false");
+        sb.setAttribute("aria-label", T.solveAria[f]);
+      }
+
+      const uLab = unitLabel(f);
+      $("suffix-" + f).textContent = uLab;
+      if (f === "C") { unitSelEls.C.value = state.units.cap; unitSelEls.C.setAttribute("aria-label", lang === "en" ? "Capacity unit" : "容量单位"); }
+      if (f === "P") { unitSelEls.P.value = state.units.power; unitSelEls.P.setAttribute("aria-label", lang === "en" ? "Power unit" : "功率单位"); }
+      if (f === "T") {
+        unitSelEls.T.options[0].textContent = T.unitH;
+        unitSelEls.T.options[1].textContent = T.unitMin;
+        unitSelEls.T.value = state.units.time;
+        unitSelEls.T.setAttribute("aria-label", lang === "en" ? "Runtime unit" : "续航单位");
+      }
+
+      const inp = inputEls[f];
+      if (!isT) {
+        if (document.activeElement !== inp) inp.value = state.raw[f] !== undefined ? state.raw[f] : fmtInput(toDisplay(f, state.vals[f]));
+        inp.classList.toggle("bad", !!(state.error && state.error.field === f));
+        inp.setAttribute("aria-label", T.fieldName[f]);
+      } else {
+        const nfEl = $("nf-" + f);
+        const txt = valid ? fmtResult(f, state.sol) : "—";
+        if (txt !== "—" || nfEl.textContent !== "—" || !nfEl.firstElementChild) showNumber(nfEl, txt);
+        $("ru-" + f).textContent = uLab;
+        const rb = $("resBtn-" + f);
+        rb.setAttribute("aria-label", T.resAria(f));
+        rb.title = T.editResTitle(f);
+      }
+    }
+
+    // Formula / equation line reflects actual displayed numbers and copy values
+    const v = state.vals;
+    if (valid) {
+      const eOut = v.C / 1000 * v.U * v.eta;
+      const cDisp = fmtShort(toDisplay("C", v.C), 2);
+      const capUnit = state.units.cap;
+      const pDisp = fmtShort(toDisplay("P", v.P), 3);
+      const pUnit = state.units.power;
+      if (lang === "zh-CN") {
+        $("eqLine").textContent = `额定 ${fmtShort(v.C / 1000 * v.U, 2)} Wh × 效率 ${fmtShort(v.eta * 100, 2)}% = 有效 ${fmtShort(eOut, 2)} Wh；容量 ${cDisp} ${capUnit} · 功率 ${pDisp} ${pUnit} · 电压 ${fmtShort(v.U, 3)} V · 续航 ${fmtResult("T", v.T)} ${unitLabel("T")}`;
+      } else {
+        $("eqLine").textContent = `${fmtShort(v.C / 1000 * v.U, 2)} Wh × ${fmtShort(v.eta * 100, 2)}% = ${fmtShort(eOut, 2)} Wh delivered; ${cDisp} ${capUnit} · ${pDisp} ${pUnit} · ${fmtShort(v.U, 3)} V · runtime ${fmtResult("T", v.T)} ${unitLabel("T")}`;
+      }
+    } else {
+      $("eqLine").textContent = lang === "en" ? "T = C(Ah) × U × η ÷ P" : "T = 容量(Ah) × 电压 × 效率 ÷ 负载功率";
+    }
+
+    const errBar = $("errBar");
+    if (state.error) { errBar.textContent = errorMessage(state.error); errBar.hidden = false; }
+    else { errBar.textContent = ""; errBar.hidden = true; }
+  }
+
+  // ---------- Interactive diagram ----------
+  const wrap = $("vizWrap"), svg = $("vizSvg");
+  let geom = null, vizBuilt = false;
+  const se = {};
+  function mk(tag, attrs, parent) {
+    const el = document.createElementNS(SVGNS, tag);
+    if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(el);
+    return el;
+  }
+  function buildVizSvg() {
+    if (vizBuilt) return;
+    se.tC = mk("text", { "font-size": 12, "font-weight": 600, fill: "var(--text)", "text-anchor": "middle", y: 17 });
+    se.tEta = mk("text", { "font-size": 12, "font-weight": 600, fill: "var(--text)", "text-anchor": "middle", y: 17 });
+    se.tP = mk("text", { "font-size": 12, "font-weight": 600, fill: "var(--text)", "text-anchor": "middle", y: 17 });
+
+    se.pipe1Bg = mk("line", { stroke: "var(--border)", "stroke-width": 8, "stroke-linecap": "round" });
+    se.pipe2Bg = mk("line", { stroke: "var(--border)", "stroke-width": 8, "stroke-linecap": "round" });
+    se.pipe1F = mk("line", { class: "flow-dash", stroke: "var(--accent)", "stroke-width": 3.5, "stroke-linecap": "round" });
+    se.pipe2F = mk("line", { class: "flow-dash", stroke: "var(--accent)", "stroke-width": 3.5, "stroke-linecap": "round" });
+
+    // Battery scale and body
+    se.cTrack = mk("line", { id: "cTrack", stroke: "var(--muted)", "stroke-width": 5, "stroke-linecap": "round" });
+    se.cTickTop = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "end" });
+    se.cTickMid = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "end" });
+    se.cTickBot = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "end" });
+    se.cUnit = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "middle" });
+    se.batTerm = mk("rect", { rx: 2, fill: "var(--sub)" });
+    se.batOuter = mk("rect", { rx: 9, fill: "var(--card)", stroke: "var(--sub)", "stroke-width": 1.6 });
+    se.batLoss = mk("rect", { fill: "var(--loss)", "fill-opacity": 0.32 });
+    se.batUse = mk("rect", { fill: "var(--accent)" });
+    se.batFrame = mk("rect", { rx: 6, fill: "none", stroke: "var(--border)", "stroke-width": 1 });
+
+    // Converter gauge
+    se.etaBg = mk("path", { id: "etaArcBg", fill: "none", stroke: "var(--muted)", "stroke-width": 9, "stroke-linecap": "round" });
+    se.etaVal = mk("path", { id: "etaArcVal", fill: "none", stroke: "var(--accent)", "stroke-width": 9, "stroke-linecap": "round" });
+    se.etaSym = mk("text", { "font-size": 18, "font-weight": 700, fill: SVG_TEXT_COLOR, "text-anchor": "middle" });
+    se.etaZero = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "middle" });
+    se.etaFull = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "middle" });
+
+    // Load bar
+    se.pTrack = mk("line", { id: "pTrack", stroke: "transparent", "stroke-width": 1 });
+    se.pBg = mk("rect", { rx: 6, fill: "var(--muted)" });
+    se.pVal = mk("rect", { rx: 5, fill: "var(--accent)" });
+    se.pTickTop = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "start" });
+    se.pTickMid = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "start" });
+    se.pTickBot = mk("text", { "font-size": 9, fill: SVG_TEXT_COLOR, "text-anchor": "start" });
+
+    // Timeline
+    se.tTrackBg = mk("line", { id: "tTrack", stroke: "var(--muted)", "stroke-width": 6, "stroke-linecap": "round" });
+    se.tTrackFill = mk("line", { stroke: "var(--accent)", "stroke-width": 6, "stroke-linecap": "round" });
+    se.tTicks = [0, 6, 12, 18, 24].map(h => ({
+      line: mk("line", { stroke: "var(--border)", "stroke-width": 1.5 }),
+      txt: mk("text", { "font-size": 10, fill: SVG_TEXT_COLOR, "text-anchor": "middle", "data-h": h })
+    }));
+
+    vizBuilt = true;
+  }
+
+  function lineAttrs(el, x1, y1, x2, y2) {
+    el.setAttribute("x1", x1); el.setAttribute("y1", y1);
+    el.setAttribute("x2", x2); el.setAttribute("y2", y2);
+  }
+
+  function arcPath(cx, cy, r, f0, f1) {
+    if (f1 - f0 <= 0.0005) return "";
+    const th0 = Math.PI * (1 - f0), th1 = Math.PI * (1 - f1);
+    const x0 = cx + r * Math.cos(th0), y0 = cy - r * Math.sin(th0);
+    const x1 = cx + r * Math.cos(th1), y1 = cy - r * Math.sin(th1);
+    // f is a fraction of the 180° semicircle (0..1 -> 0°..180°); all arcs here are <=180° so large-arc-flag is always 0.
+    const large = (f1 - f0) > 1 ? 1 : 0;
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  }
+
+  function placeHtml(el, x, y) {
+    el.style.left = x.toFixed(1) + "px";
+    el.style.top = y.toFixed(1) + "px";
+  }
+
+  function renderViz() {
+    const W = wrap.clientWidth;
+    if (!W || W < 160) return;
+    buildVizSvg();
+    const H = 294;
+    const cx1 = Math.max(64, Math.min(W * 0.185, 180));
+    const cx3 = Math.min(W - 66, Math.max(W * 0.815, W - 180));
+    const cx2 = (cx1 + cx3) / 2;
+    const yTop = 36, yBot = 142, trackX = cx1 - 39;
+    const pipeY = (yTop + yBot) / 2;
+    const etaCx = cx2, etaCy = pipeY, etaR = 36;
+    const pTrackX = cx3, tX1 = Math.max(30, cx1 - 44), tX2 = Math.min(W - 26, cx3 + 44), tY = 254;
+    geom = { W, H, cx1, cx2, cx3, yTop, yBot, trackX, pipeY, etaCx, etaCy, etaR, tX1, tX2, tY };
+
+    const T = t(), valid = (state.sol !== null), v = state.vals;
+    se.tC.textContent = T.nodeC; se.tC.setAttribute("x", cx1);
+    se.tEta.textContent = T.nodeEta; se.tEta.setAttribute("x", cx2);
+    se.tP.textContent = T.nodeP; se.tP.setAttribute("x", cx3);
+
+    for (const el of [se.pipe1Bg, se.pipe1F]) lineAttrs(el, cx1 + 27, pipeY, cx2 - etaR - 13, pipeY);
+    for (const el of [se.pipe2Bg, se.pipe2F]) lineAttrs(el, cx2 + etaR + 13, pipeY, cx3 - 28, pipeY);
+    const flowOpacity = valid && env.active && !env.reducedMotion ? 1 : 0.25;
+    se.pipe1F.style.opacity = flowOpacity; se.pipe2F.style.opacity = flowOpacity;
+
+    // Battery fill ratio = efficiency share of nominal energy; scale handle = C (Ah)
+    lineAttrs(se.cTrack, trackX, yTop, trackX, yBot);
+    const ticksC = [[50, yTop], [25, (yTop + yBot) / 2], [0, yBot]];
+    se.cTickTop.setAttribute("x", trackX - 6); se.cTickTop.setAttribute("y", yTop + 3); se.cTickTop.textContent = "50";
+    se.cTickMid.setAttribute("x", trackX - 6); se.cTickMid.setAttribute("y", (yTop + yBot) / 2 + 3); se.cTickMid.textContent = "25";
+    se.cTickBot.setAttribute("x", trackX - 6); se.cTickBot.setAttribute("y", yBot + 3); se.cTickBot.textContent = "0";
+    se.cUnit.setAttribute("x", trackX); se.cUnit.setAttribute("y", yTop - 7); se.cUnit.textContent = T.scaleC;
+
+    se.batTerm.setAttribute("x", cx1 - 10); se.batTerm.setAttribute("y", yTop - 7);
+    se.batTerm.setAttribute("width", 20); se.batTerm.setAttribute("height", 6);
+    se.batOuter.setAttribute("x", cx1 - 23); se.batOuter.setAttribute("y", yTop);
+    se.batOuter.setAttribute("width", 46); se.batOuter.setAttribute("height", yBot - yTop);
+    const ix = cx1 - 19, iw = 38, iy = yTop + 4, ih = yBot - yTop - 8;
+    const eff = valid ? clamp(v.eta, 0, 1) : 0;
+    se.batUse.setAttribute("x", ix); se.batUse.setAttribute("width", iw);
+    se.batLoss.setAttribute("x", ix); se.batLoss.setAttribute("width", iw);
+    if (valid) {
+      const uh = ih * eff;
+      se.batUse.setAttribute("y", iy + ih - uh); se.batUse.setAttribute("height", uh);
+      se.batLoss.setAttribute("y", iy); se.batLoss.setAttribute("height", ih - uh);
+      se.batUse.style.opacity = "0.85";
+    } else {
+      se.batUse.setAttribute("height", 0); se.batLoss.setAttribute("height", 0);
+    }
+    se.batFrame.setAttribute("x", ix - 2); se.batFrame.setAttribute("y", iy - 2);
+    se.batFrame.setAttribute("width", iw + 4); se.batFrame.setAttribute("height", ih + 4);
+
+    // Efficiency arc
+    const dBg = arcPath(etaCx, etaCy, etaR, 0, 1);
+    se.etaBg.setAttribute("d", dBg);
+    se.etaArcBgSet(etaCx, etaCy, etaR);
+    se.etaVal.setAttribute("d", valid ? arcPath(etaCx, etaCy, etaR, 0, clamp(v.eta, 0, 1)) : "");
+    se.etaSym.textContent = T.etaSymbol;
+    se.etaSym.setAttribute("font-size", 15);
+    se.etaSym.setAttribute("x", etaCx); se.etaSym.setAttribute("y", etaCy - 4);
+    se.etaZero.textContent = "0%"; se.etaZero.setAttribute("x", etaCx - etaR); se.etaZero.setAttribute("y", etaCy + 26);
+    se.etaFull.textContent = "100%"; se.etaFull.setAttribute("x", etaCx + etaR); se.etaFull.setAttribute("y", etaCy + 26);
+
+    // Load bar (P on 0..200 W bar scale)
+    const bx = cx3 - 22, bw = 44, bh = yBot - yTop;
+    lineAttrs(se.pTrack, pTrackX, yTop, pTrackX, yBot);
+    se.pBg.setAttribute("x", bx); se.pBg.setAttribute("y", yTop); se.pBg.setAttribute("width", bw); se.pBg.setAttribute("height", bh);
+    const pFrac = valid ? clamp(v.P / 200, 0, 1) : 0;
+    const ph = bh * pFrac;
+    se.pVal.setAttribute("x", bx + 2); se.pVal.setAttribute("width", bw - 4);
+    se.pVal.setAttribute("y", yBot - ph); se.pVal.setAttribute("height", Math.max(0, ph));
+    se.pTickTop.textContent = "200W"; se.pTickTop.setAttribute("x", bx + bw + 4); se.pTickTop.setAttribute("y", yTop + 4);
+    se.pTickMid.textContent = "100"; se.pTickMid.setAttribute("x", bx + bw + 4); se.pTickMid.setAttribute("y", (yTop + yBot) / 2 + 3);
+    se.pTickBot.textContent = "0"; se.pTickBot.setAttribute("x", bx + bw + 4); se.pTickBot.setAttribute("y", yBot + 3);
+
+    // Timeline 0..24 h fixed
+    lineAttrs(se.tTrackBg, tX1, tY, tX2, tY);
+    const tFrac = valid ? clamp(v.T / 24, 0, 1) : 0;
+    lineAttrs(se.tTrackFill, tX1, tY, tX1 + (tX2 - tX1) * tFrac, tY);
+    for (const tk of se.tTicks) {
+      const h = Number(tk.txt.getAttribute("data-h"));
+      const x = tX1 + (tX2 - tX1) * (h / 24);
+      lineAttrs(tk.line, x, tY - 6, x, tY + 6);
+      tk.txt.setAttribute("x", x); tk.txt.setAttribute("y", tY + 25);
+      tk.txt.textContent = h + "h";
+    }
+
+    // HTML value pills
+    const pills = { C: $("gp-C"), U: $("gp-U"), eta: $("gp-eta"), P: $("gp-P"), T: $("gp-T") };
+    const texts = { C: $("gpText-C"), U: $("gpText-U"), eta: $("gpText-eta"), P: $("gpText-P"), T: $("gpText-T") };
+    const capU = unitLabel("C"), pU = unitLabel("P"), tU = unitLabel("T");
+    let pillVals;
+    if (!valid) {
+      pillVals = {
+        C: targetIs("C") ? "—" : fmtShort(toDisplay("C", v.C), 2) + " " + capU,
+        U: targetIs("U") ? "—" : fmtShort(v.U, 2) + " V",
+        eta: targetIs("eta") ? "—" : fmtShort(v.eta * 100, 2) + "%",
+        P: targetIs("P") ? "—" : fmtShort(toDisplay("P", v.P), 2) + " " + pU,
+        T: targetIs("T") ? "—" : fmtShort(toDisplay("T", v.T), 2) + " " + tU
+      };
+    } else {
+      pillVals = {
+        C: fmtResult("C", v.C) + " " + capU,
+        U: fmtResult("U", v.U) + " V",
+        eta: fmtResult("eta", v.eta) + "%",
+        P: fmtResult("P", v.P) + " " + pU,
+        T: fmtResult("T", v.T) + " " + tU
+      };
+    }
+    for (const f of FIELDS) {
+      texts[f].textContent = pillVals[f];
+      pills[f].style.fontSize = "";
+      const isTarget = state.target === f;
+      pills[f].classList.toggle("is-target", isTarget);
+      pills[f].setAttribute("aria-label", T.gpAria(f) + ": " + pillVals[f]);
+      pills[f].title = T.editTitle(f);
+    }
+    placeHtml(pills.C, cx1, 162);
+    placeHtml(pills.U, cx1, 194);
+    placeHtml(pills.eta, cx2, 138);
+    placeHtml(pills.P, cx3, 162);
+    placeHtml(pills.T, cx2, 210);
+
+    // Handles positions (hidden when invalid)
+    const hC = $("h-C"), hEta = $("h-eta"), hP = $("h-P"), hT = $("h-T");
+    for (const h of [hC, hEta, hP, hT]) { h.hidden = !valid; h.disabled = !valid; }
+
+    const cAh = clamp(v.C / 1000, SPEC.C.min, SPEC.C.max);
+    const yC = yBot - (cAh / 50) * (yBot - yTop);
+    placeHtml(hC, trackX, yC);
+
+    const eFrac = clamp(v.eta, SPEC.eta.min, SPEC.eta.max);
+    const th = Math.PI * (1 - eFrac);
+    placeHtml(hEta, etaCx + etaR * Math.cos(th), etaCy - etaR * Math.sin(th));
+
+    const pW = clamp(v.P, SPEC.P.min, SPEC.P.max);
+    const yP = yBot - (pW / 200) * (yBot - yTop);
+    placeHtml(hP, pTrackX, yP);
+
+    const tHr = clamp(v.T, 0, 24);
+    placeHtml(hT, tX1 + (tX2 - tX1) * (tHr / 24), tY);
+
+    hC.setAttribute("aria-label", T.handleAria.C); hC.setAttribute("aria-valuemin", "0"); hC.setAttribute("aria-valuemax", "50"); hC.setAttribute("aria-valuenow", toFixedSafe(v.C / 1000, 2)); hC.setAttribute("aria-valuetext", fmtInput(v.C / 1000) + " Ah");
+    hEta.setAttribute("aria-label", T.handleAria.eta); hEta.setAttribute("aria-valuemin", "0.5"); hEta.setAttribute("aria-valuemax", "100"); hEta.setAttribute("aria-valuenow", toFixedSafe(v.eta * 100, 1)); hEta.setAttribute("aria-valuetext", fmtInput(v.eta * 100) + "%");
+    hP.setAttribute("aria-label", T.handleAria.P); hP.setAttribute("aria-valuemin", "1"); hP.setAttribute("aria-valuemax", "200"); hP.setAttribute("aria-valuenow", toFixedSafe(v.P, 1)); hP.setAttribute("aria-valuetext", fmtInput(v.P) + " W");
+    hT.setAttribute("aria-label", T.handleAria.T); hT.setAttribute("aria-valuemin", "0"); hT.setAttribute("aria-valuemax", "24"); hT.setAttribute("aria-valuenow", toFixedSafe(v.T, 2)); hT.setAttribute("aria-valuetext", fmtInput(v.T) + " h");
+
+    // Scale overflow notice
+    const over = (v.C / 1000 > 50) || (v.P > 200) || (v.T > 24) || (v.eta > 1);
+    const sn = $("scaleNote");
+    sn.textContent = T.scaleNote; sn.hidden = !over;
+
+    // Energy balance bar (nominal = delivered + loss)
+    if (valid) {
+      const eBat = v.C / 1000 * v.U, eOut = eBat * v.eta, eLoss = eBat - eOut;
+      $("ebUse").style.width = (v.eta * 100).toFixed(2) + "%";
+      $("ebLoss").style.width = ((1 - v.eta) * 100).toFixed(2) + "%";
+      $("energyLegend").innerHTML = "";
+      const items = [
+        [null, T.legendRated, eBat],
+        ["var(--accent)", T.legendUse, eOut],
+        ["var(--loss)", T.legendLoss, eLoss]
+      ];
+      for (const [col, label, val] of items) {
+        const s = document.createElement("span"); s.className = "legend-item";
+        if (col) { const d = document.createElement("i"); d.className = "dot"; d.style.background = col; s.appendChild(d); }
+        const b = document.createElement("b"); b.textContent = fmtShort(val, 2) + " Wh";
+        s.append(label + " ", b);
+        $("energyLegend").appendChild(s);
+      }
+    } else {
+      $("ebUse").style.width = "0%"; $("ebLoss").style.width = "0%";
+      $("energyLegend").textContent = "—";
+    }
+  }
+  function targetIs(f) { return state.target === f; }
+  // Attach center/radius metadata for external coordinate checks
+  function metaArc(cx, cy, r) {
+    se.etaBg.setAttribute("data-cx", cx); se.etaBg.setAttribute("data-cy", cy); se.etaBg.setAttribute("data-r", r);
+  }
+  se.etaArcBgSet = metaArc;
+
+  // ---------- Global apply helpers (drag, keyboard, inline edit, cards) ----------
+  function fallbackTargetFor(f) { return f === "T" ? "C" : "T"; }
+
+  function commitCanonical(field, canonicalValue, newTarget) {
+    const prevTarget = state.target;
+    const nextTarget = newTarget || prevTarget;
+    const trialVals = Object.assign({}, state.vals, { [field]: canonicalValue });
+    // Solve against trial knowns (treat field as known for validation)
+    const knownVals = Object.assign({}, trialVals);
+    const res = solveFrom(knownVals, nextTarget, null);
+    if (!res.ok) return { ok: false, error: res.error };
+    state.vals = trialVals;
+    state.vals[nextTarget] = res.value;
+    state.target = nextTarget;
+    state.sol = res.value;
+    state.draftBad = null;
+    state.error = null;
+    syncRawFromVals();
+    if (PARAMS.includes(field) && field !== "T") state.lastParam = field;
+    return { ok: true, switched: prevTarget !== nextTarget };
+  }
+
+  function applyFromHandle(field, value) {
+    if (!env.active || disposed) return;
+    let canonical = value, nt = state.target, switched = false;
+    if (field === "C") canonical = clamp(Math.round(canonical / 0.1) * 0.1, 0, 50) * 1000; // mAh
+    if (field === "P") canonical = clamp(Math.round(canonical), 1, 200); // W
+    if (field === "eta") canonical = clamp(Math.round(canonical * 200) / 200, 0.005, 1); // fraction
+    if (field === "T") canonical = clamp(Math.round(canonical / 0.05) * 0.05, 0, 24); // h
+
+    if (state.target === field) { nt = fallbackTargetFor(field); switched = true; }
+    const r = commitCanonical(field, canonical, nt);
+    if (r.ok && switched) {
+      showToast(t().toastToParam(t().fieldName[field], t().fieldName[nt]));
+    } else if (!r.ok) {
+      // Keep handle drag from producing silent dead state; surface reason without corrupting last valid state
+      showToast(errorMessage(r.error));
+    }
+    renderAll(true);
+  }
+
+  // Pointer drag on HTML handles (touch-action:none, pointer capture)
+  const drags = new Map();
+  for (const field of HANDLES) {
+    const btn = $("h-" + field);
+    btn.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if ((state.sol === null) || !env.active) return;
+      e.preventDefault(); e.stopPropagation();
+      closeEdit(false);
+      drags.set(btn, { pointerId: e.pointerId });
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    btn.addEventListener("pointermove", e => {
+      const d = drags.get(btn);
+      if (!d || d.pointerId !== e.pointerId || !env.active || !geom) return;
+      e.preventDefault();
+      const r = wrap.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top, g = geom;
+      if (field === "C") {
+        const frac = clamp((g.yBot - y) / (g.yBot - g.yTop), 0, 1);
+        applyFromHandle("C", frac * 50);
+      } else if (field === "P") {
+        const frac = clamp((g.yBot - y) / (g.yBot - g.yTop), 0, 1);
+        applyFromHandle("P", frac * 200);
+      } else if (field === "T") {
+        const frac = clamp((x - g.tX1) / (g.tX2 - g.tX1), 0, 1);
+        applyFromHandle("T", frac * 24);
+      } else if (field === "eta") {
+        let ang = Math.atan2(g.etaCy - y, x - g.etaCx);
+        if (ang < 0) ang = (x < g.etaCx) ? Math.PI : 0;
+        ang = clamp(ang, 0, Math.PI);
+        const frac = 1 - ang / Math.PI;
+        applyFromHandle("eta", frac);
+      }
+    }, { passive: false });
+    const end = e => {
+      const d = drags.get(btn);
+      if (!d || (e && d.pointerId !== e.pointerId)) return;
+      drags.delete(btn);
+      try { if (e) btn.releasePointerCapture(d.pointerId); } catch (_) {}
+    };
+    btn.addEventListener("pointerup", end);
+    btn.addEventListener("pointercancel", end);
+    btn.addEventListener("lostpointercapture", end);
+
+    btn.addEventListener("keydown", e => {
+      if ((state.sol === null) || !env.active) return;
+      const step = SPEC[field].step;
+      let delta = 0;
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") delta = step;
+      else if (e.key === "ArrowDown" || e.key === "ArrowLeft") delta = -step;
+      else if (e.key === "PageUp") delta = step * 10;
+      else if (e.key === "PageDown") delta = -step * 10;
+      else return;
+      e.preventDefault();
+      if (field === "C") applyFromHandle("C", state.vals.C / 1000 + delta);
+      else if (field === "P") applyFromHandle("P", state.vals.P + delta);
+      else if (field === "eta") applyFromHandle("eta", state.vals.eta + delta);
+      else if (field === "T") applyFromHandle("T", state.vals.T + delta);
+    });
+  }
+
+  // ---------- Card input & solve-target events ----------
+  for (const f of FIELDS) {
+    const inp = inputEls[f];
+    inp.addEventListener("input", () => {
+      state.raw[f] = inp.value;
+      if (state.target === f) return;
+      const num = parseInput(inp.value);
+      if (!Number.isFinite(num)) {
+        state.draftBad = f;
+        recompute();
+        renderAll(false);
+        return;
+      }
+      state.draftBad = null;
+      state.vals[f] = fromDisplay(f, num);
+      if (PARAMS.includes(f)) state.lastParam = f;
+      recompute();
+      renderAll(false);
+    });
+    inp.addEventListener("focus", () => { try { inp.select(); } catch (_) {} });
+    inp.addEventListener("blur", () => {
+      if (state.draftBad !== f && document.activeElement !== inp) {
+        inp.value = fmtInput(toDisplay(f, state.vals[f]));
+        state.raw[f] = inp.value;
+      }
+      inp.classList.toggle("bad", !!(state.error && state.error.field === f));
+    });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        if (e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        if (state.draftBad !== f) { inp.value = fmtInput(toDisplay(f, state.vals[f])); state.raw[f] = inp.value; }
+        inp.blur();
+      }
+    });
+    // Mobile touch tap: prevent synthetic click landing elsewhere; focus + select deterministically
+    let touchStart = null;
+    inp.addEventListener("touchstart", e => {
+      const tc = e.changedTouches[0];
+      if (tc) touchStart = { id: tc.identifier, x: tc.clientX, y: tc.clientY, moved: false };
+    }, { passive: true });
+    inp.addEventListener("touchmove", e => {
+      if (!touchStart) return;
+      for (const tc of e.changedTouches) if (tc.identifier === touchStart.id && Math.hypot(tc.clientX - touchStart.x, tc.clientY - touchStart.y) > 10) touchStart.moved = true;
+    }, { passive: true });
+    inp.addEventListener("touchend", e => {
+      if (touchStart && !touchStart.moved && e.cancelable) {
+        e.preventDefault();
+        inp.focus({ preventScroll: true });
+        try { inp.select(); } catch (_) {}
+      }
+      touchStart = null;
+    }, { passive: false });
+    inp.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
+  }
+
+  document.querySelectorAll("[data-solve]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.preventDefault();
+      const f = btn.getAttribute("data-solve");
+      if (f === state.target) return;
+      closeEdit(false);
+      state.target = f;
+      state.draftBad = null;
+      syncRawFromVals();
+      recompute();
+      syncRawFromVals();
+      renderAll(true);
+    });
+  });
+
+  function bindUnit(sel, key, field) {
+    sel.addEventListener("change", () => {
+      const val = sel.value;
+      if (state.units[key] === val) return;
+      state.units[key] = val;
+      // Canonical values unchanged; re-render exact physical quantity in new unit
+      syncRawFromVals();
+      renderAll(true);
+      rpc("set", "unitPrefs", Object.assign({}, state.units));
+    });
+  }
+  bindUnit($("unit-C"), "cap", "C");
+  bindUnit($("unit-P"), "power", "P");
+  bindUnit($("unit-T"), "time", "T");
+
+  // ---------- Inline precise editor (confirm / cancel restores state) ----------
+  let editState = null;
+  const editPop = $("editPop"), epInput = $("epInput");
+
+  function openEdit(field, isResultEdit, anchorEl) {
+    if ((state.sol === null) && isResultEdit) return;
+    closeEdit(false);
+    editState = {
+      field, isResultEdit,
+      newTarget: isResultEdit && field === state.target ? fallbackTargetFor(field) : state.target
+    };
+    const curDisp = toDisplay(field, field === state.target ? (state.sol ?? state.vals[field]) : state.vals[field]);
+    $("epTitle").textContent = isResultEdit ? t().editResTitle(field) : t().editTitle(field);
+    epInput.value = fmtInput(curDisp);
+    $("epUnit").textContent = unitLabel(field);
+    $("epErr").hidden = true;
+
+    const showTargets = isResultEdit && field === state.target;
+    $("epTargets").hidden = !showTargets;
+    if (showTargets) {
+      $("epTargetsLabel").textContent = t().nextSolve;
+      const chips = $("epChips");
+      chips.innerHTML = "";
+      for (const cand of FIELDS) {
+        if (cand === field) continue;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "ep-chip" + (cand === editState.newTarget ? " on" : "");
+        b.textContent = t().fieldName[cand];
+        b.dataset.cand = cand;
+        b.addEventListener("click", e => {
+          e.preventDefault();
+          editState.newTarget = cand;
+          chips.querySelectorAll(".ep-chip").forEach(x => x.classList.toggle("on", x.dataset.cand === cand));
+        });
+        chips.appendChild(b);
+      }
+    }
+    editPop.hidden = false;
+    positionEditPop(anchorEl);
+    epInput.focus({ preventScroll: true });
+    try { epInput.select(); } catch (_) {}
+  }
+
+  function positionEditPop(anchorEl) {
+    if (!editState) return;
+    editPop.style.left = "8px"; editPop.style.top = "8px";
+    const pr = editPop.getBoundingClientRect();
+    let left = 8, top = 8;
+    if (anchorEl && anchorEl.getBoundingClientRect) {
+      const r = anchorEl.getBoundingClientRect();
+      left = clamp(r.left + r.width / 2 - pr.width / 2, 8, Math.max(8, window.innerWidth - pr.width - 8));
+      top = r.bottom + 8;
+      if (top + pr.height > window.innerHeight - 8) top = Math.max(8, r.top - pr.height - 8);
+    }
+    editPop.style.left = left + "px";
+    editPop.style.top = top + "px";
+  }
+
+  function closeEdit(refocus) {
+    if (!editState) return;
+    const f = editState.field;
+    editState = null;
+    editPop.hidden = true;
+    if (refocus) {
+      const btn = document.activeElement;
+      if (btn && btn.focus) btn.focus({ preventScroll: true });
+      void f;
+    }
+  }
+
+  function confirmEdit() {
+    if (!editState) return;
+    const { field, isResultEdit, newTarget } = editState;
+    const num = parseInput(epInput.value);
+    if (!Number.isFinite(num)) {
+      $("epErr").textContent = t().draftErr; $("epErr").hidden = false;
+      epInput.focus(); return;
+    }
+    const canonical = fromDisplay(field, num);
+    // Atomic trial commit: keeps all other knowns unchanged, restores nothing on failure
+    const targetToUse = isResultEdit && field === state.target ? newTarget : state.target;
+    const saved = { vals: Object.assign({}, state.vals), target: state.target, sol: state.sol, error: state.error, draftBad: state.draftBad, lastParam: state.lastParam };
+    const r = commitCanonical(field, canonical, targetToUse);
+    if (!r.ok) {
+      // Surface specific domain / feasibility reason inside popover, state remains unmodified
+      const err = r.error;
+      $("epErr").textContent = errorMessage(err); $("epErr").hidden = false;
+      return;
+    }
+    void saved;
+    closeEdit(false);
+    renderAll(true);
+  }
+
+  $("epOk").addEventListener("click", e => { e.preventDefault(); confirmEdit(); });
+  $("epCancel").addEventListener("click", e => { e.preventDefault(); closeEdit(false); });
+  epInput.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); confirmEdit(); }
+  });
+
+  for (const f of FIELDS) {
+    const rb = $("resBtn-" + f);
+    rb.addEventListener("click", e => { e.preventDefault(); if (state.target === f) openEdit(f, true, rb); });
+    rb.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (state.target === f) openEdit(f, true, rb); }
+    });
+  }
+  for (const f of FIELDS) {
+    const gp = $("gp-" + f);
+    gp.addEventListener("click", e => { e.preventDefault(); if (!gp.classList.contains("is-dim")) openEdit(f, f === state.target, gp); });
+  }
+
+  // Global touch tap guard for sandbox srcdoc synthetic click offset
+  const touches = new Map();
+  document.addEventListener("touchstart", e => {
+    for (const tch of e.changedTouches) touches.set(tch.identifier, { x: tch.clientX, y: tch.clientY, cancelled: false });
+  }, { passive: true, signal: ac.signal });
+  document.addEventListener("touchmove", e => {
+    for (const tch of e.changedTouches) {
+      const rec = touches.get(tch.identifier);
+      if (rec && Math.hypot(tch.clientX - rec.x, tch.clientY - rec.y) > 10) rec.cancelled = true;
+    }
+  }, { passive: true, signal: ac.signal });
+  document.addEventListener("touchcancel", e => {
+    for (const tch of e.changedTouches) touches.delete(tch.identifier);
+  }, { passive: true, signal: ac.signal });
+  document.addEventListener("touchend", e => {
+    for (const tch of e.changedTouches) {
+      const rec = touches.get(tch.identifier);
+      touches.delete(tch.identifier);
+      if (!rec || rec.cancelled) continue;
+      const orig = e.target;
+      if (orig && orig.closest && orig.closest("input, select, .hbtn, .val-input")) continue;
+      const el = document.elementFromPoint(tch.clientX, tch.clientY) || orig;
+      if (!el || !el.closest) continue;
+      const btn = el.closest("button, [role='button']");
+      if (btn && document.body.contains(btn) && !btn.disabled && btn.id !== "epOk" && btn.id !== "epCancel" && !btn.classList.contains("ep-chip") && btn.id !== "epInput") {
+        e.preventDefault();
+        btn.click();
+      } else if (btn && (btn.id === "epOk" || btn.id === "epCancel" || btn.classList.contains("ep-chip"))) {
+        e.preventDefault();
+        btn.click();
+      }
+    }
+  }, { passive: false, signal: ac.signal });
+
+  // Global keyboard & outside click
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      if (editState) { e.preventDefault(); closeEdit(false); renderAll(true); }
+      closeManualCopy();
+    }
+  }, { signal: ac.signal });
+  document.addEventListener("pointerdown", e => {
+    if (editState && !editPop.contains(e.target) && !e.target.closest("[data-edit], [data-editres]")) closeEdit(false);
+  }, { signal: ac.signal });
+
+  // ---------- Help, reset, copy, toast ----------
+  $("helpBtn").addEventListener("click", e => {
+    e.preventDefault();
+    const p = $("helpPanel");
+    p.hidden = !p.hidden;
+    $("helpBtn").setAttribute("aria-expanded", p.hidden ? "false" : "true");
+  });
+  $("resetBtn").addEventListener("click", e => {
+    e.preventDefault();
+    closeEdit(false);
+    state.target = "T";
+    state.vals = { C: 10000, U: 3.7, P: 10, eta: 0.9, T: 3.33 };
+    state.draftBad = null; state.lastParam = "C";
+    for (const f of FIELDS) inputEls[f].classList.remove("bad");
+    syncRawFromVals();
+    recompute();
+    renderAll(true);
+    showToast(t().toastReset);
+  });
+
+  function summaryText() {
+    const T = t(), v = state.vals, valid = (state.sol !== null);
+    const uName = f => unitLabel(f);
+    const lineVal = f => { const u = uName(f); const n = (valid ? fmtResult(f, f === state.target ? state.sol : v[f]) : "—"); return u === "%" ? n + u : n + " " + u; };
+    const rows = [
+      T.copyTitle,
+      `${T.fieldName.C}: ${lineVal("C")}`,
+      `${T.fieldName.U}: ${lineVal("U")}`,
+      `${T.fieldName.P}: ${lineVal("P")}`,
+      `${T.fieldName.eta}: ${lineVal("eta")}`,
+      `${T.fieldName.T}: ${lineVal("T")}`
+    ];
+    if (valid) {
+      const eBat = v.C / 1000 * v.U, eOut = eBat * v.eta, eLoss = eBat - eOut;
+      rows.push(`${T.legendRated} ${fmtShort(eBat, 2)} Wh · ${T.legendUse} ${fmtShort(eOut, 2)} Wh · ${T.legendLoss} ${fmtShort(eLoss, 2)} Wh`);
+    }
+    return rows.join("\n");
+  }
+
+  $("copyBtn").addEventListener("click", async e => {
+    e.preventDefault();
+    const text = summaryText();
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await Promise.race([
+          navigator.clipboard.writeText(text),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))
+        ]);
+        ok = true;
+      }
+    } catch (_) { ok = false; }
+    if (ok) {
+      $("copyBtn").textContent = t().copied;
+      setTimeout(() => { if (!disposed) $("copyBtn").textContent = t().copy; }, 1500);
+    } else openManualCopy(text);
+  });
+
+  function openManualCopy(text) {
+    closeManualCopy();
+    const ov = document.createElement("div");
+    ov.id = "manualCopyOverlay";
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;z-index:200;padding:18px;";
+    const box = document.createElement("div");
+    box.className = "card"; box.style.cssText = "padding:14px;max-width:460px;width:100%;display:flex;flex-direction:column;gap:10px;";
+    const p = document.createElement("p"); p.textContent = t().copyFail; p.style.cssText = "margin:0;font-size:13px;color:var(--sub);";
+    const ta = document.createElement("textarea"); ta.id = "manualCopyText"; ta.value = text; ta.readOnly = true; ta.rows = 7;
+    ta.style.cssText = "width:100%;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:8px;font-size:13px;resize:none;";
+    const cb = document.createElement("button"); cb.type = "button"; cb.className = "btn"; cb.id = "manualCopyClose"; cb.textContent = t().close;
+    cb.addEventListener("click", closeManualCopy);
+    box.append(p, ta, cb); ov.appendChild(box);
+    ov.addEventListener("pointerdown", e => { if (e.target === ov) closeManualCopy(); });
+    document.body.appendChild(ov);
+    ta.focus(); ta.select();
+  }
+  function closeManualCopy() { const o = $("manualCopyOverlay"); if (o) o.remove(); }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg; el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { if (!disposed) el.hidden = true; }, 2200);
+  }
+
+  // ---------- Env, motion, resize & lifecycle ----------
+  function applyMotionState() {
+    document.body.classList.toggle("paused", !env.active || (state.sol === null));
+    document.body.classList.toggle("reduced-motion", !!env.reducedMotion);
+  }
+  function applyStaticText() {
+    const T = t();
+    document.title = T.title;
+    $("resetBtn").textContent = T.reset;
+    $("copyBtn").textContent = T.copy;
+    $("helpBtn").textContent = T.help;
+    $("helpPanel").innerHTML = T.helpHtml;
+    $("vizTitle").textContent = T.vizTitle;
+    $("epOk").textContent = T.ok;
+    $("epCancel").textContent = T.cancel;
+    $("bridgeStatus").textContent = T.bridgeOff;
+    for (const f of FIELDS) {
+      inputEls[f].setAttribute("aria-label", T.fieldName[f]);
+      $("gp-" + f).title = T.editTitle(f);
+    }
+  }
+  function applyEnv() {
+    lang = String(env.language || "zh-CN").toLowerCase().startsWith("en") ? "en" : "zh-CN";
+    document.documentElement.dataset.theme = env.theme === "dark" ? "dark" : "light";
+    document.documentElement.lang = lang;
+    document.body.dataset.density = env.density === "compact" ? "compact" : "normal";
+    applyMotionState();
+    applyStaticText();
+    renderAll(true);
+  }
+
+  let resizeRaf = 0;
+  function scheduleRenderViz() {
+    if (resizeRaf || !env.active || disposed) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (!env.active || disposed) return;
+      renderViz();
+      if (editState) positionEditPop(null);
+    });
+  }
+
+  function renderAll(lightInputs) {
+    if (disposed) return;
+    if (!lightInputs && !env.active) return;
+    renderCards();
+    applyMotionState();
+    if (env.active) renderViz();
+  }
+
+  const ro = new ResizeObserver(() => scheduleRenderViz());
+  ro.observe(wrap);
+  window.addEventListener("resize", scheduleRenderViz, { signal: ac.signal });
+  window.addEventListener("pagehide", cleanup, { signal: ac.signal });
+
+  function cancelActiveWork() {
+    for (const [btn, d] of drags) { try { btn.releasePointerCapture(d.pointerId); } catch (_) {} drags.delete(btn); }
+    if (resizeRaf) { cancelAnimationFrame(resizeRaf); resizeRaf = 0; }
+  }
+
+  function cleanup() {
+    if (disposed) return;
+    disposed = true;
+    cancelActiveWork();
+    closeManualCopy();
+    clearTimeout(bridgeTimer);
+    if (toastTimer) clearTimeout(toastTimer);
+    for (const [, p] of pendingReqs) p(null);
+    pendingReqs.clear();
+    ac.abort();
+    ro.disconnect();
+    window.removeEventListener("message", onInitMessage);
+    if (port) {
+      try { port.removeEventListener && port.removeEventListener("message", onPortMessage); } catch (_) {}
+      try { port.close(); } catch (_) {}
+    }
+  }
+
+  // Initial synchronous render so first paint is complete
+  recompute();
+  applyEnv();
+})();
+</script>
+</body>
+</html>

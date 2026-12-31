@@ -1,0 +1,27 @@
+{
+  "id": "battery-runtime-flow",
+  "version": "1.0.0",
+  "name": {
+    "zh": "电池续航计算器",
+    "en": "Battery Runtime Calculator"
+  },
+  "description": {
+    "zh": "按电池容量、电压、负载功率与转换效率计算续航时间，并支持任意参数正算与反推，带可交互电池与能量流动图。",
+    "en": "Compute battery runtime from capacity, voltage, load power and conversion efficiency, or back-solve any parameter, with an interactive battery and energy-flow diagram."
+  },
+  "author": "Doubao",
+  "category": "engineering.batteries.runtime",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "capabilities": [
+    "clipboard"
+  ],
+  "icon": "M3 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM21 10v4M10 8l-2.5 4h4L9 16",
+  "details": {
+    "zh": "支持 mAh/Ah、W/kW 与 h/min 单位切换且保持实际量不变；可拖动电池容量、效率、功率与续航时间图元实时求解，也可点击任意图中数值精确修改。",
+    "en": "Switch between mAh/Ah, W/kW and h/min without changing physical values. Drag capacity, efficiency, load power or runtime handles, or tap any diagram value to edit precisely."
+  },
+  "sha256": "feca3afef6ca2aeae39c521fd441976e52d1721ae6212f7ec7f5acf108121fee"
+}
