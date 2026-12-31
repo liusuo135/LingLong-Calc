@@ -129,8 +129,9 @@ function checkLocal(p,old) {
   requireLocal(old.policy!=="pin" && newer(p,old),L("版本已锁定或导入版本不高于当前版本","Version pinned or not newer"));
 }
 async function importLocalFiles(files) {
-  if (dialog.open) return;
   const batch=Array.from(files);
+  // A dialog opened while the system picker was up must not discard the selection.
+  while (dialog.open) await new Promise(resolve=>dialog.addEventListener("close",resolve,{once:true}));
   for (const [i,file] of batch.entries()) {
     const closed=new Promise(resolve=>dialog.addEventListener("close",resolve,{once:true}));
     dialog.returnValue="";
@@ -191,13 +192,55 @@ async function previewLocal(file,index,count) {
     if (dialog.open && marker.isConnected) failure(err);
   }
 }
-function chooseLocal() {
-  // Unfiltered picker keeps unknown extensions selectable on iOS.
+// Keep the picker attached across native file selection and sidebar redraws.
+// iOS may restore focus before the file list is populated.
+let pendingPicker;
+function pickFiles(multiple, receive) {
+  pendingPicker?.();
   const picker=document.createElement("input");
   picker.type="file";
-  picker.multiple=true;
-  picker.onchange=()=>importLocalFiles(picker.files);
+  picker.multiple=multiple;
+  picker.hidden=true;
+  document.body.append(picker);
+  const controller=new AbortController(), {signal}=controller;
+  let batch, timer;
+  function cleanup() {
+    clearTimeout(timer);
+    controller.abort();
+    picker.remove();
+    pendingPicker=null;
+  }
+  pendingPicker=cleanup;
+  function collect() {
+    if (signal.aborted) return;
+    if (!batch && picker.files.length) batch=Array.from(picker.files);
+    if (!batch || document.hidden) return;
+    cleanup();
+    receive(batch);
+  }
+  function resume() {
+    if (signal.aborted) return;
+    clearTimeout(timer);
+    let remaining=40;
+    function check() {
+      collect();
+      if (!signal.aborted && !document.hidden && remaining-- > 0)
+        timer=setTimeout(check,remaining>30 ? 100 : 500);
+    }
+    timer=setTimeout(check,0);
+  }
+  picker.addEventListener("input",collect,{signal});
+  picker.addEventListener("change",collect,{signal});
+  picker.addEventListener("cancel",()=>{ if (picker.files.length || batch) collect(); else cleanup(); },{signal});
+  window.addEventListener("focus",resume,{signal});
+  window.addEventListener("pageshow",resume,{signal});
+  document.addEventListener("visibilitychange",resume,{signal});
   picker.click();
+  resume();
+}
+function chooseLocal() {
+  // Unfiltered picker keeps unknown extensions selectable on iOS.
+  pickFiles(true,importLocalFiles);
 }
 
 // Delegate to the document because sidebar renders replace the button.

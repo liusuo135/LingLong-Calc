@@ -110,10 +110,7 @@ async function exportBackup() {
   finally { button.disabled=false; }
 }
 function importBackup() {
-  const picker=document.createElement("input");
-  picker.type="file";
-  picker.onchange=()=>{ if (picker.files[0]) inspectBackup(picker.files[0]); };
-  picker.click();
+  pickFiles(false,([file])=>inspectBackup(file));
 }
 async function inspectBackup(file) {
   const invalid=L("备份不完整或格式不正确","Incomplete or invalid backup");

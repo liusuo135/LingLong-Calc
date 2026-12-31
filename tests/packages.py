@@ -222,10 +222,17 @@ def check(browser, width):
     for selector in ("[data-section=favorites] [data-do=openPackage]", "[data-section=installed] [data-do=openPackage]", "#rail .sheet.selected .tabname"):
         assert loc(selector+" svg path").first.get_attribute("d") == ICON
     frame = page.frames[-1]
-    frame.wait_for_function("window.wasmReady && window.denied==='denied'")
+    # Avoid Playwright's injected eval inside the CSP-restricted sandbox.
+    def wait_guest(expression):
+        for _ in range(100):
+            if frame.evaluate(expression):
+                return
+            page.wait_for_timeout(50)
+        raise AssertionError(expression)
+    wait_guest("window.wasmReady && window.denied==='denied'")
     assert frame.evaluate("env.active && !!env.hostVersion && !env.declared.length && !env.nativeCapabilities.length")
     market()
-    frame.wait_for_function("!env.active")
+    wait_guest("!env.active")
     click("tab", "local")
     assert loc(".originTag.market").count() == 1
     click("filterOptions")
@@ -378,6 +385,32 @@ def check_local(browser, mobile):
         click("dialog .soft[data-do=close]")
         p.locator("dialog").wait_for(state="hidden")
 
+    if mobile:
+        # Same file on consecutive attempts. Simulate no change event and
+        # a file list populated only after the page has regained focus.
+        sample = base64.b64encode(wrapped(local_archive("llcalc"))["buffer"]).decode()
+        for mode in ("input", "late", "both"):
+            click('header [data-do=toggle]')
+            with p.expect_file_chooser() as picked:
+                click('aside [data-do=choose]')
+            picked.value.element.evaluate("""(el,[mode,data])=>{
+              if(!el.isConnected) throw Error("detached picker");
+              const dt=new DataTransfer();
+              dt.items.add(new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],"same.zip"));
+              if(mode==="late"){
+                window.dispatchEvent(new Event("focus"));
+                setTimeout(()=>{el.files=dt.files},250);
+              } else {
+                el.files=dt.files;
+                el.dispatchEvent(new Event("input"));
+                if(mode==="both") el.dispatchEvent(new Event("change"));
+              }
+            }""",[mode,sample])
+            p.locator('[data-do=confirmLocal]').wait_for()
+            assert not p.locator('body > input[type=file]').count()
+            click('dialog .soft[data-do=close]')
+            p.locator("dialog").wait_for(state="hidden")
+        print("PASS mobile picker input-only, late files, duplicate events")
     for bad in ['category', 'path', 'crc']:
         choose(local_archive('zip', bad=bad))
         assert not p.locator('[data-do=confirmLocal]').count()
