@@ -585,21 +585,22 @@ a {
 :where(#calcIntro,.pluginLoading) .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
 :where(#calcIntro,.pluginLoading) .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
 :where(#calcIntro,.pluginLoading) .logo i:nth-child(5) {
-  z-index:1; background:#22c55e; animation:calcOrbit .88s linear both;
+  z-index:1; background:#22c55e; animation:calcOrbit 2.88s linear both;
 }
 #calcIntro strong { font-size:clamp(25px,7vw,32px); letter-spacing:-.045em; animation:calcTile .36s ease-out .32s both }
 #calcIntro span:not(.logo) { font-size:14px; margin-top:8px; color:var(--sub); animation:calcTile .34s ease-out .47s both }
 @keyframes calcTile { from { opacity:0; transform:translateY(7px) scale(.92) } }
 @keyframes calcReveal { 0%,90% {opacity:1} 100% {opacity:0} }
+/* 880 ms orbit followed by 2000 ms at center. */
 @keyframes calcOrbit {
-  0% {transform:scale(.45)}
-  12%,82% {transform:translateY(-23px)}
-  21% {transform:translate(23px,-23px)}
-  38% {transform:translate(23px,23px)}
-  56% {transform:translate(-23px,23px)}
-  73% {transform:translate(-23px,-23px)}
-  94% {transform:scale(1.14)}
-  100% {transform:scale(1)}
+  0% {transform:scale(1)}
+  3.66667%,25.05556% {transform:translateY(-23px)}
+  6.41667% {transform:translate(23px,-23px)}
+  11.61111% {transform:translate(23px,23px)}
+  17.11111% {transform:translate(-23px,23px)}
+  22.30556% {transform:translate(-23px,-23px)}
+  28.72222% {transform:scale(1.14)}
+  30.55556%,100% {transform:scale(1)}
 }
 @media (prefers-reduced-motion:reduce) { #calcIntro {display:none} }
 #feed { margin:8px 0 12px }
