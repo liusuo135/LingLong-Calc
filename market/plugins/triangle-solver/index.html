@@ -1,0 +1,1726 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三角形计算器</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #fff;
+    --text: #1a222b;
+    --sub: #6b7482;
+    --border: #e5e8ec;
+    --muted: #edf0f3;
+    --green: #08794c;
+    --mint: #dff6e9;
+    --accent: #13b870;
+    --shadow: #1327390d;
+    --danger: #c2410c;
+    --danger-bg: #fff4ed;
+    --danger-border: #fdba74;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #141719;
+    --card: #24292d;
+    --text: #f3f5f6;
+    --sub: #acb6bc;
+    --border: #333a40;
+    --muted: #30363b;
+    --green: #64e4aa;
+    --mint: #183e31;
+    --accent: #129960;
+    --shadow: #0004;
+    --danger: #fb923c;
+    --danger-bg: #3a2418;
+    --danger-border: #7c3f1d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body, button, input, select {
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  button, input, select { border: 0; border-radius: 10px; padding: 0; background: transparent; }
+  button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background .15s, filter .15s, transform .1s; }
+  button:hover { background: var(--muted); }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; transform: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  summary { cursor: pointer; list-style: none; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  input:focus-visible, select:focus-visible { outline: none; }
+
+  #app { max-width: 1120px; margin: 0 auto; padding: 14px 18px 22px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; position: relative; z-index: 30; flex-wrap: wrap; }
+  .top-left, .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .unit-label { color: var(--sub); font-size: 13px; }
+  .select-wrap { position: relative; }
+  select#unitSel {
+    height: 38px; padding: 0 30px 0 12px; border: 1px solid var(--border);
+    background: var(--card); font-size: 14px; font-weight: 600; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+  }
+  .select-wrap::after {
+    content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px;
+    border-right: 1.8px solid var(--sub); border-bottom: 1.8px solid var(--sub);
+    transform: translateY(-70%) rotate(45deg); pointer-events: none;
+  }
+  .btn {
+    height: 38px; padding: 0 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 13px; font-weight: 550; white-space: nowrap;
+  }
+  .help { position: relative; }
+  .help summary {
+    height: 38px; padding: 0 11px; display: inline-flex; align-items: center; border-radius: 10px;
+    color: var(--sub); font-size: 13px; font-weight: 550; border: 1px solid transparent;
+  }
+  .help summary:hover { background: var(--muted); color: var(--text); }
+  .help[open] summary { background: var(--muted); color: var(--text); border-color: var(--border); }
+  .help-panel {
+    position: absolute; right: 0; top: 44px; width: min(400px, calc(100vw - 28px));
+    max-height: min(70vh, 540px); overflow: auto; background: var(--card);
+    border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 32px var(--shadow);
+    padding: 14px 16px; font-size: 13px; line-height: 1.65; z-index: 50;
+  }
+  .help-panel h4 { margin: 0 0 6px; font-size: 13.5px; }
+  .help-panel p { margin: 0 0 9px; color: var(--sub); }
+  .help-panel ul { margin: 0 0 9px; padding-left: 18px; color: var(--sub); }
+  .help-panel li { margin-bottom: 4px; }
+  .help-panel code { font-family: inherit; font-weight: 650; color: var(--text); background: var(--muted); padding: 1px 5px; border-radius: 4px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 2px 6px var(--shadow); min-width: 0; }
+  .stage { padding: 14px 14px 12px; position: relative; }
+  .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 6px; flex-wrap: wrap; }
+  .tri-type { font-size: 14px; font-weight: 650; color: var(--text); }
+  .scale-note { font-size: 12px; color: var(--sub); }
+
+  .canvas-wrap {
+    position: relative; width: 100%; height: clamp(280px, 46vh, 470px);
+    border-radius: 12px; background: var(--bg);
+    border: 1px solid var(--border); overflow: hidden;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  svg#triSvg { display: block; width: 100%; height: 100%; touch-action: none; overflow: visible; }
+  .tri-poly { fill: var(--mint); stroke: var(--green); stroke-width: 2.4; stroke-linejoin: round; }
+  :root[data-theme="dark"] .tri-poly { fill: #1e5b45; }
+  .tri-poly.sketch { fill: transparent; stroke-dasharray: 6 5; }
+  .arc-path { fill: none; stroke: var(--green); stroke-width: 1.7; stroke-linecap: round; }
+  .arc-fill { fill: var(--accent); fill-opacity: .14; stroke: none; }
+  .v-handle { cursor: grab; outline: none; }
+  .v-handle:active { cursor: grabbing; }
+  .v-dot { fill: var(--card); stroke: var(--green); stroke-width: 2.6; transition: r .12s; }
+  .v-handle:hover .v-dot, .v-handle:focus-visible .v-dot { fill: var(--green); }
+  .v-hit { fill: transparent; stroke: none; }
+  .v-letter { font-size: 15px; font-weight: 750; fill: var(--text); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .lbl { cursor: text; }
+  .lbl-bg { fill: var(--card); stroke: var(--border); stroke-width: 1; transition: stroke .15s; }
+  .lbl:hover .lbl-bg, .lbl:focus-visible .lbl-bg { stroke: var(--accent); stroke-width: 1.6; }
+  .lbl-side { font-size: 13px; font-weight: 600; fill: var(--text); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .lbl-side .k { fill: var(--green); font-weight: 750; }
+  .lbl-ang { font-size: 12.5px; font-weight: 600; fill: var(--text); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .canvas-empty {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; pointer-events: none; color: var(--sub); gap: 10px;
+  }
+  .canvas-empty .ghost-tri { width: 74px; height: 64px; stroke: var(--border); fill: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
+  .canvas-empty p { margin: 0; font-size: 13px; line-height: 1.5; }
+
+  .inline-edit {
+    position: absolute; z-index: 25; height: 34px; min-width: 76px; text-align: center;
+    background: var(--card); border: 2px solid var(--accent); border-radius: 9px;
+    font-size: 14px; font-weight: 650; box-shadow: 0 6px 18px var(--shadow); color: var(--text); padding: 0 8px;
+  }
+
+  .status-box {
+    margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5;
+    background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .status-box.info { background: var(--muted); color: var(--sub); border-color: var(--border); }
+  .branch-box {
+    margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--mint);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--text);
+  }
+  .branch-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .branch-btns button {
+    height: 32px; padding: 0 10px; border-radius: 8px; background: var(--card);
+    border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; color: var(--text);
+  }
+  .branch-btns button.active { background: var(--green); border-color: var(--green); color: #fff; }
+  :root[data-theme="dark"] .branch-btns button.active { color: #0d1f16; }
+
+  .panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .results { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .res-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .res-label { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .copy-btn { height: 30px; padding: 0 9px; font-size: 12px; background: var(--muted); border-color: transparent; color: var(--sub); }
+  .copy-btn:hover { color: var(--text); }
+  .area-row { display: flex; align-items: baseline; gap: 7px; min-width: 0; flex-wrap: nowrap; overflow: hidden; padding: 2px 0; position: relative; }
+  .unit { color: var(--sub); font-weight: 600; flex: none; white-space: nowrap; }
+  .unit.big-u { font-size: 20px; color: var(--green); }
+  .peri-row { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 10px; gap: 10px; }
+  .peri-left { display: flex; align-items: baseline; gap: 14px; min-width: 0; flex-wrap: nowrap; overflow: hidden; position: relative; }
+  .peri-line { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+
+  .roll { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2; font-weight: 720; letter-spacing: -0.4px; color: var(--text); position: relative; min-width: 0; }
+  .roll.big { font-size: 40px; }
+  .roll.med { font-size: 23px; }
+  .roll .slot { display: inline-flex; align-items: flex-start; justify-content: center; height: 1.2em; overflow: hidden; flex: none; transition: width .24s cubic-bezier(.2,.7,.25,1), opacity .22s ease; }
+  .roll .track { display: flex; flex-direction: column; flex: none; width: 100%; transition: transform .28s cubic-bezier(.2,.7,.25,1); }
+  .roll .cell { display: flex; align-items: center; justify-content: center; height: 1.2em; line-height: 1.2; flex: none; }
+  .roll .plain { display: inline-block; height: 1.2em; line-height: 1.2; flex: none; }
+  .roll.no-anim .slot, .roll.no-anim .track, body.reduced-motion .roll .slot, body.reduced-motion .roll .track { transition: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .inputs-head { display: flex; align-items: center; justify-content: space-between; padding: 0 3px; gap: 8px; }
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--sub); }
+  .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot.known { background: var(--accent); box-shadow: 0 0 0 3px var(--mint); }
+  .dot.derived { border: 1.5px solid var(--sub); background: transparent; }
+  .cond-hint { font-size: 12.5px; color: var(--sub); font-weight: 550; }
+
+  .fields { padding: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label { display: flex; align-items: baseline; justify-content: space-between; font-size: 12.5px; color: var(--sub); padding: 0 2px; gap: 4px; }
+  .field label .f-key { font-size: 14px; font-weight: 750; color: var(--text); }
+  .field.given label .f-key { color: var(--green); }
+  .input-box {
+    display: flex; align-items: center; height: 44px; border-radius: 11px;
+    background: var(--card); border: 1.5px solid var(--border); transition: border-color .15s, background .15s, box-shadow .15s;
+    overflow: hidden;
+  }
+  .field.given .input-box { background: var(--mint); border-color: var(--accent); }
+  .field.invalid .input-box { border-color: var(--danger); background: var(--danger-bg); }
+  .input-box:focus-within { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--mint); }
+  .input-box input {
+    width: 100%; min-width: 0; height: 100%; padding: 0 2px 0 10px; font-size: 16px; font-weight: 620; background: transparent; color: var(--text);
+  }
+  .input-box input:focus { outline: none; }
+  .input-box input::placeholder { color: var(--sub); font-weight: 450; opacity: .6; }
+  .f-unit { font-size: 12.5px; color: var(--sub); font-weight: 600; padding: 0 9px 0 3px; flex: none; }
+  .tip { margin: 0 3px; font-size: 12px; color: var(--sub); line-height: 1.55; }
+
+  body[data-density="compact"] #app { padding: 10px 12px 14px; }
+  body[data-density="compact"] .topbar { margin-bottom: 8px; }
+  body[data-density="compact"] .stage { padding: 10px; }
+  body[data-density="compact"] .results { padding: 10px 12px; gap: 6px; }
+  body[data-density="compact"] .fields { padding: 9px; gap: 8px; }
+  body[data-density="compact"] .input-box { height: 40px; }
+  body[data-density="compact"] .layout { gap: 10px; }
+
+  @media (max-width: 780px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #app { padding: 10px 12px 16px; }
+    .canvas-wrap { height: clamp(230px, 34vh, 320px); }
+    .roll.big { font-size: 34px; }
+    .roll.med { font-size: 21px; }
+  }
+  @media (max-width: 370px) {
+    .fields { gap: 7px; padding: 9px; }
+    .input-box input { padding-left: 7px; font-size: 15px; }
+    .f-unit { padding: 0 6px 0 2px; font-size: 11.5px; }
+    .unit-label { display: none; }
+  }
+</style>
+</head>
+<body data-density="normal">
+<div id="app">
+  <header class="topbar">
+    <div class="top-left">
+      <span class="unit-label" id="unitLabel">长度单位</span>
+      <div class="select-wrap">
+        <select id="unitSel" aria-label="长度单位">
+          <option value="mm">mm</option>
+          <option value="cm">cm</option>
+          <option value="m">m</option>
+          <option value="km">km</option>
+          <option value="in">in</option>
+          <option value="ft">ft</option>
+        </select>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="clearBtn">清空</button>
+      <button type="button" class="btn" id="resetBtn">重置</button>
+      <details class="help" id="helpBox">
+        <summary id="helpSummary" aria-label="使用说明">ⓘ 使用说明</summary>
+        <div class="help-panel" id="helpPanel"></div>
+      </details>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card stage" aria-label="三角形图形">
+      <div class="stage-head">
+        <div class="tri-type" id="triType"></div>
+        <div class="scale-note" id="scaleNote"></div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <svg id="triSvg" xmlns="http://www.w3.org/2000/svg">
+          <polygon id="triPoly" class="tri-poly" points=""></polygon>
+          <g id="arcG"></g>
+          <g id="sideLblG"></g>
+          <g id="angLblG"></g>
+          <g id="vertG"></g>
+        </svg>
+        <div class="canvas-empty" id="canvasEmpty">
+          <svg class="ghost-tri" viewBox="0 0 74 64" aria-hidden="true"><polygon points="37,6 69,58 5,58"></polygon></svg>
+          <p id="canvasEmptyText">再输入 3 个边长或角度即可求解</p>
+        </div>
+        <input id="inlineEdit" class="inline-edit" type="text" inputmode="decimal" autocomplete="off" hidden>
+      </div>
+      <div class="status-box" id="statusBox" hidden></div>
+      <div class="branch-box" id="branchBox" hidden>
+        <span id="branchLabel"></span>
+        <div class="branch-btns" id="branchBtns"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="card results">
+        <div>
+          <div class="res-top">
+            <span class="res-label" id="areaLabel">面积</span>
+            <button type="button" class="btn copy-btn" id="copyBtn">复制结果</button>
+          </div>
+          <div class="area-row" id="areaRow">
+            <div class="roll big" id="areaRoll"></div>
+            <span class="unit big-u" id="areaUnit">cm²</span>
+          </div>
+          <div class="sr-only" id="areaSr" aria-live="polite"></div>
+        </div>
+        <div class="peri-row">
+          <div class="peri-left">
+            <span class="res-label" id="periLabel">周长</span>
+            <div class="peri-line">
+              <div class="roll med" id="periRoll"></div>
+              <span class="unit" id="periUnit">cm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inputs-head">
+        <div class="legend">
+          <span class="lg-item"><i class="dot known"></i><span id="lgGiven">已知条件</span></span>
+          <span class="lg-item"><i class="dot derived"></i><span id="lgDerived">求解结果</span></span>
+        </div>
+        <div class="cond-hint" id="condHint"></div>
+      </div>
+
+      <div class="card fields" id="fieldsGrid">
+        <div class="field" data-key="a">
+          <label for="in-a"><span class="f-key">a</span><span class="f-sub" data-side-sub>边长</span></label>
+          <div class="input-box"><input id="in-a" data-field="a" type="text" inputmode="decimal" autocomplete="off"><span class="f-unit" data-len-unit>cm</span></div>
+        </div>
+        <div class="field" data-key="b">
+          <label for="in-b"><span class="f-key">b</span><span class="f-sub" data-side-sub>边长</span></label>
+          <div class="input-box"><input id="in-b" data-field="b" type="text" inputmode="decimal" autocomplete="off"><span class="f-unit" data-len-unit>cm</span></div>
+        </div>
+        <div class="field" data-key="c">
+          <label for="in-c"><span class="f-key">c</span><span class="f-sub" data-side-sub>边长</span></label>
+          <div class="input-box"><input id="in-c" data-field="c" type="text" inputmode="decimal" autocomplete="off"><span class="f-unit" data-len-unit>cm</span></div>
+        </div>
+        <div class="field" data-key="A">
+          <label for="in-A"><span class="f-key">A</span><span class="f-sub" data-ang-sub>内角</span></label>
+          <div class="input-box"><input id="in-A" data-field="A" type="text" inputmode="decimal" autocomplete="off"><span class="f-unit">°</span></div>
+        </div>
+        <div class="field" data-key="B">
+          <label for="in-B"><span class="f-key">B</span><span class="f-sub" data-ang-sub>内角</span></label>
+          <div class="input-box"><input id="in-B" data-field="B" type="text" inputmode="decimal" autocomplete="off"><span class="f-unit">°</span></div>
+        </div>
+        <div class="field" data-key="C">
+          <label for="in-C"><span class="f-key">C</span><span class="f-sub" data-ang-sub>内角</span></label>
+          <div class="input-box"><input id="in-C" data-field="C" type="text" inputmode="decimal" autocomplete="off"><span class="f-unit">°</span></div>
+        </div>
+      </div>
+      <p class="tip" id="mainTip"></p>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Constants & i18n ----------
+  const UNITS = {
+    mm: { factor: 0.001, zh: "毫米", en: "Millimeters" },
+    cm: { factor: 0.01, zh: "厘米", en: "Centimeters" },
+    m:  { factor: 1, zh: "米", en: "Meters" },
+    km: { factor: 1000, zh: "千米", en: "Kilometers" },
+    in: { factor: 0.0254, zh: "英寸", en: "Inches" },
+    ft: { factor: 0.3048, zh: "英尺", en: "Feet" }
+  };
+  const KEYS = ["a", "b", "c", "A", "B", "C"];
+  const SIDE_KEYS = ["a", "b", "c"];
+  const ANG_KEYS = ["A", "B", "C"];
+  const OPP = { a: "A", A: "a", b: "B", B: "b", c: "C", C: "c" };
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const DEG = Math.PI / 180;
+
+  const I18N = {
+    zh: {
+      title: "三角形计算器",
+      unitLabel: "长度单位",
+      unitAria: "长度单位",
+      clear: "清空",
+      reset: "重置",
+      helpSummary: "ⓘ 使用说明",
+      helpAria: "使用说明",
+      area: "面积",
+      perimeter: "周长",
+      copy: "复制结果",
+      copied: "已复制",
+      copyFail: "请手动复制下方文本",
+      close: "关闭",
+      lgGiven: "已知条件",
+      lgDerived: "求解结果",
+      sideSub: "边长",
+      angSub: "内角",
+      mainTip: "输入任意 3 个边或角自动求解；可拖动顶点重塑形状，或点按图中数值就地修改。",
+      condHint: n => n === 3 ? "已选 3 个已知条件" : `还需 ${3 - n} 个已知条件`,
+      canvasEmpty: n => n >= 3 ? "当前输入无法确定三角形，请查看下方提示" : `再输入 ${3 - n} 个边长或角度即可求解`,
+      areaValueAria: v => `面积 ${v}`,
+      needValid: "请输入有效的数值（可输入小数；边长与内角须大于 0）。",
+      sidePos: k => `边长 ${k} 必须大于 0，请修改为正值。`,
+      angleRange: k => `内角 ${k} 必须在 0° 与 180° 之间，请调整角度。`,
+      anglePos: k => `内角 ${k} 必须大于 0°。`,
+      angleSumFail: sum => `已知两角之和须小于 180°（当前 ${sum}°），请减小其中一个角。`,
+      aaaSumFail: sum => `三个内角之和必须为 180°（当前 ${sum}°），请调整角度。`,
+      ssaNone: "这组边与角无法构成三角形（对应的正弦值大于 1）。请增大角的对边，或减小已知角。",
+      aaaNote: "已知 3 个内角只能确定形状，缺少边长；图形为形状示意，无法唯一确定边长、面积与周长。补充任意一条边长即可。",
+      branchInfo: "存在 2 组解（SSA 多解），点击切换：",
+      branchBtn: (i, key, val) => `解 ${i + 1} · ${key}=${val}°`,
+      typeEn: {
+        eq: "Equilateral triangle", isoR: "Isosceles right triangle", isoObt: "Isosceles obtuse triangle", isoAcr: "Isosceles acute triangle",
+        scR: "Right triangle", scObt: "Obtuse triangle", scAcr: "Acute triangle"
+      },
+      typeZh: {
+        eq: "等边三角形", isoR: "等腰直角三角形", isoObt: "等腰钝角三角形", isoAcr: "等腰锐角三角形",
+        scR: "直角三角形", scObt: "钝角三角形", scAcr: "锐角三角形"
+      },
+      sketchScale: "形状示意（边长未定）",
+      dragAria: k => `顶点 ${k}，拖动调整三角形，方向键微调`,
+      lblAria: (name, v, unit) => `修改${name}，当前 ${v}${unit}`,
+      editSide: "边长",
+      editAngle: "内角",
+      copySummary: s => `三角形：a = ${s.a} ${s.u}，b = ${s.b} ${s.u}，c = ${s.c} ${s.u}；A = ${s.A}°，B = ${s.B}°，C = ${s.C}°；面积 = ${s.area} ${s.u}²，周长 = ${s.peri} ${s.u}`,
+      helpHtml: `
+        <h4>怎么用</h4>
+        <ul>
+          <li>直接在右侧输入框，或点按图中边上的长度、角弧内的角度，输入<strong>任意 3 个边长或内角</strong>即可自动求解全部边、角、面积和周长。</li>
+          <li>浅绿底的是当前<strong>已知条件</strong>（最多 3 个），其余为求得结果。输入第 4 个值时，会自动替换最早输入的那个已知条件；清空某个输入框可减少已知条件。</li>
+          <li>也可用鼠标或手指<strong>拖动三角形顶点</strong>重塑形状（此时以三条边长作为已知条件）；聚焦顶点后按方向键可微调，Shift+方向键步进更大。</li>
+          <li>图中数值点按后：Enter 或点外部确认，Esc 取消并恢复原值。</li>
+        </ul>
+        <h4>求解规则与公式</h4>
+        <ul>
+          <li>SSS：余弦定理求三个内角；两边之和必须大于第三边。</li>
+          <li>SAS / ASA / AAS：由余弦定理或正弦定理唯一求解，要求内角在 (0°, 180°) 内且角度和满足三角形条件。</li>
+          <li>SSA（两边及一边的对角）：可能无解、一解或两解；有两解时图形下方会出现「解 1 / 解 2」切换按钮。</li>
+          <li>仅已知 3 个内角（AAA）：只能确定形状，边长、面积和周长不确定，补充一条边即可完整求解。</li>
+          <li>面积用海伦公式与 <code>S = ½ab·sinC</code> 交叉校核；角度以度（°）为单位。</li>
+        </ul>
+        <h4>单位、精度与权限</h4>
+        <ul>
+          <li>切换长度单位（mm、cm、m、km、in、ft）保持实际长度不变，所有边长、面积单位与周长同步换算。内角始终以度为单位。</li>
+          <li>内部以双精度浮点数计算，界面显示值做了适度舍入，复制与计算均使用未舍入结果。</li>
+          <li>仅申请剪贴板权限用于「复制结果」，失败时可手动复制；不需要联网或其他设备权限。插件离线可用，仅保存长度单位偏好。</li>
+        </ul>`
+    },
+    en: {
+      title: "Triangle Calculator",
+      unitLabel: "Length unit",
+      unitAria: "Length unit",
+      clear: "Clear",
+      reset: "Reset",
+      helpSummary: "ⓘ Help",
+      helpAria: "Help",
+      area: "Area",
+      perimeter: "Perimeter",
+      copy: "Copy result",
+      copied: "Copied",
+      copyFail: "Select and copy the text below",
+      close: "Close",
+      lgGiven: "Known",
+      lgDerived: "Solved",
+      sideSub: "side",
+      angSub: "angle",
+      mainTip: "Enter any 3 sides or angles to solve. Drag vertices to reshape, or tap values on the diagram to edit in place.",
+      condHint: n => n === 3 ? "3 conditions set" : `${3 - n} more needed`,
+      canvasEmpty: n => n >= 3 ? "Inputs cannot form a solvable triangle — see message below" : `Enter ${3 - n} more side(s) or angle(s) to solve`,
+      areaValueAria: v => `Area ${v}`,
+      needValid: "Enter valid numbers. Sides and interior angles must be positive.",
+      sidePos: k => `Side ${k} must be greater than 0.`,
+      angleRange: k => `Angle ${k} must be between 0° and 180°.`,
+      anglePos: k => `Angle ${k} must be greater than 0°.`,
+      angleSumFail: sum => `The two given angles sum to ${sum}° (must be under 180°). Reduce one angle.`,
+      aaaSumFail: sum => `The three angles must sum to 180° (currently ${sum}°).`,
+      ssaNone: "No triangle exists for this side/angle combination (sine would exceed 1). Increase the opposite side or reduce the angle.",
+      aaaNote: "Three angles determine shape only, not size. Diagram is an unscaled shape preview; add any side length to compute lengths, area and perimeter.",
+      branchInfo: "Two solutions exist (SSA ambiguity). Switch:",
+      branchBtn: (i, key, val) => `#${i + 1} · ${key}=${val}°`,
+      typeEn: {
+        eq: "Equilateral triangle", isoR: "Isosceles right triangle", isoObt: "Isosceles obtuse triangle", isoAcr: "Isosceles acute triangle",
+        scR: "Right triangle", scObt: "Obtuse triangle", scAcr: "Acute triangle"
+      },
+      sketchScale: "Shape preview (size undetermined)",
+      dragAria: k => `Vertex ${k}: drag to reshape or use arrow keys`,
+      lblAria: (name, v, unit) => `Edit ${name}, currently ${v}${unit}`,
+      editSide: "side",
+      editAngle: "angle",
+      copySummary: s => `Triangle: a = ${s.a} ${s.u}, b = ${s.b} ${s.u}, c = ${s.c} ${s.u}; A = ${s.A}°, B = ${s.B}°, C = ${s.C}°; Area = ${s.area} ${s.u}², Perimeter = ${s.peri} ${s.u}`,
+      helpHtml: `
+        <h4>How to use</h4>
+        <ul>
+          <li>Enter <strong>any 3 sides or interior angles</strong> in the input boxes, or tap a side length / angle value on the diagram to edit it in place. All remaining sides, angles, area and perimeter are solved automatically.</li>
+          <li>Mint-tinted boxes are the active <strong>known conditions</strong> (up to 3). Entering a 4th value replaces the oldest given condition; clearing a box removes it from the knowns.</li>
+          <li><strong>Drag any vertex</strong> with mouse or touch to reshape the triangle directly (all three sides then become the knowns). Focus a vertex and use arrow keys to nudge (Shift+Arrow for larger steps).</li>
+          <li>When editing a diagram value: press Enter or click outside to confirm, Esc to cancel and restore.</li>
+        </ul>
+        <h4>Rules & formulas</h4>
+        <ul>
+          <li>SSS: Law of cosines for angles; sum of any two sides must exceed the third.</li>
+          <li>SAS / ASA / AAS: Solved uniquely via law of cosines or law of sines; interior angles must lie in (0°, 180°) and sums must be geometrically valid.</li>
+          <li>SSA (two sides and a non-included angle): may have 0, 1, or 2 solutions. When two exist, solution buttons appear below the diagram.</li>
+          <li>AAA (three angles only): determines shape only; add any side length to determine scale, area and perimeter.</li>
+          <li>Area uses Heron's formula cross-checked with <code>S = ½ab·sinC</code>. Angles are in degrees (°).</li>
+        </ul>
+        <h4>Units, precision & permissions</h4>
+        <ul>
+          <li>Switching length units (mm, cm, m, km, in, ft) preserves physical size and converts all lengths, area and perimeter labels. Angles stay in degrees.</li>
+          <li>Computed in double precision; displayed values are rounded for readability, while copy and calculation use unrounded values.</li>
+          <li>Only clipboard permission is requested (for “Copy result”), with manual fallback. Works fully offline; only the unit preference is stored.</li>
+        </ul>`
+    }
+  };
+
+  // ---------- Environment & port bridge ----------
+  const env = {
+    language: "zh-CN", theme: "light", density: "normal", reducedMotion: false, active: true,
+    capabilities: [], declared: []
+  };
+  let lang = "zh-CN";
+  const t = () => (lang === "en" ? I18N.en : I18N.zh);
+  let port = null;
+  let disposed = false;
+  let reqSeq = 1;
+  const pendingReqs = new Map();
+
+  function rpc(type, key, value) {
+    return new Promise(resolve => {
+      if (!port || disposed) return resolve(null);
+      const requestId = reqSeq++;
+      const timer = setTimeout(() => { pendingReqs.delete(requestId); resolve(null); }, 2500);
+      pendingReqs.set(requestId, res => {
+        clearTimeout(timer);
+        resolve(res && !res.error ? res.value : null);
+      });
+      try {
+        const msg = { type, requestId, key };
+        if (arguments.length >= 3) msg.value = value;
+        port.postMessage(msg);
+      } catch (_) {
+        clearTimeout(timer);
+        pendingReqs.delete(requestId);
+        resolve(null);
+      }
+    });
+  }
+
+  function onPortMessage(ev) {
+    const d = ev.data;
+    if (!d || typeof d !== "object") return;
+    if (d.type === "result" && Number.isSafeInteger(d.requestId)) {
+      const cb = pendingReqs.get(d.requestId);
+      if (cb) { pendingReqs.delete(d.requestId); cb(d); }
+    } else if (d.type === "environment") {
+      for (const k of ["language", "theme", "density", "reducedMotion", "active", "capabilities", "declared", "hostVersion"]) {
+        if (k in d) env[k] = d[k];
+      }
+      if (!env.active) {
+        cancelActiveWork();
+        closeInlineEdit(false);
+        return;
+      }
+      applyEnv();
+      scheduleResize();
+    } else if (d.type === "dispose") {
+      cleanup();
+    }
+  }
+
+  function onInitMessage(event) {
+    if (event.source !== parent || event.data?.type !== "init" || event.data.version !== 1 || !event.ports || !event.ports[0]) return;
+    window.removeEventListener("message", onInitMessage);
+    const d = event.data;
+    port = event.ports[0];
+    for (const k of ["language", "theme", "density", "reducedMotion", "active", "capabilities", "declared", "hostVersion", "resources", "nativeCapabilities"]) {
+      if (k in d) env[k] = d[k];
+    }
+    if (port.addEventListener) {
+      port.addEventListener("message", onPortMessage);
+      port.start();
+    } else {
+      port.onmessage = onPortMessage;
+    }
+    applyEnv();
+    rpc("get", "lengthUnit").then(v => {
+      if (v && Object.prototype.hasOwnProperty.call(UNITS, v) && !disposed) {
+        state.unit = v;
+        unitSel.value = v;
+        renderAll(true);
+      }
+    });
+  }
+  window.addEventListener("message", onInitMessage);
+
+  // ---------- State ----------
+  const state = {
+    unit: "cm",
+    givens: ["a", "b", "c"],
+    givenCanon: { a: 0.03, b: 0.04, c: 0.05 },
+    raw: { a: "3", b: "4", c: "5" },
+    sol: null,
+    branches: null,
+    branchIdx: 0,
+    status: null,
+    sketch: false
+  };
+  const isDirty = {};
+  let copyState = "";
+  let copyTimer = null;
+
+  // ---------- Formatting ----------
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  function fmtNum(v, maxDec) {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+    if (v !== 0 && (Math.abs(v) >= 1e13 || Math.abs(v) < 1e-7)) return v.toExponential(4);
+    const fixed = v.toFixed(maxDec);
+    const trimmed = fixed.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+    return trimmed === "-0" ? "0" : trimmed;
+  }
+  function fmtGrouped(v, maxDec) {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+    if (v !== 0 && (Math.abs(v) >= 1e15 || Math.abs(v) < 1e-5)) return v.toExponential(5);
+    const s = fmtNum(v, maxDec);
+    return s.replace(/^(-?\d+)(\.\d+)?$/, (_, intP, decP) => intP.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (decP || ""));
+  }
+  function preciseStr(v) {
+    if (!Number.isFinite(v)) return "";
+    if (v !== 0 && (Math.abs(v) >= 1e12 || Math.abs(v) < 1e-7)) return String(v);
+    return v.toFixed(8).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  }
+  function formatForInput(k, v) {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "";
+    return SIDE_KEYS.includes(k) ? fmtNum(v / UNITS[state.unit].factor, 4) : fmtNum(v, 2);
+  }
+  function parseInput(str) {
+    const s = str.trim().replace(/,/g, "");
+    if (s === "" || s === "-" || s === "+" || s === "." || s === "-." || s === "+.") return { pending: true };
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return { ok: false };
+    const v = Number(s);
+    if (!Number.isFinite(v)) return { ok: false };
+    return { ok: true, value: v };
+  }
+
+  // ---------- Solver ----------
+  function angleKind(a, b, c, A, B, C) {
+    const mx = Math.max(A, B, C);
+    const eqSide = (x, y) => Math.abs(x - y) <= Math.max(x, y) * 1e-7;
+    const isIso = eqSide(a, b) || eqSide(b, c) || eqSide(a, c);
+    if (eqSide(a, b) && eqSide(b, c)) return "eq";
+    if (Math.abs(mx - 90) < 1e-6) return isIso ? "isoR" : "scR";
+    if (mx > 90) return isIso ? "isoObt" : "scObt";
+    return isIso ? "isoAcr" : "scAcr";
+  }
+
+  function fromSides(a, b, c) {
+    const eps = Math.max(a, b, c) * 1e-10;
+    if (a + b <= c + eps || a + c <= b + eps || b + c <= a + eps) {
+      const triple = a + b <= c + eps ? ["a", "b", "c", a + b, c] : a + c <= b + eps ? ["a", "c", "b", a + c, b] : ["b", "c", "a", b + c, a];
+      return { ok: false, code: "sss", triple };
+    }
+    const cosA = clamp((b * b + c * c - a * a) / (2 * b * c), -1, 1);
+    const cosB = clamp((a * a + c * c - b * b) / (2 * a * c), -1, 1);
+    const A = Math.acos(cosA) / DEG;
+    const B = Math.acos(cosB) / DEG;
+    const C = 180 - A - B;
+    const s = (a + b + c) / 2;
+    let area = Math.sqrt(Math.max(0, s * (s - a) * (s - b) * (s - c)));
+    const areaSine = 0.5 * b * c * Math.sin(A * DEG);
+    if (!Number.isFinite(area) || area === 0) area = areaSine;
+    return { ok: true, sol: { a, b, c, A, B, C, area, perimeter: a + b + c, kind: angleKind(a, b, c, A, B, C) } };
+  }
+
+  function fromTwoSidesAngle(s1Key, s2Key, angKey, s1, s2, angDeg) {
+    if (angDeg <= 0 || angDeg >= 180) return { ok: false, code: "angleRange", key: angKey };
+    const oppSideKey = OPP[angKey];
+    const included = oppSideKey !== s1Key && oppSideKey !== s2Key;
+    if (included) {
+      const rad = angDeg * DEG;
+      const third = Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - 2 * s1 * s2 * Math.cos(rad)));
+      if (third <= 1e-15) return { ok: false, code: "angleRange", key: angKey };
+      const sides = { [s1Key]: s1, [s2Key]: s2, [oppSideKey]: third };
+      const r = fromSides(sides.a, sides.b, sides.c);
+      if (!r.ok) return r;
+      r.sol[angKey] = angDeg;
+      const remAng = ANG_KEYS.filter(k => k !== angKey);
+      r.sol[remAng[0]] = 180 - angDeg - r.sol[remAng[1]];
+      r.sol.kind = angleKind(r.sol.a, r.sol.b, r.sol.c, r.sol.A, r.sol.B, r.sol.C);
+      return r;
+    }
+    // SSA
+    const oppVal = s1Key === oppSideKey ? s1 : s2;
+    const adjKey = s1Key === oppSideKey ? s2Key : s1Key;
+    const adjVal = s1Key === oppSideKey ? s2 : s1;
+    const adjAngKey = OPP[adjKey];
+    const sinAdj = adjVal * Math.sin(angDeg * DEG) / oppVal;
+    if (sinAdj > 1 + 1e-11) return { ok: false, code: "ssaNone" };
+    let adjAngles;
+    if (Math.abs(sinAdj - 1) <= 1e-11) adjAngles = [90];
+    else {
+      const a1 = Math.asin(clamp(sinAdj, -1, 1)) / DEG;
+      adjAngles = a1 > 89.999999 ? [90] : [a1, 180 - a1];
+    }
+    const sols = [];
+    for (const adjAng of adjAngles) {
+      const thirdAngKey = ANG_KEYS.find(k => k !== angKey && k !== adjAngKey);
+      const thirdAng = 180 - angDeg - adjAng;
+      if (thirdAng <= 1e-8) continue;
+      const ratio = oppVal / Math.sin(angDeg * DEG);
+      const sides = { [oppSideKey]: oppVal, [adjKey]: adjVal, [OPP[thirdAngKey]]: ratio * Math.sin(thirdAng * DEG) };
+      const angles = { [angKey]: angDeg, [adjAngKey]: adjAng, [thirdAngKey]: thirdAng };
+      const sol = {
+        a: sides.a, b: sides.b, c: sides.c,
+        A: angles.A, B: angles.B, C: angles.C
+      };
+      const p = sol.a + sol.b + sol.c, ss = p / 2;
+      sol.area = Math.sqrt(Math.max(0, ss * (ss - sol.a) * (ss - sol.b) * (ss - sol.c)));
+      sol.perimeter = p;
+      sol.kind = angleKind(sol.a, sol.b, sol.c, sol.A, sol.B, sol.C);
+      if (!sols.some(x => Math.abs(x[adjAngKey] - sol[adjAngKey]) < 1e-7)) sols.push(sol);
+    }
+    if (!sols.length) return { ok: false, code: "ssaNone" };
+    return { ok: true, sols };
+  }
+
+  function solveCanonical(givens, gc) {
+    const n = givens.length;
+    const uf = UNITS[state.unit].factor;
+    for (const k of givens) {
+      const v = gc[k];
+      if (typeof v !== "number" || !Number.isFinite(v)) return { status: { kind: "error", msg: t().needValid, keys: [k] } };
+      if (SIDE_KEYS.includes(k) && v <= 0) return { status: { kind: "error", msg: t().sidePos(k), keys: [k] } };
+      if (ANG_KEYS.includes(k) && (v <= 0 || v >= 180)) {
+        return { status: { kind: "error", msg: v <= 0 ? t().anglePos(k) : t().angleRange(k), keys: [k] } };
+      }
+    }
+    if (n < 3) return { incomplete: true };
+
+    const sides = givens.filter(k => SIDE_KEYS.includes(k));
+    const angs = givens.filter(k => ANG_KEYS.includes(k));
+
+    if (sides.length === 3) {
+      const r = fromSides(gc.a, gc.b, gc.c);
+      if (!r.ok) {
+        if (r.code === "sss" && r.triple) {
+          const [k1, k2, k3, sum, other] = r.triple;
+          const fmtD = v => fmtNum(v / uf, 3);
+          const x = fmtD(sum), z = fmtD(other), sx = fmtD(gc[k1]), sy = fmtD(gc[k2]);
+          return { status: { kind: "error", msg: lang === "en"
+            ? `Triangle inequality fails: ${k1} + ${k2} = ${sx} + ${sy} = ${x} ≤ ${k3} (${z}).`
+            : `不满足两边之和大于第三边：${k1} + ${k2} = ${sx} + ${sy} = ${x} ≤ ${k3}（${z}），请调整边长。`, keys: [k1, k2, k3] } };
+        }
+        return { status: { kind: "error", msg: t().needValid, keys: givens.slice() } };
+      }
+      return { sol: r.sol, branches: null, sketch: false };
+    }
+
+    if (sides.length === 2) {
+      const angKey = angs[0];
+      const r = fromTwoSidesAngle(sides[0], sides[1], angKey, gc[sides[0]], gc[sides[1]], gc[angKey]);
+      if (!r.ok) {
+        const msg = r.code === "angleRange" ? t().angleRange(angKey) : r.code === "ssaNone" ? t().ssaNone : t().needValid;
+        return { status: { kind: "error", msg, keys: givens.slice() } };
+      }
+      if (r.sols && r.sols.length > 1) return { sol: r.sols[state.branchIdx] || r.sols[0], branches: r.sols, sketch: false };
+      const oneSol = r.sol || (r.sols && r.sols[0]);
+      return { sol: oneSol, branches: null, sketch: false };
+    }
+
+    if (sides.length === 1) {
+      const sk = sides[0];
+      const sum = gc[angs[0]] + gc[angs[1]];
+      if (sum >= 180 - 1e-9) {
+        return { status: { kind: "error", msg: t().angleSumFail(fmtNum(sum, 2)), keys: angs.slice() } };
+      }
+      const thirdAngKey = ANG_KEYS.find(k => !angs.includes(k));
+      const angles = { [angs[0]]: gc[angs[0]], [angs[1]]: gc[angs[1]], [thirdAngKey]: 180 - sum };
+      const ratio = gc[sk] / Math.sin(angles[OPP[sk]] * DEG);
+      const sideLen = key => ratio * Math.sin(angles[OPP[key]] * DEG);
+      const a = sk === "a" ? gc[sk] : sideLen("a");
+      const b = sk === "b" ? gc[sk] : sideLen("b");
+      const c = sk === "c" ? gc[sk] : sideLen("c");
+      const sol = { a, b, c, A: angles.A, B: angles.B, C: angles.C };
+      const p = a + b + c, ss = p / 2;
+      sol.area = Math.sqrt(Math.max(0, ss * (ss - a) * (ss - b) * (ss - c)));
+      sol.perimeter = p;
+      sol.kind = angleKind(a, b, c, sol.A, sol.B, sol.C);
+      return { sol, branches: null, sketch: false };
+    }
+
+    const sum = gc.A + gc.B + gc.C;
+    if (Math.abs(sum - 180) > 1e-5) {
+      return { status: { kind: "error", msg: t().aaaSumFail(fmtNum(sum, 2)), keys: angs.slice() } };
+    }
+    const a = Math.sin(gc.A * DEG) * 0.05, b = Math.sin(gc.B * DEG) * 0.05, c = Math.sin(gc.C * DEG) * 0.05;
+    return {
+      sol: { a, b, c, A: gc.A, B: gc.B, C: gc.C, area: null, perimeter: null, kind: angleKind(a, b, c, gc.A, gc.B, gc.C) },
+      branches: null,
+      sketch: true,
+      info: t().aaaNote
+    };
+  }
+
+  // ---------- Rolling digits ----------
+  class RollingDigits {
+    constructor(el) {
+      this.el = el;
+      this.slots = new Map();
+      this.first = true;
+      this.dash = document.createElement("span");
+      this.dash.className = "dash";
+      this.dash.textContent = "—";
+      this.dash.hidden = true;
+      this.dash.setAttribute("aria-hidden", "true");
+      this.probe = document.createElement("span");
+      this.probe.className = "plain";
+      this.probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;white-space:pre;";
+      this.probe.setAttribute("aria-hidden", "true");
+      this.el.append(this.dash, this.probe);
+    }
+    fs() { return parseFloat(getComputedStyle(this.el).fontSize) || 24; }
+    tokenize(text) {
+      const dotIdx = text.indexOf(".");
+      const intEnd = dotIdx === -1 ? text.length : dotIdx;
+      const list = [];
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        let key, rank;
+        if (ch === "-") { key = "minus"; rank = 1e6; }
+        else if (ch === ".") { key = "dot"; rank = -1; }
+        else if (ch === ",") {
+          let d = 0;
+          for (let j = i + 1; j < intEnd; j++) if (text[j] !== ",") d++;
+          key = "sep" + d; rank = 2 * d - 1;
+        } else if (ch >= "0" && ch <= "9") {
+          if (i < intEnd) {
+            let d = 0;
+            for (let j = i + 1; j < intEnd; j++) if (text[j] !== ",") d++;
+            key = "p" + d; rank = 2 * d;
+          } else {
+            const j = i - intEnd;
+            key = "f" + (j - 1); rank = -2 * j;
+          }
+        } else {
+          key = "lit" + i; rank = -1000 - i;
+        }
+        list.push({ key, ch, rank, digit: ch >= "0" && ch <= "9" });
+      }
+      list.sort((a, b) => b.rank - a.rank);
+      return list;
+    }
+    measureEm(ch) {
+      this.probe.textContent = ch;
+      const w = this.probe.getBoundingClientRect().width;
+      const fs = this.fs();
+      if (w > 0) return w / fs;
+      return ch === "." || ch === "," ? 0.32 : 0.6;
+    }
+    set(text, animate) {
+      const anim = !!animate && !env.reducedMotion && env.active;
+      this.dash.hidden = true;
+      this.first = false;
+      const plain = text.replace(/,/g, "");
+      this.el.setAttribute("aria-label", plain);
+      this.el.classList.toggle("no-anim", !anim);
+
+      const next = this.tokenize(text);
+      const nextKeys = new Set(next.map(n => n.key));
+
+      for (const [key, entry] of this.slots) {
+        if (!nextKeys.has(key) && !entry.exiting) {
+          if (!anim) {
+            if (entry.timer) clearTimeout(entry.timer);
+            entry.wrap.remove();
+            this.slots.delete(key);
+          } else {
+            entry.exiting = true;
+            const curEm = entry.wrap.getBoundingClientRect().width / this.fs() || entry.em;
+            entry.wrap.style.width = curEm + "em";
+            this.el.getBoundingClientRect();
+            entry.wrap.style.width = "0em";
+            entry.wrap.style.opacity = "0";
+            entry.timer = setTimeout(() => {
+              entry.wrap.remove();
+              if (this.slots.get(key) === entry) this.slots.delete(key);
+            }, 250);
+          }
+        }
+      }
+
+      const changedNew = [];
+      for (const tok of next) {
+        let entry = this.slots.get(tok.key);
+        if (entry && entry.exiting) {
+          entry.exiting = false;
+          if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+          entry.reexpand = true;
+          changedNew.push(entry);
+        }
+        if (!entry) {
+          const wrap = document.createElement("span");
+          wrap.className = "slot";
+          wrap.setAttribute("aria-hidden", "true");
+          wrap.style.width = "0em";
+          wrap.style.opacity = "0";
+          wrap.style.flexShrink = "0";
+          let track = null, inner = null;
+          if (tok.digit) {
+            track = document.createElement("span");
+            track.className = "track";
+            for (let d = 0; d <= 9; d++) {
+              const c = document.createElement("span");
+              c.className = "cell";
+              c.textContent = String(d);
+              track.appendChild(c);
+            }
+            track.style.transform = `translateY(-${Number(tok.ch) * 10}%)`;
+            wrap.appendChild(track);
+          } else {
+            inner = document.createElement("span");
+            inner.className = "plain";
+            inner.textContent = tok.ch;
+            wrap.appendChild(inner);
+          }
+          entry = { wrap, track, inner, ch: tok.ch, timer: null, exiting: false, isNew: true };
+          this.slots.set(tok.key, entry);
+          changedNew.push(entry);
+        } else if (entry.ch !== tok.ch) {
+          if (entry.track && tok.digit) entry.track.style.transform = `translateY(-${Number(tok.ch) * 10}%)`;
+          else if (entry.inner) entry.inner.textContent = tok.ch;
+          entry.ch = tok.ch;
+        }
+      }
+
+      // Insert only nodes not yet attached (all keys have fixed total rank, so existing order never changes)
+      for (let i = 0; i < next.length; i++) {
+        const wrap = this.slots.get(next[i].key).wrap;
+        if (wrap.parentNode !== this.el) {
+          let ref = null;
+          for (let j = i + 1; j < next.length; j++) {
+            const cand = this.slots.get(next[j].key).wrap;
+            if (cand.parentNode === this.el) { ref = cand; break; }
+          }
+          this.el.insertBefore(wrap, ref);
+        }
+      }
+
+      this.el.getBoundingClientRect();
+      for (const e of changedNew) {
+        const wEm = e.track ? this.measureEm("0") : this.measureEm(e.ch);
+        e.em = wEm;
+        e.wrap.style.width = wEm + "em";
+        e.wrap.style.opacity = "1";
+        e.isNew = false;
+        e.reexpand = false;
+      }
+      for (const tok of next) {
+        const e = this.slots.get(tok.key);
+        if (e && !e.exiting) {
+          const targetEm = e.track ? (e.em || this.measureEm("0")) : this.measureEm(e.ch);
+          e.em = targetEm;
+          e.wrap.style.width = targetEm + "em";
+          e.wrap.style.opacity = "1";
+        }
+      }
+      if (!anim) {
+        this.el.getBoundingClientRect();
+        this.el.classList.remove("no-anim");
+      }
+    }
+    naturalWidthPx() {
+      let sum = 0;
+      for (const ch of this.el.children) {
+        if (ch.classList && ch.classList.contains("slot")) sum += ch.offsetWidth;
+      }
+      return sum;
+    }
+    clear() {
+      for (const [, e] of this.slots) {
+        if (e.timer) clearTimeout(e.timer);
+        e.wrap.remove();
+      }
+      this.slots.clear();
+      this.first = true;
+      this.dash.hidden = false;
+      this.el.setAttribute("aria-label", "");
+    }
+  }
+
+  // ---------- DOM refs ----------
+  const $ = id => document.getElementById(id);
+  const unitSel = $("unitSel");
+  const inputs = {};
+  KEYS.forEach(k => { inputs[k] = document.querySelector(`input[data-field="${k}"]`); });
+  const areaRoll = new RollingDigits($("areaRoll"));
+  const periRoll = new RollingDigits($("periRoll"));
+  const svg = $("triSvg"), canvasWrap = $("canvasWrap");
+  const triPoly = $("triPoly"), arcG = $("arcG"), sideLblG = $("sideLblG"), angLblG = $("angLblG"), vertG = $("vertG");
+
+  let view = { s: 1, ox: 0, oy: 0 };
+  let currentPts = null;
+  let dragCtx = null;
+  let suppressNextSvgClick = false;
+  let inlineState = null;
+  const inlineInput = $("inlineEdit");
+  let resizeRaf = 0;
+
+  function focusedKey() {
+    const ae = document.activeElement;
+    return ae && ae.dataset && ae.dataset.field ? ae.dataset.field : null;
+  }
+
+  function applyStaticText() {
+    const T = t();
+    document.title = T.title;
+    $("unitLabel").textContent = T.unitLabel;
+    unitSel.setAttribute("aria-label", T.unitAria);
+    for (const opt of unitSel.options) {
+      const u = opt.value;
+      opt.textContent = lang === "en" ? `${u} (${UNITS[u].en})` : `${u}（${UNITS[u].zh}）`;
+    }
+    $("clearBtn").textContent = T.clear;
+    $("resetBtn").textContent = T.reset;
+    $("helpSummary").textContent = T.helpSummary;
+    $("helpSummary").setAttribute("aria-label", T.helpAria);
+    $("helpPanel").innerHTML = T.helpHtml;
+    $("areaLabel").textContent = T.area;
+    $("periLabel").textContent = T.perimeter;
+    $("copyBtn").textContent = copyState === "ok" ? T.copied : T.copy;
+    $("lgGiven").textContent = T.lgGiven;
+    $("lgDerived").textContent = T.lgDerived;
+    document.querySelectorAll("[data-side-sub]").forEach(el => { el.textContent = T.sideSub; });
+    document.querySelectorAll("[data-ang-sub]").forEach(el => { el.textContent = T.angSub; });
+    $("mainTip").textContent = T.mainTip;
+    KEYS.forEach(k => {
+      inputs[k].setAttribute("aria-label", `${SIDE_KEYS.includes(k) ? T.editSide : T.editAngle} ${k}`);
+    });
+  }
+
+  function applyEnv() {
+    lang = String(env.language || "zh-CN").toLowerCase().startsWith("en") ? "en" : "zh-CN";
+    document.documentElement.dataset.theme = env.theme === "dark" ? "dark" : "light";
+    document.documentElement.lang = lang;
+    document.body.dataset.density = env.density === "compact" ? "compact" : "normal";
+    document.body.classList.toggle("reduced-motion", !!env.reducedMotion);
+    applyStaticText();
+    renderAll(true);
+  }
+
+  function recompute() {
+    if (!state.givens.length) {
+      state.sol = null; state.branches = null; state.sketch = false; state.status = null;
+      return;
+    }
+    const res = solveCanonical(state.givens, state.givenCanon);
+    if (res.sol) {
+      if (res.branches && state.branchIdx >= res.branches.length) state.branchIdx = 0;
+      state.sol = res.sol;
+      state.branches = res.branches || null;
+      state.sketch = !!res.sketch;
+      state.status = res.info ? { kind: "info", msg: res.info } : null;
+    } else {
+      state.sol = null;
+      state.branches = null;
+      state.sketch = false;
+      state.status = res.status || null;
+    }
+  }
+
+  function fitResultFonts() {
+    const specs = [[areaRoll, "areaRoll"], [periRoll, "periRoll"]];
+    for (const [comp, id] of specs) {
+      const el = $(id);
+      if (!el.parentElement || !el.parentElement.clientWidth) continue;
+      el.dataset.baseFs = el.dataset.baseFs || String(parseFloat(getComputedStyle(el).fontSize) || 40);
+      const baseFs = Number(el.dataset.baseFs);
+      el.style.fontSize = baseFs + "px";
+      const avail = el.parentElement.clientWidth - (id === "areaRoll" ? 52 : 46);
+      const w = comp.naturalWidthPx();
+      if (w > avail && w > 0) {
+        const scaled = Math.max(baseFs * 0.5, baseFs * (avail / w) * 0.98);
+        el.style.fontSize = scaled.toFixed(2) + "px";
+      }
+    }
+  }
+
+  function renderAll(instant) {
+    const T = t();
+    const animate = !instant && !env.reducedMotion && env.active;
+    const u = state.unit, uf = UNITS[u].factor;
+    const fk = focusedKey();
+    const sol = state.sol;
+    const hasErr = !!(state.status && state.status.kind === "error");
+
+    if (unitSel.value !== u) unitSel.value = u;
+    document.querySelectorAll("[data-len-unit]").forEach(el => { el.textContent = u; });
+    $("areaUnit").textContent = u + "²";
+    $("periUnit").textContent = u;
+
+    const invalidKeys = new Set(hasErr && state.status.keys ? state.status.keys : []);
+    KEYS.forEach(k => {
+      const card = document.querySelector(`.field[data-key="${k}"]`);
+      const isGiven = state.givens.includes(k);
+      card.classList.toggle("given", isGiven);
+      card.classList.toggle("invalid", invalidKeys.has(k));
+      const input = inputs[k];
+      if (fk === k && isDirty[k]) return;
+      let valText = "";
+      if (isGiven && state.givenCanon[k] !== undefined) {
+        valText = fk === k && isDirty[k] ? (state.raw[k] ?? input.value) : formatForInput(k, state.givenCanon[k]);
+      } else if (sol && (!state.sketch || ANG_KEYS.includes(k))) {
+        valText = SIDE_KEYS.includes(k) ? fmtNum(sol[k] / uf, 4) : fmtNum(sol[k], 2);
+      }
+      if (input.value !== valText) input.value = valText;
+      input.placeholder = isGiven ? "" : "—";
+    });
+
+    $("condHint").textContent = T.condHint(state.givens.length);
+
+    if (sol && !hasErr) {
+      $("triType").textContent = lang === "en" ? T.typeEn[sol.kind] : T.typeZh[sol.kind];
+      $("scaleNote").textContent = state.sketch ? T.sketchScale : "";
+    } else {
+      $("triType").textContent = "";
+      $("scaleNote").textContent = "";
+    }
+
+    const showArea = sol && !state.sketch && sol.area !== null && !hasErr ? sol.area / (uf * uf) : null;
+    const showPeri = sol && !state.sketch && sol.perimeter !== null && !hasErr ? sol.perimeter / uf : null;
+    if (showArea === null) {
+      areaRoll.clear();
+      $("areaSr").textContent = "";
+    } else {
+      if (!areaRoll.slots.size) areaRoll.clear();
+      areaRoll.set(fmtGrouped(showArea, 4), animate);
+      $("areaSr").textContent = T.areaValueAria(fmtNum(showArea, 6) + " " + u + "²");
+    }
+    if (showPeri === null) {
+      periRoll.clear();
+    } else {
+      if (!periRoll.slots.size) periRoll.clear();
+      periRoll.set(fmtGrouped(showPeri, 4), animate);
+    }
+    fitResultFonts();
+
+    const stBox = $("statusBox");
+    if (state.status && state.status.msg) {
+      stBox.hidden = false;
+      stBox.className = "status-box" + (state.status.kind === "info" ? " info" : "");
+      stBox.textContent = (state.status.kind === "error" ? "⚠ " : "ⓘ ") + state.status.msg;
+    } else {
+      stBox.hidden = true;
+      stBox.textContent = "";
+    }
+
+    const brBox = $("branchBox");
+    if (state.branches && state.branches.length > 1 && sol) {
+      brBox.hidden = false;
+      $("branchLabel").textContent = T.branchInfo;
+      const btnWrap = $("branchBtns");
+      btnWrap.textContent = "";
+      state.branches.forEach((b, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.branch = String(i);
+        const diffKey = ANG_KEYS.find(ak => Math.abs(b[ak] - state.branches[0][ak]) > 0.01) || "A";
+        btn.textContent = T.branchBtn(i, diffKey, fmtNum(b[diffKey], 2));
+        btn.className = i === state.branchIdx ? "active" : "";
+        btn.setAttribute("aria-pressed", i === state.branchIdx ? "true" : "false");
+        btnWrap.appendChild(btn);
+      });
+    } else {
+      brBox.hidden = true;
+    }
+
+    drawDiagram();
+  }
+
+  // ---------- Diagram ----------
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function sub(a, b) { return { x: a.x - b.x, y: a.y - b.y }; }
+  function len(v) { return Math.hypot(v.x, v.y); }
+  function norm(v) { const l = len(v) || 1; return { x: v.x / l, y: v.y / l }; }
+  function safeBBox(el) {
+    try {
+      const r = el.getBBox();
+      if (r && r.width > 0) return r;
+    } catch (_) {}
+    const w = (el.textContent || "").length * 7.2;
+    return { x: -w / 2, y: -8, width: w, height: 16 };
+  }
+
+  function drawDiagram() {
+    const W = canvasWrap.clientWidth || 400, H = canvasWrap.clientHeight || 300;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    arcG.textContent = ""; sideLblG.textContent = ""; angLblG.textContent = ""; vertG.textContent = "";
+
+    const sol = state.sol;
+    if (!sol || (state.status && state.status.kind === "error")) {
+      triPoly.setAttribute("points", "");
+      currentPts = null;
+      $("canvasEmpty").hidden = false;
+      $("canvasEmptyText").textContent = t().canvasEmpty(state.givens.length);
+      return;
+    }
+    $("canvasEmpty").hidden = true;
+    triPoly.classList.toggle("sketch", !!state.sketch);
+
+    const A = { x: 0, y: 0 }, B = { x: sol.c, y: 0 };
+    const C = { x: sol.b * Math.cos(sol.A * DEG), y: sol.b * Math.sin(sol.A * DEG) };
+    const minX = Math.min(A.x, B.x, C.x), maxX = Math.max(A.x, B.x, C.x);
+    const minY = Math.min(A.y, B.y, C.y), maxY = Math.max(A.y, B.y, C.y);
+    const bw = Math.max(maxX - minX, 1e-12), bh = Math.max(maxY - minY, 1e-12);
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const padX = Math.min(70, W * 0.18), padY = Math.min(58, H * 0.2);
+    let s = Math.max(1e-12, Math.min((W - 2 * padX) / bw, (H - 2 * padY) / bh));
+    let ox = W / 2 - cx * s, oy = H / 2 + cy * s;
+    let pts;
+    if (dragCtx && dragCtx.frozenView && state.dragMp) {
+      s = dragCtx.frozenView.s; ox = dragCtx.frozenView.ox; oy = dragCtx.frozenView.oy;
+      const toF = m => ({ x: ox + m.x * s, y: oy - m.y * s });
+      pts = { A: toF(state.dragMp.A), B: toF(state.dragMp.B), C: toF(state.dragMp.C) };
+    } else {
+      const toScreen = m => ({ x: ox + m.x * s, y: oy - m.y * s });
+      pts = { A: toScreen(A), B: toScreen(B), C: toScreen(C) };
+    }
+    currentPts = pts;
+    view = { s, ox, oy };
+
+    const P = { a: [pts.B, pts.C], b: [pts.C, pts.A], c: [pts.A, pts.B] };
+    triPoly.setAttribute("points", `${pts.A.x.toFixed(2)},${pts.A.y.toFixed(2)} ${pts.B.x.toFixed(2)},${pts.B.y.toFixed(2)} ${pts.C.x.toFixed(2)},${pts.C.y.toFixed(2)}`);
+
+    const centroid = { x: (pts.A.x + pts.B.x + pts.C.x) / 3, y: (pts.A.y + pts.B.y + pts.C.y) / 3 };
+    const T = t();
+
+    for (const vk of ["A", "B", "C"]) {
+      const others = ["A", "B", "C"].filter(k => k !== vk);
+      const p0 = pts[vk], p1 = pts[others[0]], p2 = pts[others[1]];
+      const u1 = norm(sub(p1, p0)), u2 = norm(sub(p2, p0));
+      const l1 = len(sub(p1, p0)), l2 = len(sub(p2, p0));
+      const theta = sol[vk];
+      const r = Math.max(15, Math.min(30, 0.25 * Math.min(l1, l2)));
+      const a1 = p0.x + u1.x * r, b1 = p0.y + u1.y * r;
+      const a2 = p0.x + u2.x * r, b2 = p0.y + u2.y * r;
+      const cross = u1.x * u2.y - u1.y * u2.x;
+      const sweep = cross > 0 ? 1 : 0;
+      if (Math.abs(theta - 90) < 0.05) {
+        const corner = { x: a1 + u2.x * r, y: b1 + u2.y * r };
+        arcG.appendChild(svgEl("path", { d: `M ${a1.toFixed(2)} ${b1.toFixed(2)} L ${corner.x.toFixed(2)} ${corner.y.toFixed(2)} L ${a2.toFixed(2)} ${b2.toFixed(2)}`, class: "arc-path" }));
+      } else {
+        const d = `M ${a1.toFixed(2)} ${b1.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 ${sweep} ${a2.toFixed(2)} ${b2.toFixed(2)}`;
+        arcG.appendChild(svgEl("path", { d, class: "arc-path" }));
+        arcG.appendChild(svgEl("path", { d: d + ` L ${p0.x.toFixed(2)} ${p0.y.toFixed(2)} Z`, class: "arc-fill" }));
+      }
+
+      const bis = norm({ x: u1.x + u2.x, y: u1.y + u2.y });
+      const oppLen = len(sub(p2, p1)) || 1;
+      const area2 = Math.abs((p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y));
+      const alt = area2 / oppLen;
+      const textDist = Math.min(r + 19, Math.max(19, 0.5 * alt));
+      const angPos = { x: p0.x + bis.x * textDist, y: p0.y + bis.y * textDist };
+
+      const ag = svgEl("g", { class: "lbl", "data-edit": vk, tabindex: "0", role: "button", "aria-label": T.lblAria(`${T.editAngle} ${vk}`, fmtNum(sol[vk], 2), "°") });
+      const txt = svgEl("text", { x: angPos.x.toFixed(1), y: angPos.y.toFixed(1), class: "lbl-ang" });
+      txt.textContent = fmtNum(sol[vk], 2) + "°";
+      ag.appendChild(txt);
+      angLblG.appendChild(ag);
+      const bb = safeBBox(txt);
+      ag.insertBefore(svgEl("rect", { x: (bb.x - 5).toFixed(1), y: (bb.y - 3).toFixed(1), width: (bb.width + 10).toFixed(1), height: (bb.height + 6).toFixed(1), rx: 6, class: "lbl-bg" }), txt);
+
+      const vPos = { x: p0.x - bis.x * 26, y: p0.y - bis.y * 26 };
+      const vg = svgEl("g", { class: "v-handle", "data-vertex": vk, tabindex: "0", role: "slider", "aria-label": T.dragAria(vk) });
+      vg.appendChild(svgEl("circle", { cx: p0.x.toFixed(2), cy: p0.y.toFixed(2), r: 21, class: "v-hit" }));
+      vg.appendChild(svgEl("circle", { cx: p0.x.toFixed(2), cy: p0.y.toFixed(2), r: 6.5, class: "v-dot" }));
+      const vt = svgEl("text", { x: vPos.x.toFixed(1), y: vPos.y.toFixed(1), class: "v-letter" });
+      vt.textContent = vk;
+      vg.appendChild(vt);
+      vertG.appendChild(vg);
+    }
+
+    for (const sk of ["a", "b", "c"]) {
+      const [p1, p2] = P[sk];
+      const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      const outDir = norm(sub(mid, centroid));
+      const pos = { x: mid.x + outDir.x * 34, y: mid.y + outDir.y * 34 };
+      const valTxt = state.sketch ? "?" : fmtNum(sol[sk] / UNITS[state.unit].factor, 4);
+      const g = svgEl("g", { class: "lbl", "data-edit": sk, tabindex: "0", role: "button", "aria-label": T.lblAria(`${T.editSide} ${sk}`, valTxt, state.unit) });
+      const bg = svgEl("rect", { rx: 8, class: "lbl-bg", x: -40, y: -13, width: 80, height: 26 });
+      const tx = svgEl("text", { x: 0, y: 0, class: "lbl-side" });
+      const ts1 = svgEl("tspan", { class: "k" });
+      ts1.textContent = sk + " = ";
+      const ts2 = svgEl("tspan", { class: "v" });
+      ts2.textContent = valTxt;
+      tx.appendChild(ts1); tx.appendChild(ts2);
+      g.appendChild(bg); g.appendChild(tx);
+      g.setAttribute("transform", `translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})`);
+      sideLblG.appendChild(g);
+      const bb = safeBBox(tx);
+      bg.setAttribute("x", (bb.x - 9).toFixed(1));
+      bg.setAttribute("y", (bb.y - 4).toFixed(1));
+      bg.setAttribute("width", (bb.width + 18).toFixed(1));
+      bg.setAttribute("height", (bb.height + 8).toFixed(1));
+    }
+  }
+
+  // ---------- Input events ----------
+  function commitFieldValue(k, str) {
+    const isSide = SIDE_KEYS.includes(k);
+    const p = parseInput(str);
+    if (p.pending) {
+      if (str.trim() === "") {
+        state.givens = state.givens.filter(g => g !== k);
+        delete state.raw[k];
+        delete state.givenCanon[k];
+        state.status = null;
+        recompute();
+        renderAll(true);
+        return { committed: false, empty: true };
+      }
+      return { committed: false, pending: true };
+    }
+    if (!p.ok) {
+      state.status = { kind: "error", msg: t().needValid, keys: [k] };
+      state.sol = null; state.branches = null;
+      renderAll(true);
+      return { committed: false };
+    }
+    state.raw[k] = str;
+    state.givenCanon[k] = isSide ? p.value * UNITS[state.unit].factor : p.value;
+    state.givens = state.givens.filter(g => g !== k);
+    state.givens.push(k);
+    while (state.givens.length > 3) {
+      const dropped = state.givens.shift();
+      delete state.raw[dropped];
+      delete state.givenCanon[dropped];
+    }
+    state.branchIdx = 0;
+    state.status = null;
+    recompute();
+    renderAll(false);
+    return { committed: true };
+  }
+
+  KEYS.forEach(k => {
+    const input = inputs[k];
+    input.addEventListener("focus", () => {
+      isDirty[k] = false;
+      if (!state.givens.includes(k) && state.sol && !(state.sketch && SIDE_KEYS.includes(k))) {
+        const uf = UNITS[state.unit].factor;
+        const rawVal = SIDE_KEYS.includes(k) ? state.sol[k] / uf : state.sol[k];
+        const pv = preciseStr(rawVal);
+        if (pv && input.value !== pv) input.value = pv;
+      }
+      input.select();
+    });
+    input.addEventListener("input", () => {
+      isDirty[k] = true;
+      commitFieldValue(k, input.value);
+    });
+    input.addEventListener("keydown", e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commitFieldValue(k, input.value);
+        isDirty[k] = false;
+        input.blur();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        isDirty[k] = false;
+        input.blur();
+        renderAll(true);
+      }
+    });
+    input.addEventListener("blur", () => {
+      const wasDirty = isDirty[k];
+      isDirty[k] = false;
+      if (wasDirty && input.value.trim() !== "" && !state.givens.includes(k)) {
+        commitFieldValue(k, input.value);
+      }
+      renderAll(true);
+    });
+  });
+
+  unitSel.addEventListener("change", () => {
+    closeInlineEdit(false);
+    state.unit = Object.prototype.hasOwnProperty.call(UNITS, unitSel.value) ? unitSel.value : "cm";
+    renderAll(true);
+    rpc("set", "lengthUnit", state.unit);
+  });
+
+  function bindButtonTap(btn, fn) {
+    btn.addEventListener("click", e => { e.preventDefault(); fn(e); });
+  }
+
+  bindButtonTap($("clearBtn"), () => {
+    closeInlineEdit(false);
+    state.givens = [];
+    state.givenCanon = {};
+    state.raw = {};
+    state.sol = null; state.branches = null; state.status = null; state.sketch = false;
+    renderAll(true);
+  });
+  bindButtonTap($("resetBtn"), () => {
+    closeInlineEdit(false);
+    state.givens = ["a", "b", "c"];
+    state.givenCanon = { a: 0.03, b: 0.04, c: 0.05 };
+    state.raw = { a: "3", b: "4", c: "5" };
+    state.branchIdx = 0;
+    state.status = null;
+    recompute();
+    renderAll(true);
+  });
+
+  bindButtonTap($("branchBtns"), e => {
+    const b = e.target.closest("button[data-branch]");
+    if (!b) return;
+    const idx = Number(b.dataset.branch);
+    if (!state.branches || !state.branches[idx]) return;
+    state.branchIdx = idx;
+    state.sol = state.branches[idx];
+    renderAll(false);
+  });
+
+  document.addEventListener("pointerdown", e => {
+    const hb = $("helpBox");
+    if (hb.open && !hb.contains(e.target)) hb.open = false;
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      $("helpBox").open = false;
+      closeManualCopy();
+      if (inlineState) closeInlineEdit(false);
+    }
+  });
+
+  // ---------- Copy ----------
+  function summaryText() {
+    const s = state.sol, T = t(), u = state.unit, uf = UNITS[u].factor;
+    if (!s || state.sketch) return "";
+    return T.copySummary({
+      a: fmtNum(s.a / uf, 4), b: fmtNum(s.b / uf, 4), c: fmtNum(s.c / uf, 4),
+      A: fmtNum(s.A, 2), B: fmtNum(s.B, 2), C: fmtNum(s.C, 2),
+      area: fmtNum(s.area / (uf * uf), 4), peri: fmtNum(s.perimeter / uf, 4), u
+    });
+  }
+  bindButtonTap($("copyBtn"), async () => {
+    const text = summaryText();
+    if (!text) return;
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await Promise.race([
+          navigator.clipboard.writeText(text),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))
+        ]);
+        ok = true;
+      }
+    } catch (_) { ok = false; }
+    if (ok) {
+      copyState = "ok";
+      $("copyBtn").textContent = t().copied;
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { copyState = ""; $("copyBtn").textContent = t().copy; }, 1500);
+    } else {
+      openManualCopy(text);
+    }
+  });
+
+  function openManualCopy(text) {
+    closeManualCopy();
+    const overlay = document.createElement("div");
+    overlay.id = "manualCopyOverlay";
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px;";
+    const box = document.createElement("div");
+    box.className = "card";
+    box.style.cssText = "padding:14px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:10px;";
+    const p = document.createElement("p");
+    p.textContent = t().copyFail;
+    p.style.cssText = "margin:0;font-size:13px;color:var(--sub);";
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.readOnly = true; ta.rows = 3;
+    ta.style.cssText = "width:100%;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:8px;font-size:13px;resize:none;";
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button"; closeBtn.className = "btn"; closeBtn.textContent = t().close;
+    closeBtn.addEventListener("click", closeManualCopy);
+    box.append(p, ta, closeBtn);
+    overlay.appendChild(box);
+    overlay.addEventListener("pointerdown", e => { if (e.target === overlay) closeManualCopy(); });
+    document.body.appendChild(overlay);
+    ta.focus(); ta.select();
+  }
+  function closeManualCopy() {
+    const o = $("manualCopyOverlay");
+    if (o) o.remove();
+  }
+
+  // ---------- In-place editing on diagram ----------
+  function openInlineEdit(key) {
+    if (!key) return;
+    if (!state.givens.includes(key) && (!state.sol || (state.sketch && SIDE_KEYS.includes(key)))) {
+      if (!state.sol) return;
+    }
+    closeInlineEdit(false);
+    const wrapRect = canvasWrap.getBoundingClientRect();
+    const targetEl = svg.querySelector(`[data-edit="${key}"]`);
+    let cx = wrapRect.width / 2, cy = wrapRect.height / 2, bw = 92;
+    if (targetEl) {
+      const r = targetEl.getBoundingClientRect();
+      cx = r.left - wrapRect.left + r.width / 2;
+      cy = r.top - wrapRect.top + r.height / 2;
+      bw = Math.max(84, r.width + 16);
+    }
+    let pre = "";
+    if (state.givens.includes(key) && state.givenCanon[key] !== undefined) {
+      pre = SIDE_KEYS.includes(key) ? preciseStr(state.givenCanon[key] / UNITS[state.unit].factor) : preciseStr(state.givenCanon[key]);
+    } else if (state.sol) {
+      pre = SIDE_KEYS.includes(key) ? preciseStr(state.sol[key] / UNITS[state.unit].factor) : preciseStr(state.sol[key]);
+    }
+    inlineState = { key };
+    inlineInput.value = pre;
+    inlineInput.style.left = Math.max(6, Math.min(wrapRect.width - bw - 6, cx - bw / 2)) + "px";
+    inlineInput.style.top = Math.max(6, Math.min(wrapRect.height - 40, cy - 17)) + "px";
+    inlineInput.style.width = bw + "px";
+    inlineInput.hidden = false;
+    inlineInput.focus();
+    inlineInput.select();
+  }
+
+  function closeInlineEdit(commit) {
+    if (!inlineState) return;
+    const st = inlineState;
+    inlineState = null;
+    const val = inlineInput.value;
+    inlineInput.hidden = true;
+    if (commit) commitFieldValue(st.key, val);
+    else renderAll(true);
+  }
+
+  inlineInput.addEventListener("keydown", e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter") { e.preventDefault(); closeInlineEdit(true); }
+    else if (e.key === "Escape") { e.preventDefault(); closeInlineEdit(false); }
+  });
+  inlineInput.addEventListener("blur", () => {
+    if (inlineState) closeInlineEdit(true);
+  });
+
+  svg.addEventListener("click", e => {
+    if (suppressNextSvgClick) return;
+    const lbl = e.target.closest("[data-edit]");
+    if (lbl) {
+      e.preventDefault();
+      openInlineEdit(lbl.getAttribute("data-edit"));
+    }
+  });
+
+  // ---------- Vertex drag & keyboard ----------
+  function updateFromMathPoints(mp, isDrag) {
+    const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+    const a = d(mp.B, mp.C), b = d(mp.C, mp.A), c = d(mp.A, mp.B);
+    const cross = Math.abs((mp.B.x - mp.A.x) * (mp.C.y - mp.A.y) - (mp.B.y - mp.A.y) * (mp.C.x - mp.A.x));
+    if (cross <= 1e-15 || cross / Math.max(a * b, b * c, a * c, 1e-18) < 1e-4) return false;
+    const r = fromSides(a, b, c);
+    if (!r.ok || !Number.isFinite(r.sol.area)) return false;
+    state.givens = ["a", "b", "c"];
+    state.givenCanon = { a: r.sol.a, b: r.sol.b, c: r.sol.c };
+    const uf = UNITS[state.unit].factor;
+    state.raw = { a: fmtNum(r.sol.a / uf, 4), b: fmtNum(r.sol.b / uf, 4), c: fmtNum(r.sol.c / uf, 4) };
+    state.status = null;
+    state.branchIdx = 0;
+    state.dragMp = isDrag ? { A: Object.assign({}, mp.A), B: Object.assign({}, mp.B), C: Object.assign({}, mp.C) } : null;
+    recompute();
+    renderAll(false);
+    return true;
+  }
+
+  svg.addEventListener("pointerdown", e => {
+    const vg = e.target.closest("[data-vertex]");
+    if (!vg || !state.sol || !currentPts) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    closeInlineEdit(false);
+    const vk = vg.getAttribute("data-vertex");
+    dragCtx = { vk, pointerId: e.pointerId, s: view.s, ox: view.ox, oy: view.oy, frozenView: { s: view.s, ox: view.ox, oy: view.oy }, startX: e.clientX, startY: e.clientY, moved: false, basePts: { A: Object.assign({}, currentPts.A), B: Object.assign({}, currentPts.B), C: Object.assign({}, currentPts.C) } };
+    try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  svg.addEventListener("pointermove", e => {
+    if (!dragCtx || e.pointerId !== dragCtx.pointerId || !env.active) return;
+    if (Math.hypot(e.clientX - dragCtx.startX, e.clientY - dragCtx.startY) > 3) dragCtx.moved = true;
+    const rect = svg.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const toMath = p => ({ x: (p.x - dragCtx.ox) / dragCtx.s, y: (dragCtx.oy - p.y) / dragCtx.s });
+    const mp = {
+      A: toMath(dragCtx.basePts.A),
+      B: toMath(dragCtx.basePts.B),
+      C: toMath(dragCtx.basePts.C)
+    };
+    mp[dragCtx.vk] = { x: (sx - dragCtx.ox) / dragCtx.s, y: (dragCtx.oy - sy) / dragCtx.s };
+    updateFromMathPoints(mp, true);
+  });
+
+  function endDrag(e) {
+    if (!dragCtx || (e && e.pointerId !== dragCtx.pointerId)) return;
+    if (dragCtx.moved) suppressNextSvgClick = true;
+    try { if (e) svg.releasePointerCapture(e.pointerId); } catch (_) {}
+    dragCtx = null;
+    state.dragMp = null;
+    drawDiagram();
+    setTimeout(() => { suppressNextSvgClick = false; }, 80);
+  }
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener("lostpointercapture", () => { dragCtx = null; });
+
+  svg.addEventListener("keydown", e => {
+    const vg = e.target.closest("[data-vertex]");
+    if (vg && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+      e.preventDefault();
+      if (!currentPts) return;
+      const vk = vg.getAttribute("data-vertex");
+      const step = (e.shiftKey ? 12 : 3) / view.s;
+      const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+      const dy = e.key === "ArrowUp" ? step : e.key === "ArrowDown" ? -step : 0;
+      const s = view.s, ox = view.ox, oy = view.oy;
+      const toMath = p => ({ x: (p.x - ox) / s, y: (oy - p.y) / s });
+      const mp = { A: toMath(currentPts.A), B: toMath(currentPts.B), C: toMath(currentPts.C) };
+      mp[vk] = { x: mp[vk].x + dx, y: mp[vk].y + dy };
+      if (updateFromMathPoints(mp, false)) {
+        const nv = svg.querySelector(`[data-vertex="${vk}"]`);
+        if (nv) nv.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const lbl = e.target.closest("[data-edit]");
+    if (lbl && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      openInlineEdit(lbl.getAttribute("data-edit"));
+    }
+  });
+
+  // ---------- Touch tap guard ----------
+  const touches = new Map();
+  document.addEventListener("touchstart", e => {
+    for (const tch of e.changedTouches) touches.set(tch.identifier, { x: tch.clientX, y: tch.clientY, cancelled: false });
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    for (const tch of e.changedTouches) {
+      const rec = touches.get(tch.identifier);
+      if (rec && Math.hypot(tch.clientX - rec.x, tch.clientY - rec.y) > 10) rec.cancelled = true;
+    }
+  }, { passive: true });
+  document.addEventListener("touchcancel", e => {
+    for (const tch of e.changedTouches) touches.delete(tch.identifier);
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    for (const tch of e.changedTouches) {
+      const rec = touches.get(tch.identifier);
+      touches.delete(tch.identifier);
+      if (!rec || rec.cancelled) continue;
+      if (e.target && (e.target.closest("input") || e.target.closest("select") || e.target.closest(".help-panel") || e.target.closest(".v-handle"))) continue;
+      const el = document.elementFromPoint(tch.clientX, tch.clientY) || e.target;
+      if (!el) continue;
+      const btn = el.closest("button, .lbl, summary");
+      if (btn && document.body.contains(btn)) {
+        e.preventDefault();
+        suppressNextSvgClick = true;
+        setTimeout(() => { suppressNextSvgClick = false; }, 350);
+        if (btn.tagName === "SUMMARY") {
+          const det = btn.closest("details");
+          if (det) det.open = !det.open;
+        } else if (btn.classList.contains("lbl")) {
+          openInlineEdit(btn.getAttribute("data-edit"));
+        } else {
+          btn.click();
+        }
+      }
+    }
+  }, { passive: false });
+
+  // ---------- Resize, active & cleanup ----------
+  function scheduleResize() {
+    if (resizeRaf || !env.active || disposed) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (!env.active || disposed) return;
+      drawDiagram();
+      renderAll(true);
+    });
+  }
+  const ro = new ResizeObserver(scheduleResize);
+  ro.observe(canvasWrap);
+  window.addEventListener("resize", scheduleResize);
+
+  function cancelActiveWork() {
+    if (dragCtx) {
+      try { svg.releasePointerCapture(dragCtx.pointerId); } catch (_) {}
+      dragCtx = null;
+      state.dragMp = null;
+    }
+    if (resizeRaf) { cancelAnimationFrame(resizeRaf); resizeRaf = 0; }
+  }
+
+  function cleanup() {
+    if (disposed) return;
+    disposed = true;
+    closeInlineEdit(false);
+    closeManualCopy();
+    cancelActiveWork();
+    ro.disconnect();
+    window.removeEventListener("resize", scheduleResize);
+    for (const [, e] of areaRoll.slots) if (e.timer) clearTimeout(e.timer);
+    for (const [, e] of periRoll.slots) if (e.timer) clearTimeout(e.timer);
+    touches.clear();
+    if (port) {
+      try { port.removeEventListener && port.removeEventListener("message", onPortMessage); } catch (_) {}
+      try { port.close(); } catch (_) {}
+    }
+    window.removeEventListener("message", onInitMessage);
+  }
+  window.addEventListener("pagehide", cleanup);
+
+  recompute();
+  applyStaticText();
+  renderAll(true);
+})();
+</script>
+</body>
+</html>

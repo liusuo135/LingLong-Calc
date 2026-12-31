@@ -1,0 +1,27 @@
+{
+  "id": "triangle-solver",
+  "version": "1.0.0",
+  "name": {
+    "zh": "三角形计算器",
+    "en": "Triangle Calculator"
+  },
+  "description": {
+    "zh": "输入任意三个边长或内角即可求解任意三角形，支持图形拖动、就地修改、长度单位换算与面积周长计算。",
+    "en": "Solve any triangle from any three sides or angles with an interactive diagram, vertex dragging, in-place editing, and unit conversion."
+  },
+  "author": "Doubao",
+  "category": "math.trigonometry.solving-triangles",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "capabilities": [
+    "clipboard"
+  ],
+  "icon": "M12 3.5L21.5 20H2.5L12 3.5ZM9.6 17.4C11.2 16.3 12.8 16.3 14.4 17.4",
+  "details": {
+    "zh": "支持 SSS、SAS、ASA、AAS 及 SSA 情形；遇到两组解时可直接切换分支。拖动顶点或点击图中数值可直观修改形状。",
+    "en": "Supports SSS, SAS, ASA, AAS and SSA cases, including branch switching for two-solution cases. Drag vertices or tap diagram values to edit."
+  },
+  "sha256": "1264ddc4b65c2e93fd6c03bea4bd6481150bdeb34efbdc57f28606ae808d39a3"
+}
