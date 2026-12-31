@@ -193,6 +193,53 @@ function historyList() {
 function createNumberFlow() {
   let styled = false;
   const updates = new WeakMap();
+  // Measure the number at its inherited size, after flex/grid has reserved the units.
+  function fit(out) {
+    const box = out.parentElement;
+    if (!box || !box.isConnected) return;
+    const css = getComputedStyle(box);
+    const base = parseFloat(css.fontSize);
+    const previous = parseFloat(out.style.fontSize) || base;
+    const floor = Math.min(14,base);
+    out.style.fontSize = "";
+    const padding = parseFloat(css.paddingLeft)+parseFloat(css.paddingRight);
+    const room = box.clientWidth-padding;
+    if (room <= 0) return;
+    const natural = out.offsetWidth;
+    let size = base;
+    if (natural > room) {
+      size = Math.max(floor,Math.floor(base*(room-1)/natural));
+      out.style.fontSize = size+"px";
+      // Fixed letter spacing and pixel rounding need a final measured check.
+      while (size > floor && out.offsetWidth > room) {
+        size = Math.max(floor,size-1);
+        out.style.fontSize = size+"px";
+      }
+    }
+    const scroll = out.offsetWidth > room;
+    box.classList.toggle("ll-scroll-number",scroll);
+    if (!scroll && box.scrollLeft) box.scrollLeft = 0;
+    if (size > previous && out.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      out.animate([{transform:"scale("+previous/size+")"},{transform:"none"}],
+        {duration:160,easing:"ease-out"});
+    }
+  }
+  function watchSize(box,out) {
+    if (getComputedStyle(box).display === "inline") box.style.display = "inline-block";
+    box.classList.add("ll-number-box");
+    if (!window.ResizeObserver) return;
+    let pending = 0;
+    const observer = new ResizeObserver(()=>{
+      if (out.parentElement !== box) return observer.disconnect();
+      if (!pending) pending = requestAnimationFrame(()=>{
+        pending = 0;
+        if (out.parentElement === box) fit(out);
+      });
+    });
+    observer.observe(box);
+    observer.observe(out);
+    if (box.parentElement) observer.observe(box.parentElement);
+  }
   // Index from the decimal point so carry, grouping and fractional digits stay aligned.
   function slotsFor(text) {
     let place = text.split(".")[0].replace(/[^0-9]/g,"").length;
@@ -207,13 +254,16 @@ function createNumberFlow() {
       out = document.createElement("span");
       out.className = "ll-number-flow";
       element.replaceChildren(out);
+      watchSize(element,out);
     }
     const previous = out.textContent;
     if (previous === text) return;
     if (!styled) {
       const style = document.createElement("style");
       style.textContent = `
-        .ll-number-flow { display:inline-block; position:relative; white-space:nowrap; direction:ltr; font-variant-numeric:tabular-nums; vertical-align:bottom; clip-path:inset(0 -100%) }
+        .ll-number-box { min-width:0; max-width:100%; box-sizing:border-box; overflow:hidden; white-space:nowrap }
+        .ll-number-box.ll-scroll-number { overflow-x:auto; text-align:left; justify-content:flex-start; touch-action:pan-x pan-y }
+        .ll-number-flow { display:inline-block; width:max-content; flex:none; position:relative; white-space:nowrap; direction:ltr; font-variant-numeric:tabular-nums; vertical-align:bottom; clip-path:inset(0 -100%) }
         .ll-number-flow > span,.ll-number-flow > i { display:inline-block; transform-origin:right center }
         .ll-number-flow > i { position:absolute; top:0; pointer-events:none; user-select:none; font-style:normal }
         .ll-number-flow > i::before { content:attr(data-glyph) }`;
@@ -228,6 +278,7 @@ function createNumberFlow() {
     if (!numeric) {
       updates.delete(out);
       out.textContent = text;
+      fit(out);
       return;
     }
     const direction = Number(text.replaceAll(",","")) < Number(previous.replaceAll(",","")) ? -1 : 1;
@@ -255,6 +306,7 @@ function createNumberFlow() {
       if (char !== old?.char) el.textContent = char;
       slots.set(key,{el,char});
     }
+    if (!last || resize || !motion) fit(out);
     const shift = resize ? Math.max(left - out.offsetLeft,
       (slots.get("-")?.el.offsetWidth || 0) - (before.get("-")?.width || 0)) : 0;
     if (slots.has("-")) slots.get("-").width = slots.get("-").el.offsetWidth;
@@ -307,12 +359,7 @@ function display() {
     calc.value.includes("e") ? calc.value :
     calc.value.replace(/^-?\d+/, n=>n.replace(/\B(?=(\d{3})+(?!\d))/g,","));
   numberFlow(out, text);
-  out.style.fontSize = "";
-  if (out.clientWidth && out.scrollWidth > out.clientWidth)
-    out.style.fontSize =
-      Math.floor(
-        ((parseFloat(getComputedStyle(out).fontSize) * out.clientWidth) / out.scrollWidth) * 0.98,
-      ) + "px";
+
 }
 function press(k) {
   if (document.activeElement.matches("button:not([data-do=key])")) {

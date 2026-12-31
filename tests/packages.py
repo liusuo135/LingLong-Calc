@@ -184,6 +184,36 @@ def check(browser, width):
       window.LingLong.numberFlow(el,"1.00");
       return el.textContent==="1.00" && !el.getAnimations({subtree:true}).length;
     }""")
+    # A fixed currency prefix and percent suffix must remain outside the scroller.
+    assert result.evaluate("""async el=>{
+      const row=document.createElement("div");
+      row.style.cssText="display:flex;width:220px;font:48px monospace;align-items:baseline";
+      row.innerHTML='<span style="flex:none;font-size:20px">$</span><span></span><span style="flex:none;font-size:20px">%</span>';
+      el.after(row);
+      const box=row.children[1], value="-112,920.00", show=window.LingLong.numberFlow;
+      const settle=()=>new Promise(r=>setTimeout(r,160));
+      const size=()=>parseFloat(getComputedStyle(box.firstChild).fontSize);
+      const fits=()=>row.scrollWidth<=row.clientWidth+1 && box.textContent===value &&
+        box.scrollWidth<=box.clientWidth+1;
+      show(box,value);
+      await settle();
+      if(!fits() || size()>=48) throw Error("fit at 220px");
+      row.style.width="90px";
+      await settle();
+      box.scrollLeft=10000;
+      if(size()!==14 || !box.scrollLeft || box.textContent!==value || row.scrollWidth>90)
+        throw Error("scroll fallback");
+      row.style.width="500px";
+      await settle();
+      if(!fits() || size()!==48 || box.scrollLeft) throw Error("restore on resize");
+      row.style.width="210px";
+      await settle();
+      show(box,"-1");
+      await settle();
+      const restored=size()===48 && box.textContent==="-1";
+      row.remove();
+      return restored;
+    }""")
     offline = True
     page.reload()
     page.frame_locator("iframe").locator("output").wait_for()
