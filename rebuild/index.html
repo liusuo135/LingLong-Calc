@@ -1595,16 +1595,11 @@ function createNumberFlow() {
   let styled = false;
   const updates = new WeakMap();
   // Index from the decimal point so carry, grouping and fractional digits stay aligned.
-  function digitSlots(out) {
-    const slots = new Map();
-    let place = out.textContent.split(".")[0].replace(/[^0-9]/g,"").length;
-    for (const el of out.children) {
-      if (el.tagName !== "SPAN") continue;
-      const char = el.textContent;
-      const key = char === "," ? ","+place : /[0-9]/.test(char) ? --place : char;
-      slots.set(key, {el, x:el.offsetLeft, width:el.offsetWidth, char});
-    }
-    return slots;
+  function slotsFor(text) {
+    let place = text.split(".")[0].replace(/[^0-9]/g,"").length;
+    return Array.from(text, char => ({
+      char, key:char === "," ? ","+place : /[0-9]/.test(char) ? --place : char
+    }));
   }
   function numberFlow(element, value) {
     const text = String(value).replace(/^−/,"-");
@@ -1630,64 +1625,77 @@ function createNumberFlow() {
     const rapid = !!last && time - last.time < 120;
     const numeric = /^-?[\d,]+\.?\d*$/.test(text);
     const motion = numeric && out.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    updates.set(out,{time,rapid:rapid && motion});
+
     if (!numeric) {
+      updates.delete(out);
       out.textContent = text;
       return;
     }
     const direction = Number(text.replaceAll(",","")) < Number(previous.replaceAll(",","")) ? -1 : 1;
     const timing = {duration:rapid ? 90 : 220, easing:"cubic-bezier(.2,.7,.25,1)"};
-    // A stream of pointer events must not restart a full roll on every sample.
-    if (motion && rapid && last.rapid && out.firstElementChild &&
-        previous.replace(/\d/g,"0") === text.replace(/\d/g,"0")) {
-      for (let i=0; i<text.length; i++) {
-        const digit = out.children[i];
-        if (previous[i] === text[i]) continue;
-        digit.textContent = text[i];
-        if (!digit.getAnimations().length)
-          digit.animate([{transform:"translateY("+direction*9+"%)"},{transform:"none"}],timing);
-      }
-      return;
+    // Keep each place alive through carries, precision changes and grouping.
+    const before = last?.slots || new Map();
+    const slots = new Map();
+    const animate = motion && before.size > 0;
+    const resize = animate && previous.replace(/\d/g,"0") !== text.replace(/\d/g,"0");
+    if (!last) out.replaceChildren();
+    if (last?.ghosts) for (const ghost of last.ghosts) ghost.remove();
+    const ghosts = new Set();
+    updates.set(out,{time,rapid,slots,ghosts});
+    const left = resize ? out.offsetLeft : 0;
+    if (resize) for (const old of before.values()) old.x = old.el.offsetLeft;
+    const tokens = slotsFor(text);
+    if (resize || !motion) {
+      const keys = new Set(tokens.map(t=>t.key));
+      for (const [key,old] of before) if (!keys.has(key)) old.el.remove();
     }
-    const before = motion ? digitSlots(out) : new Map();
-    const left = motion ? out.offsetLeft : 0;
-    out.replaceChildren(...Array.from(text, char => {
-      const el = document.createElement("span");
-      el.textContent = char;
-      return el;
-    }));
-    if (!before.size) return;
-    const after = digitSlots(out);
-    // Keep the sign outside the moving digits, even during a rapid reversal.
-    const shift = Math.max(left - out.offsetLeft,
-      (after.get("-")?.el.offsetWidth || 0) - (before.get("-")?.width || 0));
-    for (const old of before.values()) old.x += shift;
-    for (const [key, now] of after) {
-      if (key === "-") continue;
-      const old = before.get(key), changed = now.char !== old?.char;
-      if (rapid) {
-        if (changed) now.el.animate([{transform:"translateY("+direction*9+"%)"},{transform:"none"}],timing);
+    for (const {key,char} of tokens) {
+      const old = before.get(key);
+      const el = old?.el || document.createElement("span");
+      if (!old) out.insertBefore(el,out.children[slots.size] || null);
+      if (char !== old?.char) el.textContent = char;
+      slots.set(key,{el,char});
+    }
+    const shift = resize ? Math.max(left - out.offsetLeft,
+      (slots.get("-")?.el.offsetWidth || 0) - (before.get("-")?.width || 0)) : 0;
+    if (slots.has("-")) slots.get("-").width = slots.get("-").el.offsetWidth;
+    if (resize) for (const now of slots.values()) now.x = now.el.offsetLeft;
+    for (const [key,now] of slots) {
+      const {el,char} = now, old = before.get(key);
+      const changed = old?.char !== char;
+      const dx = resize && old ? old.x + shift - now.x : 0;
+      if (!animate || !rapid || !last.rapid || resize) {
+        old?.animation?.cancel();
+      } else if (old?.animation?.playState === "running") {
+        now.animation = old.animation;
         continue;
       }
-      if (!changed && now.x === old.x) continue;
-      now.el.animate([{
-        transform:`translate(${old ? old.x-now.x : 0}px,${changed ? direction*95 : 0}%) scaleX(${old ? 1 : .2})`,
-        opacity:changed ? 0 : 1
-      }, {transform:"none", opacity:1}], timing);
+      if (!animate || key === "-" || (!changed && !dx)) continue;
+      if (rapid) {
+        if (changed) now.animation = el.animate([{transform:"translateY("+direction*9+"%)"},{transform:"none"}],timing);
+        continue;
+      }
+      now.animation = el.animate([{
+        transform:`translate(${dx}px,${changed ? direction*100 : 0}%) scaleX(${old ? 1 : .2})`,
+        opacity:old ? 1 : 0
+      }, {transform:"none", opacity:1}],timing);
     }
-    for (const [key, old] of before) {
-      const now = after.get(key);
-      if (now?.char === old.char || key === "-" || (rapid && now)) continue;
-      // Generated text keeps outgoing digits out of selection and the live result.
+    if (!animate) return;
+    // Only outgoing glyphs need a second cell. Keep them out of the actual text.
+    for (const [key,old] of before) {
+      const now = slots.get(key);
+      if (key === "-" || now?.char === old.char || (rapid && now)) continue;
       const ghost = document.createElement("i");
       ghost.dataset.glyph = old.char;
       ghost.setAttribute("aria-hidden","true");
-      ghost.style.left = old.x+"px";
+      const x = resize ? old.x + shift : now.el.offsetLeft;
+      ghost.style.left = x+"px";
+      ghosts.add(ghost);
       out.append(ghost);
-      ghost.animate([{transform:"none", opacity:rapid ? .25 : 1}, {
-        transform:`translate(${now ? now.x-old.x : 0}px,${-direction*95}%) scaleX(${now ? 1 : .2})`,
-        opacity:0
-      }],timing).onfinish = () => ghost.remove();
+      ghost.animate([{transform:"none",opacity:rapid ? .25 : 1}, {
+        transform:`translate(${resize && now ? now.x-x : 0}px,${-direction*100}%) scaleX(${now ? 1 : .2})`,
+        opacity:now ? 1 : 0
+      }],timing).onfinish = () => {ghost.remove(); ghosts.delete(ghost);};
     }
   }
   return numberFlow;
