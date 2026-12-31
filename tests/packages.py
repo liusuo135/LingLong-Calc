@@ -149,6 +149,13 @@ def check(browser, width):
     page.emulate_media(reduced_motion="no-preference")
     assert result.evaluate("""el=>{
       const show = window.LingLong.numberFlow;
+      show(el,999);
+      const ones = el.firstElementChild.children[2];
+      for (const v of ["1,000.00",999,-1,"1,234.5","-10.05",100,"-258.78"]) {
+        show(el,v);
+        const index = String(v).split(".")[0].length-1;
+        if(el.firstElementChild.children[index]!==ones || el.textContent!==String(v)) return false;
+      }
       for (const v of [999,"1,000.00",999,-1,100,"-258.78"]) {
         show(el,v);
         if (el.textContent!==String(v) || el.querySelector('i[data-glyph="-"]')) return false;
