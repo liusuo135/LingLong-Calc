@@ -146,11 +146,11 @@ function settings(key = "look") {
       version +
       "</p>",
     about:
-      '<div class="identity"><div class="logo">' +
-      "<i></i>".repeat(9) +
+      '<div class="identity"><button class="aboutLogo" aria-label="LingLong Calc">' +
+      startupLogo() + "</button>" +
       L(
-        "</div><h2>LingLong Calc</h2><p>小小计算器，计算万物。<br>Small Calculator. Calculate Everything.</p>",
-        "</div><h2>LingLong Calc</h2><p>Small Calculator. Calculate Everything.</p>",
+        "<h2>LingLong Calc</h2><p>小小计算器，计算万物。<br>Small Calculator. Calculate Everything.</p>",
+        "<h2>LingLong Calc</h2><p>Small Calculator. Calculate Everything.</p>",
       ) +
       L(
         "<small>OPEN SOURCE · LOCAL FIRST · MODULAR</small><p>" +
@@ -187,6 +187,25 @@ function settings(key = "look") {
       "</section></div>",
   );
   theme();
+  if (key === "about") {
+    let taps = 0, last = 0;
+    dialog.querySelector(".aboutLogo").onclick = () => {
+      const now = performance.now();
+      taps = now - last > 900 ? 1 : taps + 1;
+      last = now;
+      if (taps !== 5) return;
+      taps = 0;
+      const preview = document.createElement("dialog");
+      preview.className = "logoPreview";
+      preview.setAttribute("aria-label", L("动画欣赏模式", "Animation preview"));
+      preview.innerHTML = '<button class="pluginLoading">' + startupLogo() +
+        '<strong>LingLong Calc</strong><span>' + L("轻触任意位置退出", "Tap anywhere to exit") + "</span></button>";
+      preview.onclick = () => preview.close();
+      preview.onclose = () => preview.remove();
+      document.body.append(preview);
+      preview.showModal();
+    };
+  }
   dialog.dataset.panel = key;
   dialog.scrollTop = 0;
 }

@@ -582,13 +582,13 @@ a {
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   background:var(--bg); color:var(--text); animation:calcReveal 3s ease both;
 }
-:is(#calcIntro,.pluginLoading) .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
-:is(#calcIntro,.pluginLoading) .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
-:is(#calcIntro,.pluginLoading) .logo i:nth-child(5) {
+:where(#calcIntro,.pluginLoading) .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
+:where(#calcIntro,.pluginLoading) .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
+:where(#calcIntro,.pluginLoading) .logo i:nth-child(5) {
   z-index:1; background:#22c55e; animation:calcOrbit .88s linear both;
 }
 #calcIntro strong { font-size:clamp(25px,7vw,32px); letter-spacing:-.045em; animation:calcTile .36s ease-out .32s both }
-#calcIntro span { font-size:14px; margin-top:8px; color:var(--sub); animation:calcTile .34s ease-out .47s both }
+#calcIntro span:not(.logo) { font-size:14px; margin-top:8px; color:var(--sub); animation:calcTile .34s ease-out .47s both }
 @keyframes calcTile { from { opacity:0; transform:translateY(7px) scale(.92) } }
 @keyframes calcReveal { 0%,90% {opacity:1} 100% {opacity:0} }
 @keyframes calcOrbit {
@@ -618,3 +618,9 @@ a {
   .pluginLoading .logo i { animation:none !important }
   .pluginLoading { transition:none }
 }
+
+.identity .aboutLogo { touch-action:manipulation; user-select:none; padding:0 12px; border-radius:12px }
+dialog.logoPreview { width:100%; height:100%; max-width:none; max-height:none; padding:0; border:0; border-radius:0 }
+.logoPreview .pluginLoading { width:100%; height:100%; gap:0; background:var(--bg); touch-action:manipulation }
+.logoPreview strong { color:var(--text); font-size:clamp(25px,7vw,32px); letter-spacing:-.045em; margin-bottom:10px }
+.logoPreview button.pluginLoading:hover { background:var(--bg) }

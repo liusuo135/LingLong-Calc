@@ -157,7 +157,7 @@ function home() {
   display();
 }
 function startupLogo() {
-  return '<div class="logo" aria-hidden="true">' + "<i></i>".repeat(9) + "</div>";
+  return '<span class="logo" aria-hidden="true">' + "<i></i>".repeat(9) + "</span>";
 }
 function playStartup() {
   if (!state.startupMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
