@@ -1,0 +1,31 @@
+{
+  "id": "user.percent-relation",
+  "icon": "M6.5 4.5A2.5 2.5 0 1 0 6.5 9.5A2.5 2.5 0 1 0 6.5 4.5ZM17.5 14.5A2.5 2.5 0 1 0 17.5 19.5A2.5 2.5 0 1 0 17.5 14.5ZM18.5 5.5L5.5 18.5",
+  "name": {
+    "zh": "百分比计算器",
+    "en": "Percentage Calculator"
+  },
+  "version": "1.0.3",
+  "author": "Doubao",
+  "category": "math.arithmetic.percentages",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "capabilities": [
+    "clipboard"
+  ],
+  "description": {
+    "zh": "在整体、百分比与部分之间正反换算，圆环手柄直接转动调比例、点数字原位改值，逐位滚轮显示结果。",
+    "en": "Convert between whole, percentage and part. Rotate the ring handle or tap numbers to edit in place, with rolling result digits."
+  },
+  "details": {
+    "zh": "聚焦百分比核心关系：部分 = 整体 × 百分比 ÷ 100。支持求部分、求百分比、求整体三种求解目标；比例圆环即整体 100% 基准，拖动圆环手柄直接调整比例，点击图中任意数值（含左侧结果数字）可原位精确修改。全部离线计算。仅在点击复制结果时写入剪贴板，不读取剪贴板。",
+    "en": "Focused on Part = Whole × Rate ÷ 100 with three solve targets. The ring is a fixed whole-circle reference: drag the handle to adjust the ratio or tap any chart value to edit it precisely in place. Fully offline. Clipboard is written only when you press Copy."
+  },
+  "changes": {
+    "zh": "主结果数字改用宿主统一数字控件（numberFlow）展示，保留全部换算、反推与比例圆环功能及原有视觉；移除自建数字滚轮与重复缩放代码，适配窄屏与窗口缩放。",
+    "en": "Switched the main result display to the host unified number control (numberFlow) while keeping all conversions, reverse calculation, ring interactions and visual design; removed custom rolling-digit and duplicate font-fit code."
+  },
+  "sha256": "0479a108301887744ed64b4ea69da515510e40a0252f49c88708613c7c56c092"
+}

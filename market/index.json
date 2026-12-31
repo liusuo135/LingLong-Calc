@@ -15,6 +15,14 @@
       "entry": "plugins/resistor-color-rings/index.html",
       "first": "2026-12-31",
       "updated": "2026-12-31"
+    },
+    {
+      "id": "user.percent-relation",
+      "category": "math.arithmetic.percentages",
+      "manifest": "plugins/user.percent-relation/manifest.json",
+      "entry": "plugins/user.percent-relation/index.html",
+      "first": "2026-12-31",
+      "updated": "2026-12-31"
     }
   ]
 }

@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百分比计算器</title>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1a222b;
+  --sub: #6b7482;
+  --border: #e5e8ec;
+  --track: #e7edf1;
+  --muted: #edf0f3;
+  --green: #08794c;
+  --mint: #dff6e9;
+  --accent: #13b870;
+  --lap-0: #13b870;
+  --lap-1: #0ea56d;
+  --lap-2: #0a8758;
+  --lap-3: #076e49;
+  --warn: #b45309;
+  --danger: #c0362c;
+  --danger-bg: #fdecea;
+  --shadow: 0 10px 30px rgba(19, 39, 57, 0.16);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #141719;
+  --card: #24292d;
+  --text: #f3f5f6;
+  --sub: #acb6bc;
+  --border: #333a40;
+  --track: #2d353a;
+  --muted: #30363b;
+  --green: #64e4aa;
+  --mint: #183e31;
+  --accent: #129960;
+  --lap-0: #34c88a;
+  --lap-1: #2ab57b;
+  --lap-2: #209d69;
+  --lap-3: #178659;
+  --warn: #fbbf24;
+  --danger: #ff8a80;
+  --danger-bg: #3d2222;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  overflow-x: hidden; overflow-y: auto; max-width: 100%;
+}
+body {
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.app { padding: 12px 14px 22px; max-width: 1100px; margin: 0 auto; position: relative; }
+:root[data-density="compact"] .app { padding: 8px 10px 14px; }
+
+/* Top-right Help */
+.topbar { display: flex; justify-content: flex-end; align-items: center; min-height: 36px; margin-bottom: 8px; }
+.help-wrap { position: relative; }
+.help-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+  padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card); color: var(--sub); font-size: 13px;
+}
+.help-btn:hover { background: var(--muted); color: var(--text); }
+.help-panel {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 120;
+  width: min(420px, calc(100vw - 28px)); max-height: min(70vh, 540px); overflow: auto;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 14px 16px;
+}
+.help-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.help-head h2 { font-size: 15px; margin: 0; }
+.help-close { min-width: 32px; min-height: 32px; border-radius: 8px; border: 1px solid var(--border); background: transparent; }
+.help-panel h3 { font-size: 13px; margin: 10px 0 4px; color: var(--text); }
+.help-panel p, .help-panel li { font-size: 13px; line-height: 1.6; color: var(--sub); margin: 0 0 6px; }
+.help-panel ul { margin: 0 0 6px; padding-left: 18px; }
+.help-panel code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--muted); color: var(--text); border-radius: 4px; padding: 1px 5px; font-size: 12px;
+}
+
+/* Layout */
+.main-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+:root[data-wide="1"] .main-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+.panel {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; min-width: 0; max-width: 100%;
+}
+:root[data-density="compact"] .panel { padding: 10px 12px; }
+:root[data-density="compact"] .main-grid { gap: 8px; }
+.sec-label { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 0 8px; }
+
+/* Solve target segmented control */
+.seg {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  background: var(--muted); border-radius: 10px; padding: 3px; margin-bottom: 12px;
+}
+.seg-btn {
+  min-height: 44px; border: 0; border-radius: 8px; background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1.2; padding: 5px 4px; color: var(--sub);
+}
+.seg-btn .seg-t { font-size: 14px; font-weight: 600; }
+.seg-btn .seg-s { font-size: 11px; opacity: .85; margin-top: 2px; }
+.seg-btn[aria-pressed="true"] { background: var(--card); color: var(--green); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+/* Inputs */
+#fieldsBox { display: flex; flex-direction: column; gap: 10px; }
+.field { min-width: 0; }
+.field-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; gap: 8px; }
+.field label { font-size: 14px; font-weight: 600; }
+.field-tag { font-size: 12px; color: var(--sub); }
+.input-shell {
+  display: flex; align-items: center; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 10px; min-height: 46px;
+}
+.input-shell:focus-within { border-color: var(--accent); }
+.input-shell input {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+  padding: 10px 12px; font-size: 17px; font-weight: 600; min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.input-shell input:focus-visible { outline: none; }
+.input-unit { padding: 0 12px 0 4px; color: var(--sub); font-weight: 600; font-size: 15px; }
+.field.has-err .input-shell { border-color: var(--danger); background: var(--danger-bg); }
+.field-err { color: var(--danger); font-size: 12px; margin: 5px 0 0; line-height: 1.45; }
+
+/* Result card */
+.result-card {
+  margin-top: 12px; border-radius: 12px; background: var(--mint);
+  padding: 12px 14px; border: 1px solid transparent; container-type: inline-size;
+  min-width: 0; max-width: 100%;
+}
+:root[data-theme="dark"] .result-card { border-color: #255546; }
+.result-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.result-label { font-size: 12px; font-weight: 600; color: var(--green); }
+.prec-wrap { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--sub); }
+.prec-wrap select {
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  border-radius: 6px; min-height: 32px; padding: 0 6px; font-size: 12px;
+}
+.roll-line {
+  display: flex; align-items: baseline; flex-wrap: nowrap; gap: 6px;
+  width: 100%; min-width: 0; margin: 4px 0;
+  font-size: 34px; border-radius: 8px; cursor: text;
+}
+.roll-view {
+  display: block; flex: 1 1 0; min-width: 0; max-width: 100%;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums; font-weight: 700; font-size: inherit;
+  color: var(--text); user-select: none; line-height: 1.25;
+}
+.roll-unit { font-size: .68em; font-weight: 700; color: var(--green); flex: none; }
+.formula { font-size: 13px; font-weight: 600; color: var(--text); margin: 4px 0 0; word-break: break-word; }
+.explain { font-size: 12px; color: var(--sub); margin: 4px 0 0; line-height: 1.5; }
+.result-card.is-err .formula { color: var(--danger); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.btn {
+  min-height: 40px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn:hover:not(:disabled) { background: var(--muted); }
+.btn-sm { min-height: 34px; padding: 0 10px; font-size: 12px; }
+.btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+:root[data-theme="dark"] .btn-primary { color: #0d241b; }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--green); }
+.btn-soft { background: var(--card); }
+.copy-status { font-size: 12px; color: var(--green); }
+.manual-copy { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.manual-copy input {
+  width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--accent);
+  background: var(--card); color: var(--text); font-size: 14px;
+}
+.manual-copy p { margin: 0; font-size: 12px; color: var(--warn); }
+
+/* Ring visual */
+.visual-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+.dial-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.dial-stage { width: 100%; display: flex; justify-content: center; touch-action: none; }
+#chartSvg {
+  display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto;
+  overflow: visible; -webkit-tap-highlight-color: transparent; touch-action: none;
+}
+#chartSvg.dragging { cursor: grabbing; user-select: none; }
+.ring-track { fill: none; stroke: var(--track); }
+.lap-arc { fill: none; stroke-linecap: round; }
+.ring-edit { cursor: text; }
+.ring-edit .focus-box { fill: none; stroke: var(--accent); stroke-width: 2; display: none; }
+.ring-edit:focus-visible { outline: none; }
+.ring-edit:focus-visible .focus-box { display: block; }
+.ring-hit { fill: none; stroke: transparent; stroke-width: 30; cursor: grab; touch-action: none; }
+#dialHandle { cursor: grab; touch-action: none; outline: none; }
+#dialHandle .handle-focus { fill: none; stroke: var(--accent); stroke-width: 2; display: none; }
+#dialHandle:focus-visible .handle-focus { display: inline; }
+#dialHandle .handle-dot { fill: var(--card); stroke: var(--green); stroke-width: 3.5; transition: r .15s; }
+#chartSvg.dragging #dialHandle .handle-dot { r: 9.5; }
+.ring-hint { font-size: 12px; color: var(--sub); text-align: center; margin: 2px 0 0; line-height: 1.5; max-width: 380px; }
+.ring-status { font-size: 12px; color: var(--warn); text-align: center; margin: 4px 0 0; line-height: 1.45; max-width: 380px; min-height: 0; }
+.ring-status:empty { display: none; }
+
+/* Inline exact-value editor popover */
+.edit-pop {
+  position: fixed; z-index: 300; width: min(272px, calc(100vw - 16px));
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow); padding: 12px;
+}
+.edit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.edit-title { font-size: 13px; font-weight: 600; }
+.edit-x { min-width: 30px; min-height: 30px; border-radius: 7px; border: 1px solid var(--border); background: transparent; }
+.edit-pop > input {
+  width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 8px; font-size: 16px; font-weight: 600;
+  border: 1px solid var(--accent); background: var(--bg); color: var(--text); outline: none;
+}
+.edit-pop > input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.edit-choices { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.choice-chip {
+  min-height: 34px; padding: 4px 10px; border-radius: 8px; font-size: 12px; text-align: left;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+}
+.choice-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--mint); color: var(--green); font-weight: 600; }
+.edit-err { font-size: 12px; color: var(--danger); margin: 6px 0 0; line-height: 1.4; }
+.edit-actions { display: flex; gap: 8px; margin-top: 10px; }
+.edit-actions .btn { flex: 1; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="help-wrap">
+      <button type="button" class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="helpPanel">
+        <span aria-hidden="true">ⓘ</span><span id="helpBtnText">使用说明</span>
+      </button>
+      <section class="help-panel" id="helpPanel" hidden aria-labelledby="helpTitle">
+        <div class="help-head">
+          <h2 id="helpTitle">使用说明</h2>
+          <button type="button" class="help-close" id="helpClose" aria-label="关闭使用说明">✕</button>
+        </div>
+        <div id="helpBody"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <section class="panel" id="leftPanel" aria-label="输入与结果">
+      <p class="sec-label" id="targetSecLabel">求解目标</p>
+      <div class="seg" role="group" id="segGroup" aria-label="求解目标">
+        <button type="button" class="seg-btn" data-target="part" aria-pressed="true">
+          <span class="seg-t" id="segPartT">求部分</span><span class="seg-s" id="segPartS">整体 × %</span>
+        </button>
+        <button type="button" class="seg-btn" data-target="rate" aria-pressed="false">
+          <span class="seg-t" id="segRateT">求百分比</span><span class="seg-s" id="segRateS">部分 ÷ 整体</span>
+        </button>
+        <button type="button" class="seg-btn" data-target="whole" aria-pressed="false">
+          <span class="seg-t" id="segWholeT">求整体</span><span class="seg-s" id="segWholeS">部分 ÷ %</span>
+        </button>
+      </div>
+
+      <div id="fieldsBox">
+        <div class="field" id="field-whole">
+          <div class="field-top"><label for="input-whole" id="wholeLbl">整体量（基准）</label><span class="field-tag" id="wholeTag">100% 基准</span></div>
+          <div class="input-shell">
+            <input type="text" inputmode="decimal" autocomplete="off" id="input-whole" spellcheck="false">
+          </div>
+          <p class="field-err" id="err-whole" role="alert" hidden></p>
+        </div>
+        <div class="field" id="field-part">
+          <div class="field-top"><label for="input-part" id="partLbl">部分量</label><span class="field-tag" id="partTag">对应比例的部分</span></div>
+          <div class="input-shell">
+            <input type="text" inputmode="decimal" autocomplete="off" id="input-part" spellcheck="false">
+          </div>
+          <p class="field-err" id="err-part" role="alert" hidden></p>
+        </div>
+        <div class="field" id="field-rate">
+          <div class="field-top"><label for="input-rate" id="rateLbl">百分比</label><span class="field-tag" id="rateTag">占整体的百分比</span></div>
+          <div class="input-shell">
+            <input type="text" inputmode="decimal" autocomplete="off" id="input-rate" spellcheck="false">
+            <span class="input-unit" aria-hidden="true">%</span>
+          </div>
+          <p class="field-err" id="err-rate" role="alert" hidden></p>
+        </div>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-head">
+          <span class="result-label" id="resultLabel">部分量结果（点数字可改）</span>
+          <label class="prec-wrap"><span id="precLabel">小数位</span>
+            <select id="precisionSelect" aria-label="小数位数">
+              <option value="0">0</option><option value="1">1</option><option value="2" selected>2</option>
+              <option value="3">3</option><option value="4">4</option>
+            </select>
+          </label>
+        </div>
+        <div class="roll-line" id="rollLine" data-edit="result" role="button" tabindex="0">
+          <span class="sr-only" id="resultSr" aria-live="polite"></span>
+          <div class="roll-view" id="rollView" aria-hidden="true"></div>
+          <span class="roll-unit" id="resultUnit" aria-hidden="true"></span>
+        </div>
+        <p class="formula" id="formulaText"></p>
+        <p class="explain" id="explainText"></p>
+        <div class="result-actions">
+          <button type="button" class="btn btn-primary" id="copyBtn">复制结果</button>
+          <button type="button" class="btn btn-soft" id="resetBtn">重置</button>
+          <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
+        </div>
+        <div class="manual-copy" id="manualCopyWrap" hidden>
+          <input type="text" id="manualCopyInput" readonly>
+          <p id="manualCopyTip">自动复制受限，请按 Ctrl/Cmd+C 或长按复制。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="rightPanel" aria-label="比例圆环">
+      <div class="visual-head">
+        <p class="sec-label" style="margin:0" id="ringTitle">比例圆环</p>
+      </div>
+      <div class="dial-wrap">
+        <div class="dial-stage">
+        <svg id="chartSvg" viewBox="0 0 340 332" role="group" aria-labelledby="ringAriaTitle">
+          <title id="ringAriaTitle">比例圆环</title>
+          <g id="ringLayers"></g>
+          <circle id="ringHit" class="ring-hit" cx="170" cy="138" r="108" aria-hidden="true"/>
+          <!-- Center ratio (editable) -->
+          <g class="ring-edit" data-edit="rate" id="editRateG" tabindex="0" role="button">
+            <rect class="focus-box" x="98" y="104" width="144" height="66" rx="10"/>
+            <text id="ringCapText" x="170" y="119" text-anchor="middle" font-size="12" fill="var(--sub)">比例</text>
+            <text id="ringRateText" x="170" y="153" text-anchor="middle" font-size="32" font-weight="700" fill="var(--text)">15%</text>
+          </g>
+          <!-- Bottom Whole & Part editable pills -->
+          <g class="ring-edit" data-edit="whole" id="editWholeG" tabindex="0" role="button">
+            <rect class="focus-box" x="6" y="266" width="162" height="56" rx="12"/>
+            <rect x="10" y="270" width="154" height="48" rx="10" fill="var(--bg)" stroke="var(--border)"/>
+            <text id="pillWholeLbl" x="87" y="287" text-anchor="middle" font-size="11" fill="var(--sub)">整体</text>
+            <text id="pillWholeVal" x="87" y="307" text-anchor="middle" font-size="16" font-weight="700" fill="var(--text)">200</text>
+          </g>
+          <g class="ring-edit" data-edit="part" id="editPartG" tabindex="0" role="button">
+            <rect class="focus-box" x="172" y="266" width="162" height="56" rx="12"/>
+            <rect x="176" y="270" width="154" height="48" rx="10" fill="var(--bg)" stroke="var(--border)"/>
+            <text id="pillPartLbl" x="253" y="287" text-anchor="middle" font-size="11" fill="var(--sub)">部分</text>
+            <text id="pillPartVal" x="253" y="307" text-anchor="middle" font-size="16" font-weight="700" fill="var(--text)">30</text>
+          </g>
+          <!-- Draggable handle -->
+          <g id="dialHandle" tabindex="0" role="slider" aria-valuemin="-400" aria-valuemax="400">
+            <circle class="handle-focus" r="15"/>
+            <circle r="20" fill="transparent"/>
+            <circle class="handle-dot" r="8"/>
+          </g>
+        </svg>
+        </div>
+        <p class="ring-status" id="ringStatus"></p>
+        <p class="ring-hint" id="ringHint">圆环 = 整体 100% · 拖动圆点调比例 · 点击数字可修改</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- In-place exact numeric editor -->
+  <div class="edit-pop" id="editPop" role="dialog" aria-modal="false" aria-labelledby="editTitle" hidden>
+    <div class="edit-top">
+      <span class="edit-title" id="editTitle">修改数值</span>
+      <button type="button" class="edit-x" id="editClose" aria-label="取消">✕</button>
+    </div>
+    <input type="text" id="editInput" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false">
+    <div class="edit-choices" id="editChoices" hidden></div>
+    <p class="edit-err" id="editErr" role="alert" hidden></p>
+    <div class="edit-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="editOk">确定</button>
+      <button type="button" class="btn btn-sm" id="editCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const root = document.documentElement;
+  const life = new AbortController();
+  const sig = { signal: life.signal };
+  const $ = (id) => document.getElementById(id);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  let disposed = false;
+
+  const laterIds = new Set();
+  function later(fn, ms) {
+    const id = setTimeout(() => { laterIds.delete(id); if (!disposed) fn(); }, ms);
+    laterIds.add(id);
+    return id;
+  }
+  function clearLater(id) { if (id != null) { clearTimeout(id); laterIds.delete(id); } }
+
+  const I18N = {
+    zh: {
+      title: "百分比计算器", helpBtn: "使用说明", helpClose: "关闭使用说明",
+      helpHtml: [
+        "<p><b>核心关系</b>：部分 = 整体 × 百分比 ÷ 100。选择「求部分 / 求百分比 / 求整体」，在左侧填两个已知量即可实时得出第三个量。</p>",
+        "<h3>圆环怎么玩</h3><ul>",
+        "<li><b>圆环 = 整体 100%</b>，彩色弧 = 当前比例。拖动圆环末端圆点（或圆环本身）绕圆心转动：一圈 360° 对应 100%，顺/逆时针连续累计。</li>",
+        "<li><b>直接改数字</b>：点击圆心比例、下方整体/部分卡片或左侧结果数字，可原位输入精确数值。Enter 或「确定」提交，Esc 或「取消」恢复原值。</li>",
+        "<li><b>编辑结果时</b>：修改当前结果会把它变成已知量，并自动切换求解目标反推另一个量；弹框中默认保留整体（基数），也可在弹框里改选保留另一项，不会静默改写锁定值。</li>",
+        "<li>超过 100% 会叠加深色副环表示多出的比例；负值画琥珀色逆时针圆弧，不截断数值。</li></ul>",
+        "<h3>百分比 ≠ 百分点</h3><p>从 20% 升到 25% 是上升 <b>5 个百分点</b>，相对增幅为 <code>(25-20)/20 = 25%</code>。</p>",
+        "<h3>边界与精度</h3><p>空输入和 0 分开处理；求百分比时整体不能为 0，求整体时百分比不能为 0，除零会提示原因并隐藏旧结果。小数位可选 0–4 位（只保存小数位偏好，不默认保存输入数值）。复制得到不带千分位的数字。</p>",
+        "<h3>键盘与权限</h3><p>圆环手柄聚焦后可用方向键微调（Shift 步进 10%），Home 归零。本插件离线运行，不联网；剪贴板权限仅用于你点击「复制结果」时写入数值，绝不读取剪贴板。</p>"
+      ].join(""),
+      targetSec: "求解目标", segAria: "求解目标",
+      partT: "求部分", partS: "整体 × %", rateT: "求百分比", rateS: "部分 ÷ 整体", wholeT: "求整体", wholeS: "部分 ÷ %",
+      wholeLabel: "整体量（基准）", partLabel: "部分量", rateLabel: "百分比",
+      wholeTag: "100% 基准", partTag: "对应比例的部分", rateTag: "占整体的百分比",
+      precLabel: "小数位", precAria: "小数位数", copyBtn: "复制结果", resetBtn: "重置",
+      ringTitle: "比例圆环", ringCap: "比例", pillWhole: "整体", pillPart: "部分",
+      ringHint: "圆环 = 整体 100% · 拖动圆点调比例 · 点击数字可修改",
+      ringTitleAria: "比例圆环：圆环代表整体 100%，圆弧代表部分比例",
+      leftAria: "输入与结果", rightAria: "比例圆环",
+      handleAria: "比例手柄，左右方向键调整比例",
+      resLbl: t => t,
+      resClickSuffix: "（点数字可改）",
+      editTitles: { whole: "修改整体量", part: "修改部分量", rate: "修改百分比", result: "修改结果数值" },
+      okBtn: "确定", cancelBtn: "取消", closeAria: "取消编辑",
+      chooseKeep: "该值是当前结果，修改后保留哪一项？",
+      choices: {
+        part: [{ keep: "whole", label: "保持整体，反推百分比" }, { keep: "rate", label: "保持百分比，反推整体" }],
+        rate: [{ keep: "whole", label: "保持整体，反推部分" }, { keep: "part", label: "保持部分，反推整体" }],
+        whole: [{ keep: "rate", label: "保持百分比，反推部分" }, { keep: "part", label: "保持部分，反推百分比" }]
+      },
+      defaultKeep: { part: "whole", rate: "whole", whole: "rate" },
+      editPrefix: { whole: "编辑整体量", part: "编辑部分量", rate: "编辑比例百分比", result: "编辑结果值" },
+      errEmptyEdit: "请输入一个有效数值。",
+      errInvalid: "请输入有效数字（可含小数点与负号）。",
+      errRange: "数值超出支持范围，请输入绝对值不超过 1,000,000,000,000 的数字。",
+      errDivZeroWhole: "整体量（分母）不能为 0，请输入非零整体量。",
+      errDivZeroRate: "百分比不能为 0（除以 0 无解），请输入非零百分比。",
+      resEmpty: "请填写两个已知量以计算结果。",
+      resIncomplete: "数字尚未输入完整，请继续输入。",
+      resInvalidField: "请修正标红的输入项。",
+      resDivZero: "无法除以 0，已隐藏派生结果；请修改上方提示的字段。",
+      resOverflow: "结果超出可精确表示的范围，请缩小输入数值。",
+      tinyNote: "结果按当前小数位显示为 0，精确值约为 ",
+      negNote: "负比例：部分与整体方向相反，圆环以琥珀色反向弧表示。",
+      overNote: "超过 100% 的部分以副环叠加显示，代表部分大于整体。",
+      ringOver4: "比例绝对值超过 4 层圆环（±400%）绘制范围，图形仅示意前 4 层，数值以精确读数为准。",
+      copied: "已复制", copyManualStatus: "请手动复制",
+      manualTip: "自动复制受限，文本已选中，请按 Ctrl/Cmd+C 或长按复制。",
+      unavailable: "结果不可用"
+    },
+    en: {
+      title: "Percentage Calculator", helpBtn: "Help", helpClose: "Close help",
+      helpHtml: [
+        "<p><b>Core relation</b>: Part = Whole × Rate ÷ 100. Pick Part, Rate or Whole and fill the two known values to get the third live.</p>",
+        "<h3>Using the ring</h3><ul>",
+        "<li><b>Circle = Whole 100%</b>; colored arcs show the current ratio. Drag the end dot (or anywhere on the ring) around the center: one full turn (360°) equals 100%, accumulated continuously in either direction.</li>",
+        "<li><b>Edit any number directly</b>: click/tap the center ratio, Whole or Part cards below, or the left result number to edit in place. Enter or OK commits; Esc or Cancel restores the original value.</li>",
+        "<li><b>Editing the result</b>: it becomes a known value and the solve target switches automatically. By default Whole is kept fixed (or pick the other item right in the popup); locked values are never silently overwritten.</li>",
+        "<li>Above 100%, darker inner rings show extra turns; negative ratios draw amber counter-clockwise arcs. Values are never truncated.</li></ul>",
+        "<h3>Percent vs percentage points</h3><p>Moving from 20% to 25% is <b>5 percentage points</b>, a relative increase of <code>(25-20)/20 = 25%</code>.</p>",
+        "<h3>Edge cases & precision</h3><p>Empty differs from 0. Division by zero (Whole = 0 for Rate, Rate = 0 for Whole) explains the issue and hides stale results. Decimals 0–4 selectable (only the decimal preference is saved, not inputs). Copy omits thousands separators.</p>",
+        "<h3>Keyboard & permissions</h3><p>Focus the handle and use arrow keys (Shift for 10% steps), Home for 0. Fully offline. Clipboard is only written when you press Copy — never read.</p>"
+      ].join(""),
+      targetSec: "Solve for", segAria: "Solve for",
+      partT: "Part", partS: "Whole × %", rateT: "Rate %", rateS: "Part ÷ Whole", wholeT: "Whole", wholeS: "Part ÷ %",
+      wholeLabel: "Whole (base)", partLabel: "Part", rateLabel: "Percentage",
+      wholeTag: "100% base", partTag: "matching portion", rateTag: "share of whole",
+      precLabel: "Decimals", precAria: "Decimal places", copyBtn: "Copy result", resetBtn: "Reset",
+      ringTitle: "Proportion ring", ringCap: "Ratio", pillWhole: "Whole", pillPart: "Part",
+      ringHint: "Ring = Whole 100% · Drag the dot to turn · Tap any number to edit",
+      ringTitleAria: "Proportion ring: full circle represents Whole 100%, colored arc shows part ratio",
+      leftAria: "Inputs and result", rightAria: "Proportion ring",
+      handleAria: "Ratio handle, use arrow keys to adjust ratio",
+      resClickSuffix: " (tap number to edit)",
+      editTitles: { whole: "Edit Whole", part: "Edit Part", rate: "Edit Percentage", result: "Edit Result" },
+      okBtn: "OK", cancelBtn: "Cancel", closeAria: "Cancel edit",
+      chooseKeep: "This is the result. Which value stays fixed?",
+      choices: {
+        part: [{ keep: "whole", label: "Keep Whole → solve Rate" }, { keep: "rate", label: "Keep Rate → solve Whole" }],
+        rate: [{ keep: "whole", label: "Keep Whole → solve Part" }, { keep: "part", label: "Keep Part → solve Whole" }],
+        whole: [{ keep: "rate", label: "Keep Rate → solve Part" }, { keep: "part", label: "Keep Part → solve Rate" }]
+      },
+      defaultKeep: { part: "whole", rate: "whole", whole: "rate" },
+      editPrefix: { whole: "Edit whole", part: "Edit part", rate: "Edit ratio", result: "Edit result" },
+      errEmptyEdit: "Enter a numeric value.",
+      errInvalid: "Enter a valid number (digits, decimal point, optional minus).",
+      errRange: "Out of supported range (max absolute value 1,000,000,000,000).",
+      errDivZeroWhole: "Whole (divisor) cannot be 0. Enter a non-zero whole.",
+      errDivZeroRate: "Rate cannot be 0 (division by zero). Enter a non-zero percentage.",
+      resEmpty: "Enter both known values to compute the result.",
+      resIncomplete: "Number is incomplete. Keep typing.",
+      resInvalidField: "Fix the highlighted input field.",
+      resDivZero: "Cannot divide by zero. Derived result hidden until fixed.",
+      resOverflow: "Result exceeds precise numeric range. Reduce inputs.",
+      tinyNote: "Rounded to 0 at current decimals; exact ≈ ",
+      negNote: "Negative ratio: opposite direction, shown as an amber counter-clockwise arc.",
+      overNote: "Above 100%: extra inner rings show the portion beyond the whole.",
+      ringOver4: "Ratio exceeds the 4-ring drawing range (±400%); arcs show the first 4 turns only, numeric readouts remain exact.",
+      copied: "Copied", copyManualStatus: "Manual copy needed",
+      manualTip: "Auto-copy restricted. Text selected — press Ctrl/Cmd+C or long-press to copy.",
+      unavailable: "Result unavailable"
+    }
+  };
+
+  const state = {
+    lang: root.lang && root.lang.toLowerCase().startsWith("en") ? "en" : "zh",
+    target: "part", precision: 2,
+    fields: { whole: "200", part: "30", rate: "15" }
+  };
+  let env = {
+    language: "zh-CN", theme: "light", density: "normal",
+    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches, active: true
+  };
+  const L = () => I18N[state.lang];
+
+  const inputs = { whole: $("input-whole"), part: $("input-part"), rate: $("input-rate") };
+  const fieldEls = { whole: $("field-whole"), part: $("field-part"), rate: $("field-rate") };
+  const errEls = { whole: $("err-whole"), part: $("err-part"), rate: $("err-rate") };
+
+  // ---------- Math ----------
+  const RE_FULL = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
+  const RE_INCOMPLETE = /^[+-]?\.?$/;
+  function parseField(str) {
+    const s = String(str).trim();
+    if (s === "") return { kind: "empty" };
+    if (RE_INCOMPLETE.test(s)) return { kind: "incomplete" };
+    if (!RE_FULL.test(s)) return { kind: "invalid" };
+    const v = Number(s);
+    if (!Number.isFinite(v) || Math.abs(v) > 1e12) return { kind: "range" };
+    return { kind: "ok", value: Object.is(v, -0) ? 0 : v };
+  }
+  function plainNum(v) {
+    if (!Number.isFinite(v) || v === 0) return "0";
+    return String(Number(v.toPrecision(12)));
+  }
+  function shortNum(v) {
+    if (!Number.isFinite(v)) return "—";
+    return String(Number(v.toPrecision(8)));
+  }
+  function fmtGroup(v, d, grouped) {
+    let r = Number(v.toFixed(d));
+    if (r === 0) r = 0;
+    return new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: grouped
+    }).format(r);
+  }
+
+  let lastRatioPct = 15; // ring ratio percent when valid
+
+  function compute() {
+    const target = state.target;
+    const knownKeys = target === "part" ? ["whole", "rate"] : target === "rate" ? ["part", "whole"] : ["part", "rate"];
+    const parsed = {
+      whole: parseField(state.fields.whole),
+      part: parseField(state.fields.part),
+      rate: parseField(state.fields.rate)
+    };
+    const errs = {};
+    for (const k of knownKeys) {
+      const p = parsed[k];
+      if (p.kind === "invalid") errs[k] = L().errInvalid;
+      else if (p.kind === "range") errs[k] = L().errRange;
+    }
+    if (target === "rate" && parsed.whole.kind === "ok" && parsed.whole.value === 0) errs.whole = L().errDivZeroWhole;
+    if (target === "whole" && parsed.rate.kind === "ok" && parsed.rate.value === 0) errs.rate = L().errDivZeroRate;
+
+    let status = "ok", value = 0;
+    const divKey = knownKeys.find(k => {
+      const isDivisor = (target === "rate" && k === "whole") || (target === "whole" && k === "rate");
+      return isDivisor && parsed[k].kind === "ok" && parsed[k].value === 0;
+    });
+    if (divKey) status = "divZero";
+    else if (knownKeys.some(k => errs[k])) status = "invalid";
+    else if (knownKeys.some(k => parsed[k].kind !== "ok")) {
+      status = knownKeys.some(k => parsed[k].kind === "empty") ? "empty" : "incomplete";
+    } else {
+      const a = parsed[knownKeys[0]].value, b = parsed[knownKeys[1]].value;
+      if (target === "part") value = a * b / 100;
+      else if (target === "rate") value = (a / b) * 100;
+      else value = a / (b / 100);
+      if (!Number.isFinite(value) || Math.abs(value) > 1e15) status = "overflow";
+    }
+    if (status === "ok") {
+      state.fields[target] = plainNum(value);
+      const w = target === "whole" ? value : parsed.whole.value;
+      const p = target === "part" ? value : parsed.part.value;
+      lastRatioPct = w !== 0 ? (p / w) * 100 : parsed.rate.value;
+    }
+    return { status, errs, value, parsed };
+  }
+
+  // ---------- Main number display (host unified control) ----------
+  const resultNumberEl = $("rollView");
+  function showNumber(el, value) {
+    if (typeof window.LingLong?.numberFlow === "function") {
+      window.LingLong.numberFlow(el, value);
+    } else {
+      el.textContent = String(value);
+    }
+  }
+
+  // ---------- Ring SVG geometry ----------
+  const CX = 170, CY = 138;
+  const LAPS = [
+    { r: 108, w: 14, color: "var(--lap-0)" },
+    { r: 87, w: 11, color: "var(--lap-1)" },
+    { r: 69, w: 9, color: "var(--lap-2)" },
+    { r: 53, w: 8, color: "var(--lap-3)" }
+  ];
+  const ringLayers = $("ringLayers");
+  // Pre-create static track & arc elements once (no per-frame DOM rebuild of SVG)
+  const trackEls = [], arcEls = [];
+  for (let i = 0; i < LAPS.length; i++) {
+    const c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("class", "ring-track");
+    c.setAttribute("cx", CX); c.setAttribute("cy", CY);
+    c.setAttribute("r", LAPS[i].r); c.setAttribute("stroke-width", LAPS[i].w);
+    ringLayers.appendChild(c);
+    trackEls.push(c);
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("class", "lap-arc");
+    p.setAttribute("stroke", LAPS[i].color);
+    p.setAttribute("stroke-width", LAPS[i].w);
+    ringLayers.appendChild(p);
+    arcEls.push(p);
+  }
+  // Ensure hit ring and labels stay above decorative arcs
+  const chartSvg = $("chartSvg"), ringHit = $("ringHit"), dialHandle = $("dialHandle");
+  // Reorder: ringLayers first, then ringHit, then labels, then handle (already DOM order except ringLayers originally first - kept)
+
+  function polarPoint(r, angleDegClockwiseFromTop) {
+    const rad = angleDegClockwiseFromTop * Math.PI / 180;
+    return { x: CX + r * Math.sin(rad), y: CY - r * Math.cos(rad) };
+  }
+  function arcPathD(r, sweepDeg) {
+    const absSweep = Math.abs(sweepDeg);
+    if (absSweep <= 0.001) return "";
+    const a0 = 0, a1 = sweepDeg;
+    const p0 = polarPoint(r, a0), p1 = polarPoint(r, a1);
+    const large = absSweep > 180 ? 1 : 0;
+    const sweepFlag = sweepDeg >= 0 ? 1 : 0;
+    return `M ${p0.x.toFixed(3)} ${p0.y.toFixed(3)} A ${r} ${r} 0 ${large} ${sweepFlag} ${p1.x.toFixed(3)} ${p1.y.toFixed(3)}`;
+  }
+
+  function renderRing(ratio, valid) {
+    const l = L();
+    $("ringTitle").textContent = l.ringTitle;
+    $("ringCapText").textContent = l.ringCap;
+    $("pillWholeLbl").textContent = l.pillWhole;
+    $("pillPartLbl").textContent = l.pillPart;
+    $("ringHint").textContent = l.ringHint;
+    $("ringAriaTitle").textContent = l.ringTitleAria;
+    dialHandle.setAttribute("aria-label", l.handleAria);
+
+    const wText = parseField(state.fields.whole).kind === "ok" ? shortNum(parseField(state.fields.whole).value) : "—";
+    const pText = parseField(state.fields.part).kind === "ok" ? shortNum(parseField(state.fields.part).value) : "—";
+    $("pillWholeVal").textContent = wText;
+    $("pillPartVal").textContent = pText;
+    $("editWholeG").setAttribute("aria-label", `${l.editPrefix.whole}: ${wText}`);
+    $("editPartG").setAttribute("aria-label", `${l.editPrefix.part}: ${pText}`);
+
+    if (!valid || !Number.isFinite(ratio)) {
+      for (let i = 0; i < LAPS.length; i++) {
+        trackEls[i].setAttribute("opacity", i === 0 ? "1" : "0");
+        arcEls[i].setAttribute("d", "");
+        arcEls[i].setAttribute("stroke-width", LAPS[i].w);
+      }
+      // Remove any full circles in lap arcs
+      $("ringRateText").textContent = "—";
+      chartSvg.dataset.ratio = "";
+      $("editRateG").setAttribute("aria-label", l.editPrefix.rate);
+      dialHandle.setAttribute("visibility", "hidden");
+      ringHit.style.pointerEvents = "none";
+      $("ringStatus").textContent = l.unavailable;
+      return;
+    }
+
+    const absR = Math.abs(ratio);
+    const sign = ratio < 0 ? -1 : 1;
+    dialHandle.setAttribute("visibility", "visible");
+    ringHit.style.pointerEvents = "stroke";
+    $("ringStatus").textContent = absR > 400 ? l.ringOver4 : "";
+
+    // Rebuild simple arc nodes only when full-vs-partial structure changes? Simpler: keep path elements, draw full circle as two 180-degree arcs in path d (no DOM replacement!)
+    for (let i = 0; i < LAPS.length; i++) {
+      const frac = Math.min(1, Math.max(0, (absR - i * 100) / 100));
+      trackEls[i].setAttribute("opacity", absR > i * 100 || i === 0 ? "1" : "0");
+      trackEls[i].setAttribute("stroke-width", LAPS[i].w);
+      arcEls[i].setAttribute("stroke", ratio < 0 ? "var(--warn)" : LAPS[i].color);
+      arcEls[i].setAttribute("stroke-width", LAPS[i].w);
+      if (frac <= 0.000001) arcEls[i].setAttribute("d", "");
+      else if (frac >= 0.999999) {
+        // full circle via two half arcs so node stays a <path>
+        const top = polarPoint(LAPS[i].r, 0), bot = polarPoint(LAPS[i].r, 180);
+        arcEls[i].setAttribute("d", `M ${top.x} ${top.y} A ${LAPS[i].r} ${LAPS[i].r} 0 1 ${sign > 0 ? 1 : 0} ${bot.x} ${bot.y} A ${LAPS[i].r} ${LAPS[i].r} 0 1 ${sign > 0 ? 1 : 0} ${top.x} ${top.y}`);
+      } else {
+        arcEls[i].setAttribute("d", arcPathD(LAPS[i].r, sign * frac * 360));
+      }
+    }
+
+    // Handle sits at end of active lap
+    const handleLap = ratio === 0 ? 0 : Math.min(LAPS.length - 1, Math.max(0, Math.ceil(absR / 100) - 1));
+    const fracH = ratio === 0 ? 0 : (absR - handleLap * 100) / 100;
+    const hAngle = sign * fracH * 360;
+    const hp = polarPoint(LAPS[handleLap].r, hAngle);
+    dialHandle.setAttribute("transform", `translate(${hp.x.toFixed(3)} ${hp.y.toFixed(3)})`);
+    dialHandle.setAttribute("aria-valuenow", String(Math.round(ratio * 100) / 100));
+    chartSvg.dataset.ratio = String(Math.round(ratio * 10000) / 10000);
+    $("ringRateText").textContent = shortNum(Number(ratio.toFixed(4))) + "%";
+    $("editRateG").setAttribute("aria-label", `${l.editPrefix.rate}: ${$("ringRateText").textContent}`);
+  }
+
+  // ---------- Main render ----------
+  const ui = {
+    formula: $("formulaText"), explain: $("explainText"), resultSr: $("resultSr"),
+    resultUnit: $("resultUnit"), resultLabel: $("resultLabel"), resultCard: $("resultCard"),
+    copyBtn: $("copyBtn"), copyStatus: $("copyStatus"), manualWrap: $("manualCopyWrap"),
+    manualInput: $("manualCopyInput"), manualTip: $("manualCopyTip")
+  };
+
+  function applyStaticI18n() {
+    const l = L();
+    document.title = l.title;
+    $("helpBtnText").textContent = l.helpBtn;
+    $("helpTitle").textContent = l.helpBtn;
+    $("helpClose").setAttribute("aria-label", l.helpClose);
+    $("helpBody").innerHTML = l.helpHtml;
+    $("targetSecLabel").textContent = l.targetSec;
+    $("segGroup").setAttribute("aria-label", l.segAria);
+    $("segPartT").textContent = l.partT; $("segPartS").textContent = l.partS;
+    $("segRateT").textContent = l.rateT; $("segRateS").textContent = l.rateS;
+    $("segWholeT").textContent = l.wholeT; $("segWholeS").textContent = l.wholeS;
+    $("wholeLbl").textContent = l.wholeLabel; $("partLbl").textContent = l.partLabel; $("rateLbl").textContent = l.rateLabel;
+    $("wholeTag").textContent = l.wholeTag; $("partTag").textContent = l.partTag; $("rateTag").textContent = l.rateTag;
+    $("precLabel").textContent = l.precLabel;
+    $("precisionSelect").setAttribute("aria-label", l.precAria);
+    $("copyBtn").textContent = l.copyBtn;
+    $("resetBtn").textContent = l.resetBtn;
+    $("leftPanel").setAttribute("aria-label", l.leftAria);
+    $("rightPanel").setAttribute("aria-label", l.rightAria);
+    ui.manualTip.textContent = l.manualTip;
+    $("editOk").textContent = l.okBtn;
+    $("editCancel").textContent = l.cancelBtn;
+    $("editClose").setAttribute("aria-label", l.closeAria);
+  }
+
+  function render() {
+    applyStaticI18n();
+    root.lang = state.lang === "en" ? "en" : "zh-CN";
+    const dark = env.theme === "dark";
+    root.dataset.theme = dark ? "dark" : "light";
+    root.style.colorScheme = dark ? "dark" : "light";
+    root.dataset.density = env.density === "compact" ? "compact" : "normal";
+
+    const target = state.target;
+    document.querySelectorAll(".seg-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.target === target)));
+    const order = target === "part" ? ["whole", "rate"] : target === "rate" ? ["part", "whole"] : ["part", "rate"];
+    const desiredVisible = order.map(k => fieldEls[k]);
+    const fieldsBox = $("fieldsBox");
+    const currentVisible = [...fieldsBox.children].filter(el => !el.hidden);
+    for (const k of ["whole", "part", "rate"]) {
+      const vis = order.includes(k);
+      fieldEls[k].hidden = !vis;
+      inputs[k].disabled = !vis;
+    }
+    if (currentVisible.length !== desiredVisible.length || currentVisible.some((el, i) => el !== desiredVisible[i])) {
+      desiredVisible.forEach(el => fieldsBox.appendChild(el));
+    }
+
+    const res = compute();
+    for (const k of ["whole", "part", "rate"]) {
+      const err = res.errs[k];
+      errEls[k].textContent = err || "";
+      errEls[k].hidden = !err;
+      fieldEls[k].classList.toggle("has-err", !!err);
+      inputs[k].setAttribute("aria-invalid", err ? "true" : "false");
+      inputs[k].placeholder = k === "whole" ? "200" : k === "part" ? "30" : "15";
+    }
+
+    const baseNames = { part: L().partT, rate: L().rateT, whole: L().wholeT };
+    const labelMap = state.lang === "zh"
+      ? { part: "部分量结果", rate: "百分比结果", whole: "整体量结果" }
+      : { part: "Part result", rate: "Percentage result", whole: "Whole result" };
+    ui.resultLabel.textContent = labelMap[target] + L().resClickSuffix;
+
+    ui.manualWrap.hidden = true;
+    ui.copyStatus.textContent = "";
+    ui.resultCard.classList.toggle("is-err", res.status !== "ok");
+
+    if (res.status === "ok") {
+      const v = res.value, d = state.precision;
+      const roundedZero = Number(v.toFixed(d)) === 0 && v !== 0;
+      const shown = roundedZero ? fmtGroup(0, d, true) : fmtGroup(v, d, true);
+      ui.resultSr.textContent = shown + (target === "rate" ? "%" : "");
+      ui.resultUnit.textContent = target === "rate" ? "%" : "";
+      showNumber(resultNumberEl, shown);
+      ui.copyBtn.disabled = false;
+      ui.copyBtn.dataset.copy = plainNum(Number(v.toFixed(d)));
+
+      const w = res.parsed.whole.value, p = res.parsed.part.value, r = res.parsed.rate.value;
+      const plainShown = fmtGroup(Number(v.toFixed(d)) === 0 ? 0 : v, d, false);
+      if (target === "part") ui.formula.textContent = shortNum(w) + " × " + shortNum(r) + "% = " + plainShown;
+      else if (target === "rate") ui.formula.textContent = shortNum(p) + " ÷ " + shortNum(w) + " × 100% = " + plainShown + "%";
+      else ui.formula.textContent = shortNum(p) + " ÷ " + shortNum(r) + "% = " + plainShown;
+
+      let note = "";
+      if (roundedZero) note = L().tinyNote + v.toExponential(4) + (state.lang === "zh" ? "。" : "");
+      else if (lastRatioPct < 0) note = L().negNote;
+      else if (lastRatioPct > 100) note = L().overNote;
+      ui.explain.textContent = note;
+      renderRing(lastRatioPct, true);
+    } else {
+      showNumber(resultNumberEl, "—");
+      ui.resultSr.textContent = L().unavailable;
+      ui.resultUnit.textContent = "";
+      ui.copyBtn.disabled = true;
+      delete ui.copyBtn.dataset.copy;
+      const msg = res.status === "empty" ? L().resEmpty
+        : res.status === "incomplete" ? L().resIncomplete
+        : res.status === "invalid" ? L().resInvalidField
+        : res.status === "divZero" ? L().resDivZero : L().resOverflow;
+      ui.formula.textContent = msg;
+      ui.explain.textContent = "";
+      renderRing(NaN, false);
+    }
+
+    // Sync non-focused inputs from canonical state (e.g. after handle drag or target switch)
+    for (const k of ["whole", "part", "rate"]) {
+      if (document.activeElement !== inputs[k] && inputs[k].value !== state.fields[k]) {
+        inputs[k].value = state.fields[k];
+      }
+    }
+  }
+
+  // ---------- Applying chart interactions (unified, deterministic) ----------
+  function setTargetAndRender(t) { state.target = t; }
+
+  // Editing variable `varKey` with value `numVal`. If editing current result, `keepFixed` holds the known variable to preserve.
+  function applyVarValue(varKey, numVal, keepFixed) {
+    const vStr = plainNum(numVal);
+    if (varKey === state.target) {
+      const knowns = state.target === "part" ? ["whole", "rate"] : state.target === "rate" ? ["part", "whole"] : ["part", "rate"];
+      const keep = knowns.includes(keepFixed) ? keepFixed : L().defaultKeep[state.target];
+      const newTarget = knowns.find(k => k !== keep); // the other known becomes new solve target
+      state.fields[varKey] = vStr;       // result is now a known input
+      state.target = newTarget;          // switch solve target; compute() will recompute state.fields[newTarget]
+    } else {
+      state.fields[varKey] = vStr;
+      inputs[varKey].value = vStr;
+    }
+  }
+
+  // Rotating ring handle adjusts ratio R on the fixed Whole circle
+  function applyHandleRatio(rNew) {
+    const clean = Number(rNew.toFixed(2));
+    const v = clean === 0 ? 0 : clean;
+    state.fields.rate = plainNum(v);
+    inputs.rate.value = state.fields.rate;
+    if (state.target === "rate") state.target = "part"; // R now known, Whole fixed -> solve Part
+  }
+
+  // ---------- Inline editor popover ----------
+  const editPop = $("editPop"), editInput = $("editInput"), editChoices = $("editChoices"), editErr = $("editErr");
+  const editState = { open: false, kind: null, varKey: null, anchorEl: null, choice: null };
+
+  function openEditor(kind, anchorEl) {
+    if (disposed) return;
+    const varKey = kind === "result" ? state.target : kind;
+    if (!["whole", "part", "rate"].includes(varKey)) return;
+    if (drag) cancelDrag(); // cancel active drag if opening editor
+    editState.open = true;
+    editState.kind = kind;
+    editState.varKey = varKey;
+    editState.anchorEl = anchorEl || null;
+    editState.choice = L().defaultKeep[varKey] || "whole";
+
+    const isResult = varKey === state.target;
+    $("editTitle").textContent = L().editTitles[kind] || L().editTitles[varKey];
+    editInput.value = state.fields[varKey];
+    editErr.hidden = true;
+    editErr.textContent = "";
+
+    if (isResult) {
+      const opts = L().choices[varKey];
+      editChoices.hidden = false;
+      editChoices.replaceChildren(...opts.map(o => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-chip";
+        b.textContent = o.label;
+        b.dataset.keep = o.keep;
+        b.setAttribute("aria-pressed", String(o.keep === editState.choice));
+        b.addEventListener("click", () => {
+          editState.choice = o.keep;
+          editChoices.querySelectorAll(".choice-chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.keep === editState.choice)));
+        });
+        return b;
+      }));
+      // Small contextual hint above choices? Title + choices clearly state behavior.
+    } else {
+      editChoices.hidden = true;
+      editChoices.replaceChildren();
+    }
+
+    editPop.hidden = false;
+    positionEditor();
+    editInput.focus({ preventScroll: true });
+    editInput.select();
+  }
+
+  function positionEditor() {
+    if (!editState.open || editPop.hidden) return;
+    const anchor = editState.anchorEl && editState.anchorEl.isConnected ? editState.anchorEl : null;
+    const rect = anchor ? anchor.getBoundingClientRect() : { left: 20, right: 220, top: 80, bottom: 120 };
+    const w = editPop.offsetWidth || 272, h = editPop.offsetHeight || 180;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 600;
+    let left = (rect.left + rect.right) / 2 - w / 2;
+    left = Math.max(8, Math.min(Math.max(8, vw - w - 8), left));
+    let top = rect.bottom + 8;
+    if (top + h > vh - 8 && rect.top - h - 8 >= 8) top = rect.top - h - 8;
+    else top = Math.max(8, Math.min(top, Math.max(8, vh - h - 8)));
+    editPop.style.left = left + "px";
+    editPop.style.top = top + "px";
+  }
+
+  function closeEditor(restoreFocus) {
+    if (!editState.open) return;
+    const anchor = editState.anchorEl;
+    editState.open = false;
+    editPop.hidden = true;
+    editChoices.replaceChildren();
+    if (restoreFocus && anchor && anchor.isConnected) {
+      try { anchor.focus({ preventScroll: true }); } catch {}
+    }
+  }
+
+  function commitEditor() {
+    if (!editState.open) return false;
+    const parsed = parseField(editInput.value);
+    if (parsed.kind !== "ok") {
+      editErr.textContent = parsed.kind === "range" ? L().errRange
+        : parsed.kind === "invalid" ? L().errInvalid : L().errEmptyEdit;
+      editErr.hidden = false;
+      editInput.focus({ preventScroll: true });
+      return false;
+    }
+    applyVarValue(editState.varKey, parsed.value, editState.choice);
+    for (const k of ["whole", "part", "rate"]) inputs[k].value = state.fields[k];
+    closeEditor(true);
+    render();
+    return true;
+  }
+
+  editInput.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); commitEditor(); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeEditor(true); }
+  }, sig);
+  $("editOk").addEventListener("click", commitEditor, sig);
+  $("editCancel").addEventListener("click", () => closeEditor(true), sig);
+  $("editClose").addEventListener("click", () => closeEditor(true), sig);
+
+  document.querySelectorAll("[data-edit]").forEach(el => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openEditor(el.dataset.edit, el);
+    }, sig);
+    el.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openEditor(el.dataset.edit, el); }
+    }, sig);
+  });
+
+  addEventListener("pointerdown", (e) => {
+    if (editState.open && !editPop.contains(e.target) && !(editState.anchorEl && editState.anchorEl.contains(e.target))) {
+      closeEditor(false);
+    }
+  }, sig);
+  addEventListener("scroll", () => { if (editState.open) positionEditor(); }, { passive: true, capture: true, signal: life.signal });
+
+  // ---------- Ring handle & track pointer dragging ----------
+  function svgPoint(clientX, clientY) {
+    const ctm = chartSvg.getScreenCTM();
+    if (!ctm) return { x: CX, y: CY };
+    const pt = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+    return { x: pt.x, y: pt.y };
+  }
+  function pointerAngle(e) {
+    const pt = svgPoint(e.clientX, e.clientY);
+    return Math.atan2(pt.x - CX, -(pt.y - CY)) * 180 / Math.PI;
+  }
+
+  let drag = null;
+  function startDrag(e) {
+    if (disposed || drag) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (!isFinite(lastRatioPct) || $("dialHandle").getAttribute("visibility") === "hidden") return;
+    closeEditor(false);
+    const ang = pointerAngle(e);
+    drag = {
+      pointerId: e.pointerId, lastAngle: ang, accAngle: 0, startRatio: lastRatioPct,
+      snapshot: { target: state.target, fields: Object.assign({}, state.fields) }
+    };
+    try { chartSvg.setPointerCapture(e.pointerId); } catch {}
+    chartSvg.classList.add("dragging");
+    try { dialHandle.focus({ preventScroll: true }); } catch {}
+    if (e.cancelable) e.preventDefault();
+  }
+  ringHit.addEventListener("pointerdown", startDrag, sig);
+  dialHandle.addEventListener("pointerdown", startDrag, sig);
+  // Suppress trailing synthetic click on drag surfaces so it can never hit something else
+  dialHandle.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }, sig);
+  ringHit.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }, sig);
+
+  chartSvg.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const ang = pointerAngle(e);
+    const d = (((ang - drag.lastAngle + 540) % 360) + 360) % 360 - 180;
+    drag.accAngle += d;
+    drag.lastAngle = ang;
+    applyHandleRatio(drag.startRatio + drag.accAngle / 3.6);
+    render();
+  }, sig);
+
+  function endDrag() {
+    if (!drag) return;
+    const id = drag.pointerId;
+    drag = null;
+    chartSvg.classList.remove("dragging");
+    try { chartSvg.releasePointerCapture(id); } catch {}
+  }
+
+  function cancelDrag() {
+    if (!drag) return;
+    const snap = drag.snapshot;
+    state.target = snap.target;
+    state.fields = Object.assign({}, snap.fields);
+    for (const k of ["whole", "part", "rate"]) inputs[k].value = state.fields[k];
+    endDrag();
+    render();
+  }
+
+  chartSvg.addEventListener("pointerup", (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    endDrag(false);
+  }, sig);
+  chartSvg.addEventListener("pointercancel", (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    cancelDrag();
+  }, sig);
+
+  dialHandle.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    const step = e.shiftKey ? 10 : 1;
+    let next = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") next = lastRatioPct + step;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = lastRatioPct - step;
+    else if (e.key === "PageUp") next = lastRatioPct + 10;
+    else if (e.key === "PageDown") next = lastRatioPct - 10;
+    else if (e.key === "Home") next = 0;
+    if (next !== null) { e.preventDefault(); applyHandleRatio(next); render(); }
+  }, sig);
+
+  // Global Escape cancels active drag (restores snapshot)
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (drag) {
+      cancelDrag();
+    } else if (state.helpOpen) {
+      setHelp(false); $("helpBtn").focus();
+    }
+  }, sig);
+
+  // ---------- Standard controls & events ----------
+  state.helpOpen = false;
+  function setHelp(open) {
+    state.helpOpen = open;
+    $("helpBtn").setAttribute("aria-expanded", String(open));
+    $("helpPanel").hidden = !open;
+  }
+  $("helpBtn").addEventListener("click", () => setHelp(!state.helpOpen), sig);
+  $("helpClose").addEventListener("click", () => { setHelp(false); $("helpBtn").focus(); }, sig);
+  addEventListener("pointerdown", (e) => {
+    if (state.helpOpen && !e.target.closest(".help-wrap")) setHelp(false);
+  }, sig);
+
+  document.querySelectorAll(".seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (state.target === btn.dataset.target) return;
+      state.target = btn.dataset.target;
+      render();
+    }, sig);
+    btn.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      const list = ["part", "rate", "whole"];
+      const dir = e.key === "ArrowRight" ? 1 : -1;
+      const next = list[(list.indexOf(state.target) + dir + 3) % 3];
+      state.target = next;
+      render();
+      document.querySelector('.seg-btn[data-target="' + next + '"]').focus();
+    }, sig);
+  });
+
+  for (const k of ["whole", "part", "rate"]) {
+    const el = inputs[k];
+    el.value = state.fields[k];
+    el.addEventListener("input", () => {
+      state.fields[k] = el.value;
+      render();
+    }, sig);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); el.blur(); }
+    }, sig);
+  }
+
+  $("precisionSelect").addEventListener("change", (e) => {
+    const v = Number(e.target.value);
+    if (Number.isInteger(v) && v >= 0 && v <= 4) {
+      state.precision = v;
+      render();
+      request("set", "precision", v).catch(() => {});
+    }
+  }, sig);
+
+  $("copyBtn").addEventListener("click", () => {
+    const text = ui.copyBtn.dataset.copy;
+    if (!text || ui.copyBtn.disabled) return;
+    function fallbackSelect() {
+      ui.manualWrap.hidden = false;
+      ui.manualInput.value = text;
+      ui.manualInput.focus();
+      ui.manualInput.select();
+      ui.manualInput.setSelectionRange(0, text.length);
+      ui.copyStatus.textContent = L().copyManualStatus;
+    }
+    function legacyCopy() {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch { return false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => { ui.copyStatus.textContent = L().copied; })
+        .catch(() => { if (legacyCopy()) ui.copyStatus.textContent = L().copied; else fallbackSelect(); });
+    } else {
+      if (legacyCopy()) ui.copyStatus.textContent = L().copied; else fallbackSelect();
+    }
+  }, sig);
+  $("manualCopyInput").addEventListener("click", () => $("manualCopyInput").select(), sig);
+
+  $("resetBtn").addEventListener("click", () => {
+    state.fields = { whole: "200", part: "30", rate: "15" };
+    state.target = "part";
+    for (const k of ["whole", "part", "rate"]) inputs[k].value = state.fields[k];
+    render();
+  }, sig);
+
+  // Touch tap guard for buttons and editable chart groups (avoids mis-positioned synthetic mouse events)
+  const touchTaps = new Map();
+  document.addEventListener("touchstart", (e) => {
+    for (const t of e.changedTouches) {
+      const el = t.target && t.target.closest ? t.target.closest("button, [data-edit]") : null;
+      touchTaps.set(t.identifier, {
+        el: el && !el.disabled ? el : null,
+        x: t.clientX, y: t.clientY,
+        cancelled: e.touches.length !== 1
+      });
+    }
+  }, { passive: true, signal: life.signal });
+  document.addEventListener("touchmove", (e) => {
+    for (const t of e.changedTouches) {
+      const info = touchTaps.get(t.identifier);
+      if (info && Math.hypot(t.clientX - info.x, t.clientY - info.y) > 10) info.cancelled = true;
+    }
+  }, { passive: true, signal: life.signal });
+  document.addEventListener("touchcancel", (e) => {
+    for (const t of e.changedTouches) touchTaps.delete(t.identifier);
+  }, { passive: true, signal: life.signal });
+  document.addEventListener("touchend", (e) => {
+    for (const t of e.changedTouches) {
+      const info = touchTaps.get(t.identifier);
+      touchTaps.delete(t.identifier);
+      if (!info || !info.el || info.cancelled || info.el.disabled || disposed) continue;
+      // If editor just closed on pointerdown outside, don't re-trigger old anchor unless intended
+      if (e.cancelable) e.preventDefault();
+      info.el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    }
+  }, { passive: false, signal: life.signal });
+
+  // ---------- Host bridge & lifecycle ----------
+  const pending = new Map();
+  let port = null, seq = 0, ro = null;
+
+  function request(type, key, value) {
+    return new Promise((resolve, reject) => {
+      if (!port || disposed) return reject(Error("disconnected"));
+      seq = seq >= Number.MAX_SAFE_INTEGER - 2 ? 1 : seq + 1;
+      const requestId = seq;
+      const timer = setTimeout(() => finish({ error: "timeout" }), 5000);
+      function finish(result) {
+        clearTimeout(timer);
+        laterIds.delete(timer);
+        pending.delete(requestId);
+        if (result.error) reject(Error(result.error));
+        else resolve(result.value);
+      }
+      laterIds.add(timer);
+      pending.set(requestId, finish);
+      try {
+        const msg = { type, requestId, key };
+        if (value !== undefined) msg.value = value;
+        port.postMessage(msg);
+      } catch (e) { finish({ error: e.message || "post_failed" }); }
+    });
+  }
+
+  function requestLayoutMode() {
+    const w = document.documentElement.clientWidth || window.innerWidth || 0;
+    root.dataset.wide = w >= 700 ? "1" : "0";
+  }
+  function onResize() {
+    if (disposed) return;
+    requestLayoutMode();
+    if (editState.open) positionEditor();
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (drag) endDrag();
+    closeEditor(false);
+    clearTimeout(waitingTimer);
+    for (const id of laterIds) clearTimeout(id);
+    laterIds.clear();
+    touchTaps.clear();
+    for (const finish of pending.values()) finish({ error: "disposed" });
+    pending.clear();
+    if (ro) { ro.disconnect(); ro = null; }
+    try { port && port.close(); } catch {}
+    port = null;
+    life.abort();
+  }
+
+  const waitingTimer = setTimeout(() => { if (!disposed) root.dataset.standalone = "1"; }, 5000);
+
+  function applyEnv() {
+    if (env.language === "en" || env.language === "zh-CN" || env.language === "zh") {
+      state.lang = env.language === "en" ? "en" : "zh";
+    }
+    render();
+    requestLayoutMode();
+  }
+
+  function connect(event) {
+    const m = event.data;
+    if (event.source !== parent || !m || m.type !== "init" || m.version !== 1 || !event.ports || !event.ports[0]) return;
+    removeEventListener("message", connect);
+    clearTimeout(waitingTimer);
+    env = Object.assign({}, env, m);
+    port = event.ports[0];
+    port.onmessage = ({ data }) => {
+      if (!data || typeof data !== "object" || disposed) return;
+      if (data.type === "result") {
+        const finish = pending.get(data.requestId);
+        if (finish) finish(data);
+      } else if (data.type === "environment") {
+        env = Object.assign({}, env, data);
+        applyEnv();
+      } else if (data.type === "dispose") {
+        dispose();
+      }
+    };
+    applyEnv();
+    request("get", "precision").then(n => {
+      if (!disposed && Number.isInteger(n) && n >= 0 && n <= 4) {
+        state.precision = n;
+        $("precisionSelect").value = String(n);
+        render();
+      }
+    }).catch(() => {});
+  }
+
+  addEventListener("message", connect);
+  addEventListener("pagehide", (e) => { if (!e.persisted) dispose(); }, sig);
+  addEventListener("resize", onResize, { passive: true, signal: life.signal });
+
+  if ("ResizeObserver" in window) {
+    ro = new ResizeObserver(onResize);
+    ro.observe(document.body);
+    ro.observe(document.documentElement);
+  }
+
+  requestLayoutMode();
+  render();
+})();
+</script>
+</body>
+</html>
