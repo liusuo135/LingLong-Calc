@@ -1,0 +1,32 @@
+{
+  "id": "linglong.noise-meter",
+  "version": "1.1.0",
+  "name": {
+    "zh": "噪声计",
+    "en": "Noise Meter"
+  },
+  "description": {
+    "zh": "实时显示环境噪声电平、最大值、最小值与能量平均值，声音仅在本地处理。",
+    "en": "Shows real-time ambient noise level, maximum, minimum, and energy average. Audio is processed locally only."
+  },
+  "details": {
+    "zh": "点按开始并授权麦克风即可测量。支持最大值、最小值、Leq 能量平均、清零统计和中英双语。未校准相对估算值仅供环境噪声比较。",
+    "en": "Tap Start and allow microphone access to measure. Includes max, min, Leq energy average, statistics reset, and Chinese/English UI. Uncalibrated relative estimates are for comparison only."
+  },
+  "author": "Doubao",
+  "category": "instruments.acoustics.noise-meter",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "capabilities": [
+    "microphone",
+    "export"
+  ],
+  "icon": "M4 14a8 8 0 1 1 16 0M12 14l4-5M4 19h3M10.5 19h3M17 19h3",
+  "changes": {
+    "zh": "新增界面刷新频率下拉（100ms/250ms/500ms/1秒/2秒，默认500ms，记忆偏好，仅改界面刷新不改底层采集与统计精度）；修复启动全零静音与无效帧拉低最小值为0.0的问题，预热并剔除全零/空/非有限数据且不设人为最低分贝门槛；新增原生Canvas实时噪声趋势图（30秒/1分钟/5分钟/15分钟/全部，峰值与Leq参考虚线，悬停与触控回看，暂停断线，峰值保留降采样）；新增离线原生.xlsx导出（概览/明细/原生折线图三工作表）并声明export能力；保留numberFlow数字滚动与宿主麦克风桥。",
+    "en": "Added a remembered UI refresh-rate selector (100ms/250ms/500ms default/1s/2s) that leaves capture and statistics precision untouched; fixed startup all-zero digital silence and invalid frames driving minimum to 0.0 dB via warm-up and invalid-frame exclusion without an artificial dB floor; added a native Canvas live trend chart (30s/1m/5m/15m/All, peak and Leq dashed references, hover and touch scrub, pause breaks, peak-preserving downsampling); added offline native .xlsx export (Overview, Details, native line chart) with the export capability; retains host numberFlow digits and the host microphone bridge."
+  },
+  "sha256": "c6dd0041d9d80fb4cff18affed179e867657e049c7f8fa5f5a361fa1ce70a5d7"
+}

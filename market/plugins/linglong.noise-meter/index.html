@@ -1,0 +1,1819 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-density="normal" data-reduced-motion="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>噪声计 · Noise Meter</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1a222b;
+    --sub: #6b7482;
+    --border: #e5e8ec;
+    --muted: #edf0f3;
+    --green: #08794c;
+    --mint: #dff6e9;
+    --accent: #13b870;
+    --shadow: rgba(19, 39, 57, 0.06);
+    --warn: #b66d00;
+    --orange: #c85a1d;
+    --danger: #c93838;
+    --level-color: var(--accent);
+    color-scheme: light;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-synthesis: none;
+  }
+  :root[data-theme="dark"] {
+    --bg: #141719;
+    --card: #24292d;
+    --text: #f3f5f6;
+    --sub: #acb6bc;
+    --border: #333a40;
+    --muted: #30363b;
+    --green: #64e4aa;
+    --mint: #183e31;
+    --accent: #129960;
+    --shadow: rgba(0, 0, 0, 0.22);
+    --warn: #f0b24a;
+    --orange: #ff8c5a;
+    --danger: #ff7a7a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+  button, select, summary { font: inherit; -webkit-tap-highlight-color: transparent; }
+  button {
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  button:disabled { cursor: default; opacity: 0.5; }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  select {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  summary { cursor: pointer; user-select: none; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  svg { display: block; }
+  .app {
+    width: min(100%, 1060px);
+    margin: 0 auto;
+    padding: 18px clamp(14px, 3.5vw, 30px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .topbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 36px;
+    z-index: 5;
+  }
+  .statusPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--sub);
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 0;
+  }
+  .statusDot { width: 8px; height: 8px; border-radius: 50%; background: var(--sub); flex: none; }
+  .statusPill[data-phase="measuring"] { color: var(--green); }
+  .statusPill[data-phase="measuring"] .statusDot { background: var(--green); animation: pulse 2s ease-in-out infinite; }
+  .statusPill[data-phase="starting"], .statusPill[data-phase="paused"] { color: var(--warn); }
+  .statusPill[data-phase="starting"] .statusDot, .statusPill[data-phase="paused"] .statusDot { background: var(--warn); }
+  .statusPill[data-phase="error"] { color: var(--danger); }
+  .statusPill[data-phase="error"] .statusDot { background: var(--danger); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.38; } }
+  .topActions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; }
+  .refreshPick { display: inline-flex; align-items: center; gap: 5px; color: var(--sub); font-size: 12px; }
+  .pickSelect {
+    min-height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    padding: 5px 8px;
+    font-size: 13px;
+    max-width: 100%;
+  }
+  .help { position: relative; flex: none; }
+  .help summary {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    color: var(--sub);
+    background: transparent;
+    font-size: 13px;
+  }
+  .help summary:hover, .help[open] summary { background: var(--muted); color: var(--text); }
+  .helpCard {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: min(380px, calc(100vw - 28px));
+    max-height: min(72dvh, 520px);
+    overflow: auto;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 45px var(--shadow);
+    color: var(--text);
+  }
+  .helpCard h2 { margin: 0 0 10px; font-size: 16px; }
+  .helpCard p { margin: 0 0 10px; color: var(--sub); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+  .helpCard p:last-child { margin-bottom: 0; }
+  .meterCard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: clamp(16px, 3vw, 28px);
+    box-shadow: 0 3px 14px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .metaRow {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--sub);
+    font-size: 12px;
+  }
+  .localTag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--green);
+    font-weight: 600;
+  }
+  .localTag svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .stageGrid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.28fr);
+    gap: 20px;
+    align-items: stretch;
+    margin-top: 8px;
+  }
+  .gaugePanel { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .gaugeWrap {
+    position: relative;
+    width: min(100%, 380px);
+    aspect-ratio: 360 / 240;
+    margin: 6px auto 0;
+  }
+  .gaugeSvg { width: 100%; height: 100%; overflow: visible; }
+  .trackArc { fill: none; stroke: var(--muted); stroke-width: 18; stroke-linecap: round; }
+  .valueArc { fill: none; stroke: var(--level-color); stroke-width: 18; stroke-linecap: round; }
+  .tickLine { stroke: var(--border); stroke-width: 1.6; stroke-linecap: round; }
+  .tickText { fill: var(--sub); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
+  .tipDot { fill: var(--level-color); stroke: var(--card); stroke-width: 3; }
+  .readout {
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    pointer-events: none;
+    max-width: 92%;
+  }
+  .valueLine { display: flex; align-items: baseline; justify-content: center; gap: 7px; max-width: 100%; }
+  #currentValue {
+    display: inline-block;
+    white-space: nowrap;
+    font-size: clamp(42px, 10vw, 64px);
+    font-weight: 620;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit { color: var(--sub); font-size: clamp(14px, 3.5vw, 17px); font-weight: 600; }
+  .levelBadge {
+    margin-top: 7px;
+    min-height: 25px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .levelBadge.tone-mid { color: var(--warn); background: var(--muted); }
+  .levelBadge.tone-high { color: var(--orange); background: var(--muted); }
+  .levelBadge.tone-max { color: var(--danger); background: var(--muted); }
+  .scaleRow {
+    width: min(100%, 380px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: var(--sub);
+    font-size: 11px;
+    margin: -6px auto 0;
+  }
+  .rangeFlag { color: var(--warn); font-weight: 650; text-align: center; }
+  .chartPanel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 12px 12px 10px;
+  }
+  .chartHead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .chartTitle { font-size: 14px; font-weight: 650; color: var(--text); margin-right: 2px; }
+  .chartHead .pickSelect { min-height: 34px; font-size: 12px; padding: 4px 7px; }
+  .exportBtn {
+    margin-left: auto;
+    min-height: 34px;
+    padding: 5px 11px;
+    border-radius: 10px;
+    background: var(--muted);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .exportBtn:hover:not(:disabled) { background: var(--border); }
+  .chartLegend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 7px;
+    color: var(--sub);
+    font-size: 11px;
+  }
+  .legendItem { display: inline-flex; align-items: center; gap: 4px; }
+  .legendLine { width: 15px; height: 0; border-top: 2px solid var(--accent); display: inline-block; }
+  .legendLine.peak { border-top: 2px dashed var(--orange); }
+  .legendLine.avg { border-top: 2px dashed var(--green); }
+  .canvasWrap {
+    position: relative;
+    width: 100%;
+    height: 232px;
+    min-height: 180px;
+    margin-top: 6px;
+    flex: 1;
+  }
+  #trendCanvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+  .chartTip {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+    padding: 6px 9px;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 22px var(--shadow);
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .chartTip strong { font-size: 12px; color: var(--accent); }
+  .chartFoot { margin-top: 4px; color: var(--sub); font-size: 11px; min-height: 16px; }
+  .stats {
+    width: 100%;
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 2vw, 12px);
+  }
+  .stat {
+    min-width: 0;
+    padding: clamp(11px, 2.2vw, 16px) 8px;
+    border-radius: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .statLabel { display: block; color: var(--sub); font-size: clamp(11px, 2.8vw, 13px); white-space: nowrap; }
+  .statValueLine { margin-top: 5px; display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; }
+  .statValueLine strong { display: inline-block; white-space: nowrap; font-size: clamp(21px, 5.5vw, 30px); line-height: 1.15; font-weight: 650; letter-spacing: -0.025em; }
+  .statValueLine small { color: var(--sub); font-size: 11px; }
+  .errorBox {
+    width: 100%;
+    margin-top: 16px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 1px solid var(--danger);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .errorBox strong { display: block; color: var(--danger); font-size: 14px; }
+  .errorBox p { margin: 5px 0 0; color: var(--sub); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+  .privacyNote {
+    margin-top: 16px;
+    color: var(--sub);
+    font-size: 12px;
+    text-align: center;
+    max-width: 620px;
+  }
+  .controls { width: 100%; margin-top: 14px; display: flex; gap: 10px; justify-content: center; }
+  .controls button {
+    min-height: 48px;
+    padding: 11px 20px;
+    border-radius: 14px;
+    font-weight: 650;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, background 0.15s ease, filter 0.15s ease;
+  }
+  .primary { flex: 1; max-width: 340px; background: var(--accent); color: #fff; }
+  .primary:hover:not(:disabled) { filter: brightness(0.94); }
+  .secondary { min-width: 112px; background: var(--muted); color: var(--text); }
+  .secondary:hover:not(:disabled) { background: var(--border); }
+  .hint { margin-top: 10px; color: var(--sub); font-size: 12px; text-align: center; min-height: 18px; }
+  :root[data-density="compact"] .app { padding-top: 10px; gap: 8px; }
+  :root[data-density="compact"] .meterCard { padding-top: 12px; padding-bottom: 16px; }
+  :root[data-density="compact"] .canvasWrap { height: 190px; min-height: 150px; }
+  :root[data-density="compact"] .stats { margin-top: 12px; }
+  :root[data-density="compact"] .privacyNote { margin-top: 10px; }
+  :root[data-density="compact"] .controls { margin-top: 10px; }
+  :root[data-reduced-motion="true"] *, :root[data-reduced-motion="true"] *::before, :root[data-reduced-motion="true"] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  @media (max-width: 840px) {
+    .app { width: min(100%, 780px); }
+    .stageGrid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
+  @media (max-width: 420px) {
+    .topbar { gap: 6px; }
+    .statusPill { padding: 4px 9px; font-size: 12px; }
+    .refreshPrefix { display: none; }
+    .pickSelect { font-size: 12px; padding: 4px 6px; }
+    .help summary { padding: 6px 8px; }
+  }
+  @media (max-width: 370px) {
+    .app { padding-left: 10px; padding-right: 10px; }
+    .meterCard { border-radius: 18px; padding-left: 10px; padding-right: 10px; }
+    .controls { flex-wrap: wrap; }
+    .primary { max-width: none; flex-basis: 100%; }
+    .secondary { flex: 1; }
+    .stat { padding-left: 3px; padding-right: 3px; }
+    .statValueLine { gap: 2px; }
+    .statValueLine small { font-size: 9px; }
+    .helpCard { width: calc(100vw - 20px); }
+    .chartPanel { padding: 10px 8px 8px; }
+    .canvasWrap { height: 200px; min-height: 160px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-phase="idle">
+  <div class="topbar">
+    <div class="statusPill" id="statusPill" data-phase="idle" role="status" aria-live="polite">
+      <span class="statusDot" aria-hidden="true"></span><span id="statusText">准备就绪</span>
+    </div>
+    <div class="topActions">
+      <label class="refreshPick" for="refreshSelect">
+        <span class="refreshPrefix" data-i18n="refreshLabel">刷新</span>
+        <select class="pickSelect" id="refreshSelect" aria-label="刷新频率"></select>
+      </label>
+      <details class="help" id="helpDetails">
+        <summary id="helpSummary" aria-label="使用说明"><span aria-hidden="true">ⓘ</span><span data-i18n="helpShort">使用说明</span></summary>
+        <div class="helpCard" id="helpCard">
+          <h2 data-i18n="helpTitle">使用说明</h2>
+          <p data-i18n="helpP1"></p>
+          <p data-i18n="helpP2"></p>
+          <p data-i18n="helpP3"></p>
+          <p data-i18n="helpP4"></p>
+          <p data-i18n="helpP5"></p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <main class="meterCard" id="meterCard">
+    <div class="metaRow">
+      <span data-i18n="relativeLabel">相对估算电平 · 非校准值</span>
+      <span class="localTag">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg>
+        <span data-i18n="localOnly">仅本地处理</span>
+      </span>
+    </div>
+
+    <div class="stageGrid">
+      <div class="gaugePanel">
+        <div class="gaugeWrap" id="gaugeWrap">
+          <svg class="gaugeSvg" id="gaugeSvg" viewBox="0 0 360 240" role="img" aria-labelledby="gaugeAria">
+            <title id="gaugeAria">实时噪声电平仪表</title>
+            <path class="trackArc" id="trackArc" d=""/>
+            <path class="valueArc" id="valueArc" d=""/>
+            <g id="ticks"></g>
+            <circle class="tipDot" id="tipDot" cx="89.96" cy="202" r="7"/>
+          </svg>
+          <div class="readout">
+            <div class="valueLine"><output id="currentValue" data-raw="">--</output><span class="unit">dB</span></div>
+            <div class="levelBadge" id="levelBadge">--</div>
+          </div>
+        </div>
+        <div class="scaleRow">
+          <span>0 dB</span>
+          <span class="rangeFlag" id="rangeFlag" hidden></span>
+          <span>100 dB</span>
+        </div>
+      </div>
+
+      <section class="chartPanel" id="chartPanel" aria-label="噪声趋势">
+        <div class="chartHead">
+          <span class="chartTitle" data-i18n="chartTitle">噪声趋势</span>
+          <select class="pickSelect" id="rangeSelect" aria-label="时间范围"></select>
+          <button class="exportBtn" id="exportBtn" type="button" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5M4 19h16"/></svg>
+            <span data-i18n="exportExcel">导出 Excel</span>
+          </button>
+        </div>
+        <div class="chartLegend">
+          <span class="legendItem"><i class="legendLine"></i><span data-i18n="legendLevel">区间电平</span></span>
+          <span class="legendItem"><i class="legendLine peak"></i><span data-i18n="legendPeak">峰值</span></span>
+          <span class="legendItem"><i class="legendLine avg"></i><span data-i18n="legendAvg">Leq 平均</span></span>
+        </div>
+        <div class="canvasWrap" id="chartWrap">
+          <canvas id="trendCanvas" role="img" aria-label="噪声趋势折线图"></canvas>
+          <div class="chartTip" id="chartTip" hidden><div id="tipTime"></div><strong id="tipLevel"></strong></div>
+        </div>
+        <div class="chartFoot" id="chartFoot"></div>
+      </section>
+    </div>
+
+    <div class="stats" aria-label="测量统计" id="statsGroup">
+      <div class="stat">
+        <span class="statLabel" data-i18n="maxLabel">最大值</span>
+        <div class="statValueLine"><strong id="maxValue" data-raw="">--</strong><small>dB</small></div>
+      </div>
+      <div class="stat">
+        <span class="statLabel" data-i18n="minLabel">最小值</span>
+        <div class="statValueLine"><strong id="minValue" data-raw="">--</strong><small>dB</small></div>
+      </div>
+      <div class="stat">
+        <span class="statLabel" data-i18n="avgLabel">平均值</span>
+        <div class="statValueLine"><strong id="avgValue" data-raw="">--</strong><small>dB</small></div>
+      </div>
+    </div>
+
+    <div class="errorBox" id="errorBox" role="alert" data-code="" hidden>
+      <strong id="errorTitle"></strong>
+      <p id="errorDetail"></p>
+    </div>
+
+    <p class="privacyNote" data-i18n="privacyNote">音频只在本地实时计算，不录音、不上传；停止测量或切到后台即释放麦克风。</p>
+    <div class="controls">
+      <button class="primary" id="primaryBtn" type="button"><span id="primaryLabel">开始测量</span></button>
+      <button class="secondary" id="resetBtn" type="button" disabled><span data-i18n="resetStats">清零统计</span></button>
+    </div>
+    <div class="hint" id="hintText">打开后点按开始，由你确认授权</div>
+  </main>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const app = $("app");
+  const lifecycle = new AbortController();
+  const touches = new Map();
+  let port = null;
+  let disposed = false;
+  let bridgeTimer = null;
+  let nextRequestId = 1;
+  let sensorSession = null;
+  let cancelHintTimer = null;
+  const pendingStops = new Map();
+  const pendingStore = new Map();
+  const PREFS_KEY = "noiseMeter.uiPrefs";
+
+  const REFRESH_OPTS = [100, 250, 500, 1000, 2000];
+  const RANGE_OPTS = ["30", "60", "300", "900", "all"];
+  const WARMUP_FRAMES = 10;
+  const STORE_TIMEOUT = 5000;
+
+  const TEXT = {
+    zh: {
+      helpShort: "使用说明", helpTitle: "使用说明",
+      helpP1: "点按「开始测量」后，在宿主的「允许本次共享」弹窗中确认，并按需允许系统麦克风权限。每次开始都需逐次确认；最大值、最小值、Leq 平均值与趋势曲线会一直累计到点按「清零统计」，停止或暂停后继续测量不会清空历史，曲线以断线区分暂停区间。",
+      helpP2: "算法与预热：开始、恢复或采样率变化（设备切换）后先预热前 10 个非零有效缓冲。启动或掉线产生的全零数字静音缓冲、空数据、非 Float32Array 数据、非有限数值及异常采样率一律剔除，不计入任何统计与曲线，因此启动期不会把最小值误压成 0.0 dB；同时不设人为最低分贝门槛，真实的安静声环境仍按 L = 20 × log10(RMS) + 100 正常计入。主读数取所选刷新周期内的能量平均电平，天然平滑高频抖动；最大值保留预热后真实瞬时峰值，最小值取有效帧最小电平，平均值始终为能量平均 Leq，均不受界面平滑与刷新档位影响。",
+      helpP3: "这是未经声学校准的相对估算值，单位标为 dB，不能冒充标准声压级，也不能替代专业声级计或用于职业噪声安全判定。不同设备灵敏度、系统增益与浏览器处理都会影响读数。表盘刻度为 0–100 dB，超出时明确标示但保留真实数值。",
+      helpP4: "隐私与权限：声明 microphone 与 export。声音通过宿主前台传感器桥逐次授权采集，经专用端口发送原始 PCM 到本地实时计算，不录音、不上传、不持久化原始音频；历史电平数值仅保存在本次页面内存中。导出 Excel 全部在本地离线生成 .xlsx（含原生折线图），下载到你的设备。宿主存储仅记录刷新频率与时间范围偏好，不保存测量数据。切标签或退到后台会自动停止共享，回前台需手动继续。",
+      helpP5: "界面与操作：左上角「刷新」右侧下拉（使用说明左侧）可选 100ms、250ms、500ms（默认）、1秒、2秒，仅改变界面刷新频率而不降低底层采集与统计精度，选择会被记住。趋势图支持 30秒、1分钟（默认）、5分钟、15分钟、全部五种范围，鼠标悬停或手指横向滑动查看时间与读数，停止后可回看。支持鼠标、触屏与键盘；语言、明暗主题、密度与减少动态效果跟随宿主。",
+      refreshLabel: "刷新", refreshAria: "界面刷新频率",
+      refreshNames: { "100": "100ms", "250": "250ms", "500": "500ms", "1000": "1秒", "2000": "2秒" },
+      rangeAria: "趋势图时间范围", rangeNames: { "30": "30秒", "60": "1分钟", "300": "5分钟", "900": "15分钟", "all": "全部" },
+      chartTitle: "噪声趋势", exportExcel: "导出 Excel",
+      legendLevel: "区间电平", legendPeak: "峰值", legendAvg: "Leq 平均",
+      chartEmpty: "暂无有效趋势数据，开始测量后实时绘制",
+      chartFootMeasuring: "实时绘制中 · 内存记录 {n} 个区间 · 悬停或滑动查看读数",
+      chartFootReview: "已保留历史，可切换范围回看 · 共 {n} 个区间",
+      canvasAria: "噪声趋势折线图，横轴为时间，纵轴为噪声电平 dB",
+      relativeLabel: "相对估算电平 · 非校准值", localOnly: "仅本地处理",
+      maxLabel: "最大值", minLabel: "最小值", avgLabel: "平均值",
+      resetStats: "清零统计", resetStatsAria: "清零统计与历史曲线",
+      statusIdle: "准备就绪", statusStarting: "等待本次授权", statusMeasuring: "正在测量",
+      statusStopped: "已停止", statusPaused: "后台已暂停", statusError: "麦克风不可用", statusBridge: "宿主连接异常",
+      start: "开始测量", cancel: "取消请求", stop: "停止测量", resume: "继续测量", retry: "重试", inactive: "后台暂停中",
+      privacyNote: "未经专业声学校准 · 音频只在本地实时计算，不录音、不上传、不保存原始 PCM；停止共享或切到后台即释放麦克风。",
+      idleHint: "点按开始后需在宿主弹窗确认「允许本次」，并在系统弹窗中允许麦克风权限。",
+      unsupportedHint: "当前宿主或设备未开放麦克风传感器能力，界面与说明仍可正常浏览。",
+      startingHint: "请在宿主弹窗点「允许本次」并允许系统麦克风权限；点「取消请求」可取消本次等待。",
+      measuringHint: "正在本地计算 · 主读数按刷新周期能量平均，最大值保留瞬时峰值",
+      stoppedHint: "共享已停止，读数、统计与趋势历史已保留；可回看曲线或导出 Excel，继续测量需重新确认授权。",
+      pausedHint: "退到后台或切换标签时已停止共享；回到前台后请手动继续测量。",
+      errorHint: "按提示处理权限、占用或设备状态后，点按上方按钮重试（不会自动重试）。",
+      levelNone: "等待读数", levelQuiet: "安静", levelSoft: "舒适", levelMid: "偏响", levelHigh: "嘈杂", levelMax: "很响",
+      rangeHigh: "高于刻度上限，弧形已封顶但读数准确保留",
+      gaugeAria: "实时噪声电平仪表，刻度 0 到 100 分贝",
+      errPermissionTitle: "未获得麦克风授权",
+      errPermissionBody: "宿主本次共享被拒绝，或浏览器/系统麦克风权限被拒绝。检查系统与网站权限后点「重试」重新确认。",
+      errNotFoundTitle: "未找到可用麦克风",
+      errNotFoundBody: "请连接内置或外置麦克风，确认设备未被系统禁用后重试。",
+      errBusyTitle: "当前无法开始麦克风共享",
+      errBusyBody: "宿主已有弹窗或正在进行的传感器共享会话，或麦克风被其他程序独占。关闭其他弹窗/共享会话并检查占用后重试。",
+      errSecurityTitle: "浏览器或宿主阻止了麦克风",
+      errSecurityBody: "运行环境的安全来源不被允许访问麦克风，请确认在安全来源中打开宿主后重试。",
+      errTimeoutTitle: "麦克风响应超时",
+      errTimeoutBody: "宿主确认或首帧数据等待超时，或设备未及时输出音频。请确认没有其他弹窗占用后重试。",
+      errUnavailableTitle: "麦克风音频流不可用",
+      errUnavailableBody: "麦克风未找到、已被断开或系统未能提供音频流。请检查输入设备连接与系统声音设置后重试。",
+      errUnsupportedTitle: "当前宿主或设备不支持麦克风",
+      errUnsupportedBody: "当前宿主未开放 microphone 传感器能力，或设备/浏览器不支持安全来源下的麦克风采集；插件不会绕过宿主直接采集。",
+      errAudioTitle: "麦克风会话异常",
+      errAudioBody: "宿主麦克风请求返回异常状态，请稍后手动重试。",
+      errCancelled: "已取消本次麦克风请求",
+      errCodePrefix: "宿主代码",
+      exportSheet1: "测量概览", exportSheet2: "测量明细", exportSheet3: "噪声趋势",
+      exItem: "项目", exValue: "数值", exNote: "出现时间 / 备注",
+      exStart: "测量开始时间", exEnd: "测量结束时间", exDuration: "有效测量时长",
+      exMax: "最大值及出现时间", exMin: "最小值及出现时间", exAvg: "能量平均值（Leq）",
+      exRate: "刷新频率及变更记录", exUnit: "测量单位及未校准说明",
+      exRateCur: "当前 {r}", exRateDefault: "默认", exRateNone: "无中途变更",
+      exUnitVal: "dB（相对数字电平换算，未经专业声学校准，不能冒充标准声压级或替代专业声级计）",
+      exMeasuringNote: "导出时仍在测量中（截至导出时刻）", exStoppedNote: "测量已停止 / 暂停",
+      exSeq: "序号", exTime: "日期时间（精确到毫秒）", exElapsed: "累计测量时间（秒）",
+      exLevel: "区间噪声电平", exMaxCol: "区间最大值", exMinCol: "区间最小值", exLeqCol: "累计能量平均值",
+      exChartTitle: "噪声趋势", exXTitle: "累计测量时间（秒）", exYTitle: "噪声电平（dB）",
+      exChartSheetNote: "原生折线图引用「测量明细」完整记录（非截图）",
+      exSeriesLevel: "区间噪声电平", exSeriesLeq: "累计能量平均值"
+    },
+    en: {
+      helpShort: "Help", helpTitle: "Help",
+      helpP1: "Tap Start measuring, confirm Allow once in the host dialog, and grant system microphone access if prompted. Each start requires per-use confirmation. Max, Min, Leq and the trend chart keep accumulating until you tap Reset stats; pausing or stopping keeps history and the curve breaks across pauses.",
+      helpP2: "Method & warm-up: after starting, resuming or a sample-rate (device) change, the first 10 non-zero buffers warm up. Startup/dropout digital all-zero buffers, empty data, non-Float32Array data, non-finite samples and invalid sample rates are excluded from all stats and the curve, so warm-up cannot pull minimum down to 0.0 dB—without imposing any artificial minimum dB floor on genuinely quiet acoustic signals (L = 20 × log10(RMS) + 100). The main readout is the energy average within the selected refresh period, smoothing high-rate jitter naturally; Max keeps true instantaneous post-warm-up peaks, Min the lowest valid frame level, and Average the energy-based Leq—none affected by UI smoothing or refresh rate.",
+      helpP3: "Values are uncalibrated relative estimates labeled dB, not reference sound pressure levels, and not a substitute for a professional sound level meter or occupational safety measurements. Device sensitivity, OS gain and browser processing affect readings. The gauge spans 0–100 dB and flags out-of-scale values while keeping the exact number.",
+      helpP4: "Privacy & permissions: declares microphone and export. Audio is captured per use through the host foreground bridge, sent as raw PCM over the dedicated port and computed locally—never recorded, uploaded or persisted. Numeric history stays only in page memory. Excel files (with native line charts) are generated 100% offline and downloaded to your device. Host storage saves only refresh-rate and range preferences, never measurements. Switching tabs or backgrounding stops sharing; resume manually in the foreground.",
+      helpP5: "Controls: the Refresh dropdown to the left of Help offers 100ms, 250ms, 500ms (default), 1s and 2s—changing UI refresh rate only, never underlying capture or statistical precision, and remembered. Trend ranges are 30s, 1m (default), 5m, 15m and All. Hover with a mouse or slide a finger horizontally for time and level; review history after stopping. Mouse, touch and keyboard supported; language, theme, density and reduced motion follow the host.",
+      refreshLabel: "Refresh", refreshAria: "UI refresh rate",
+      refreshNames: { "100": "100ms", "250": "250ms", "500": "500ms", "1000": "1s", "2000": "2s" },
+      rangeAria: "Trend time range", rangeNames: { "30": "30s", "60": "1m", "300": "5m", "900": "15m", "all": "All" },
+      chartTitle: "Noise trend", exportExcel: "Export Excel",
+      legendLevel: "Interval level", legendPeak: "Peak", legendAvg: "Leq avg",
+      chartEmpty: "No valid trend data yet; start measuring to draw",
+      chartFootMeasuring: "Live · {n} interval records in memory · hover or drag to inspect",
+      chartFootReview: "History kept for review · {n} interval records",
+      canvasAria: "Noise trend line chart, time on x-axis, noise level dB on y-axis",
+      relativeLabel: "Estimated relative level · Uncalibrated", localOnly: "On-device only",
+      maxLabel: "Max", minLabel: "Min", avgLabel: "Average",
+      resetStats: "Reset stats", resetStatsAria: "Reset statistics and trend history",
+      statusIdle: "Ready", statusStarting: "Awaiting permission", statusMeasuring: "Measuring",
+      statusStopped: "Stopped", statusPaused: "Paused in background", statusError: "Microphone unavailable", statusBridge: "Host link error",
+      start: "Start measuring", cancel: "Cancel request", stop: "Stop measuring", resume: "Resume measuring", retry: "Try again", inactive: "Paused in background",
+      privacyNote: "Uncalibrated · Audio is computed locally in real time—never recorded, uploaded or stored as raw PCM. Stopping sharing or backgrounding releases the microphone.",
+      idleHint: "Tap Start, then confirm Allow once in the host dialog and grant system microphone access.",
+      unsupportedHint: "The host or device does not expose microphone sensor capability; the interface and help remain usable.",
+      startingHint: "Tap Allow once in the host dialog and allow system microphone access. Tap Cancel request to abort waiting.",
+      measuringHint: "Computing locally · Main value averages per refresh period; max keeps instantaneous peaks",
+      stoppedHint: "Sharing stopped. Readings, stats and trend history are kept for review or Excel export; resuming asks for permission again.",
+      pausedHint: "Sharing stopped when backgrounded or switching tabs. Tap Resume manually in the foreground.",
+      errorHint: "Resolve the permission, busy or device issue noted above, then retry manually (never auto-retried).",
+      levelNone: "Waiting", levelQuiet: "Quiet", levelSoft: "Comfortable", levelMid: "Elevated", levelHigh: "Noisy", levelMax: "Loud",
+      rangeHigh: "Above scale maximum; arc capped, numeric value kept exact",
+      gaugeAria: "Real-time noise level meter from 0 to 100 decibels",
+      errPermissionTitle: "Microphone permission denied",
+      errPermissionBody: "Host sharing or browser/OS microphone access was denied. Check site and system permissions, then tap Try again.",
+      errNotFoundTitle: "No microphone found",
+      errNotFoundBody: "Connect a built-in or external microphone, make sure it is enabled in the OS, and try again.",
+      errBusyTitle: "Microphone sharing is busy",
+      errBusyBody: "Another host dialog or sensor session is active, or another app is using the microphone. Close other dialogs/sessions and retry.",
+      errSecurityTitle: "Browser or host blocked the microphone",
+      errSecurityBody: "This security origin is not allowed to capture audio. Open the host in a secure context and try again.",
+      errTimeoutTitle: "Microphone timed out",
+      errTimeoutBody: "Confirmation or the first audio frame timed out. Close other dialogs and retry.",
+      errUnavailableTitle: "Microphone stream unavailable",
+      errUnavailableBody: "The microphone was not found, disconnected, or failed to deliver audio. Check your input device and sound settings, then retry.",
+      errUnsupportedTitle: "Microphone unsupported here",
+      errUnsupportedBody: "This host does not expose microphone capability, or secure-context capture is unsupported on this device. The plugin never bypasses the host.",
+      errAudioTitle: "Microphone session failed",
+      errAudioBody: "The host reported an unexpected microphone error. Try again manually.",
+      errCancelled: "Microphone request cancelled",
+      errCodePrefix: "Host code",
+      exportSheet1: "Overview", exportSheet2: "Details", exportSheet3: "Noise trend",
+      exItem: "Item", exValue: "Value", exNote: "Timestamp / Note",
+      exStart: "Start time", exEnd: "End time", exDuration: "Effective duration (s)",
+      exMax: "Maximum & time", exMin: "Minimum & time", exAvg: "Energy average (Leq)",
+      exRate: "Refresh rate & changes", exUnit: "Unit & calibration notice",
+      exRateCur: "Current {r}", exRateDefault: "default", exRateNone: "No mid-session changes",
+      exUnitVal: "dB (relative digital level conversion, uncalibrated—must not be treated as calibrated SPL or a professional sound level meter)",
+      exMeasuringNote: "Still measuring at export (up to export time)", exStoppedNote: "Stopped / paused",
+      exSeq: "No.", exTime: "Date & time (ms)", exElapsed: "Elapsed time (s)",
+      exLevel: "Interval level (dB)", exMaxCol: "Interval max (dB)", exMinCol: "Interval min (dB)", exLeqCol: "Cumulative Leq (dB)",
+      exChartTitle: "Noise trend", exXTitle: "Elapsed time (s)", exYTitle: "Noise level (dB)",
+      exChartSheetNote: "Native line chart referencing full 'Details' records (not an image)",
+      exSeriesLevel: "Interval level", exSeriesLeq: "Cumulative Leq"
+    }
+  };
+
+  const S = {
+    language: "zh-CN", theme: "light", density: "normal", reducedMotion: false, active: true,
+    connected: false, bridgeFailed: false, micCapable: false,
+    phase: "idle", errorCode: "", errorName: "",
+    refreshMs: 500, rangeSec: "60",
+    current: null, min: null, max: null, avg: null,
+    minAt: null, maxAt: null, firstStartWall: null, lastEndWall: null,
+    energySum: 0, sampleCount: 0, activeMs: 0, lastValidWall: null,
+    zeroFrames: 0, invalidFrames: 0,
+    records: [], needBreak: false,
+    refreshChanges: []
+  };
+  const win = { sumSq: 0, n: 0, max: null, min: null, startWall: 0, endWall: 0 };
+  function resetWin() { win.sumSq = 0; win.n = 0; win.max = null; win.min = null; win.startWall = 0; win.endWall = 0; }
+
+  function langKey() { return String(S.language || "zh-CN").toLowerCase().startsWith("zh") ? "zh" : "en"; }
+  function t(key) { return TEXT[langKey()][key] || TEXT.zh[key] || key; }
+  function setText(el, value) { const s = String(value); if (el.textContent !== s) el.textContent = s; }
+  function fmt(v) { return v == null || !Number.isFinite(v) ? "--" : v.toFixed(1); }
+  function levelFromSumSq(sumSq, n) { return 20 * Math.log10(Math.sqrt(sumSq / n)) + 100; }
+
+  // ---------- Gauge (same geometry as original, smooth angle interpolation) ----------
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  let gaugeDeg = 150, gaugeTargetDeg = 150, gaugeRaf = 0, gaugeLastTs = 0;
+  function polar(r, deg) {
+    const a = deg * Math.PI / 180;
+    return [180 + r * Math.cos(a), 150 + r * Math.sin(a)];
+  }
+  function arcD(r, startDeg, endDeg) {
+    const span = endDeg - startDeg;
+    if (span < 0.08) return "";
+    const clampedEnd = Math.min(endDeg, startDeg + 359.5);
+    const p0 = polar(r, startDeg), p1 = polar(r, clampedEnd);
+    return "M" + p0[0].toFixed(2) + " " + p0[1].toFixed(2) + "A" + r + " " + r + " 0 " + (span > 180 ? 1 : 0) + " 1 " + p1[0].toFixed(2) + " " + p1[1].toFixed(2);
+  }
+  function buildGauge() {
+    $("trackArc").setAttribute("d", arcD(104, 150, 390));
+    const ticks = $("ticks");
+    [0, 20, 40, 60, 80, 100].forEach((v) => {
+      const deg = 150 + (v / 100) * 240;
+      const a = polar(116, deg), b = polar(122, deg), c = polar(137, deg);
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", a[0].toFixed(2)); line.setAttribute("y1", a[1].toFixed(2));
+      line.setAttribute("x2", b[0].toFixed(2)); line.setAttribute("y2", b[1].toFixed(2));
+      line.setAttribute("class", "tickLine");
+      const label = document.createElementNS(SVG_NS, "text");
+      label.setAttribute("x", c[0].toFixed(2)); label.setAttribute("y", c[1].toFixed(2));
+      label.setAttribute("class", "tickText"); label.textContent = String(v);
+      ticks.append(line, label);
+    });
+  }
+  function paintGaugeDeg(deg) {
+    $("valueArc").setAttribute("d", arcD(104, 150, deg));
+    const tip = polar(104, Math.max(150, deg));
+    $("tipDot").setAttribute("cx", tip[0].toFixed(2));
+    $("tipDot").setAttribute("cy", tip[1].toFixed(2));
+  }
+  function stepGauge(ts) {
+    gaugeRaf = 0;
+    if (disposed || !S.active || S.reducedMotion) { gaugeDeg = gaugeTargetDeg; paintGaugeDeg(gaugeDeg); return; }
+    const dt = Math.min(80, Math.max(8, ts - (gaugeLastTs || ts - 16)));
+    gaugeLastTs = ts;
+    const diff = gaugeTargetDeg - gaugeDeg;
+    if (Math.abs(diff) < 0.05) { gaugeDeg = gaugeTargetDeg; paintGaugeDeg(gaugeDeg); return; }
+    gaugeDeg += diff * (1 - Math.exp(-dt / 90));
+    paintGaugeDeg(gaugeDeg);
+    gaugeRaf = requestAnimationFrame(stepGauge);
+  }
+  function setGaugeTarget(level) {
+    const frac = level == null ? 0 : Math.max(0, Math.min(1, level / 100));
+    gaugeTargetDeg = 150 + frac * 240;
+    if (gaugeRaf) cancelAnimationFrame(gaugeRaf);
+    gaugeRaf = 0;
+    if (S.reducedMotion || !S.active || S.current == null) {
+      gaugeDeg = S.current == null ? 150 : gaugeTargetDeg;
+      gaugeLastTs = 0;
+      paintGaugeDeg(gaugeDeg);
+      return;
+    }
+    if (Math.abs(gaugeTargetDeg - gaugeDeg) < 0.05) { gaugeDeg = gaugeTargetDeg; paintGaugeDeg(gaugeDeg); return; }
+    gaugeLastTs = 0;
+    gaugeRaf = requestAnimationFrame(stepGauge);
+  }
+
+  // ---------- numberFlow wrapper: host rolling digits, coalesced below 240ms ----------
+  const FLOW_INTERVAL = 235;
+  const numberLastAt = new Map(), numberTimers = new Map(), numberPending = new Map();
+  function hostFlow() {
+    return !S.reducedMotion && typeof window.LingLong?.numberFlow === "function" ? window.LingLong.numberFlow : null;
+  }
+  function paintNumber(el, text) {
+    const timer = numberTimers.get(el);
+    if (timer) { clearTimeout(timer); numberTimers.delete(el); }
+    numberPending.delete(el);
+    const flow = hostFlow();
+    if (flow) {
+      try { flow(el, text); numberLastAt.set(el, performance.now()); return; } catch {}
+    }
+    el.textContent = text;
+    numberLastAt.set(el, 0);
+  }
+  function setNumber(el, text, coalesce) {
+    if (!coalesce || !hostFlow()) { paintNumber(el, text); return; }
+    numberPending.set(el, text);
+    if (numberTimers.has(el)) return;
+    const delay = Math.max(0, FLOW_INTERVAL - (performance.now() - (numberLastAt.get(el) || 0)));
+    const timer = setTimeout(() => {
+      numberTimers.delete(el);
+      const next = numberPending.get(el);
+      if (!disposed && next !== undefined) paintNumber(el, next);
+    }, delay);
+    numberTimers.set(el, timer);
+  }
+
+  // ---------- Selects & preferences ----------
+  function fillSelectOptions() {
+    const rSel = $("refreshSelect");
+    rSel.replaceChildren(...REFRESH_OPTS.map((ms) => {
+      const o = document.createElement("option");
+      o.value = String(ms); o.textContent = t("refreshNames")[String(ms)];
+      o.selected = S.refreshMs === ms;
+      return o;
+    }));
+    rSel.value = String(S.refreshMs);
+    const rangeSel = $("rangeSelect");
+    rangeSel.replaceChildren(...RANGE_OPTS.map((k) => {
+      const o = document.createElement("option");
+      o.value = k; o.textContent = t("rangeNames")[k];
+      o.selected = S.rangeSec === k;
+      return o;
+    }));
+    rangeSel.value = S.rangeSec;
+  }
+
+  function savePrefs() {
+    if (!port || disposed) return;
+    const id = allocRequestId();
+    const timer = setTimeout(() => pendingStore.delete(id), STORE_TIMEOUT);
+    pendingStore.set(id, timer);
+    if (!postToHost({ type: "set", requestId: id, key: PREFS_KEY, value: { refreshMs: S.refreshMs, rangeSec: S.rangeSec } })) {
+      clearTimeout(timer); pendingStore.delete(id);
+    }
+  }
+  function loadPrefs() {
+    if (!port || disposed) return;
+    const id = allocRequestId();
+    const timer = setTimeout(() => pendingStore.delete(id), STORE_TIMEOUT);
+    pendingStore.set(id, { get: true, timer });
+    if (!postToHost({ type: "get", requestId: id, key: PREFS_KEY })) {
+      clearTimeout(timer); pendingStore.delete(id);
+    }
+  }
+  function applyPrefsValue(v) {
+    if (!v || typeof v !== "object") return;
+    if (REFRESH_OPTS.includes(Number(v.refreshMs))) applyRefreshRate(Number(v.refreshMs), false, false);
+    if (RANGE_OPTS.includes(v.rangeSec)) { S.rangeSec = v.rangeSec; fillSelectOptions(); drawChartSoon(); }
+  }
+
+  let uiTimer = null;
+  function applyRefreshRate(ms, recordChange, persist) {
+    if (!REFRESH_OPTS.includes(ms)) return;
+    const old = S.refreshMs;
+    if (old === ms) return;
+    S.refreshMs = ms;
+    if (recordChange) S.refreshChanges.push({ t: Date.now(), from: old, to: ms });
+    fillSelectOptions();
+    // Switching rate mid-measurement: commit current partial window at old cadence, then re-arm immediately.
+    if (S.phase === "measuring") {
+      if (flushWindow()) { S.current = lastFlushedLevel(); renderReadings(true); }
+      S.needBreak = false;
+      startUiTimer();
+    }
+    if (persist) savePrefs();
+  }
+  function lastFlushedLevel() {
+    return S.records.length ? S.records[S.records.length - 1].level : S.current;
+  }
+  function startUiTimer() {
+    if (uiTimer) { clearInterval(uiTimer); uiTimer = null; }
+    if (!disposed && S.active && S.phase === "measuring") {
+      uiTimer = setInterval(onRefreshTick, S.refreshMs);
+    }
+  }
+  function stopUiTimer() { if (uiTimer) { clearInterval(uiTimer); uiTimer = null; } }
+
+  function flushWindow() {
+    if (!win.n) return false;
+    const level = levelFromSumSq(win.sumSq, win.n);
+    S.records.push({
+      wallT: win.endWall || Date.now(),
+      elapsedSec: S.activeMs / 1000,
+      level, max: win.max, min: win.min, leq: S.avg,
+      br: S.needBreak
+    });
+    S.needBreak = false;
+    resetWin();
+    return true;
+  }
+
+  function onRefreshTick() {
+    if (disposed || !S.active || S.phase !== "measuring") return;
+    if (flushWindow()) {
+      S.current = S.records[S.records.length - 1].level;
+      renderReadings(S.refreshMs < 250);
+      setGaugeTarget(S.current);
+      $("exportBtn").disabled = false;
+    } else {
+      // A whole refresh period produced no valid non-zero frames: mark discontinuity for history.
+      S.needBreak = true;
+    }
+    updateChartFoot();
+    drawChartSoon();
+  }
+
+  // ---------- Rendering ----------
+  function applyEnv(data) {
+    if (!data || typeof data !== "object") return;
+    if (typeof data.language === "string") S.language = data.language;
+    if (data.theme === "light" || data.theme === "dark") S.theme = data.theme;
+    if (data.density === "normal" || data.density === "compact") S.density = data.density;
+    if (typeof data.reducedMotion === "boolean") S.reducedMotion = data.reducedMotion;
+    if (typeof data.active === "boolean") {
+      const wasActive = S.active;
+      S.active = data.active;
+      if (wasActive && !S.active) {
+        if (sensorSession) clearSession(sensorSession, false);
+        if (S.phase === "measuring" || S.phase === "starting") {
+          stopUiTimer();
+          flushWindow();
+          S.needBreak = true;
+          S.phase = "paused";
+          S.errorCode = ""; S.errorName = "";
+        }
+      }
+    }
+    root.dataset.theme = S.theme;
+    root.dataset.density = S.density;
+    root.dataset.reducedMotion = S.reducedMotion ? "true" : "false";
+    root.lang = langKey() === "zh" ? "zh-CN" : "en";
+  }
+
+  function renderStatic() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => setText(el, t(el.getAttribute("data-i18n"))));
+    $("helpSummary").setAttribute("aria-label", t("helpShort"));
+    $("refreshSelect").setAttribute("aria-label", t("refreshAria"));
+    $("rangeSelect").setAttribute("aria-label", t("rangeAria"));
+    $("resetBtn").setAttribute("aria-label", t("resetStatsAria"));
+    $("trendCanvas").setAttribute("aria-label", t("canvasAria"));
+    $("statsGroup").setAttribute("aria-label", t("maxLabel") + " · " + t("minLabel") + " · " + t("avgLabel"));
+    $("chartPanel").setAttribute("aria-label", t("chartTitle"));
+    $("gaugeAria").textContent = t("gaugeAria");
+    fillSelectOptions();
+  }
+
+  function renderPhase() {
+    app.dataset.phase = S.phase;
+    $("statusPill").dataset.phase = S.phase;
+    let status = t("statusIdle"), primary = t("start"), hint = t("idleHint");
+    if (!S.connected && S.bridgeFailed) {
+      status = t("statusBridge"); primary = t("start"); hint = t("idleHint");
+    } else if (S.phase === "starting") {
+      status = t("statusStarting"); primary = t("cancel"); hint = t("startingHint");
+    } else if (S.phase === "measuring") {
+      status = t("statusMeasuring"); primary = t("stop"); hint = t("measuringHint");
+    } else if (S.phase === "stopped") {
+      status = t("statusStopped"); primary = t("resume"); hint = t("stoppedHint");
+    } else if (S.phase === "paused") {
+      status = t("statusPaused"); primary = t("resume"); hint = t("pausedHint");
+    } else if (S.phase === "error") {
+      status = t("statusError"); primary = t("retry"); hint = t("errorHint");
+    }
+    setText($("statusText"), status);
+    setText($("primaryLabel"), !S.active ? t("inactive") : primary);
+    const idleHintText = S.phase === "idle" && S.errorCode === "cancelled"
+      ? t("errCancelled")
+      : (S.phase === "idle" && S.connected && !S.micCapable ? t("unsupportedHint") : hint);
+    setText($("hintText"), idleHintText);
+    $("primaryBtn").disabled = !S.active;
+
+    const box = $("errorBox");
+    if (S.phase === "error" && S.errorCode && S.errorCode !== "cancelled") {
+      const suffix = ({ permission: "Permission", notFound: "NotFound", busy: "Busy", security: "Security", timeout: "Timeout", unavailable: "Unavailable", unsupported: "Unsupported", audio: "Audio" })[S.errorCode] || "Audio";
+      box.hidden = false;
+      box.dataset.code = S.errorCode;
+      setText($("errorTitle"), t("err" + suffix + "Title"));
+      const body = TEXT[langKey()]["err" + suffix + "Body"] || t("errAudioBody");
+      setText($("errorDetail"), body + (S.errorName ? " (" + t("errCodePrefix") + ": " + S.errorName + ")" : ""));
+    } else {
+      box.hidden = true;
+      box.dataset.code = "";
+    }
+    const hasAny = S.current != null || S.min != null || S.max != null || S.avg != null;
+    $("resetBtn").disabled = !hasAny && !S.records.length;
+    $("exportBtn").disabled = S.records.length === 0 && win.n === 0;
+    updateChartFoot();
+  }
+
+  function updateChartFoot() {
+    const n = S.records.length;
+    setText($("chartFoot"), S.phase === "measuring" ? t("chartFootMeasuring").replace("{n}", String(n)) : t("chartFootReview").replace("{n}", String(n)));
+  }
+
+  function renderReadings(coalesce = false) {
+    const curEl = $("currentValue");
+    curEl.dataset.raw = S.current == null ? "" : String(S.current);
+    curEl.setAttribute("aria-label", fmt(S.current) + " dB");
+    setNumber(curEl, fmt(S.current), coalesce);
+    [["maxValue", S.max], ["minValue", S.min], ["avgValue", S.avg]].forEach(([id, val]) => {
+      const el = $(id);
+      el.dataset.raw = val == null ? "" : String(val);
+      el.setAttribute("aria-label", fmt(val) + " dB");
+      setNumber(el, fmt(val), coalesce);
+    });
+
+    const badge = $("levelBadge");
+    badge.className = "levelBadge";
+    let color = "var(--accent)";
+    if (S.current == null) setText(badge, t("levelNone"));
+    else if (S.current < 35) { setText(badge, t("levelQuiet")); color = "var(--green)"; }
+    else if (S.current < 55) { setText(badge, t("levelSoft")); color = "var(--green)"; }
+    else if (S.current < 70) { setText(badge, t("levelMid")); badge.classList.add("tone-mid"); color = "var(--warn)"; }
+    else if (S.current < 85) { setText(badge, t("levelHigh")); badge.classList.add("tone-high"); color = "var(--orange)"; }
+    else { setText(badge, t("levelMax")); badge.classList.add("tone-max"); color = "var(--danger)"; }
+    root.style.setProperty("--level-color", color);
+    $("rangeFlag").hidden = !(S.current != null && S.current > 100);
+    if (!$("rangeFlag").hidden) setText($("rangeFlag"), t("rangeHigh"));
+    setGaugeTarget(S.current);
+  }
+
+  function renderAll() { renderStatic(); renderPhase(); renderReadings(false); drawChartSoon(); }
+
+  // ---------- Native Canvas trend chart ----------
+  let chartRaf = 0, hoverIdx = -1;
+  const canvas = $("trendCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function cssVar(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+  function withAlpha(hex, a) {
+    const s = hex.trim();
+    if (s.startsWith("#")) {
+      const n = s.length === 4 ? parseInt(s.slice(1).split("").map((c) => c + c).join(""), 16) : parseInt(s.slice(1, 7), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+    return s;
+  }
+  function drawChartSoon() {
+    if (disposed || chartRaf) return;
+    chartRaf = requestAnimationFrame(() => { chartRaf = 0; drawChart(); });
+  }
+  function lowerBound(arr, target) {
+    let lo = 0, hi = arr.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (arr[mid].wallT < target) lo = mid + 1; else hi = mid; }
+    return lo;
+  }
+  function fmtClock(ms) {
+    const d = new Date(ms), p = (n) => String(n).padStart(2, "0");
+    return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+  function fmtClockMs(ms) {
+    const d = new Date(ms);
+    return `${fmtClock(ms)}.${String(d.getMilliseconds()).padStart(3, "0")}`;
+  }
+
+  function drawChart() {
+    if (disposed) return;
+    const wrap = $("chartWrap");
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const colSub = cssVar("--sub"), colBorder = cssVar("--border"), colCard = cssVar("--card");
+    const colAccent = cssVar("--accent"), colOrange = cssVar("--orange"), colGreen = cssVar("--green"), colText = cssVar("--text");
+    const padL = w < 240 ? 36 : 44, padR = 12, padT = 14, padB = 25;
+    const plotW = Math.max(10, w - padL - padR), plotH = Math.max(10, h - padT - padB);
+    const recs = S.records;
+    const lastRec = recs.length ? recs[recs.length - 1] : null;
+    let x0, x1;
+    if (S.rangeSec === "all") {
+      x0 = recs.length ? recs[0].wallT : Date.now() - 60000;
+      x1 = lastRec ? Math.max(Date.now() > lastRec.wallT + 1000 && S.phase === "measuring" ? Date.now() : lastRec.wallT, x0 + 1000) : x0 + 60000;
+      const span = Math.max(1000, x1 - x0);
+      x0 -= span * 0.015; x1 += span * 0.015;
+    } else {
+      const span = Number(S.rangeSec) * 1000;
+      x1 = S.phase === "measuring" ? Math.max(Date.now(), lastRec ? lastRec.wallT : 0) : (lastRec ? lastRec.wallT : Date.now());
+      x0 = x1 - span;
+    }
+    const spanMs = Math.max(100, x1 - x0);
+
+    ctx.font = "10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = colBorder;
+    ctx.fillStyle = colSub;
+
+    if (!recs.length) {
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      }
+      ctx.fillStyle = colSub; ctx.textAlign = "center";
+      ctx.fillText(t("chartEmpty"), padL + plotW / 2, padT + plotH / 2);
+      ctx.textAlign = "left";
+      $("chartTip").hidden = true;
+      return;
+    }
+
+    const iStart = Math.max(0, lowerBound(recs, x0) - 1);
+    const iEnd = Math.min(recs.length - 1, lowerBound(recs, x1) + 1);
+    let lo = Infinity, hi = -Infinity, peakVal = -Infinity, peakIdx = -1;
+    for (let i = iStart; i <= iEnd; i++) {
+      const r = recs[i];
+      if (r.wallT >= x0 && r.wallT <= x1) {
+        if (r.level < lo) lo = r.level;
+        if (r.level > hi) hi = r.level;
+        if (r.max > peakVal) { peakVal = r.max; peakIdx = i; }
+      }
+    }
+    if (!Number.isFinite(lo)) {
+      lo = lastRec.level - 4; hi = lastRec.level + 4; peakVal = hi;
+    }
+    const peakRef = Number.isFinite(peakVal) ? peakVal : hi;
+    const avgRef = Number.isFinite(S.avg) ? S.avg : (lo + hi) / 2;
+    lo = Math.min(lo, avgRef); hi = Math.max(hi, avgRef, peakRef);
+    const dy = Math.max(3, (hi - lo) * 0.2);
+    const y0 = lo - dy, y1 = hi + dy;
+    const X = (ms) => padL + ((ms - x0) / spanMs) * plotW;
+    const Y = (v) => padT + plotH - ((v - y0) / (y1 - y0)) * plotH;
+
+    // Grid + labels
+    ctx.fillStyle = colSub; ctx.strokeStyle = colBorder; ctx.textAlign = "right";
+    for (let i = 0; i <= 4; i++) {
+      const v = y1 - ((y1 - y0) * i) / 4;
+      const y = padT + (plotH * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      ctx.fillText(v.toFixed(0), padL - 5, y + 3);
+    }
+    ctx.textAlign = "left";
+    ctx.fillText("dB", 2, padT - 3);
+    for (let i = 0; i <= 3; i++) {
+      const tx = padL + (plotW * i) / 3;
+      ctx.textAlign = i === 0 ? "left" : (i === 3 ? "right" : "center");
+      ctx.fillText(fmtClock(x0 + (spanMs * i) / 3), tx, h - 7);
+    }
+    ctx.textAlign = "left";
+
+    // Peak & average reference dashed lines
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    if (peakIdx >= 0) {
+      const py = Y(peakRef);
+      ctx.strokeStyle = colOrange; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+    }
+    const ay = Y(avgRef);
+    ctx.strokeStyle = colGreen; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(padL, ay); ctx.lineTo(padL + plotW, ay); ctx.stroke();
+    ctx.restore();
+
+    // Peak-preserving min/max decimation into pixel columns, split into segments at breaks.
+    const buckets = new Map();
+    for (let i = iStart; i <= iEnd; i++) {
+      const r = recs[i];
+      const px = X(r.wallT);
+      if (px < padL - plotW * 0.05 || px > padL + plotW * 1.05) continue;
+      const col = Math.max(0, Math.min(Math.floor(plotW), Math.floor(px - padL)));
+      let b = buckets.get(col);
+      if (!b) { b = []; buckets.set(col, b); }
+      b.push(i);
+    }
+    const segments = [];
+    let curSeg = null;
+    const pushPt = (i) => {
+      const r = recs[i];
+      if (!curSeg || r.br) { curSeg = []; segments.push(curSeg); }
+      curSeg.push({ x: X(r.wallT), y: Y(r.level), i });
+    };
+    let lastPushed = -1;
+    [...buckets.keys()].sort((a, b) => a - b).forEach((k) => {
+      const list = buckets.get(k);
+      let minI = list[0], maxI = list[0];
+      for (const i of list) {
+        if (recs[i].level < recs[minI].level) minI = i;
+        if (recs[i].level > recs[maxI].level) maxI = i;
+      }
+      const order = [list[0], minI, maxI, list[list.length - 1]].sort((a, b) => a - b);
+      for (const i of order) {
+        if (i !== lastPushed) { pushPt(i); lastPushed = i; }
+      }
+    });
+
+    ctx.strokeStyle = colAccent; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, withAlpha(colAccent, 0.28));
+    grad.addColorStop(1, withAlpha(colAccent, 0.02));
+    for (const seg of segments) {
+      if (seg.length >= 2) {
+        ctx.beginPath();
+        seg.forEach((p, idx) => (idx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.stroke();
+        ctx.beginPath();
+        seg.forEach((p, idx) => (idx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.lineTo(seg[seg.length - 1].x, padT + plotH);
+        ctx.lineTo(seg[0].x, padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      } else if (seg.length === 1) {
+        ctx.fillStyle = colAccent;
+        ctx.beginPath(); ctx.arc(seg[0].x, seg[0].y, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (peakIdx >= 0) {
+      const px = X(recs[peakIdx].wallT), py = Y(peakRef);
+      ctx.fillStyle = colOrange;
+      ctx.beginPath(); ctx.arc(Math.max(padL, Math.min(padL + plotW, px)), py, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Crosshair for hover / touch scrub
+    if (hoverIdx >= 0 && hoverIdx < recs.length) {
+      const r = recs[hoverIdx];
+      const cx = X(r.wallT);
+      if (cx >= padL - 2 && cx <= padL + plotW + 2) {
+        ctx.save();
+        ctx.strokeStyle = colText; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = colCard; ctx.strokeStyle = colAccent; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, Y(r.level), 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        setText($("tipTime"), fmtClockMs(r.wallT) + " · +" + r.elapsedSec.toFixed(1) + "s");
+        setText($("tipLevel"), r.level.toFixed(1) + " dB  ·  Leq " + r.leq.toFixed(1));
+        const tip = $("chartTip");
+        tip.hidden = false;
+        const tw = tip.offsetWidth || 160, th = tip.offsetHeight || 40;
+        tip.style.left = Math.max(2, Math.min(w - tw - 2, cx + 10 > w - tw - 4 ? cx - tw - 10 : cx + 10)) + "px";
+        tip.style.top = Math.max(2, Math.min(h - th - 2, Y(r.level) - th - 10)) + "px";
+      } else $("chartTip").hidden = true;
+    } else $("chartTip").hidden = true;
+  }
+
+  function pointerToIndex(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width, h = rect.height;
+    const padL = w < 240 ? 36 : 44, padR = 12;
+    const plotW = Math.max(10, w - padL - padR);
+    const recs = S.records;
+    if (!recs.length) return -1;
+    let x0, x1;
+    const lastRec = recs[recs.length - 1];
+    if (S.rangeSec === "all") {
+      x0 = recs[0].wallT;
+      x1 = S.phase === "measuring" ? Math.max(Date.now(), lastRec.wallT) : lastRec.wallT;
+      const span = Math.max(1000, x1 - x0);
+      x0 -= span * 0.015; x1 += span * 0.015;
+    } else {
+      x1 = S.phase === "measuring" ? Math.max(Date.now(), lastRec.wallT) : lastRec.wallT;
+      x0 = x1 - Number(S.rangeSec) * 1000;
+    }
+    const target = x0 + ((clientX - rect.left - padL) / plotW) * (x1 - x0);
+    let i = lowerBound(recs, target);
+    if (i >= recs.length) i = recs.length - 1;
+    else if (i > 0 && Math.abs(recs[i - 1].wallT - target) < Math.abs(recs[i].wallT - target)) i -= 1;
+    return i;
+  }
+  let scrubbing = false;
+  canvas.addEventListener("pointerdown", (e) => {
+    scrubbing = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    hoverIdx = pointerToIndex(e.clientX);
+    drawChart();
+  }, { signal: lifecycle.signal });
+  canvas.addEventListener("pointermove", (e) => {
+    if (scrubbing || e.pointerType === "mouse") {
+      hoverIdx = pointerToIndex(e.clientX);
+      drawChart();
+    }
+  }, { signal: lifecycle.signal });
+  const endScrub = (e) => {
+    scrubbing = false;
+    if (e.pointerType === "mouse") { hoverIdx = -1; drawChart(); }
+  };
+  canvas.addEventListener("pointerup", endScrub, { signal: lifecycle.signal });
+  canvas.addEventListener("pointercancel", endScrub, { signal: lifecycle.signal });
+  canvas.addEventListener("pointerleave", (e) => { if (!scrubbing && e.pointerType === "mouse") { hoverIdx = -1; drawChart(); } }, { signal: lifecycle.signal });
+  const resizeObs = new ResizeObserver(() => drawChartSoon());
+  resizeObs.observe($("chartWrap"));
+  lifecycle.signal.addEventListener("abort", () => resizeObs.disconnect());
+
+  // ---------- Minimal dependency-free OOXML (.xlsx) writer with native line chart ----------
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function u16(v) { return new Uint8Array([v & 255, (v >>> 8) & 255]); }
+  function u32(v) { return new Uint8Array([v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]); }
+  function zipStore(files) {
+    const enc = new TextEncoder();
+    const chunks = [], central = [];
+    let offset = 0;
+    const dt = new Date();
+    const dosTime = ((dt.getHours() << 11) | (dt.getMinutes() << 5) | (dt.getSeconds() >> 1)) & 0xffff;
+    const dosDate = (((dt.getFullYear() - 1980) << 9) | ((dt.getMonth() + 1) << 5) | dt.getDate()) & 0xffff;
+    for (const f of files) {
+      const nameB = enc.encode(f.name), data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+      const crc = crc32(data);
+      const head = [u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate), u32(crc), u32(data.length), u32(data.length), u16(nameB.length), u16(0), nameB];
+      const hLen = head.reduce((s, a) => s + a.length, 0);
+      for (const a of head) chunks.push(a);
+      chunks.push(data);
+      const cd = [u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate), u32(crc), u32(data.length), u32(data.length), u16(nameB.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset), nameB];
+      const flat = new Uint8Array(cd.reduce((s, a) => s + a.length, 0));
+      let p = 0; for (const a of cd) { flat.set(a, p); p += a.length; }
+      central.push(flat);
+      offset += hLen + data.length;
+    }
+    const cdStart = offset;
+    let cdLen = 0;
+    for (const c of central) { chunks.push(c); cdLen += c.length; }
+    const end = [u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cdLen), u32(cdStart), u16(0)];
+    for (const e of end) chunks.push(e);
+    const total = chunks.reduce((s, a) => s + a.length, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const a of chunks) { out.set(a, pos); pos += a.length; }
+    return out;
+  }
+  function escXml(s) {
+    return String(s)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  function colName(i) {
+    let s = "";
+    for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s;
+    return s;
+  }
+  function excelSerial(ms) { return ms / 86400000 + 25569; }
+  function numCell(r, c, style, val) {
+    return `<c r="${colName(c)}${r}"${style ? ` s="${style}"` : ""}><v>${Number(val)}</v></c>`;
+  }
+  function strCell(r, c, style, val) {
+    return `<c r="${colName(c)}${r}"${style ? ` s="${style}"` : ""} t="inlineStr"><is><t xml:space="preserve">${escXml(val)}</t></is></c>`;
+  }
+  function sheetXml(rows, colWidths, extraEnd = "") {
+    const maxCols = Math.max(1, ...rows.map((r) => r.cells.length));
+    const dim = `A1:${colName(maxCols - 1)}${Math.max(1, rows.length)}`;
+    const cols = colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+    const body = rows.map((row, ri) => {
+      const r = ri + 1;
+      const ht = row.h ? ` ht="${row.h}" customHeight="1"` : "";
+      return `<row r="${r}"${ht}>${row.cells.join("")}</row>`;
+    }).join("");
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+      `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="${dim}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+      `<sheetFormatPr defaultRowHeight="18"/><cols>${cols}</cols><sheetData>${body}</sheetData><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>${extraEnd}</worksheet>`;
+  }
+  function buildStylesXml() {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+      `<numFmts count="3"><numFmt numFmtId="164" formatCode="yyyy-mm-dd hh:mm:ss.000"/><numFmt numFmtId="165" formatCode="0.00"/><numFmt numFmtId="166" formatCode="0.000"/></numFmts>` +
+      `<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
+      `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF13B870"/><bgColor indexed="64"/></patternFill></fill></fills>` +
+      `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
+      `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+      `<cellXfs count="7">` +
+      `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+      `<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>` +
+      `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>` +
+      `<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
+      `<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
+      `<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
+      `<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/>` +
+      `</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  }
+  function richTitle(text) {
+    return `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:t>${escXml(text)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>`;
+  }
+  function buildChartXml(nRows) {
+    const sheetRef = `'${S.exportSheetNames[1]}'`;
+    const rEnd = Math.max(2, nRows + 1);
+    const mkNumCache = (vals) => `<c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="${vals.length}"/>${vals.map((v, i) => `<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`).join("")}</c:numCache>`;
+    const rows = S.exportSnapshotRows;
+    const catXml = `<c:numRef><c:f>${sheetRef}!$C$2:$C$${rEnd}</c:f>${mkNumCache(rows.map((r) => Number(r.elapsedSec.toFixed(6))))}</c:numRef>`;
+    const mkSer = (idx, color, name, colLetter, vals) =>
+      `<c:ser><c:idx val="${idx}"/><c:order val="${idx}"/><c:tx><c:strRef><c:f>${sheetRef}!$${colLetter}$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${escXml(name)}</c:v></c:pt></c:strCache></c:strRef></c:tx>` +
+      `<c:spPr><a:ln w="${idx === 0 ? 22000 : 17000}"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill>${idx === 1 ? `<a:prstDash val="dash"/>` : ""}</a:ln></c:spPr>` +
+      `<c:marker><c:symbol val="none"/></c:marker>` +
+      `<c:cat>${catXml}</c:cat><c:val><c:numRef><c:f>${sheetRef}!$${colLetter}$2:$${colLetter}$${rEnd}</c:f>${mkNumCache(vals)}</c:numRef></c:val><c:smooth val="0"/></c:ser>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+      `<c:lang val="zh-CN"/><c:chart>${richTitle(t("exChartTitle"))}<c:plotArea><c:layout/>` +
+      `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>` +
+      mkSer(0, "13B870", t("exSeriesLevel"), "D", rows.map((r) => Number(r.level.toFixed(6)))) +
+      mkSer(1, "08794C", t("exSeriesLeq"), "G", rows.map((r) => Number(r.leq.toFixed(6)))) +
+      `<c:marker val="1"/><c:axId val="100001"/><c:axId val="100002"/></c:lineChart>` +
+      `<c:catAx><c:axId val="100001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/>` +
+      richTitle(t("exXTitle")) +
+      `<c:numFmt formatCode="0.0" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>` +
+      `<c:crossAx val="100002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/></c:catAx>` +
+      `<c:valAx><c:axId val="100002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/>` +
+      `<c:majorGridlines/>` +
+      `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1000"/></a:pPr><a:r><a:t>${escXml(t("exYTitle"))}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>` +
+      `<c:numFmt formatCode="0.0" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>` +
+      `<c:crossAx val="100001"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>` +
+      `</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
+  }
+
+  function buildXlsxBytes() {
+    const now = Date.now();
+    // Snapshot full records plus the current partial valid window without disturbing capture.
+    const snapRows = S.records.map((r) => ({ ...r }));
+    const snapAvg = S.avg;
+    if (win.n > 0 && S.sampleCount > 0) {
+      snapRows.push({
+        wallT: win.endWall || now, elapsedSec: S.activeMs / 1000,
+        level: levelFromSumSq(win.sumSq, win.n), max: win.max, min: win.min, leq: snapAvg
+      });
+    }
+    S.exportSnapshotRows = snapRows;
+    const startWall = S.firstStartWall || (snapRows[0] ? snapRows[0].wallT : now);
+    const measuring = S.phase === "measuring";
+    const endWall = measuring ? now : (S.lastEndWall || (snapRows[snapRows.length - 1]?.wallT) || now);
+    const maxRow = S.maxAt != null ? S.maxAt : startWall;
+    const minRow = S.minAt != null ? S.minAt : startWall;
+    const rateStr = t("exRateCur").replace("{r}", `${t("refreshNames")[String(S.refreshMs)]} (${S.refreshMs}ms)`);
+    const changeStr = S.refreshChanges.length
+      ? S.refreshChanges.map((c) => `${fmtClockMs(c.t)} ${t("refreshNames")[String(c.from)]} → ${t("refreshNames")[String(c.to)]}`).join("; ")
+      : t("exRateNone");
+
+    const s1Rows = [
+      { h: 24, cells: [strCell(1, 0, 1, t("exItem")), strCell(1, 1, 1, t("exValue")), strCell(1, 2, 1, t("exNote"))] },
+      { cells: [strCell(2, 0, 2, t("exStart")), numCell(2, 1, 3, excelSerial(startWall)), strCell(2, 2, 2, measuring ? t("exMeasuringNote") : t("exStoppedNote"))] },
+      { cells: [strCell(3, 0, 2, t("exEnd")), numCell(3, 1, 3, excelSerial(endWall)), strCell(3, 2, 2, "")] },
+      { cells: [strCell(4, 0, 2, t("exDuration")), numCell(4, 1, 5, Number((S.activeMs / 1000).toFixed(6))), strCell(4, 2, 2, "s")] },
+      { cells: [strCell(5, 0, 2, t("exMax")), numCell(5, 1, 4, S.max == null ? 0 : Number(S.max)), S.max == null ? strCell(5, 2, 2, "--") : numCell(5, 2, 3, excelSerial(maxRow))] },
+      { cells: [strCell(6, 0, 2, t("exMin")), numCell(6, 1, 4, S.min == null ? 0 : Number(S.min)), S.min == null ? strCell(6, 2, 2, "--") : numCell(6, 2, 3, excelSerial(minRow))] },
+      { cells: [strCell(7, 0, 2, t("exAvg")), numCell(7, 1, 4, S.avg == null ? 0 : Number(S.avg)), strCell(7, 2, 2, "dB")] },
+      { cells: [strCell(8, 0, 2, t("exRate")), strCell(8, 1, 2, rateStr), strCell(8, 2, 2, changeStr)] },
+      { cells: [strCell(9, 0, 2, t("exUnit")), strCell(9, 1, 2, t("exUnitVal")), strCell(9, 2, 2, "dB")] }
+    ];
+    const s2Rows = [{ h: 26, cells: [strCell(1, 0, 1, t("exSeq")), strCell(1, 1, 1, t("exTime")), strCell(1, 1 + 1, 1, t("exElapsed")), strCell(1, 3, 1, t("exLevel")), strCell(1, 4, 1, t("exMaxCol")), strCell(1, 5, 1, t("exMinCol")), strCell(1, 6, 1, t("exLeqCol"))] }];
+    snapRows.forEach((r, i) => {
+      const n = i + 2;
+      s2Rows.push({ cells: [
+        numCell(n, 0, 0, i + 1),
+        numCell(n, 1, 3, excelSerial(r.wallT)),
+        numCell(n, 2, 5, Number(r.elapsedSec.toFixed(6))),
+        numCell(n, 3, 4, Number(r.level.toFixed(8))),
+        numCell(n, 4, 4, Number(r.max.toFixed(8))),
+        numCell(n, 5, 4, Number(r.min.toFixed(8))),
+        numCell(n, 6, 4, Number(r.leq.toFixed(8)))
+      ] });
+    });
+    S.exportSheetNames = [t("exportSheet1"), t("exportSheet2"), t("exportSheet3")];
+    const s3Rows = [{ h: 22, cells: [strCell(1, 0, 6, t("exChartSheetNote"))] }];
+    const drawingTag = snapRows.length
+      ? `<drawing r:id="rId1"/>`
+      : "";
+    const s3Xml = sheetXml(s3Rows, [16, 16, 16, 16, 16, 16, 16, 16], drawingTag);
+
+    const chartFiles = [];
+    if (snapRows.length) {
+      chartFiles.push({ name: "xl/worksheets/_rels/sheet3.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>` });
+      chartFiles.push({ name: "xl/drawings/drawing1.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>10</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>31</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="NoiseTrendChart"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>` });
+      chartFiles.push({ name: "xl/drawings/_rels/drawing1.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/></Relationships>` });
+      chartFiles.push({ name: "xl/charts/chart1.xml", data: buildChartXml(snapRows.length) });
+    }
+
+    const names = S.exportSheetNames;
+    const files = [
+      { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${snapRows.length ? `<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>` : ""}</Types>` },
+      { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${escXml(names[0])}" sheetId="1" r:id="rId1"/><sheet name="${escXml(names[1])}" sheetId="2" r:id="rId2"/><sheet name="${escXml(names[2])}" sheetId="3" r:id="rId3"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>` },
+      { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: "xl/styles.xml", data: buildStylesXml() },
+      { name: "xl/worksheets/sheet1.xml", data: sheetXml(s1Rows, [28, 42, 56]) },
+      { name: "xl/worksheets/sheet2.xml", data: sheetXml(s2Rows, [8, 25, 20, 18, 16, 16, 20]) },
+      { name: "xl/worksheets/sheet3.xml", data: s3Xml },
+      ...chartFiles
+    ];
+    return { bytes: zipStore(files), rows: snapRows, avg: snapAvg };
+  }
+
+  let exporting = false;
+  async function exportExcel() {
+    if (disposed || exporting || (S.records.length === 0 && win.n === 0)) return;
+    exporting = true;
+    $("exportBtn").disabled = true;
+    $("exportBtn").dataset.exportState = "building";
+    try {
+      // Yield once so the click renders; export never touches or pauses the sensor session.
+      await new Promise((res) => setTimeout(res, 0));
+      const { bytes, rows, avg } = buildXlsxBytes();
+      const d = new Date(), p = (n) => String(n).padStart(2, "0");
+      const name = `噪声测量记录_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.xlsx`;
+      const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+      $("exportBtn").dataset.exportState = "done";
+      $("exportBtn").dataset.rows = String(rows.length);
+      $("exportBtn").dataset.leq = String(avg);
+      $("exportBtn").dataset.phase = S.phase;
+    } catch (err) {
+      $("exportBtn").dataset.exportState = "error";
+    } finally {
+      exporting = false;
+      renderPhase();
+    }
+  }
+
+  // ---------- Session & host sensor bridge ----------
+  function allocRequestId() {
+    const id = nextRequestId;
+    nextRequestId = nextRequestId >= Number.MAX_SAFE_INTEGER - 1 ? 1 : nextRequestId + 1;
+    return id;
+  }
+  function postToHost(message) {
+    if (!port || disposed) return false;
+    try { port.postMessage(message); return true; } catch { return false; }
+  }
+  function clearSession(s, sendStopRequest) {
+    if (s && s.timer) clearTimeout(s.timer);
+    if (sensorSession === s) sensorSession = null;
+    if (!sendStopRequest || !port || disposed) return;
+    const stopId = allocRequestId();
+    const timer = setTimeout(() => pendingStops.delete(stopId), 15000);
+    pendingStops.set(stopId, timer);
+    if (!postToHost({ type: "capability", requestId: stopId, key: "microphone", value: { action: "stop" } })) {
+      clearTimeout(timer); pendingStops.delete(stopId);
+    }
+  }
+  function leaveMeasuringUI(commitPartial) {
+    stopUiTimer();
+    if (commitPartial && flushWindow()) S.current = S.records[S.records.length - 1].level;
+    S.needBreak = true;
+    if (S.phase !== "starting") S.lastEndWall = Date.now();
+  }
+  function applyHostEndCode(code) {
+    S.errorCode = "";
+    S.errorName = "";
+    if (code === "inactive") {
+      leaveMeasuringUI(true);
+      S.phase = "paused";
+    } else if (code === "stopped") {
+      leaveMeasuringUI(true);
+      S.phase = S.records.length || S.current != null ? "stopped" : "idle";
+    } else {
+      leaveMeasuringUI(true);
+      const map = {
+        denied: "permission", unsupported: "unsupported", busy: "busy", timeout: "timeout",
+        unavailable: "unavailable", invalid_value: "audio", capability_failed: "audio"
+      };
+      S.phase = "error";
+      S.errorCode = map[code] || "audio";
+      S.errorName = String(code || "unknown");
+    }
+    renderAll();
+  }
+
+  function handlePortResult(data) {
+    if (pendingStore.has(data.requestId)) {
+      const rec = pendingStore.get(data.requestId);
+      const timer = rec && rec.timer ? rec.timer : rec;
+      clearTimeout(timer);
+      pendingStore.delete(data.requestId);
+      if (rec && rec.get && !data.error) applyPrefsValue(data.value);
+      return;
+    }
+    if (pendingStops.has(data.requestId)) {
+      clearTimeout(pendingStops.get(data.requestId));
+      pendingStops.delete(data.requestId);
+      return;
+    }
+    const cur = sensorSession;
+    if (!cur || data.requestId !== cur.id) return;
+    if (data.value === true) {
+      if (cur.timer) clearTimeout(cur.timer);
+      cur.timer = null;
+      cur.state = "measuring";
+      if (S.phase !== "measuring") { S.phase = "measuring"; startUiTimer(); renderPhase(); }
+      return;
+    }
+    if (typeof data.error === "string") {
+      clearSession(cur, false);
+      applyHostEndCode(data.error);
+    }
+  }
+
+  function handleSensorFrame(data) {
+    const cur = sensorSession;
+    if (!cur || disposed || !S.active || data.key !== "microphone" || data.requestId !== cur.id) return;
+    const payload = data.value;
+    const samples = payload && payload.samples;
+    const sampleRate = payload && payload.sampleRate;
+    if (cur.state !== "measuring") {
+      if (cur.timer) clearTimeout(cur.timer);
+      cur.timer = null;
+      cur.state = "measuring";
+      if (S.phase !== "measuring") { S.phase = "measuring"; startUiTimer(); renderPhase(); }
+    }
+    // Structural validation: reject non-Float32Array, empty, invalid sampleRate.
+    if (Object.prototype.toString.call(samples) !== "[object Float32Array]" || samples.length <= 0 ||
+        !Number.isFinite(sampleRate) || sampleRate <= 0) {
+      S.invalidFrames++;
+      return;
+    }
+    // Device switch / sample-rate change -> re-run warm-up.
+    if (cur.sampleRate !== sampleRate) {
+      cur.sampleRate = sampleRate;
+      cur.warmupLeft = WARMUP_FRAMES;
+      S.needBreak = true;
+    }
+    let sumSq = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const v = samples[i];
+      if (!Number.isFinite(v)) { sumSq = NaN; break; }
+      sumSq += v * v;
+    }
+    if (!Number.isFinite(sumSq)) { S.invalidFrames++; return; }
+
+    // Exact digital all-zero buffers = driver not delivering acoustic signal (startup/priming/underrun),
+    // NOT an acoustic level. Excluded without any dB floor; real quiet non-zero frames pass below.
+    if (sumSq === 0) {
+      S.zeroFrames++;
+      if (cur.warmupLeft <= 0 && win.n === 0) S.needBreak = true;
+      return;
+    }
+    if (cur.warmupLeft > 0) {
+      cur.warmupLeft--;
+      return;
+    }
+
+    const nowWall = Date.now();
+    const level = levelFromSumSq(sumSq, samples.length);
+    if (!Number.isFinite(level)) { S.invalidFrames++; return; }
+    S.energySum += sumSq;
+    S.sampleCount += samples.length;
+    S.avg = levelFromSumSq(S.energySum, S.sampleCount);
+    if (S.max == null || level > S.max) { S.max = level; S.maxAt = nowWall; }
+    if (S.min == null || level < S.min) { S.min = level; S.minAt = nowWall; }
+    if (S.lastValidWall != null) S.activeMs += Math.min(1000, Math.max(0, nowWall - S.lastValidWall));
+    S.lastValidWall = nowWall;
+    if (S.firstStartWall == null) S.firstStartWall = nowWall;
+
+    win.sumSq += sumSq; win.n += samples.length;
+    if (win.max == null || level > win.max) win.max = level;
+    if (win.min == null || level < win.min) win.min = level;
+    if (!win.startWall) win.startWall = nowWall;
+    win.endWall = nowWall;
+
+    if (S.current == null) {
+      // Immediate first valid reading after warm-up; subsequent readings refresh at the selected period.
+      S.current = level;
+      renderReadings(true);
+      $("resetBtn").disabled = false;
+      $("exportBtn").disabled = false;
+    }
+  }
+
+  function handleSensorEnd(data) {
+    const cur = sensorSession;
+    if (!cur || data.key !== "microphone" || data.requestId !== cur.id) return;
+    clearSession(cur, false);
+    applyHostEndCode(String(data.reason || "unavailable"));
+  }
+
+  function startMeasurement() {
+    if (disposed || !S.active || S.phase === "starting" || S.phase === "measuring") return;
+    if (cancelHintTimer) { clearTimeout(cancelHintTimer); cancelHintTimer = null; }
+    if (!port || !S.connected) { S.phase = "error"; S.errorCode = "audio"; S.errorName = "no_port"; renderAll(); return; }
+    if (!S.micCapable) { S.phase = "error"; S.errorCode = "unsupported"; S.errorName = "not_in_capabilities"; renderAll(); return; }
+    const s = { id: allocRequestId(), state: "starting", warmupLeft: WARMUP_FRAMES, sampleRate: 0, timer: null };
+    sensorSession = s;
+    if (S.records.length) S.needBreak = true;
+    S.phase = "starting"; S.errorCode = ""; S.errorName = "";
+    renderAll();
+    s.timer = setTimeout(() => {
+      if (disposed || sensorSession !== s) return;
+      clearSession(s, true);
+      applyHostEndCode("timeout");
+    }, 95000);
+    if (!postToHost({ type: "capability", requestId: s.id, key: "microphone", value: { action: "start" } })) {
+      clearSession(s, false);
+      applyHostEndCode("unavailable");
+    }
+  }
+
+  function stopMeasurement(manual) {
+    if (disposed) return;
+    if (sensorSession) clearSession(sensorSession, true);
+    S.errorCode = ""; S.errorName = "";
+    leaveMeasuringUI(true);
+    S.phase = S.current == null && !S.records.length ? "idle" : "stopped";
+    renderAll();
+  }
+
+  function cancelStarting() {
+    if (disposed || !sensorSession) return;
+    clearSession(sensorSession, true);
+    leaveMeasuringUI(false);
+    S.phase = S.current == null && !S.records.length ? "idle" : "stopped";
+    S.errorCode = "cancelled"; S.errorName = "";
+    renderAll();
+    cancelHintTimer = setTimeout(() => {
+      cancelHintTimer = null;
+      if (!disposed && S.errorCode === "cancelled") { S.errorCode = ""; renderPhase(); }
+    }, 2200);
+  }
+
+  function resetStats() {
+    S.min = null; S.max = null; S.avg = null; S.current = null;
+    S.minAt = null; S.maxAt = null; S.energySum = 0; S.sampleCount = 0;
+    S.activeMs = 0; S.lastValidWall = null; S.firstStartWall = null; S.lastEndWall = null;
+    S.records.length = 0; S.needBreak = false; S.refreshChanges = [];
+    resetWin();
+    hoverIdx = -1;
+    renderReadings(false);
+    renderPhase();
+    drawChartSoon();
+  }
+
+  $("primaryBtn").addEventListener("click", () => {
+    if (S.phase === "measuring") stopMeasurement(true);
+    else if (S.phase === "starting") cancelStarting();
+    else startMeasurement();
+  }, { signal: lifecycle.signal });
+  $("resetBtn").addEventListener("click", resetStats, { signal: lifecycle.signal });
+  $("refreshSelect").addEventListener("change", (e) => {
+    applyRefreshRate(Number(e.target.value), true, true);
+  }, { signal: lifecycle.signal });
+  $("rangeSelect").addEventListener("change", (e) => {
+    if (RANGE_OPTS.includes(e.target.value)) { S.rangeSec = e.target.value; fillSelectOptions(); drawChartSoon(); savePrefs(); }
+  }, { signal: lifecycle.signal });
+  $("exportBtn").addEventListener("click", exportExcel, { signal: lifecycle.signal });
+
+  document.addEventListener("click", (event) => {
+    const details = $("helpDetails");
+    if (details.open && !details.contains(event.target)) details.open = false;
+  }, { signal: lifecycle.signal });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $("helpDetails").open) {
+      $("helpDetails").open = false;
+      $("helpSummary").focus();
+    }
+  }, { signal: lifecycle.signal });
+
+  document.addEventListener("touchstart", (event) => {
+    const target = event.target.closest ? event.target.closest("button, summary") : null;
+    if (!target || target.disabled) return;
+    for (const touch of event.changedTouches) touches.set(touch.identifier, { el: target, x: touch.clientX, y: touch.clientY, cancel: false });
+  }, { passive: true, signal: lifecycle.signal });
+  document.addEventListener("touchmove", (event) => {
+    for (const touch of event.changedTouches) {
+      const rec = touches.get(touch.identifier);
+      if (rec && Math.hypot(touch.clientX - rec.x, touch.clientY - rec.y) > 10) rec.cancel = true;
+    }
+  }, { passive: true, signal: lifecycle.signal });
+  document.addEventListener("touchend", (event) => {
+    for (const touch of event.changedTouches) {
+      const rec = touches.get(touch.identifier);
+      touches.delete(touch.identifier);
+      if (rec && !rec.cancel && rec.el.isConnected) { event.preventDefault(); rec.el.click(); }
+    }
+  }, { passive: false, signal: lifecycle.signal });
+  document.addEventListener("touchcancel", (event) => {
+    for (const touch of event.changedTouches) touches.delete(touch.identifier);
+  }, { passive: true, signal: lifecycle.signal });
+
+  function cleanup() {
+    if (disposed) return;
+    disposed = true;
+    if (sensorSession) clearSession(sensorSession, false);
+    for (const timer of pendingStops.values()) clearTimeout(timer);
+    pendingStops.clear();
+    for (const rec of pendingStore.values()) clearTimeout(rec && rec.timer ? rec.timer : rec);
+    pendingStore.clear();
+    stopUiTimer();
+    for (const timer of numberTimers.values()) clearTimeout(timer);
+    numberTimers.clear(); numberPending.clear();
+    if (gaugeRaf) cancelAnimationFrame(gaugeRaf);
+    if (chartRaf) cancelAnimationFrame(chartRaf);
+    if (cancelHintTimer) clearTimeout(cancelHintTimer);
+    lifecycle.abort();
+    touches.clear();
+    if (bridgeTimer) clearTimeout(bridgeTimer);
+    try { if (port) port.close(); } catch {}
+    port = null;
+  }
+
+  window.addEventListener("pagehide", cleanup, { signal: lifecycle.signal });
+
+  function onInit(event) {
+    if (disposed || event.source !== parent || event.data?.type !== "init" || event.data.version !== 1 || !event.ports || !event.ports[0]) return;
+    window.removeEventListener("message", onInit);
+    clearTimeout(bridgeTimer);
+    port = event.ports[0];
+    S.connected = true;
+    S.bridgeFailed = false;
+    S.micCapable = Array.isArray(event.data.capabilities) && event.data.capabilities.includes("microphone");
+    port.onmessage = ({ data }) => {
+      if (disposed || !data || typeof data !== "object") return;
+      if (data.type === "dispose") { cleanup(); return; }
+      if (data.type === "environment") { applyEnv(data); renderAll(); return; }
+      if (data.type === "result") { handlePortResult(data); return; }
+      if (data.type === "sensor") { handleSensorFrame(data); return; }
+      if (data.type === "sensorEnd") { handleSensorEnd(data); }
+    };
+    applyEnv(event.data);
+    renderAll();
+    loadPrefs();
+  }
+
+  buildGauge();
+  paintGaugeDeg(gaugeDeg);
+  renderAll();
+  window.addEventListener("message", onInit);
+  bridgeTimer = setTimeout(() => {
+    if (!disposed && !S.connected) { S.bridgeFailed = true; renderPhase(); }
+  }, 8000);
+})();
+</script>
+</body>
+</html>

@@ -23,6 +23,14 @@
       "entry": "plugins/user.percent-relation/index.html",
       "first": "2026-12-31",
       "updated": "2026-12-31"
+    },
+    {
+      "id": "linglong.noise-meter",
+      "category": "instruments.acoustics.noise-meter",
+      "manifest": "plugins/linglong.noise-meter/manifest.json",
+      "entry": "plugins/linglong.noise-meter/index.html",
+      "first": "2026-12-31",
+      "updated": "2026-12-31"
     }
   ]
 }
