@@ -1868,12 +1868,20 @@ function sensorBridge(frame, port, id, name) {
     stop.className="soft sensorStop";
     stop.textContent=L("停止共享 · ","Stop sharing · ")+label;
     let started=false, timer;
+    function closePrompt() {
+      if (!ask.isConnected) return;
+      ask.close();
+      ask.remove();
+      frame.inert=false;
+      if (!foreground.aborted && !document.hidden && !frame.hidden && frame.isConnected)
+        frame.focus({preventScroll:true});
+    }
     function finish(reason) {
       if (signal.aborted) return;
       sessions.delete(key);
       clearTimeout(timer);
       controller.abort();
-      ask.close(); ask.remove(); stop.remove();
+      closePrompt(); stop.remove();
       if (started) port.postMessage({type:"sensorEnd",key,requestId,reason});
       else reply({error:reason});
     }
@@ -1897,12 +1905,22 @@ function sensorBridge(frame, port, id, name) {
     const [deny,allow]=ask.querySelectorAll("button");
     deny.textContent=L("拒绝","Deny");
     allow.textContent=L("允许本次","Allow once");
-    deny.onclick=()=>finish("denied");
-    ask.onkeydown=e=>e.stopPropagation();
-    ask.oncancel=()=>finish("denied");
+    const reject = e=>{
+      e.preventDefault();
+      finish("denied");
+    };
+    deny.onclick=ask.oncancel=reject;
+    ask.onkeydown=e=>{
+      e.stopPropagation();
+      if (e.key==="Escape") reject(e);
+      else if (e.key==="Tab") {
+        e.preventDefault();
+        (document.activeElement===deny ? allow : deny).focus({preventScroll:true});
+      }
+    };
     allow.onclick=e=>{
       if (!e.isTrusted || signal.aborted || foreground.aborted || document.hidden || frame.hidden) return;
-      ask.close(); ask.remove();
+      closePrompt();
       frame.before(stop);
       stop.onclick=()=>finish("stopped");
       timeout(30000);
@@ -1911,7 +1929,10 @@ function sensorBridge(frame, port, id, name) {
       });
     };
     document.body.append(ask);
+    // Keyboard events inside a sandbox never bubble to the host.
+    frame.inert=true;
     ask.showModal();
+    deny.focus({preventScroll:true});
   };
 }
 

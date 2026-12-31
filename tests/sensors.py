@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 HTML = Path(__file__).resolve().parents[1] / "dist/LingLong-Calc.html"
 KEYS = "accelerometer gyroscope magnetometer light barometer location camera microphone".split()
-GUEST = """<button>Probe</button><script>
+GUEST = """<button onclick="send('microphone')">Probe</button><script>
 let port, seq=0, log=[], keys=[];
 addEventListener("message",e=>{
   if (e.source!==parent || e.data.type!=="init") return;
@@ -92,6 +92,28 @@ def check(browser):
     i = send("camera")
     p.locator("dialog[open] .soft").click()
     assert event(i)["error"] == "denied"
+    # Retry from inside the sandbox. Never focus a dialog button before Escape.
+    probe = f.locator("button")
+    modal = p.locator("dialog[open]")
+    for cycle in range(50):
+        for escape in (False, True):
+            probe.click()
+            modal.wait_for()
+            i = f.evaluate("seq")
+            if escape:
+                p.keyboard.press("Escape")
+            else:
+                modal.locator(".soft").click()
+            assert event(i).get("error") == "denied", cycle
+            assert not modal.count()
+            assert p.evaluate("document.activeElement.tagName") == "IFRAME", cycle
+            assert f.evaluate("log.filter(m=>m.requestId===seq).length") == 1
+        i = send("light")
+        allow()
+        assert event(i,"sensor")["value"]["illuminance"] == 123
+        assert event(send("light","stop"))["value"]
+        assert event(i,"sensorEnd")["reason"] == "stopped"
+    print("PASS 50 deny/retry/Escape/allow/stop cycles")
     # A system permission prompt can outlive a cancelled session.
     p.evaluate("""()=>{
       const m=navigator.mediaDevices, original=m.getUserMedia.bind(m);
@@ -147,7 +169,7 @@ def check(browser):
             assert abs(event(j,"sensor")["value"]["x"] - 3.141593) < 1e-6
             assert event(send(k,"stop"))["value"]
         print("PASS",k,data)
-    assert p.evaluate("stops") == 5 and not errors, errors
+    assert p.evaluate("stops") == 55 and not errors, errors
     p.close()
 
 
