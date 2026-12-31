@@ -1,0 +1,31 @@
+{
+  "id": "resistor-color-rings",
+  "version": "1.0.1",
+  "name": {
+    "zh": "电阻色环计算器",
+    "en": "Resistor Color Code Calculator"
+  },
+  "description": {
+    "zh": "4/5/6 色环电阻识读与阻值反查，支持误差上下限、温漂与多单位显示",
+    "en": "Decode and reverse-lookup 4, 5 and 6-band resistors with tolerance bounds, TCR and unit switching."
+  },
+  "author": "Doubao",
+  "category": "engineering.electronics.resistor-code-rings",
+  "platforms": [
+    "desktop",
+    "mobile"
+  ],
+  "capabilities": [
+    "clipboard"
+  ],
+  "icon": "M2 12h2.5M19.5 12H22M5 8h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2ZM9 8v8M13 8v8M16.5 9v6",
+  "details": {
+    "zh": "点按、拖动或使用键盘调整电阻色环，实时读取标称阻值、误差上下限与温漂；点按大阻值可直接输入目标阻值反查色环。支持 4、5、6 环及 Ω/kΩ/MΩ/GΩ 单位切换。",
+    "en": "Tap, drag or use the keyboard to set color bands and read resistance, tolerance bounds and temperature coefficient. Tap the large value to reverse-lookup bands. Supports 4, 5, 6 bands and Ω/kΩ/MΩ/GΩ units."
+  },
+  "changes": {
+    "zh": "修复切换 4/5/6 环时的阻值保留逻辑：可精确表示时直接转换；仅能近似表示时弹出确认框，取消则完整恢复原状态；超出可表示范围时拒绝切换并轻量提示；切换至其他环数后保留六环温度系数并在切回时恢复。",
+    "en": "Improved band-count switching: converts directly when exact, asks for confirmation before applying an approximate value (cancel restores everything), rejects out-of-range values with a non-blocking toast, and preserves the 6-band temperature coefficient when switching back to 6 bands."
+  },
+  "sha256": "086c78a5c95948ceb62e421c3a9e01736a86a03a2f4ebcc8cf6efc85005598a2"
+}

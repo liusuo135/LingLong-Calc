@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>电阻色环计算器</title>
+<style>* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  --bg: #f6f7f9;
+  --side: #fff;
+  --card: #fff;
+  --text: #1a222b;
+  --sub: #6b7482;
+  --border: #e5e8ec;
+  --muted: #edf0f3;
+  --green: #08794c;
+  --mint: #dff6e9;
+  --accent: #13b870;
+  --danger: #c0392b;
+  --warn: #9a5b00;
+  --warn-bg: #fff5df;
+  --shadow: #1327390d;
+  --band-ink: #4b3b22;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #141719;
+  --side: #191d20;
+  --card: #24292d;
+  --text: #f3f5f6;
+  --sub: #acb6bc;
+  --border: #333a40;
+  --muted: #30363b;
+  --green: #64e4aa;
+  --mint: #183e31;
+  --accent: #129960;
+  --danger: #ff8b7d;
+  --warn: #f2b95c;
+  --warn-bg: #3a2e17;
+  --shadow: #0003;
+  --band-ink: #f0dcc0;
+  color-scheme: dark;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+button, input, select {
+  font: inherit;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled { opacity: .5; cursor: default; }
+button:active:not(:disabled) { transform: scale(.985); }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+svg { display: block; }
+
+.app {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 12px 14px 20px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.seg {
+  display: inline-flex;
+  background: var(--muted);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  padding: 6px 13px;
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--green);
+  box-shadow: 0 1px 4px var(--shadow);
+}
+.helpBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.helpBtn:hover { background: var(--muted); color: var(--text); }
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 2px 10px var(--shadow);
+  min-width: 0;
+}
+.paletteCard { margin-top: 12px; }
+
+.svgWrap {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--muted) 55%, transparent), transparent 75%);
+}
+.svgWrap svg {
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  overflow: visible;
+}
+.bandG { cursor: pointer; outline: none; }
+.bandG .bandFocus {
+  opacity: 0;
+  transition: opacity .15s;
+  pointer-events: none;
+}
+.bandG.selected .bandFocus { opacity: 1; }
+.bandG:focus-visible .bandFocus {
+  opacity: 1;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.bandRect {
+  transition: fill .16s ease;
+}
+.bandValLabel {
+  fill: var(--sub);
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.bandG.selected .bandValLabel {
+  fill: var(--green);
+  font-weight: 700;
+}
+.bandCaret { opacity: 0; fill: var(--accent); pointer-events: none; }
+.bandG.selected .bandCaret { opacity: 1; }
+
+.bandStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.bandChip {
+  flex: 1 1 0;
+  min-width: 64px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: border-color .15s, background .15s;
+}
+.bandChip .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.18);
+}
+.bandChip .cname { font-weight: 600; }
+.bandChip .rname { color: var(--sub); font-size: 11px; }
+.bandChip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--mint);
+}
+
+.resultHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.hintLink {
+  font-size: 11.5px;
+  color: var(--green);
+  padding: 3px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.hintLink:hover { background: var(--mint); }
+
+.valueBtn {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 0 4px;
+  border-radius: 10px;
+  min-height: 58px;
+  overflow: hidden;
+}
+.valueBtn:hover { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+.unitBig {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--sub);
+  flex: none;
+}
+.rollBox {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.rollNum {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dslot {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  height: 1.18em;
+  vertical-align: top;
+  flex: none;
+  transition: width .22s cubic-bezier(.2,.7,.25,1), opacity .2s ease;
+}
+.dtrack {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.dtrack span {
+  display: block;
+  height: 1.18em;
+  line-height: 1.18em;
+  text-align: center;
+  flex: none;
+}
+.dchar {
+  display: block;
+  height: 1.18em;
+  line-height: 1.18em;
+  text-align: center;
+}
+.dslot.ghost {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.noTrans .dslot { transition: none !important; }
+
+.unitSeg { margin-top: 8px; }
+.unitSeg button { padding: 5px 11px; min-height: 34px; font-size: 12.5px; }
+
+.metaList {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+.metaRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+}
+.metaRow .k { color: var(--sub); flex: none; font-size: 12.5px; }
+.metaRow .v { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+.resultFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 34px;
+}
+.tolBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--green);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.copyBtn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.notice {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.editBox { padding-top: 8px; }
+.editRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.editInput {
+  flex: 1 1 90px;
+  min-width: 0;
+  height: 40px;
+  border: 1.5px solid var(--accent);
+  border-radius: 9px;
+  background: var(--bg);
+  padding: 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  outline: none;
+}
+.editUnit {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  padding: 0 6px;
+  font-size: 13px;
+}
+.smallBtn {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.smallBtn.ok { background: var(--accent); color: #fff; }
+.smallBtn.cancel { background: var(--muted); color: var(--text); }
+.editMsg { margin-top: 7px; font-size: 12px; line-height: 1.45; color: var(--sub); }
+.editMsg.err { color: var(--danger); }
+
+.manualCopy { margin-top: 8px; }
+.manualCopy textarea {
+  width: 100%;
+  min-height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 6px 8px;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.palHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 11px;
+}
+.palTitle {
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.palTitle .dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.2);
+}
+.palSub { font-size: 12px; color: var(--sub); }
+
+.swatchGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+}
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 9px 4px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  min-height: 84px;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.swatch:hover { background: color-mix(in srgb, var(--muted) 55%, var(--card)); }
+.swatch .circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin-bottom: 3px;
+  box-shadow: inset 0 -3px 5px rgba(0,0,0,.14), inset 0 2px 3px rgba(255,255,255,.3), 0 0 0 1px rgba(128,140,150,.4);
+}
+.swatch .sname { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+.swatch .sval { font-size: 11px; color: var(--sub); line-height: 1.2; }
+.swatch[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--mint);
+}
+.swatch[aria-pressed="true"] .sval { color: var(--green); font-weight: 600; }
+
+.banner {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12.5px;
+}
+
+.helpPanel {
+  position: absolute;
+  top: 56px;
+  right: 14px;
+  z-index: 40;
+  width: min(430px, calc(100% - 28px));
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(0,0,0,.18);
+  padding: 15px 16px;
+}
+.helpHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.helpHead h3 { margin: 0; font-size: 15px; }
+.helpClose {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--muted);
+  font-size: 16px;
+}
+.helpPanel h4 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  color: var(--green);
+}
+.helpPanel p, .helpPanel li {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.62;
+  margin: 0 0 5px;
+}
+.helpPanel ul { margin: 0; padding-left: 17px; }
+.helpPanel .muted { color: var(--sub); }
+
+:root[data-density="compact"] .app { padding: 8px 10px 14px; }
+:root[data-density="compact"] .topbar { margin-bottom: 7px; }
+:root[data-density="compact"] .workspace { gap: 9px; }
+:root[data-density="compact"] .card { padding: 10px; border-radius: 12px; }
+:root[data-density="compact"] .paletteCard { margin-top: 9px; }
+:root[data-density="compact"] .swatch { min-height: 74px; padding: 6px 3px; }
+
+@media (max-width: 760px) {
+  .app { padding: 10px 10px 16px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .card { padding: 12px; border-radius: 13px; }
+  .paletteCard { margin-top: 10px; }
+  .seg button { padding: 6px 11px; }
+  .rollNum { font-size: 34px; }
+  .swatchGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .swatch { min-height: 80px; padding: 8px 2px 6px; border-radius: 10px; }
+  .swatch .circle { width: 25px; height: 25px; }
+  .swatch .sname { font-size: 12px; }
+  .swatch .sval { font-size: 10px; }
+  .bandChip { min-width: 58px; padding: 4px 5px; gap: 4px; }
+  .bandChip .rname { display: none; }
+  .valueBtn { min-height: 50px; }
+  .unitBig { font-size: 20px; }
+}
+
+.reducedMotion .dslot,
+.reducedMotion .bandRect { transition: none !important; }
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 23, 32, .38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modalCard {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(0,0,0,.2);
+  padding: 18px;
+  width: min(360px, 100%);
+  min-width: 0;
+}
+.modalText {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.modalBtn {
+  min-height: 38px;
+  min-width: 76px;
+  padding: 6px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.modalBtn.primary { background: var(--accent); color: #fff; }
+.modalBtn.primary:hover { filter: brightness(1.05); }
+.modalBtn.cancel { background: var(--muted); color: var(--text); }
+.modalBtn.cancel:hover { background: var(--border); }
+
+.toastHint {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 70;
+  max-width: calc(100% - 32px);
+  width: max-content;
+  padding: 9px 16px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--card);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18);
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="banner" id="bridgeBanner" hidden></div>
+  <div class="topbar">
+    <div class="seg" id="bandSeg" role="group" aria-label="色环数量"></div>
+    <button type="button" class="helpBtn" id="helpBtn" aria-expanded="false" aria-controls="helpPanel"></button>
+  </div>
+
+  <div class="workspace">
+    <section class="card" aria-label="电阻色环">
+      <div class="svgWrap" id="svgWrap">
+        <svg id="resSvg" viewBox="0 0 680 226" role="group" aria-label="电阻色环图">
+          <defs>
+            <linearGradient id="leadGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9aa3ad"/>
+              <stop offset="28%" stop-color="#eef2f6"/>
+              <stop offset="58%" stop-color="#b7bfc8"/>
+              <stop offset="100%" stop-color="#6e7782"/>
+            </linearGradient>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f4e4c3"/>
+              <stop offset="35%" stop-color="#ecd6aa"/>
+              <stop offset="100%" stop-color="#d8bc87"/>
+            </linearGradient>
+            <linearGradient id="cylShade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b260c" stop-opacity=".22"/>
+              <stop offset="20%" stop-color="#ffffff" stop-opacity=".26"/>
+              <stop offset="36%" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="72%" stop-color="#3b260c" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#3b260c" stop-opacity=".24"/>
+            </linearGradient>
+            <linearGradient id="goldBand" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#a88225"/>
+              <stop offset="38%" stop-color="#e7c968"/>
+              <stop offset="65%" stop-color="#cfa43a"/>
+              <stop offset="100%" stop-color="#98731d"/>
+            </linearGradient>
+            <linearGradient id="silverBand" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#99a1ab"/>
+              <stop offset="38%" stop-color="#eef2f6"/>
+              <stop offset="65%" stop-color="#c4ccd5"/>
+              <stop offset="100%" stop-color="#8d96a1"/>
+            </linearGradient>
+            <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="bodyClip">
+              <rect x="130" y="70" width="420" height="92" rx="22"/>
+            </clipPath>
+          </defs>
+          <ellipse cx="340" cy="186" rx="252" ry="11" fill="url(#floorShadow)"/>
+          <rect x="24" y="112" width="122" height="12" rx="6" fill="url(#leadGrad)" stroke="rgba(0,0,0,.16)" stroke-width=".8"/>
+          <rect x="534" y="112" width="122" height="12" rx="6" fill="url(#leadGrad)" stroke="rgba(0,0,0,.16)" stroke-width=".8"/>
+          <rect x="130" y="70" width="420" height="92" rx="22" fill="url(#bodyGrad)"/>
+          <g id="bandsLayer" clip-path="url(#bodyClip)"></g>
+          <rect x="130" y="70" width="420" height="92" fill="url(#cylShade)" pointer-events="none" clip-path="url(#bodyClip)"/>
+          <rect x="130" y="70" width="420" height="92" rx="22" fill="none" stroke="rgba(60,40,10,.28)" stroke-width="1.2" pointer-events="none"/>
+          <g id="bandMarksLayer"></g>
+        </svg>
+      </div>
+      <div class="bandStrip" id="bandStrip" role="group" aria-label="选择色环"></div>
+    </section>
+
+    <section class="card" aria-label="计算结果">
+      <div class="resultHead">
+        <span class="label" id="resLabel"></span>
+        <button type="button" class="hintLink" id="editHintBtn"></button>
+      </div>
+
+      <button type="button" class="valueBtn" id="valueBtn">
+        <span class="rollBox" id="rollBox"><span class="rollNum" id="rollNum" aria-hidden="true"></span></span>
+        <span class="unitBig" id="unitBig"></span>
+      </button>
+
+      <div class="editBox" id="editBox" hidden>
+        <div class="editRow">
+          <input type="text" class="editInput" id="editInput" inputmode="decimal" autocomplete="off" spellcheck="false">
+          <select class="editUnit" id="editUnit" aria-label="单位">
+            <option value="1">Ω</option>
+            <option value="1000">kΩ</option>
+            <option value="1000000">MΩ</option>
+            <option value="1000000000">GΩ</option>
+          </select>
+          <button type="button" class="smallBtn ok" id="editOk">✓</button>
+          <button type="button" class="smallBtn cancel" id="editCancel">✕</button>
+        </div>
+        <div class="editMsg" id="editMsg"></div>
+      </div>
+
+      <div class="unitSeg seg" id="unitSeg" role="group" aria-label="阻值单位"></div>
+
+      <div class="metaList">
+        <div class="metaRow"><span class="k" id="rangeLabel"></span><span class="v" id="rangeVal"></span></div>
+        <div class="metaRow" id="tcrRow" hidden><span class="k" id="tcrLabel"></span><span class="v" id="tcrVal"></span></div>
+      </div>
+
+      <div class="resultFoot">
+        <span class="tolBadge" id="tolBadge"></span>
+        <button type="button" class="copyBtn" id="copyBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyText"></span>
+        </button>
+      </div>
+      <div class="notice" id="matchNotice" hidden></div>
+      <div class="manualCopy" id="manualCopy" hidden>
+        <textarea id="manualCopyText" readonly aria-label="复制结果"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <section class="card paletteCard" aria-label="颜色选择">
+    <div class="palHead">
+      <div class="palTitle" id="palTitle"></div>
+      <div class="palSub" id="palSub"></div>
+    </div>
+    <div class="swatchGrid" id="swatchGrid" role="group"></div>
+  </section>
+
+  <div class="helpPanel" id="helpPanel" role="dialog" hidden></div>
+  <div class="modalBackdrop" id="switchModalBackdrop" hidden>
+    <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="switchModalText">
+      <p class="modalText" id="switchModalText"></p>
+      <div class="modalActions">
+        <button type="button" class="modalBtn primary" id="switchConfirmBtn"></button>
+        <button type="button" class="modalBtn cancel" id="switchCancelBtn"></button>
+      </div>
+    </div>
+  </div>
+  <div class="toastHint" id="switchToast" role="status" aria-live="polite" hidden></div>
+</div>
+<script>(() => {
+  "use strict";
+  // Host init listener is attached immediately before any rendering work.
+
+  // ---------- Color data (IEC 60062:2016 Table 1) ----------
+  const COLORS = [
+    { k: "black",  zh: "黑", en: "Black",  hex: "#23272d", digit: 0, multExp: 0,  tcr: 250 },
+    { k: "brown",  zh: "棕", en: "Brown",  hex: "#7a4823", digit: 1, multExp: 1,  tol: 1,    tcr: 100 },
+    { k: "red",    zh: "红", en: "Red",    hex: "#cf2c2c", digit: 2, multExp: 2,  tol: 2,    tcr: 50 },
+    { k: "orange", zh: "橙", en: "Orange", hex: "#ee7a16", digit: 3, multExp: 3,  tol: 0.05, tcr: 15 },
+    { k: "yellow", zh: "黄", en: "Yellow", hex: "#f4cd1c", digit: 4, multExp: 4,  tol: 0.02, tcr: 25 },
+    { k: "green",  zh: "绿", en: "Green",  hex: "#1c9a4f", digit: 5, multExp: 5,  tol: 0.5,  tcr: 20 },
+    { k: "blue",   zh: "蓝", en: "Blue",   hex: "#2463c6", digit: 6, multExp: 6,  tol: 0.25, tcr: 10 },
+    { k: "violet", zh: "紫", en: "Purple", hex: "#7c3dbd", digit: 7, multExp: 7,  tol: 0.1,  tcr: 5 },
+    { k: "gray",   zh: "灰", en: "Gray",   hex: "#828a95", digit: 8, multExp: 8,  tol: 0.01, tcr: 1 },
+    { k: "white",  zh: "白", en: "White",  hex: "#f8fafc", digit: 9, multExp: 9,                light: true },
+    { k: "gold",   zh: "金", en: "Gold",   hex: "#d5ab3b", multExp: -1, tol: 5, metal: "gold" },
+    { k: "silver", zh: "银", en: "Silver", hex: "#c3cbd4", multExp: -2, tol: 10, metal: "silver" }
+  ];
+  const CMAP = Object.fromEntries(COLORS.map(c => [c.k, c]));
+  const MULT_EXP_KEY = { "-2": "silver", "-1": "gold", "0": "black", "1": "brown", "2": "red", "3": "orange", "4": "yellow", "5": "green", "6": "blue", "7": "violet", "8": "gray", "9": "white" };
+  const SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  const sup = n => String(n).split("").map(ch => SUP[ch] || ch).join("");
+
+  function roleOf(count, idx) {
+    if (count === 6) {
+      if (idx === 5) return "tcr";
+      if (idx === 4) return "tol";
+      if (idx === 3) return "mult";
+      return "digit";
+    }
+    if (idx === count - 1) return "tol";
+    if (idx === count - 2) return "mult";
+    return "digit";
+  }
+  function digitPlace(count, idx) {
+    // 4-band: idx0 tens, idx1 ones; 5/6-band: idx0 hundreds, idx1 tens, idx2 ones
+    const posFromRight = (count === 4 ? 2 : 3) - 1 - idx; // 0 ones, 1 tens, 2 hundreds
+    return posFromRight === 0 ? "ones" : posFromRight === 1 ? "tens" : "hundreds";
+  }
+  function allowedColors(count, idx) {
+    const r = roleOf(count, idx);
+    if (r === "digit") {
+      const isFirst = idx === 0;
+      return COLORS.filter(c => c.digit !== undefined && (!isFirst || c.digit >= 1));
+    }
+    if (r === "mult") return COLORS.filter(c => c.multExp !== undefined);
+    if (r === "tol") return COLORS.filter(c => c.tol !== undefined);
+    return COLORS.filter(c => c.tcr !== undefined);
+  }
+  function defaultBandsFor(count) {
+    if (count === 4) return ["yellow", "violet", "red", "gold"];
+    if (count === 5) return ["yellow", "violet", "black", "brown", "gold"];
+    return ["yellow", "violet", "black", "brown", "gold", "brown"];
+  }
+
+  // ---------- I18N ----------
+  const STR = {
+    zh: {
+      bandGroup: "色环数量",
+      bandUnit: n => `${n} 环`,
+      helpBtn: "ⓘ 使用说明",
+      helpTitle: "使用说明",
+      close: "关闭",
+      helpBody: `
+        <h4>操作</h4>
+        <ul>
+          <li>点按电阻上的色环、下方色环标签或色卡选择颜色；在色环上左右拖动可连续切换颜色。</li>
+          <li>键盘 Tab 聚焦色环后，用 ←/→ 或 ↑/↓ 切换颜色，Enter 选中该环。</li>
+          <li>点按大号阻值可输入目标阻值反查色环（支持 4.7k、2.2M 等后缀），保持当前误差环不变；Esc 取消并恢复原色环。</li>
+          <li>切换 4/5/6 环保留误差等级与温度系数，优先保持原阻值：可精确表示时直接切换；仅能近似表示时需先确认，取消则恢复原状；超出范围时拒绝切换并轻量提示。切换单位只改变显示方式，不改变实际阻值。</li>
+        </ul>
+        <h4>公式与读数</h4>
+        <p>阻值 R = 有效数字 × 倍率；误差范围 R_min = R×(1−t)、R_max = R×(1+t)。</p>
+        <p>4 环为 2 位有效数字＋倍率＋误差；5 环为 3 位有效数字＋倍率＋误差；6 环在第 5 环后增加温度系数环（ppm/K，表示温度每变化 1°C 阻值的百万分率变化）。首环取 1–9（黑色不作首环）。</p>
+        <h4>色码标准与精度</h4>
+        <p>色码、精密误差（橙 ±0.05%、黄 ±0.02%、灰 ±0.01%）与温漂取值依据 IEC 60062:2016 表 1。图中右侧宽间隙用于区分误差环与温漂环位置。</p>
+        <p class="muted">阻值由整数有效数字与 10 的幂精确计算，范围展示保留 4 位有效数字仅作显示舍入。6 环温漂误差环不额外计入标称阻值。</p>
+        <h4>权限用途</h4>
+        <p class="muted">剪贴板权限仅用于点击「复制」时写入阻值文本，从不读取剪贴板；若写入失败，会提供手动复制文本框。</p>`,
+      resLabel: "标称阻值",
+      editHint: "点数值反查",
+      auto: "自动",
+      range: "误差范围",
+      tcr: "温度系数",
+      tolText: t => `±${t}%`,
+      copy: "复制",
+      copied: "已复制",
+      role: { ones: "个位", tens: "十位", hundreds: "百位", mult: "倍率", tol: "误差", tcr: "温漂" },
+      bandN: i => `第 ${i} 环`,
+      palSub: "点击色卡或左右拖动电阻色环",
+      inputPh: "输入阻值，如 4.7k",
+      inputAria: "目标阻值",
+      okAria: "确认反查",
+      cancelAria: "取消并恢复",
+      errEmpty: "请输入阻值。",
+      errInvalid: "请输入有效的正数，例如 4.7 或 4.7k。",
+      errRange: (min, max) => `超出当前色环可表示范围（约 ${min} Ω ~ ${max} Ω），请调大单位或改用更多色环。`,
+      exactNote: "已精确匹配色环（保持误差环不变）",
+      approxEdit: (actual, pct) => `无法精确表示，当前预览最接近色环 ${actual}（相差 ${pct}）。按 Enter 确认或 Esc 恢复。`,
+      approxNote: (target, actual, pct) => `已取最接近色环 ${actual}（目标 ${target}，相差 ${pct}）。`,
+      approxSwitchText: (cur, approx, word) => `当前阻值 ${cur} 无法使用${word}环精确表示。\n最接近的可表示阻值为 ${approx}。\n是否继续切换？`,
+      rangeSwitchToast: word => `当前阻值无法使用${word}环表示。`,
+      confirmBtn: "确认",
+      cancelBtn: "取消",
+      bandWord: { 4: "四", 5: "五", 6: "六" },
+      manualHint: "浏览器未允许自动写入剪贴板，请全选以下文本手动复制（Ctrl/⌘ + C）：",
+      bridgeOff: "未连接到宿主通信端口，当前以独立预览模式运行（语言和主题热切换不可用）。",
+      comma: ","
+    },
+    en: {
+      bandGroup: "Number of bands",
+      bandUnit: n => `${n}-band`,
+      helpBtn: "ⓘ Help",
+      helpTitle: "Help",
+      close: "Close",
+      helpBody: `
+        <h4>How to use</h4>
+        <ul>
+          <li>Tap a band on the resistor, a band chip or a swatch to pick a color. Drag left/right on a band to cycle colors.</li>
+          <li>Keyboard: Tab to a band, use ←/→ or ↑/↓ to change color, Enter to select.</li>
+          <li>Tap the large resistance value to type a target value and reverse-lookup bands (suffixes like 4.7k, 2.2M supported). The tolerance band is kept. Esc cancels and restores.</li>
+          <li>Switching between 4, 5 and 6 bands keeps tolerance and the saved TCR, and tries to keep resistance: exact conversions apply directly, approximate ones ask for confirmation first (cancel restores state), and out-of-range values are rejected with a brief hint. Unit buttons only change display units.</li>
+        </ul>
+        <h4>Formula &amp; reading</h4>
+        <p>R = significant digits × multiplier; tolerance range R_min = R×(1−t), R_max = R×(1+t).</p>
+        <p>4-band: 2 significant digits + multiplier + tolerance. 5-band: 3 significant digits + multiplier + tolerance. 6-band adds temperature coefficient (ppm/K per °C). First band is 1–9 (black is not a leading digit). The wider gap on the right separates the tolerance (and TCR) band(s).</p>
+        <h4>Standard &amp; precision</h4>
+        <p>Colors, precision tolerances (orange ±0.05%, yellow ±0.02%, gray ±0.01%) and TCR values follow IEC 60062:2016 Table 1. Resistance is computed exactly from integer digits and powers of ten; range bounds are rounded to 4 significant digits for display only.</p>
+        <h4>Permission</h4>
+        <p class="muted">Clipboard permission is used only to write the result when you press Copy; it never reads the clipboard. If writing fails, a manual copy box appears.</p>`,
+      resLabel: "Nominal resistance",
+      editHint: "Look up value",
+      auto: "Auto",
+      range: "Tolerance range",
+      tcr: "Temp. coefficient",
+      tolText: t => `±${t}%`,
+      copy: "Copy",
+      copied: "Copied",
+      role: { ones: "1s digit", tens: "10s digit", hundreds: "100s digit", mult: "Multiplier", tol: "Tolerance", tcr: "Tempco" },
+      bandN: i => `Band ${i}`,
+      palSub: "Tap a swatch or drag a band on the resistor",
+      inputPh: "e.g. 4.7k",
+      inputAria: "Target resistance",
+      okAria: "Apply lookup",
+      cancelAria: "Cancel and restore",
+      errEmpty: "Enter a resistance value.",
+      errInvalid: "Enter a valid positive number, e.g. 4.7 or 4.7k.",
+      errRange: (min, max) => `Outside representable range for this band count (about ${min} Ω to ${max} Ω). Change unit or band count.`,
+      exactNote: "Exact color match (tolerance band unchanged)",
+      approxEdit: (actual, pct) => `No exact match. Previewing closest ${actual} (difference ${pct}). Enter to apply, Esc to cancel.`,
+      approxNote: (target, actual, pct) => `Closest bands ${actual} applied (target ${target}, difference ${pct}).`,
+      approxSwitchText: (cur, approx, word) => `Current resistance of ${cur} cannot be represented exactly with ${word}-band code.\nThe closest representable value is ${approx}.\nContinue switching?`,
+      rangeSwitchToast: word => `Current resistance cannot be represented with ${word} bands.`,
+      confirmBtn: "Confirm",
+      cancelBtn: "Cancel",
+      bandWord: { 4: "4", 5: "5", 6: "6" },
+      manualHint: "Clipboard write was blocked. Select and copy the text manually (Ctrl/⌘ + C):",
+      bridgeOff: "Host bridge not connected; running in standalone preview mode (live language/theme switching unavailable).",
+      comma: "."
+    }
+  };
+
+  // ---------- State & environment ----------
+  const env = {
+    language: "zh-CN",
+    theme: "light",
+    density: "normal",
+    reducedMotion: false,
+    active: true
+  };
+  const state = {
+    count: 4,
+    bands: ["yellow", "violet", "red", "gold"],
+    selected: 1,
+    unit: "auto", // auto | Ω | kΩ | MΩ | GΩ
+    lastTcr: "brown",
+    matchNote: null, // string or null
+    editing: false,
+    editSnapshot: null,
+    editValid: true,
+    disposed: false,
+    connected: false,
+    helpOpen: false,
+    manualCopyText: "",
+    copied: false,
+    pendingSwitch: null,
+    toastCount: 0
+  };
+
+  const langKey = () => (env.language === "en" ? "en" : "zh");
+  const t = () => STR[langKey()];
+  const $ = id => document.getElementById(id);
+  const C = key => CMAP[key];
+
+  // ---------- Exact resistance math ----------
+  const UNITS = [
+    { key: "auto", label: () => t().auto, sym: null, exp: 0 },
+    { key: "Ω", label: () => "Ω", sym: "Ω", exp: 0 },
+    { key: "kΩ", label: () => "kΩ", sym: "kΩ", exp: 3 },
+    { key: "MΩ", label: () => "MΩ", sym: "MΩ", exp: 6 },
+    { key: "GΩ", label: () => "GΩ", sym: "GΩ", exp: 9 }
+  ];
+  function unitObj(key) { return UNITS.find(u => u.key === key) || UNITS[0]; }
+
+  function bandsToSpec(bands, count) {
+    const dc = count === 4 ? 2 : 3;
+    let sig = 0;
+    for (let i = 0; i < dc; i++) sig = sig * 10 + C(bands[i]).digit;
+    const mColor = C(bands[dc]);
+    const tolIdx = count === 6 ? 4 : count - 1;
+    const tolColor = C(bands[tolIdx]);
+    const multExp = mColor.multExp;
+    const R = Number((sig * Math.pow(10, multExp)).toPrecision(12));
+    const tcrColor = count === 6 ? C(bands[5]) : null;
+    return { sig, sigStr: String(sig), multExp, tol: tolColor.tol, tolKey: tolColor.k, R, tcr: tcrColor ? tcrColor.tcr : null };
+  }
+
+  function shiftDecimal(digits, shift) {
+    let intPart, fracPart;
+    if (shift >= 0) {
+      intPart = digits + "0".repeat(shift);
+      fracPart = "";
+    } else {
+      const p = digits.length + shift;
+      if (p > 0) { intPart = digits.slice(0, p); fracPart = digits.slice(p); }
+      else { intPart = "0"; fracPart = "0".repeat(-p) + digits; }
+    }
+    if (fracPart) fracPart = fracPart.replace(/0+$/, "");
+    return { intPart, fracPart };
+  }
+  function groupInt(s) {
+    return s.length > 3 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : s;
+  }
+  function specToExactStr(spec, unitExp, withCommas = true) {
+    const { intPart, fracPart } = shiftDecimal(spec.sigStr, spec.multExp - unitExp);
+    return (withCommas ? groupInt(intPart) : intPart) + (fracPart ? "." + fracPart : "");
+  }
+  function resolveUnitExp(R) {
+    if (state.unit !== "auto") return unitObj(state.unit).exp;
+    if (R >= 1e9) return 9;
+    if (R >= 1e6) return 6;
+    if (R >= 1e3) return 3;
+    return 0;
+  }
+  function unitSymForExp(exp) {
+    return exp === 9 ? "GΩ" : exp === 6 ? "MΩ" : exp === 3 ? "kΩ" : "Ω";
+  }
+  function fmtNum(v, sig = 4) {
+    if (!isFinite(v)) return "—";
+    const n = Number(v.toPrecision(sig));
+    const s = String(n);
+    if (s.includes("e")) return s;
+    return groupInt(s);
+  }
+  function fmtOhmsInExp(ohms, exp) {
+    return fmtNum(ohms / Math.pow(10, exp), 4);
+  }
+
+  function solveBands(targetR, count) {
+    if (!Number.isFinite(targetR) || targetR <= 0) return { error: "invalid" };
+    const minR = (count === 4 ? 10 : 100) * 0.01;
+    const maxR = (count === 4 ? 99 : 999) * 1e9;
+    if (targetR < minR * (1 - 1e-12) || targetR > maxR * (1 + 1e-12)) return { error: "range", minR, maxR };
+    let best = null, bestErr = Infinity;
+    const lo = count === 4 ? 10 : 100, hi = count === 4 ? 99 : 999;
+    for (let sig = lo; sig <= hi; sig++) {
+      for (let exp = -2; exp <= 9; exp++) {
+        const val = Number((sig * Math.pow(10, exp)).toPrecision(12));
+        const err = Math.abs(val - targetR) / targetR;
+        if (err < bestErr - 1e-14) {
+          bestErr = err;
+          best = { sig, exp, val };
+        }
+        if (err < 1e-12) break;
+      }
+      if (bestErr < 1e-12) break;
+    }
+    const sigArr = String(best.sig).split("").map(Number);
+    const colorKeys = sigArr.map(d => COLORS.find(c => c.digit === d).k);
+    colorKeys.push(MULT_EXP_KEY[String(best.exp)]);
+    return { colors: colorKeys, R: best.val, sig: best.sig, exp: best.exp, exact: bestErr < 1e-12 };
+  }
+
+  function parseResistance(text, unitFactor) {
+    let s = String(text).trim();
+    if (!s) return { error: "empty" };
+    s = s.replace(/(欧姆|欧|ohm?s?|ω|Ω)/gi, "").trim();
+    s = s.replace(/,(?=\d{3}\b)/g, "");
+    const m = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*([kKmMgG])?$/);
+    if (!m) return { error: "invalid" };
+    let factor = unitFactor;
+    if (m[2]) {
+      const suf = m[2];
+      if (suf === "k" || suf === "K") factor = 1e3;
+      else if (suf === "M") factor = 1e6;
+      else if (suf === "m") factor = 1e-3;
+      else if (suf === "G" || suf === "g") factor = 1e9;
+    }
+    const v = Number(m[1]) * factor;
+    if (!Number.isFinite(v) || v <= 0) return { error: "invalid" };
+    return { value: v };
+  }
+
+  // ---------- Rolling number ----------
+  const SUP_TRACK = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]; // index = digit+1 for normal digits
+  class RollingNumber {
+    constructor(el) {
+      this.el = el;
+      this.slots = new Map();
+      this.prevVal = null;
+      this.widthCache = null;
+      this.fontSizePx = 0;
+    }
+    measureWidths() {
+      const cs = getComputedStyle(this.el);
+      const fs = parseFloat(cs.fontSize) || 34;
+      const visible = this.el.getClientRects().length > 0 && this.el.clientWidth > 0;
+      if (this.widthCache && Math.abs(fs - this.fontSizePx) < 0.01 && visible) return this.widthCache;
+      const w = {};
+      for (const kind of ["d", "dot", "sep"]) {
+        const s = document.createElement("span");
+        s.style.cssText = "position:absolute;visibility:hidden;left:-9999px;top:0;white-space:pre;display:inline-block;";
+        s.textContent = kind === "d" ? "0" : kind === "dot" ? "." : ",";
+        this.el.appendChild(s);
+        const bw = s.getBoundingClientRect().width;
+        s.remove();
+        w[kind] = bw > 0 ? bw : fs * (kind === "d" ? 0.6 : 0.6);
+      }
+      w.cellH = fs * 1.18;
+      if (visible) { this.widthCache = w; this.fontSizePx = fs; }
+      return w;
+    }
+    tokenize(str) {
+      const out = [];
+      const dotIdx = str.indexOf(".");
+      const intEnd = dotIdx === -1 ? str.length : dotIdx;
+      let digitPos = 0;
+      for (let i = intEnd - 1; i >= 0; i--) {
+        const ch = str[i];
+        if (ch >= "0" && ch <= "9") { out.unshift({ ch, key: "i" + digitPos, kind: "d" }); digitPos++; }
+        else if (ch === ",") out.unshift({ ch, key: "sep" + digitPos, kind: "sep" });
+        else out.unshift({ ch, key: "neg", kind: "neg" });
+      }
+      if (dotIdx !== -1) {
+        out.push({ ch: ".", key: "dot", kind: "dot" });
+        for (let i = dotIdx + 1; i < str.length; i++) out.push({ ch: str[i], key: "f" + (i - dotIdx), kind: "d" });
+      }
+      return out;
+    }
+    makeSlot(tok) {
+      const el = document.createElement("span");
+      el.className = "dslot";
+      el.dataset.key = tok.key;
+      el.setAttribute("aria-hidden", "true");
+      if (tok.kind === "d") {
+        const track = document.createElement("span");
+        track.className = "dtrack";
+        for (const d of SUP_TRACK) {
+          const c = document.createElement("span");
+          c.textContent = String(d);
+          track.appendChild(c);
+        }
+        el.appendChild(track);
+        track.style.transform = "translateY(0px)";
+        const s = { key: tok.key, kind: tok.kind, el, track, digit: -1, anim: null, timer: 0, exiting: false };
+        this.slots.set(tok.key, s);
+        return s;
+      }
+      const inner = document.createElement("span");
+      inner.className = "dchar";
+      inner.textContent = tok.ch;
+      el.appendChild(inner);
+      const s = { key: tok.key, kind: tok.kind, el, track: null, digit: tok.ch, anim: null, timer: 0, exiting: false };
+      this.slots.set(tok.key, s);
+      return s;
+    }
+    nextActive(n) {
+      while (n && n.classList.contains("ghost")) n = n.nextSibling;
+      return n;
+    }
+    currentTY(track) {
+      const tr = getComputedStyle(track).transform;
+      if (!tr || tr === "none") return 0;
+      try { return new DOMMatrixReadOnly(tr).m42; } catch { return 0; }
+    }
+    setDigit(s, d, w, dir, animate) {
+      if (s.digit === d) return;
+      const finalY = -(d + 1) * w.cellH;
+      const finalTf = `translateY(${finalY.toFixed(2)}px)`;
+      if (!animate) {
+        if (s.anim) { s.anim.cancel(); s.anim = null; }
+        s.track.style.transform = finalTf;
+        s.digit = d;
+        return;
+      }
+      const curY = this.currentTY(s.track);
+      if (s.anim) { s.anim.cancel(); s.anim = null; }
+      s.track.style.transform = finalTf;
+      let keyframes;
+      if (dir > 0 && s.digit >= 0 && d < s.digit && s.digit - d >= 5) {
+        // wrap upward e.g. 9 -> 0 via extra bottom 0 at index 11
+        keyframes = [{ transform: `translateY(${curY.toFixed(2)}px)` }, { transform: `translateY(${(-11 * w.cellH).toFixed(2)}px)` }];
+      } else if (dir < 0 && s.digit >= 0 && d > s.digit && d - s.digit >= 5) {
+        // wrap downward e.g. 0 -> 9 via extra top 9 at index 0
+        keyframes = [{ transform: `translateY(${curY.toFixed(2)}px)` }, { transform: "translateY(0px)" }];
+      } else {
+        keyframes = [{ transform: `translateY(${curY.toFixed(2)}px)` }, { transform: finalTf }];
+      }
+      s.anim = s.track.animate(keyframes, { duration: 230, easing: "cubic-bezier(.2,.7,.25,1)" });
+      s.digit = d;
+    }
+    update(str, animate = true) {
+      const tokens = this.tokenize(str);
+      const num = Number(str.replace(/,/g, ""));
+      const dir = this.prevVal == null ? 0 : (num > this.prevVal ? 1 : num < this.prevVal ? -1 : 0);
+      this.prevVal = num;
+      const noAnim = !animate || env.reducedMotion || !env.active || !state.connected;
+      const w = this.measureWidths();
+      const desired = new Set(tokens.map(t => t.key));
+
+      if (noAnim) {
+        this.el.classList.add("noTrans");
+        for (const s of this.slots.values()) {
+          if (s.anim) { s.anim.cancel(); s.anim = null; }
+          clearTimeout(s.timer);
+          s.el.remove();
+        }
+        this.slots.clear();
+        const frag = document.createDocumentFragment();
+        for (const tok of tokens) {
+          const s = this.makeSlot(tok);
+          const cw = w[tok.kind] || w.d;
+          s.el.style.width = cw.toFixed(2) + "px";
+          s.el.style.opacity = "1";
+          if (s.track) {
+            const idx = SUP_TRACK.indexOf(Number(tok.ch), 1);
+            const pos = idx === -1 ? Number(tok.ch) + 1 : idx;
+            s.digit = Number(tok.ch);
+            s.track.style.transform = `translateY(${(-pos * w.cellH).toFixed(2)}px)`;
+          }
+          frag.appendChild(s.el);
+        }
+        this.el.replaceChildren(frag);
+        void this.el.offsetWidth;
+        this.el.classList.remove("noTrans");
+        return;
+      }
+
+      // Animated path
+      // 1) Restore any re-entering slots
+      for (const tok of tokens) {
+        const ex = this.slots.get(tok.key);
+        if (ex && ex.exiting) {
+          clearTimeout(ex.timer);
+          ex.exiting = false;
+          ex.el.classList.remove("ghost");
+          ex.el.style.left = "";
+          ex.el.style.top = "";
+          ex.el.style.opacity = "1";
+        }
+      }
+      // 2) Reconcile active order (existing relative order is invariant)
+      let prev = null;
+      for (const tok of tokens) {
+        let s = this.slots.get(tok.key);
+        const isNew = !s;
+        if (isNew) {
+          s = this.makeSlot(tok);
+          s.el.style.width = "0px";
+          s.el.style.opacity = "0";
+        }
+        const ref = prev ? prev.el.nextSibling : this.el.firstChild;
+        const nextA = this.nextActive(ref);
+        if (nextA !== s.el) {
+          this.el.insertBefore(s.el, nextA || null);
+        }
+        prev = s;
+      }
+      // 3) Exit slots to absolute ghosts so flow is never disturbed
+      const exiting = [];
+      for (const s of Array.from(this.slots.values())) {
+        if (!desired.has(s.key) && !s.exiting) {
+          const left = s.el.offsetLeft;
+          const cw = s.el.getBoundingClientRect().width || w[s.kind] || w.d;
+          exiting.push({ s, left, cw });
+        }
+      }
+      for (const { s, left, cw } of exiting) {
+        s.exiting = true;
+        if (s.anim) { s.anim.cancel(); s.anim = null; }
+        s.el.classList.add("ghost");
+        s.el.style.left = left + "px";
+        s.el.style.width = cw + "px";
+      }
+      void this.el.offsetWidth;
+      for (const { s } of exiting) {
+        s.el.style.width = "0px";
+        s.el.style.opacity = "0";
+        clearTimeout(s.timer);
+        s.timer = setTimeout(() => {
+          if (s.exiting) { s.el.remove(); this.slots.delete(s.key); }
+        }, 240);
+      }
+      // 4) Expand new slots and update digits
+      const entering = [];
+      for (const tok of tokens) {
+        const s = this.slots.get(tok.key);
+        const cw = (w[tok.kind] || w.d).toFixed(2) + "px";
+        if (s.el.style.width === "0px" || parseFloat(s.el.style.width) < 0.5 && s.el.style.opacity === "0") {
+          if (s.el.style.opacity === "0") entering.push({ s, cw });
+          else s.el.style.width = cw;
+        } else {
+          s.el.style.width = cw;
+        }
+        if (s.track) this.setDigit(s, Number(tok.ch), w, dir, true);
+      }
+      for (const { s, cw } of entering) {
+        s.el.style.width = cw;
+        s.el.style.opacity = "1";
+      }
+    }
+    settle() {
+      for (const s of this.slots.values()) {
+        if (s.anim) { s.anim.cancel(); s.anim = null; }
+      }
+    }
+    reflow() {
+      this.widthCache = null;
+      if (!state.lastFormatted) return;
+      this.el.classList.add("noTrans");
+      const w = this.measureWidths();
+      for (const s of this.slots.values()) {
+        if (!s.exiting) s.el.style.width = (w[s.kind] || w.d).toFixed(2) + "px";
+      }
+      void this.el.offsetWidth;
+      this.el.classList.remove("noTrans");
+    }
+  }
+  const roll = new RollingNumber(null);
+
+  // ---------- DOM refs & rendering ----------
+  let els = {};
+  let swatchBandKey = "";
+
+  function colorCssFill(c) {
+    if (c.metal === "gold") return "url(#goldBand)";
+    if (c.metal === "silver") return "url(#silverBand)";
+    return c.hex;
+  }
+  function colorSwatchBg(c) {
+    if (c.metal === "gold") return "linear-gradient(135deg,#edd077,#b98d28)";
+    if (c.metal === "silver") return "linear-gradient(135deg,#f3f5f8,#a3adb9)";
+    return c.hex;
+  }
+  function bandRoleLabel(count, idx) {
+    const r = roleOf(count, idx);
+    return r === "digit" ? t().role[digitPlace(count, idx)] : t().role[r];
+  }
+  function bandValueText(key, role) {
+    const c = C(key);
+    if (role === "digit") return String(c.digit);
+    if (role === "mult") return c.multExp === 0 ? "×1" : c.multExp === 1 ? "×10" : `×10${sup(c.multExp)}`;
+    if (role === "tol") return `±${c.tol}%`;
+    return String(c.tcr);
+  }
+  function bandAria(key, count, idx) {
+    const role = roleOf(count, idx);
+    const val = bandValueText(key, role);
+    const suffix = role === "tcr" ? ` ${val} ppm/K` : ` ${val}`;
+    return langKey() === "zh"
+      ? `第 ${idx + 1} 环，${bandRoleLabel(count, idx)}，${C(key).zh}色${suffix}`
+      : `Band ${idx + 1}, ${bandRoleLabel(count, idx)}, ${C(key).en}, ${val}`;
+  }
+
+  function bandPositions(count) {
+    if (count === 4) return { w: 30, xs: [214, 278, 342, 480] };
+    if (count === 5) return { w: 26, xs: [196, 246, 296, 346, 480] };
+    return { w: 23, xs: [184, 227, 270, 313, 434, 482] };
+  }
+
+  function buildBandSvgStructure() {
+    const layer = $("bandMarksLayer");
+    layer.textContent = "";
+    const { w, xs } = bandPositions(state.count);
+    for (let i = 0; i < state.count; i++) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "bandG");
+      g.setAttribute("data-band", String(i));
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+
+      const clipped = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      clipped.setAttribute("clip-path", "url(#bodyClip)");
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("class", "bandRect");
+      rect.setAttribute("x", String(xs[i]));
+      rect.setAttribute("y", "68");
+      rect.setAttribute("width", String(w));
+      rect.setAttribute("height", "98");
+      clipped.appendChild(rect);
+      g.appendChild(clipped);
+
+      const focus = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      focus.setAttribute("class", "bandFocus");
+      focus.setAttribute("x", String(xs[i] - 3));
+      focus.setAttribute("y", "75");
+      focus.setAttribute("width", String(w + 6));
+      focus.setAttribute("height", "82");
+      focus.setAttribute("rx", "5");
+      focus.setAttribute("fill", "none");
+      focus.setAttribute("stroke", "var(--accent)");
+      focus.setAttribute("stroke-width", "2");
+      g.appendChild(focus);
+
+      const caret = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const cx = xs[i] + w / 2;
+      caret.setAttribute("class", "bandCaret");
+      caret.setAttribute("d", `M${cx - 6} 169 L${cx + 6} 169 L${cx} 161 Z`);
+      g.appendChild(caret);
+
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("class", "bandValLabel");
+      label.setAttribute("x", String(cx));
+      label.setAttribute("y", "205");
+      label.setAttribute("text-anchor", "middle");
+      if (state.count === 6) label.setAttribute("style", "font-size:17.5px");
+      g.appendChild(label);
+
+      const hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      hit.setAttribute("class", "bandHit");
+      hit.setAttribute("x", String(Math.max(131, xs[i] - 11)));
+      hit.setAttribute("y", "66");
+      hit.setAttribute("width", String(Math.min(418, w + 22)));
+      hit.setAttribute("height", "150");
+      hit.setAttribute("fill", "transparent");
+      g.appendChild(hit);
+
+      layer.appendChild(g);
+    }
+  }
+
+  function renderBandSeg() {
+    const seg = $("bandSeg");
+    seg.setAttribute("aria-label", t().bandGroup);
+    if (seg.childElementCount !== 3) {
+      seg.textContent = "";
+      for (const n of [4, 5, 6]) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.count = String(n);
+        b.addEventListener("click", () => setBandCount(n));
+        seg.appendChild(b);
+      }
+    }
+    for (const b of seg.children) {
+      const n = Number(b.dataset.count);
+      b.textContent = t().bandUnit(n);
+      b.setAttribute("aria-pressed", n === state.count ? "true" : "false");
+    }
+  }
+
+  function renderUnitSeg() {
+    const seg = $("unitSeg");
+    seg.setAttribute("aria-label", langKey() === "zh" ? "阻值单位" : "Resistance unit");
+    if (seg.childElementCount !== UNITS.length) {
+      seg.textContent = "";
+      for (const u of UNITS) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.unit = u.key;
+        b.addEventListener("click", () => {
+          state.unit = u.key;
+          renderUnitSeg();
+          renderResult(true);
+        });
+        seg.appendChild(b);
+      }
+    }
+    for (const b of seg.children) {
+      const u = unitObj(b.dataset.unit);
+      b.textContent = u.label();
+      b.setAttribute("aria-pressed", u.key === state.unit ? "true" : "false");
+    }
+  }
+
+  function renderBands() {
+    const groups = $("bandMarksLayer").querySelectorAll(".bandG");
+    groups.forEach((g, i) => {
+      const key = state.bands[i];
+      g.setAttribute("data-color", key);
+      const role = roleOf(state.count, i);
+      g.querySelector(".bandRect").setAttribute("fill", colorCssFill(C(key)));
+      g.querySelector(".bandValLabel").textContent = bandValueText(key, role);
+      g.setAttribute("aria-label", bandAria(key, state.count, i));
+      g.setAttribute("aria-pressed", i === state.selected ? "true" : "false");
+      g.classList.toggle("selected", i === state.selected);
+    });
+
+    const strip = $("bandStrip");
+    strip.setAttribute("aria-label", t().bandGroup);
+    if (strip.childElementCount !== state.count || strip.dataset.lang !== langKey()) {
+      strip.textContent = "";
+      strip.dataset.lang = langKey();
+      for (let i = 0; i < state.count; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bandChip";
+        b.addEventListener("click", () => selectBand(i));
+        strip.appendChild(b);
+      }
+    }
+    Array.from(strip.children).forEach((b, i) => {
+      const c = C(state.bands[i]);
+      b.setAttribute("aria-pressed", i === state.selected ? "true" : "false");
+      b.title = bandAria(c.k, state.count, i);
+      let dot = b.querySelector(".dot"), cn = b.querySelector(".cname"), rn = b.querySelector(".rname");
+      if (!dot) {
+        dot = document.createElement("span"); dot.className = "dot";
+        cn = document.createElement("span"); cn.className = "cname";
+        rn = document.createElement("span"); rn.className = "rname";
+        b.append(dot, cn, rn);
+      }
+      dot.style.background = colorSwatchBg(c);
+      cn.textContent = langKey() === "zh" ? c.zh : c.en;
+      rn.textContent = bandRoleLabel(state.count, i);
+      b.setAttribute("aria-label", bandAria(c.k, state.count, i));
+    });
+  }
+
+  function selectBand(i, focusPalette = false) {
+    state.selected = Math.max(0, Math.min(state.count - 1, i));
+    renderBands();
+    renderPalette(true);
+  }
+
+  function renderPalette(forceStructure = false) {
+    const idx = state.selected;
+    const role = roleOf(state.count, idx);
+    const key = state.bands[idx];
+    const c = C(key);
+    const pKey = `${state.count}:${idx}:${langKey()}`;
+    if (forceStructure || swatchBandKey !== pKey) {
+      swatchBandKey = pKey;
+      const grid = $("swatchGrid");
+      grid.textContent = "";
+      grid.setAttribute("aria-label", `${t().bandN(idx + 1)} · ${bandRoleLabel(state.count, idx)}`);
+      for (const sc of allowedColors(state.count, idx)) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "swatch";
+        b.dataset.color = sc.k;
+        const circle = document.createElement("span");
+        circle.className = "circle";
+        circle.style.background = colorSwatchBg(sc);
+        const sn = document.createElement("span");
+        sn.className = "sname";
+        sn.textContent = langKey() === "zh" ? sc.zh : sc.en;
+        const sv = document.createElement("span");
+        sv.className = "sval";
+        let vtxt = bandValueText(sc.k, role);
+        if (role === "mult") vtxt = sc.multExp === 0 ? "×1" : `×10${sup(sc.multExp)}`;
+        if (role === "tcr") vtxt = `${sc.tcr} ppm`;
+        sv.textContent = vtxt;
+        b.append(circle, sn, sv);
+        b.addEventListener("click", () => setBandColor(idx, sc.k));
+        grid.appendChild(b);
+      }
+    }
+    // Update title & selection states without rebuilding buttons
+    const title = $("palTitle");
+    title.textContent = "";
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = colorSwatchBg(c);
+    const label = document.createElement("span");
+    const curVal = bandValueText(key, role);
+    label.textContent = langKey() === "zh"
+      ? `${t().bandN(idx + 1)} · ${bandRoleLabel(state.count, idx)}：${c.zh}色（${curVal}）`
+      : `${t().bandN(idx + 1)} · ${bandRoleLabel(state.count, idx)}: ${c.en} (${curVal})`;
+    title.append(dot, label);
+    $("palSub").textContent = t().palSub;
+    for (const b of $("swatchGrid").children) {
+      const sk = b.dataset.color;
+      const on = sk === key;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("aria-label", `${C(sk).zh} ${bandValueText(sk, role)}`.trim());
+    }
+  }
+
+  function updateSwatchSelectionOnly() {
+    const idx = state.selected;
+    const key = state.bands[idx];
+    const role = roleOf(state.count, idx);
+    for (const b of $("swatchGrid").children) {
+      b.setAttribute("aria-pressed", b.dataset.color === key ? "true" : "false");
+      b.setAttribute("aria-label", `${C(b.dataset.color)[langKey() === "zh" ? "zh" : "en"]} ${bandValueText(b.dataset.color, role)}`);
+    }
+    const c = C(key);
+    const title = $("palTitle");
+    title.textContent = "";
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = colorSwatchBg(c);
+    const label = document.createElement("span");
+    const curVal = bandValueText(key, role);
+    label.textContent = langKey() === "zh"
+      ? `${t().bandN(idx + 1)} · ${bandRoleLabel(state.count, idx)}：${c.zh}色（${curVal}）`
+      : `${t().bandN(idx + 1)} · ${bandRoleLabel(state.count, idx)}: ${c.en} (${curVal})`;
+    title.append(dot, label);
+  }
+
+  function fitValueFont() {
+    const box = $("rollBox");
+    const btn = $("valueBtn");
+    if (!box || box.getClientRects().length === 0 || !btn.clientWidth) return;
+    roll.el.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(roll.el).fontSize) || 34;
+    const avail = Math.max(40, btn.clientWidth - 58); // leave space for unit label
+    const need = roll.el.scrollWidth;
+    if (need > avail) {
+      const next = Math.max(16, Math.floor(base * (avail / need) * 0.97));
+      roll.el.style.fontSize = next + "px";
+      roll.widthCache = null;
+      roll.reflow();
+    } else {
+      roll.reflow();
+    }
+  }
+
+  function renderResult(animate = true) {
+    const spec = bandsToSpec(state.bands, state.count);
+    const uExp = resolveUnitExp(spec.R);
+    const unitSym = unitSymForExp(uExp);
+    const valStr = specToExactStr(spec, uExp, true);
+
+    els.resLabel.textContent = t().resLabel;
+    els.editHintBtn.textContent = t().editHint;
+    els.editHintBtn.title = langKey() === "zh" ? "点击输入目标阻值，反查色环" : "Enter a target resistance to find color bands";
+
+    $("valueBtn").setAttribute("aria-label", langKey() === "zh" ? `标称阻值 ${valStr} ${unitSym}，点击反查色环` : `Resistance ${valStr} ${unitSym}, tap to reverse lookup`);
+    $("rollBox").setAttribute("aria-label", valStr);
+    roll.update(valStr, animate);
+    state.lastFormatted = valStr;
+    $("unitBig").textContent = unitSym;
+
+    const tVal = spec.tol;
+    $("rangeLabel").textContent = t().range;
+    $("rangeVal").textContent = `${fmtOhmsInExp(spec.R * (1 - tVal / 100), uExp)} – ${fmtOhmsInExp(spec.R * (1 + tVal / 100), uExp)} ${unitSym}`;
+    $("tolBadge").textContent = t().tolText(tVal) + (langKey() === "zh" ? " 误差" : " tol.");
+    $("tcrLabel").textContent = t().tcr;
+    $("tcrRow").hidden = spec.tcr === null;
+    if (spec.tcr !== null) $("tcrVal").textContent = `±${spec.tcr} ppm/K`;
+
+    $("copyText").textContent = state.copied ? t().copied : t().copy;
+    $("copyBtn").setAttribute("aria-label", t().copy);
+
+    const notice = $("matchNotice");
+    if (state.matchNote) {
+      notice.hidden = false;
+      notice.textContent = state.matchNote;
+    } else notice.hidden = true;
+
+    // Edit box live messages & labels (do not overwrite input value while typing)
+    if (state.editing) {
+      els.editInput.setAttribute("aria-label", t().inputAria);
+      els.editInput.placeholder = t().inputPh;
+      $("editOk").setAttribute("aria-label", t().okAria);
+      $("editOk").title = t().okAria;
+      $("editCancel").setAttribute("aria-label", t().cancelAria);
+      $("editCancel").title = t().cancelAria;
+    }
+    fitValueFont();
+  }
+
+  function setBandColor(idx, colorKey, animate = true) {
+    state.bands[idx] = colorKey;
+    state.matchNote = null;
+    if (roleOf(state.count, idx) === "tcr") state.lastTcr = colorKey;
+    renderBands();
+    if (idx === state.selected) updateSwatchSelectionOnly();
+    renderResult(animate);
+  }
+
+  function tolIndex(count) { return count === 6 ? 4 : count - 1; }
+
+  function exactOhmsLabel(sig, exp) {
+    const r = shiftDecimal(String(sig), exp);
+    const frac = r.fracPart.replace(/0+$/, "");
+    return groupInt(r.intPart) + (frac ? "." + frac : "") + " Ω";
+  }
+
+  let toastTimer = 0;
+  function showSwitchToast(count) {
+    clearTimeout(toastTimer);
+    state.toastCount = count;
+    const el = $("switchToast");
+    el.textContent = t().rangeSwitchToast(t().bandWord[count]);
+    el.hidden = false;
+    toastTimer = setTimeout(() => {
+      el.hidden = true;
+      state.toastCount = 0;
+    }, 3000);
+  }
+
+  function renderSwitchModal() {
+    const p = state.pendingSwitch;
+    const backdrop = $("switchModalBackdrop");
+    if (!p) {
+      backdrop.hidden = true;
+      return;
+    }
+    const s = t();
+    const curSpec = bandsToSpec(p.prevBands, p.prevCount);
+    const curLabel = exactOhmsLabel(curSpec.sig, curSpec.multExp);
+    const approxLabel = exactOhmsLabel(p.approxSig, p.approxExp);
+    const word = s.bandWord[p.count];
+    $("switchModalText").textContent = s.approxSwitchText(curLabel, approxLabel, word);
+    $("switchConfirmBtn").textContent = s.confirmBtn;
+    $("switchCancelBtn").textContent = s.cancelBtn;
+    backdrop.hidden = false;
+  }
+
+  function applyCommittedBandCount(count, sigColors, tolKey, tcrKey) {
+    const next = Array(count).fill(null);
+    for (let i = 0; i < sigColors.length; i++) next[i] = sigColors[i];
+    next[tolIndex(count)] = tolKey;
+    if (count === 6) next[5] = tcrKey;
+    state.count = count;
+    state.bands = next;
+    state.selected = Math.min(state.selected, count - 1);
+    state.matchNote = null;
+    if (state.editing) cancelEdit(false);
+    renderBandSeg();
+    buildBandSvgStructure();
+    renderBands();
+    renderPalette(true);
+    renderResult(true);
+  }
+
+  function focusBandCountButton(count) {
+    const b = $("bandSeg").querySelector(`[data-count="${count}"]`);
+    if (b) { try { b.focus({ preventScroll: true }); } catch {} }
+  }
+
+  function cancelBandCountSwitch() {
+    if (!state.pendingSwitch) return;
+    const prevCount = state.pendingSwitch.prevCount;
+    state.pendingSwitch = null;
+    renderSwitchModal();
+    focusBandCountButton(prevCount);
+  }
+
+  function confirmBandCountSwitch() {
+    const p = state.pendingSwitch;
+    if (!p) return;
+    state.pendingSwitch = null;
+    renderSwitchModal();
+    if (p.tcrKey) state.lastTcr = p.tcrKey;
+    applyCommittedBandCount(p.count, p.colors, p.tolKey, p.tcrKey);
+    focusBandCountButton(p.count);
+  }
+
+  function setBandCount(count) {
+    if (count !== 4 && count !== 5 && count !== 6) return;
+    if (count === state.count || state.pendingSwitch || state.disposed) return;
+    const prevCount = state.count;
+    const prevSpec = bandsToSpec(state.bands, prevCount);
+    const prevTolKey = state.bands[tolIndex(prevCount)];
+    const nextTcrKey = (prevCount === 6 && C(state.bands[5]).tcr !== undefined)
+      ? state.bands[5]
+      : (state.lastTcr || "brown");
+    const solved = solveBands(prevSpec.R, count);
+
+    if (solved.error) {
+      // Out of representable range: never touch any state
+      showSwitchToast(count);
+      return;
+    }
+    if (!solved.exact) {
+      // Approximate: ask for confirmation before mutating anything
+      state.pendingSwitch = {
+        count,
+        prevCount,
+        prevBands: state.bands.slice(),
+        colors: solved.colors,
+        approxSig: solved.sig,
+        approxExp: solved.exp,
+        tolKey: prevTolKey,
+        tcrKey: nextTcrKey
+      };
+      renderSwitchModal();
+      $("switchConfirmBtn").focus({ preventScroll: true });
+      return;
+    }
+    // Exact conversion
+    if (prevCount === 6) state.lastTcr = nextTcrKey;
+    applyCommittedBandCount(count, solved.colors, prevTolKey, nextTcrKey);
+  }
+
+  // ---------- Reverse edit ----------
+  function startEdit() {
+    if (state.editing) { els.editInput.focus(); els.editInput.select(); return; }
+    state.editing = true;
+    state.editSnapshot = state.bands.slice();
+    state.editValid = true;
+    const spec = bandsToSpec(state.bands, state.count);
+    const uExp = resolveUnitExp(spec.R);
+    const expToFactor = { 0: 1, 3: 1000, 6: 1000000, 9: 1000000000 };
+    $("editUnit").value = String(expToFactor[uExp]);
+    els.editInput.value = specToExactStr(spec, uExp, false);
+    $("valueBtn").hidden = true;
+    $("editHintBtn").hidden = true;
+    $("editBox").hidden = false;
+    $("matchNotice").hidden = true;
+    renderResult(false);
+    setEditMsg("", false);
+    els.editInput.focus({ preventScroll: true });
+    els.editInput.select();
+  }
+  function setEditMsg(msg, isErr) {
+    const el = $("editMsg");
+    el.textContent = msg;
+    el.classList.toggle("err", !!isErr);
+  }
+  function liveReverse() {
+    const unitFactor = Number($("editUnit").value) || 1;
+    const p = parseResistance(els.editInput.value, unitFactor);
+    const s = t();
+    if (p.error) {
+      state.editValid = false;
+      setEditMsg(p.error === "empty" ? s.errEmpty : s.errInvalid, true);
+      return;
+    }
+    const sol = solveBands(p.value, state.count);
+    if (sol.error === "range") {
+      state.editValid = false;
+      setEditMsg(s.errRange(fmtNum(sol.minR, 3), fmtNum(sol.maxR, 4)), true);
+      return;
+    }
+    state.editValid = true;
+    const next = state.bands.slice(); // keeps tolerance & TCR positions untouched
+    for (let i = 0; i < sol.colors.length; i++) next[i] = sol.colors[i];
+    state.bands = next;
+    state.matchNote = null;
+    renderBands();
+    renderPalette(false);
+    renderResult(true);
+
+    const curSpec = bandsToSpec(state.bands, state.count);
+    const uExp = resolveUnitExp(curSpec.R);
+    const sym = unitSymForExp(uExp);
+    if (sol.exact) {
+      setEditMsg(s.exactNote, false);
+    } else {
+      const pct = ((curSpec.R - p.value) / p.value * 100);
+      const pctStr = (pct >= 0 ? "+" : "") + pct.toPrecision(3) + "%";
+      setEditMsg(s.approxEdit(`${fmtOhmsInExp(curSpec.R, uExp)} ${sym}`, pctStr), false);
+    }
+  }
+  function commitEdit() {
+    if (!state.editing) return;
+    liveReverse();
+    if (!state.editValid) { els.editInput.focus(); return; }
+    // Keep brief approximate note visible if approximate
+    const raw = els.editInput.value;
+    const unitFactor = Number($("editUnit").value) || 1;
+    const p = parseResistance(raw, unitFactor);
+    const spec = bandsToSpec(state.bands, state.count);
+    if (p.value && Math.abs(spec.R - p.value) / p.value > 1e-10) {
+      const uExp = resolveUnitExp(spec.R);
+      const sym = unitSymForExp(uExp);
+      const pct = ((spec.R - p.value) / p.value * 100);
+      state.matchNote = t().approxNote(`${p.value.toPrecision(5)} Ω`, `${fmtOhmsInExp(spec.R, uExp)} ${sym}`, (pct >= 0 ? "+" : "") + pct.toPrecision(3) + "%");
+    } else state.matchNote = null;
+    exitEdit();
+    renderResult(true);
+  }
+  function exitEdit() {
+    state.editing = false;
+    state.editSnapshot = null;
+    $("editBox").hidden = true;
+    $("valueBtn").hidden = false;
+    $("editHintBtn").hidden = false;
+  }
+  function cancelEdit(restore = true) {
+    if (!state.editing) return;
+    if (restore && state.editSnapshot) state.bands = state.editSnapshot.slice();
+    state.matchNote = null;
+    exitEdit();
+    renderBands();
+    renderPalette(true);
+    renderResult(true);
+  }
+
+  // ---------- Copy ----------
+  let copyTimer = 0;
+  async function copyResult() {
+    const spec = bandsToSpec(state.bands, state.count);
+    const uExp = resolveUnitExp(spec.R);
+    const sym = unitSymForExp(uExp);
+    const text = `${specToExactStr(spec, uExp, true)} ${sym} ${t().tolText(spec.tol)}`;
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch { ok = false; }
+    if (state.disposed) return;
+    if (ok) {
+      state.copied = true;
+      $("manualCopy").hidden = true;
+      $("copyText").textContent = t().copied;
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        state.copied = false;
+        if (!state.disposed) $("copyText").textContent = t().copy;
+      }, 1500);
+    } else {
+      state.copied = false;
+      $("copyText").textContent = t().copy;
+      $("manualCopyText").value = text;
+      $("manualCopy").hidden = false;
+      $("manualCopy").title = t().manualHint;
+      const ta = $("manualCopyText");
+      ta.focus();
+      ta.select();
+    }
+  }
+
+  // ---------- Help ----------
+  function renderHelp() {
+    const btn = $("helpBtn");
+    btn.textContent = t().helpBtn;
+    btn.setAttribute("aria-expanded", state.helpOpen ? "true" : "false");
+    const panel = $("helpPanel");
+    panel.hidden = !state.helpOpen;
+    if (!state.helpOpen) return;
+    panel.setAttribute("aria-label", t().helpTitle);
+    panel.innerHTML = `<div class="helpHead"><h3>${t().helpTitle}</h3><button type="button" class="helpClose" aria-label="${t().close}">✕</button></div>${t().helpBody}`;
+    panel.querySelector(".helpClose").addEventListener("click", () => toggleHelp(false));
+  }
+  function toggleHelp(open) {
+    state.helpOpen = open;
+    renderHelp();
+    if (open) $("helpPanel").querySelector(".helpClose")?.focus({ preventScroll: true });
+  }
+
+  // ---------- Theme / language / env ----------
+  function applyEnv() {
+    document.documentElement.dataset.theme = env.theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.density = env.density === "compact" ? "compact" : "normal";
+    document.documentElement.classList.toggle("reducedMotion", !!env.reducedMotion);
+    document.documentElement.lang = env.language === "en" ? "en" : "zh-CN";
+    document.title = langKey() === "zh" ? "电阻色环计算器" : "Resistor Color Code Calculator";
+    document.body.style.background = "transparent";
+  }
+  function renderAll(animate = false) {
+    applyEnv();
+    renderBandSeg();
+    renderUnitSeg();
+    renderBands();
+    renderPalette(true);
+    renderResult(animate);
+    renderHelp();
+    if (state.pendingSwitch) renderSwitchModal();
+    if (!$("switchToast").hidden && state.toastCount) $("switchToast").textContent = t().rangeSwitchToast(t().bandWord[state.toastCount]);
+    if ($("bridgeBanner").hidden === false) $("bridgeBanner").textContent = t().bridgeOff;
+  }
+
+  // ---------- Bridge (host MessagePort) ----------
+  let port = null;
+  let initDone = false;
+  const pending = new Map();
+  let reqSeq = 1;
+
+  function onPortMessage(ev) {
+    if (state.disposed) return;
+    const d = ev.data;
+    if (!d || typeof d !== "object") return;
+    if (d.type === "environment") {
+      if (typeof d.language === "string") env.language = d.language;
+      if (d.theme === "light" || d.theme === "dark") env.theme = d.theme;
+      if (d.density === "normal" || d.density === "compact") env.density = d.density;
+      if (typeof d.reducedMotion === "boolean") env.reducedMotion = d.reducedMotion;
+      if (typeof d.active === "boolean") {
+        const wasActive = env.active;
+        env.active = d.active;
+        if (!env.active) {
+          roll.settle();
+          endDrag();
+        } else if (!wasActive) {
+          requestAnimationFrame(() => { if (!state.disposed) { roll.reflow(); renderResult(false); } });
+        }
+      }
+      renderAll(false);
+    } else if (d.type === "dispose") {
+      cleanup();
+    } else if (d.type === "result" && typeof d.requestId === "number") {
+      const p = pending.get(d.requestId);
+      if (p) { pending.delete(d.requestId); clearTimeout(p.timer); p.resolve(d); }
+    }
+  }
+
+  function cleanup() {
+    if (state.disposed) return;
+    state.disposed = true;
+    clearTimeout(copyTimer);
+    clearTimeout(toastTimer);
+    bridgeTimer && clearTimeout(bridgeTimer);
+    for (const [, p] of pending) { clearTimeout(p.timer); }
+    pending.clear();
+    endDrag();
+    roll.settle();
+    if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
+    try { port && port.close && port.close(); } catch {}
+    port = null;
+  }
+
+  function onInit(ev) {
+    if (initDone || state.disposed) return;
+    if (ev.source !== parent || !ev.data || ev.data.type !== "init" || ev.data.version !== 1 || !ev.ports || !ev.ports[0]) return;
+    initDone = true;
+    state.connected = true;
+    window.removeEventListener("message", onInit);
+    clearTimeout(bridgeTimer);
+    $("bridgeBanner").hidden = true;
+    port = ev.ports[0];
+    port.onmessage = onPortMessage;
+    // Apply init fields and merge environment messages
+    if (typeof ev.data.language === "string") env.language = ev.data.language;
+    if (ev.data.theme === "light" || ev.data.theme === "dark") env.theme = ev.data.theme;
+    if (ev.data.density === "normal" || ev.data.density === "compact") env.density = ev.data.density;
+    if (typeof ev.data.reducedMotion === "boolean") env.reducedMotion = ev.data.reducedMotion;
+    if (typeof ev.data.active === "boolean") env.active = ev.data.active;
+    if (roll.el) {
+      renderAll(false);
+      roll.reflow();
+      renderResult(false);
+    }
+  }
+
+  // ---------- Pointer & keyboard interaction on SVG ----------
+  let drag = null;
+  const DRAG_PX_PER_STEP = 22;
+
+  function onSvgPointerDown(e) {
+    if (state.disposed || state.pendingSwitch) return;
+    const g = e.target.closest && e.target.closest("[data-band]");
+    if (!g) return;
+    const idx = Number(g.getAttribute("data-band"));
+    selectBand(idx);
+    try { g.focus({ preventScroll: true }); } catch {}
+    drag = {
+      pointerId: e.pointerId,
+      bandIdx: idx,
+      startX: e.clientX,
+      lastStep: 0,
+      colorIdx: allowedColors(state.count, idx).findIndex(c => c.k === state.bands[idx])
+    };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+  }
+  function onSvgPointerMove(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const steps = Math.round((e.clientX - drag.startX) / DRAG_PX_PER_STEP);
+    const delta = steps - drag.lastStep;
+    if (!delta) return;
+    drag.lastStep = steps;
+    const allowed = allowedColors(state.count, drag.bandIdx);
+    const nextIdx = ((drag.colorIdx + delta) % allowed.length + allowed.length) % allowed.length;
+    const nextColor = allowed[nextIdx].k;
+    if (nextColor !== state.bands[drag.bandIdx]) {
+      setBandColor(drag.bandIdx, nextColor, true);
+      drag.colorIdx = allowedColors(state.count, drag.bandIdx).findIndex(c => c.k === nextColor);
+    }
+  }
+  function endDrag(e) {
+    if (!drag) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
+    drag = null;
+  }
+  function onSvgKeyDown(e) {
+    if (state.pendingSwitch) return;
+    const g = e.target.closest && e.target.closest("[data-band]");
+    if (!g) return;
+    const idx = Number(g.getAttribute("data-band"));
+    if (e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : -1;
+      const allowed = allowedColors(state.count, idx);
+      const cur = allowed.findIndex(c => c.k === state.bands[idx]);
+      const next = allowed[((cur + dir) % allowed.length + allowed.length) % allowed.length];
+      if (idx !== state.selected) state.selected = idx;
+      setBandColor(idx, next.k, true);
+      renderPalette(true);
+      // Restore focus to the band group because renderPalette doesn't touch SVG
+      try { g.focus({ preventScroll: true }); } catch {}
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectBand(idx);
+    }
+  }
+
+  // Touch tap guard for buttons inside srcdoc sandbox (prevents offset synthetic click)
+  function installTouchGuard(root) {
+    const touches = new Map();
+    root.addEventListener("touchstart", e => {
+      for (const tch of e.changedTouches) {
+        const btn = tch.target && tch.target.closest ? tch.target.closest("button") : null;
+        if (btn) touches.set(tch.identifier, { btn, x: tch.clientX, y: tch.clientY, cancel: false });
+      }
+    }, { passive: true });
+    root.addEventListener("touchmove", e => {
+      for (const tch of e.changedTouches) {
+        const rec = touches.get(tch.identifier);
+        if (rec && (Math.abs(tch.clientX - rec.x) > 10 || Math.abs(tch.clientY - rec.y) > 10)) rec.cancel = true;
+      }
+    }, { passive: true });
+    root.addEventListener("touchend", e => {
+      for (const tch of e.changedTouches) {
+        const rec = touches.get(tch.identifier);
+        if (rec) {
+          touches.delete(tch.identifier);
+          if (!rec.cancel && rec.btn.isConnected) {
+            e.preventDefault();
+            rec.btn.click();
+          }
+        }
+      }
+    }, { passive: false });
+    root.addEventListener("touchcancel", e => {
+      for (const tch of e.changedTouches) touches.delete(tch.identifier);
+    }, { passive: true });
+  }
+
+  // ---------- Boot ----------
+  let resizeObs = null;
+  let bridgeTimer = 0;
+
+  function boot() {
+    applyEnv();
+    roll.el = $("rollNum");
+    els = {
+      resLabel: $("resLabel"), editHintBtn: $("editHintBtn"),
+      editInput: $("editInput"), editBox: $("editBox")
+    };
+    renderAll(false);
+    buildBandSvgStructure();
+    renderBands();
+
+    const svg = $("resSvg");
+    svg.addEventListener("pointerdown", onSvgPointerDown);
+    svg.addEventListener("pointermove", onSvgPointerMove);
+    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointercancel", endDrag);
+    svg.addEventListener("lostpointercapture", endDrag);
+    svg.addEventListener("keydown", onSvgKeyDown);
+
+    $("valueBtn").addEventListener("click", startEdit);
+    $("editHintBtn").addEventListener("click", startEdit);
+    els.editInput.addEventListener("input", liveReverse);
+    els.editInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        if (e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        commitEdit();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        cancelEdit(true);
+      }
+    });
+    $("editUnit").addEventListener("change", liveReverse);
+    $("editOk").addEventListener("click", commitEdit);
+    $("editCancel").addEventListener("click", () => cancelEdit(true));
+    $("copyBtn").addEventListener("click", copyResult);
+    $("helpBtn").addEventListener("click", () => toggleHelp(!state.helpOpen));
+    document.addEventListener("keydown", e => {
+      if (state.pendingSwitch) return;
+      if (e.key === "Escape" && state.helpOpen) { e.preventDefault(); toggleHelp(false); $("helpBtn").focus({ preventScroll: true }); }
+    });
+
+    $("switchConfirmBtn").addEventListener("click", confirmBandCountSwitch);
+    $("switchCancelBtn").addEventListener("click", cancelBandCountSwitch);
+    $("switchModalBackdrop").addEventListener("click", e => {
+      if (e.target === $("switchModalBackdrop")) cancelBandCountSwitch();
+    });
+    $("switchModalBackdrop").addEventListener("keydown", e => {
+      if (!state.pendingSwitch) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelBandCountSwitch();
+      } else if (e.key === "Enter") {
+        if (e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        if (e.target === $("switchCancelBtn")) cancelBandCountSwitch();
+        else confirmBandCountSwitch();
+      } else if (e.key === "Tab") {
+        const ok = $("switchConfirmBtn"), no = $("switchCancelBtn");
+        const first = ok, second = no;
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); second.focus(); }
+        else if (!e.shiftKey && document.activeElement === second) { e.preventDefault(); first.focus(); }
+        else if (!first.contains(document.activeElement) && !second.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      }
+    });
+    document.addEventListener("pointerdown", e => {
+      if (state.helpOpen && !$("helpPanel").contains(e.target) && !$("helpBtn").contains(e.target)) toggleHelp(false);
+    });
+    installTouchGuard(document);
+
+    resizeObs = new ResizeObserver(() => {
+      if (!state.disposed && env.active) {
+        roll.reflow();
+        fitValueFont();
+      }
+    });
+    resizeObs.observe($("svgWrap"));
+    resizeObs.observe($("rollBox").parentElement);
+
+    window.addEventListener("pagehide", cleanup);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) roll.settle();
+      else if (env.active) { roll.reflow(); renderResult(false); }
+    });
+
+    bridgeTimer = setTimeout(() => {
+      if (!state.connected && !state.disposed) {
+        $("bridgeBanner").hidden = false;
+        $("bridgeBanner").textContent = t().bridgeOff;
+      }
+    }, 2500);
+  }
+
+  window.addEventListener("message", onInit);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
+  else boot();
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,14 @@
       "entry": "plugins/triangle-solver/index.html",
       "first": "2026-12-31",
       "updated": "2026-12-31"
+    },
+    {
+      "id": "resistor-color-rings",
+      "category": "engineering.electronics.resistor-code-rings",
+      "manifest": "plugins/resistor-color-rings/manifest.json",
+      "entry": "plugins/resistor-color-rings/index.html",
+      "first": "2026-12-31",
+      "updated": "2026-12-31"
     }
   ]
 }
