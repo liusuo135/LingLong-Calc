@@ -10,6 +10,16 @@ function guestProbe() {
   function probe(event) {
     if (event.source !== parent || event.data?.type !== "init" || !event.ports.length) return;
     removeEventListener("message",probe);
+    // Run before plugin listeners, then allow their first themed paint to settle.
+    const channel = event.ports[0];
+    const applyTheme = theme => {
+      if (theme==="light" || theme==="dark") document.documentElement.dataset.theme=theme;
+    };
+    applyTheme(event.data.theme);
+    channel.addEventListener("message",({data})=>{
+      if (data?.type==="environment") applyTheme(data.theme);
+    });
+    requestAnimationFrame(()=>requestAnimationFrame(()=>channel.postMessage({type:"firstPaint"})));
     const n = navigator;
     const probes = {
       network:()=>window.fetch, location:()=>n.geolocation,
@@ -254,7 +264,15 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
   const frame = document.createElement("iframe");
   frame.title = name;
   frame.hidden = true;
-  frame.style.cssText = "border:0;width:100%;flex:1;min-height:0";
+  // Keep layout measurable during startup without exposing an unthemed frame.
+  frame.style.cssText = "border:0;width:100%;flex:1;min-height:0;background:var(--bg);color-scheme:inherit;opacity:0;pointer-events:none";
+  const initialTheme=document.documentElement.dataset.theme==="dark" ? "dark" : "light";
+  let revealTimer;
+  function reveal() {
+    clearTimeout(revealTimer);
+    frame.style.removeProperty("opacity");
+    frame.style.removeProperty("pointer-events");
+  }
   const declared = new Set(capabilities);
   const downloads = declared.has("export") || declared.has("template");
   frame.sandbox = downloads ? "allow-scripts allow-downloads" : "allow-scripts";
@@ -266,7 +284,8 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
   const policy = "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; " +
     (declared.has("network") ? "connect-src https:; " : "") +
     "img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
-  frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy + '">' +
+  frame.srcdoc = '<!doctype html><html data-theme="'+initialTheme+'"><meta http-equiv="Content-Security-Policy" content="' + policy + '">' +
+    '<style>:where(html){color-scheme:light dark}</style>'+
     '<script>window.LingLong={numberFlow:('+createNumberFlow.toString()+')()};('+guestProbe.toString()+')()<\/script>' + html;
 
   const row = { key: String(++serial), name, packageId:id, plugin: { sync, dispose } };
@@ -304,6 +323,7 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
     if (closed) return;
     closed = true;
     foreground?.abort();
+    clearTimeout(revealTimer);
     lifetime.abort();
     if (connected) port.postMessage({ type: "dispose" });
     port.close();
@@ -321,6 +341,8 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
       return;
     }
     connected = true;
+    // Fallback for throttled frames or plugins that immediately close their port.
+    revealTimer=setTimeout(reveal,1500);
     const env = environment();
     lastEnvironment = JSON.stringify(env);
     frame.contentWindow.postMessage({
@@ -332,6 +354,7 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
 
   port.onmessage = async ({ data }) => {
     if (closed || !data || typeof data !== "object") return;
+    if (data.type==="firstPaint") return reveal();
     const { requestId, type, key, value } = data;
     if (!Number.isSafeInteger(requestId)) return;
     function reply(result) {

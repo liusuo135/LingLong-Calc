@@ -14,7 +14,14 @@ BASE = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market
 
 # In-memory test catalog, independent of published plugins.
 ICON = "M4 12L12 4L20 12L12 20Z"
-ENTRY = b"<output>ready</output>"
+ENTRY = b"""<html data-theme="light"><script>
+window.firstTheme=document.documentElement.dataset.theme;
+addEventListener("message",e=>{
+  if(e.data?.type==="init") requestAnimationFrame(()=>{
+    document.body.style.background=e.data.theme==="dark"?"#141719":"#f6f7f9";
+  });
+});
+</script><body style="background:white"><output>ready</output>"""
 META = dict(id="fixture", icon=ICON, category="math.arithmetic.percentages",
             name={"zh":"测试工具","en":"Test tool"}, author="Tests",
             description={"zh":"安装测试","en":"Installation test"},
@@ -143,8 +150,17 @@ def check(browser, width):
     click("panel","desk",parent="dialog")
     loc("#resume").check()
     click("close")
+    page.emulate_media(color_scheme="dark" if mobile else "light")
+    page.evaluate("""() => new MutationObserver(()=>{
+      const frame=document.querySelector('iframe');
+      if(frame && !window.bootStyle) window.bootStyle=[frame.style.opacity,getComputedStyle(frame).backgroundColor];
+    }).observe(document.body,{childList:true,subtree:true})""")
     click("openPackage",parent=".products")
     page.frame_locator("iframe").locator("output").wait_for()
+    page.wait_for_selector("iframe:not([style*='opacity'])")
+    bg = "rgb(20, 23, 25)" if mobile else "rgb(246, 247, 249)"
+    assert page.evaluate("bootStyle") == ["0",bg]
+    assert page.frames[-1].evaluate("[firstTheme,getComputedStyle(document.body).backgroundColor]") == ["dark" if mobile else "light",bg]
     assert page.frame_locator("iframe").locator("output").inner_text() == "ready"
     result = page.frame_locator("iframe").locator("output")
     page.emulate_media(reduced_motion="no-preference")
