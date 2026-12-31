@@ -1,6 +1,6 @@
 const root = self.registration.scope;
 const prefix = "LingLongCalcUI:" + root;
-const cacheName = prefix + "51378be6267e0bf1";
+const cacheName = prefix + "dc030459066c513c";
 const assets = (root.endsWith("/rebuild/") ? ["./","index.html"] : ["./","dist/LingLong-Calc.html","manifest.webmanifest",
   "icon-180.png","icon-192.png","icon-512.png"]).map(path => new URL(path,root).href);
 self.addEventListener("install", event => event.waitUntil((async () => {

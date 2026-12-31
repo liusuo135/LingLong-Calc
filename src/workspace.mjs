@@ -19,6 +19,7 @@ function navigate(next) {
   drawer(false);
   if (next !== "market") {
     facets.clear();
+    sourceFilter = "";
     selecting = false;
     chosen.clear();
   }

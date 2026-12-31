@@ -228,7 +228,7 @@ async function dispatch(action, id) {
       return showQueue();
     case "filterOptions": return showFilters();
     case "clearOptions": return setFilters([]);
-    case "applyOptions": return setFilters(all("#filterOptions input:checked").map(box=>box.value));
+    case "applyOptions": return setFilters(all("#filterOptions input:checked").map(box=>box.value),$("#installSource")?.value);
     case "marketMenu":
       return marketMenu();
     case "refresh":

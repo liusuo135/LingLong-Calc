@@ -213,6 +213,7 @@ function saveFeed() {
     marketItems = [];
     marketBadges=null;
     facets.clear();
+    sourceFilter = "";
     directory = cachedDirectory();
     lastSync = 0;
     selectedPath = "";

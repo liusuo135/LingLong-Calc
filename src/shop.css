@@ -389,3 +389,7 @@ dialog[open]:has(#filterOptions) {
   .filterGrid { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .filterActions button { flex:1 }
 }
+
+.installMeta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:12px; line-height:1.5; color:var(--sub); overflow-wrap:anywhere }
+.originTag { padding:1px 7px; border-radius:6px; font-weight:600; background:var(--mint); color:var(--green) }
+.originTag.local { background:color-mix(in srgb,currentColor 9%,transparent); color:inherit }

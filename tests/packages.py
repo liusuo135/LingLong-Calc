@@ -175,6 +175,13 @@ def check(browser, width):
     market()
     frame.wait_for_function("!env.active")
     click("tab", "local")
+    assert loc(".originTag.market").count() == 1
+    click("filterOptions")
+    loc("#installSource").select_option("local")
+    click("applyOptions")
+    assert not loc(".products article").count()
+    click("clearOptions")
+    assert loc(".originTag.market").count() == 1
     click("openPackage", parent=".products")
     page.frame_locator("iframe").locator("output").wait_for()
     assert len(entries) == 1
@@ -343,6 +350,17 @@ def check_local(browser, mobile):
         click('[data-section=installed] .nav')
         p.frame_locator('iframe').locator('output').wait_for()
         assert p.frame_locator('iframe').locator('output').inner_text() == 'ready'
+    if mobile:
+        click('header [data-do=toggle]')
+    click('aside [data-do=market]')
+    click('[data-do=tab][data-id=local]')
+    assert p.locator(".originTag.local").inner_text() == "本地导入"
+    click('[data-do=filterOptions]')
+    p.locator("#installSource").select_option("market")
+    click('[data-do=applyOptions]')
+    assert not p.locator(".originTag").count()
+    click('[data-do=clearOptions]')
+    assert p.locator(".originTag.local").count() == 1
     choose(local_archive('zip'))
     assert not p.locator('[data-do=confirmLocal]').count()
     assert not errors, errors

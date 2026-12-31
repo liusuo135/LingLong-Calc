@@ -148,6 +148,19 @@ function installedGroups(items) {
       productCards(rows) + '</div></section>';
   }).join("");
 }
+let sourceFilter = "";
+const installSource = p => p.source === "local" ? "local" : "market";
+const sourceLabel = key => key === "local" ? L("本地导入","Local import") : L("插件市场","Marketplace");
+const filterCount = () => facets.size + Number(tab === "local" && !!sourceFilter);
+function installedLabel(p) {
+  const key = installSource(p);
+  const other = !marketError && !offline && !loading && remote(p.id);
+  const compare = other && other.source === state.feed &&
+    (key === "local" || other.version !== p.version) ?
+    L("市场 v","Market v")+other.version : "";
+  return '<span class="installMeta"><span class="originTag '+key+'">'+sourceLabel(key)+
+    '</span><span>v'+esc(p.version)+'</span>'+(compare ? '<span>'+esc(compare)+'</span>' : "")+'</span>';
+}
 function listing() {
   const q = normalize($("#filter").value);
   let items = tab === "local" ? [...installed.values()].filter(p => matchesFacets(p) &&
@@ -166,11 +179,11 @@ function productCards(items, silent=false) {
   if (tab !== "local" && loading) return L("正在读取插件…","Loading plugins…");
   if (tab !== "local" && marketError)
     return L("无法读取插件市场","Marketplace unavailable") + btn("refresh",L("重试","Retry"));
-  const msg = facets.size || $("#filter").value ? L("没有匹配的插件","No matches") :
+  const msg = filterCount() || $("#filter").value ? L("没有匹配的插件","No matches") :
     tab === "local" ? L("还没有安装插件","No installed plugins") :
     tab === "updates" ? L("暂无可用更新","No updates available") : L("市场暂无插件","No plugins yet");
   return '<div class="empty box">'+ico("market")+"<h3>"+msg+"</h3>"+
-    (facets.size ? btn("clearOptions",L("清除筛选","Clear filters"),"","soft") : btn("tab",L("浏览分类","Browse categories"),"","soft","categories"))+"</div>";
+    (filterCount() ? btn("clearOptions",L("清除筛选","Clear filters"),"","soft") : btn("tab",L("浏览分类","Browse categories"),"","soft","categories"))+"</div>";
 }
 function badge(p,k) {
   const d = p.badges[k];
@@ -191,8 +204,8 @@ function actionFor(id) {
 function productCard(p, rank, date) {
   const ranked = typeof date === "string";
   const id = p.id, old = installed.get(id);
-  const versionText = hasUpdate(id) ? "v"+old.version+" → "+remote(id).version :
-    (old?.disabled ? L("已禁用 · ","Disabled · ") : "") + (tab === "local" ? "v"+p.version+" · " : "") +
+  const versionText = tab !== "local" && hasUpdate(id) ? "v"+old.version+" → "+remote(id).version :
+    (old?.disabled ? L("已禁用 · ","Disabled · ") : "") +
     (L(p.description?.zh,p.description?.en) || "v"+p.version);
   const check = pickBox([p],pluginName(p));
   const managing = selecting && tab === "local";
@@ -202,7 +215,7 @@ function productCard(p, rank, date) {
     old ? L("已安装","Installed") : L("不可选","Unavailable"))+"</small>";
   return '<article'+(old?.disabled ? ' class="disabledPackage"' : '')+'>'+(ranked ? '<b class="rank">'+rank+'</b>' : '')+'<button class="product" ' + control + ' data-id="'+id+'"><span class="tile">'+
     ico(pluginIcon(p))+'</span><span class="productText"><strong>'+
-    esc(pluginName(p))+'</strong><small>'+esc((old?.policy === "pin" ? L("已锁定 · ","Pinned · ") : "")+(ranked && date ? date+" · " : "")+versionText)+'</small><span class="badgeStrip">'+
+    esc(pluginName(p))+'</strong>'+(tab === "local" ? installedLabel(p) : "")+'<small>'+esc((old?.policy === "pin" ? L("已锁定 · ","Pinned · ") : "")+(ranked && date ? date+" · " : "")+versionText)+'</small><span class="badgeStrip">'+
     cardBadges(p)+
     '</span></span></button><div class="productActions">'+
     (p.capabilities.length ? btn("permissions",L("查看权限","Permissions"),"","permissionLink",id) : "")+actionFor(id)+
@@ -220,8 +233,8 @@ function packageDetail(id) {
   const path = directory?.allNodes.get(meta.category)?.line || meta.categoryPath || [];
   const text = v => esc(L(v?.zh,v?.en) || "");
   const update = newer(latest,old);
-  pop(pluginName(p),'<p>'+text(info.details || info.description)+'</p><small>'+
-    esc([meta.author,"v"+meta.version,path.map(labelOf).join(" › ")].filter(Boolean).join(" · "))+
+  pop(pluginName(p),(old ? installedLabel(old) : "")+'<p>'+text(info.details || info.description)+'</p><small>'+
+    esc([meta.author,old ? "" : "v"+meta.version,path.map(labelOf).join(" › ")].filter(Boolean).join(" · "))+
     (info.first ? "<br>"+L("首次上传 ","Uploaded ")+esc(info.first) : "")+
     (info.updated ? " · "+L("最近更新 ","Updated ")+esc(info.updated) : "")+
     (info.changes ? "<br>"+text(info.changes) : "")+
@@ -351,7 +364,7 @@ let marketBadges=null;
 const facets=new Set();
 const visibleCategory=n=>!facets.size || pluginsFor(n).length>0;
 function matchesFacets(p) {
-  if (!p) return false;
+  if (!p || (tab === "local" && sourceFilter && sourceFilter !== installSource(p))) return false;
   for (const key of facets) {
     if (key===":offline") {
       if (p.capabilities.some(k=>p.badges[k]?.requiresNetwork || marketBadges?.[k]?.requiresNetwork ||
@@ -364,13 +377,14 @@ function matchesFacets(p) {
 }
 const offlineKeys=new Set();
 function filterButton() {
-  const count=facets.size;
+  const count=filterCount();
   const title=L("筛选","Filters")+(count ? " ("+count+")" : "");
   return '<button data-do="filterOptions" class="icon filterButton'+(count?" on":"")+
     '" aria-haspopup="dialog" title="'+title+'" aria-label="'+title+'">'+ico("funnel")+
     (count?'<b>'+count+'</b>':"")+'</button>';
 }
-function setFilters(keys) {
+function setFilters(keys, source="") {
+  if (tab === "local") sourceFilter = source;
   facets.clear();
   for (const key of keys) facets.add(key);
   if (dialog.open) dialog.close();
@@ -405,7 +419,11 @@ async function showFilters() {
   }
   const body=[...groups.values()].sort((a,b)=>a.order-b.order).map(g=>
     '<h3>'+esc(g.name)+'</h3><div class="filterGrid">'+g.options.join("")+'</div>').join("");
-  pop(L("筛选插件","Filter plugins"),'<div id="filterOptions"><small>'+
+  const origin = tab === "local" ? '<label class="prefRow">'+L("安装来源","Installed from")+
+    '<select id="installSource">'+["","market","local"].map(key=>
+      '<option value="'+key+'"'+(key===sourceFilter?" selected":"")+'>'+
+      (key ? sourceLabel(key) : L("全部来源","All sources"))+'</option>').join("")+'</select></label>' : "";
+  pop(L("筛选插件","Filter plugins"),'<div id="filterOptions">'+origin+'<small>'+
     L("插件须满足所有勾选条件，按声明筛选。","Match all selected conditions using plugin declarations.")+
     '</small>'+body+'<label class="prefRow">'+L("仅离线插件（未声明联网）","Offline only (no network declared)")+
     checkbox(":offline")+'</label><label class="prefRow">'+L("无需额外权限（未声明能力）","No declared capabilities")+
