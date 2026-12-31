@@ -94,10 +94,11 @@ def check(browser, width):
     click("filterOptions")
     loc("#filterOptions").wait_for()
     assert loc(".filterGrid label").count() == len(labels)
-    for key in ("desktop", "mobile", "microphone"):
+    assert loc('.filterGrid label:has(input[value="speaker"])').inner_text() == ("Audio playback" if mobile else "声音播放")
+    for key in ("desktop", "mobile", "microphone", "speaker"):
         loc(f'.filterGrid input[value="{key}"]').check()
     click("applyOptions")
-    assert loc(".filterButton b").inner_text() == "3"
+    assert loc(".filterButton b").inner_text() == "4"
     assert loc(".products article").count()
     click("filterOptions")
     click("clearOptions")
@@ -124,7 +125,7 @@ def check(browser, width):
     for key in ["math", "math.arithmetic", "math.arithmetic.percentages"]:
         click("category", key, ".shelves")
     click("permissions")
-    assert loc("dialog .permissionRow").count() == 18
+    assert loc("dialog .permissionRow").count() == len(caps)
     click("close")
     assert not entries
     click("install")
@@ -318,7 +319,7 @@ def check(browser, width):
 
 def local_archive(ext, version='1.0.0', bad=None):
     d = io.BytesIO()
-    m = dict(META, id='local-test', version=version, capabilities=['network'])
+    m = dict(META, id='local-test', version=version, capabilities=['network','speaker'])
     if version == '1.0.0':
         m['icon'] = 'M1 1"><script>'
     else:
@@ -422,6 +423,7 @@ def check_local(browser, mobile):
         click('dialog [data-do=close]')
     for ext, v in [('llcalc', '1.0.0'), ('zip', '1.1.0'), ('wrapped', '1.2.0')]:
         choose(wrapped(local_archive('llcalc', v)) if ext == 'wrapped' else local_archive(ext, v))
+        assert "声音播放" in p.locator("dialog[open]").inner_text()
         click('[data-do=confirmLocal]')
         p.wait_for_selector('dialog', state='hidden')
         p.wait_for_selector('[data-section=installed] .nav', state='attached')

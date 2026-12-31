@@ -96,6 +96,22 @@
       "en": "Audio & video"
     }
   },
+  "speaker": {
+    "group": "capability",
+    "order": 65,
+    "zh": "声音播放",
+    "en": "Audio playback",
+    "description": {
+      "zh": "播放提示音或其他声音，不包含麦克风采集",
+      "en": "Plays alerts or other sounds. Microphone access is separate."
+    },
+    "icon": "M3 9h4l5-5v16l-5-5H3ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13",
+    "section": {
+      "order": 2,
+      "zh": "音视频",
+      "en": "Audio & video"
+    }
+  },
   "accelerometer": {
     "group": "capability",
     "order": 70,
