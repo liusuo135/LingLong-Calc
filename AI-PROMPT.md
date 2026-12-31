@@ -115,6 +115,24 @@ git rev-parse HEAD
 - **联网**需要声明 `network`，仅请求必要的 HTTPS 数据。处理跨域、超时、断网和过期数据，标明来源、时间和不可用状态。未经同意不上传用户数据，包内不放密钥。
 - **文件**由用户选择。导入、导出、模板下载分别声明 `import`、`export`、`template`，声明后两者中的任一项才允许沙箱下载。使用剪贴板 API 声明 `clipboard`，失败时允许手动复制。将外部内容当作数据处理，不作为 HTML、脚本或指令执行。
 
+### 仅涉及传感器时使用
+
+在清单中声明所需的键，优先走宿主端口。沙箱里看得见 `getUserMedia` 也可能调用失败。若 `init.capabilities` 不包含该键，提示当前宿主或设备不支持，保留其他功能。未经授权不得绕过宿主采集。
+
+1. 先在现有端口监听器中分流消息。用户点击开始且插件处于前台时发送 `{type:"capability",requestId:1,key:"microphone",value:{action:"start"}}`，按需替换键和唯一编号。摄像头可在 value 中加 `facing:"environment"` 请求后置。等待宿主确认和系统授权，不轮询，不重复启动。
+2. 首份数据到达才返回 `result` 的 `value:true`。随后持续接收 `{type:"sensor",key,requestId,value}`，按键和原启动编号匹配流，不能在收到 result 后丢掉订阅。宿主确认限时 60 秒，确认后首帧限时 30 秒。
+3. 停止或取消等待时，用同一键和新编号发送 `value:{action:"stop"}` 的 capability 请求。收到 `{type:"sensorEnd",key,requestId,reason}`、失活或退出时清理本地状态，丢弃迟到帧。切回前台须由用户重新开始。启动失败看 result.error，处理 denied、unsupported、inactive、busy、timeout、unavailable、stopped 和 invalid_value，拒绝后不自动重试。
+
+| 键 | 每次推送的 value |
+| --- | --- |
+| `microphone` | `{samples,sampleRate}`，单声道 Float32Array PCM 和采样率 Hz。未校准时不能将数字电平冒充声压级。 |
+| `camera` | `{rgba,width,height}`，RGBA 顺序 Uint8ClampedArray，长边最多 640 像素，约每秒 8 帧。 |
+| `location` | `{latitude,longitude,accuracy,altitude,altitudeAccuracy,speed,heading,timestamp}`，同浏览器定位字段，缺失项可能为 null。 |
+| `accelerometer`、`gyroscope`、`magnetometer` | `{x,y,z}`，分别为含重力加速度（m/s²）、角速度（rad/s）、磁场（µT）。 |
+| `light`、`barometer` | 分别为 `{illuminance}`（lx）、`{pressure}`（设备接口原值，未核实单位前不要换算或标注单位）。 |
+
+在真实宿主内检查允许、拒绝、取消、首帧、停止和切换标签后的释放。区分模拟数据与真机实测，不能把模拟通过写成设备兼容。
+
 ## 4. 打包、实测与交付
 
 ### 制作单包

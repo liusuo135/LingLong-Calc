@@ -15,7 +15,7 @@ function guestProbe() {
       network:()=>window.fetch, location:()=>n.geolocation,
       microphone:()=>n.mediaDevices?.getUserMedia, camera:()=>n.mediaDevices?.getUserMedia,
       accelerometer:()=>window.Accelerometer || window.DeviceMotionEvent,
-      gyroscope:()=>window.Gyroscope || window.DeviceOrientationEvent,
+      gyroscope:()=>window.Gyroscope || window.DeviceMotionEvent,
       magnetometer:()=>window.Magnetometer, light:()=>window.AmbientLightSensor,
       barometer:()=>window.Barometer, vibration:()=>n.vibrate, bluetooth:()=>n.bluetooth,
       usb:()=>n.usb, nfc:()=>window.NDEFReader, clipboard:()=>n.clipboard,
@@ -27,6 +27,194 @@ function guestProbe() {
     });
   }
   addEventListener("message",probe);
+}
+
+// Sensor sessions belong to one installed frame, never to an ID supplied by a guest.
+const sensorTypes = {
+  microphone: ["麦克风","Microphone"],
+  camera: ["摄像头","Camera"],
+  location: ["定位","Location"],
+  accelerometer: ["加速度计","Accelerometer","Accelerometer"],
+  gyroscope: ["陀螺仪","Gyroscope","Gyroscope"],
+  magnetometer: ["磁力计","Magnetometer","Magnetometer"],
+  light: ["光线传感器","Ambient light","AmbientLightSensor"],
+  barometer: ["气压计","Barometer","Barometer"]
+};
+
+function sensorAvailable(key) {
+  if (!window.isSecureContext || !Object.hasOwn(sensorTypes,key)) return false;
+  const ctor = sensorTypes[key][2];
+  if (ctor) return typeof window[ctor] === "function" ||
+    (["accelerometer","gyroscope"].includes(key) && !!window.DeviceMotionEvent);
+  if (key === "location") return !!navigator.geolocation?.watchPosition;
+  return !!navigator.mediaDevices?.getUserMedia &&
+    (key === "camera" || !!(window.AudioContext || window.webkitAudioContext));
+}
+
+async function captureSensor(key, signal, emit, fail, rear) {
+  const cleanup = fn => signal.addEventListener("abort",fn,{once:true});
+  if (key === "location") {
+    const watch = navigator.geolocation.watchPosition(({coords:c,timestamp})=>{
+      emit({latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy,
+        altitude:c.altitude,altitudeAccuracy:c.altitudeAccuracy,speed:c.speed,heading:c.heading,timestamp});
+    },e=>fail(e.code===1 ? "denied" : "unavailable"),{enableHighAccuracy:true,timeout:15000});
+    cleanup(()=>navigator.geolocation.clearWatch(watch));
+    return;
+  }
+
+  if (key === "microphone" || key === "camera") {
+    const mic = key === "microphone";
+    // Resume within the host's own confirmation gesture, including on WebKit.
+    const ctx = mic ? new (window.AudioContext || window.webkitAudioContext)() : null;
+    if (ctx) {
+      cleanup(()=>ctx.close().catch(()=>{}));
+      ctx.resume().catch(()=>fail("unavailable"));
+    }
+    const stream = await navigator.mediaDevices.getUserMedia(mic ?
+      {audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}} :
+      {video:{facingMode:rear?"environment":"user",width:{ideal:640},height:{ideal:480}}});
+    const release = ()=>stream.getTracks().forEach(t=>t.stop());
+    if (signal.aborted) return release();
+    cleanup(release);
+    for (const track of stream.getTracks())
+      track.addEventListener("ended",()=>fail("unavailable"),{signal});
+    if (mic) {
+      const source = ctx.createMediaStreamSource(stream);
+      // PCM only. No monitoring, storage, calibration or network access.
+      const node = ctx.createScriptProcessor(2048,1,1);
+      node.onaudioprocess = e=>{
+        const samples = e.inputBuffer.getChannelData(0).slice();
+        emit({sampleRate:ctx.sampleRate,samples},[samples.buffer]);
+      };
+      cleanup(()=>{ node.onaudioprocess=null; source.disconnect(); node.disconnect(); });
+      source.connect(node);
+      node.connect(ctx.destination);
+      return;
+    }
+    const video = document.createElement("video"), canvas = document.createElement("canvas");
+    const draw = canvas.getContext("2d",{willReadFrequently:true});
+    video.muted = video.playsInline = true;
+    video.srcObject = stream;
+    cleanup(()=>{ video.pause(); video.srcObject=null; });
+    await video.play();
+    if (signal.aborted) return;
+    const timer = setInterval(()=>{
+      if (video.readyState < 2) return;
+      const scale = Math.min(1,640/Math.max(video.videoWidth,video.videoHeight));
+      const width = Math.round(video.videoWidth*scale), height = Math.round(video.videoHeight*scale);
+      if (!width || !height) return;
+      if (canvas.width!==width || canvas.height!==height) {
+        canvas.width=width; canvas.height=height;
+      }
+      try {
+        draw.drawImage(video,0,0,width,height);
+        const rgba = draw.getImageData(0,0,width,height).data;
+        emit({width,height,rgba},[rgba.buffer]);
+      } catch { fail("unavailable"); }
+    },125);
+    cleanup(()=>clearInterval(timer));
+    return;
+  }
+
+  const motion = key==="accelerometer" || key==="gyroscope";
+  const vector = (x,y,z,scale=1)=>{
+    if ([x,y,z].every(Number.isFinite)) emit({x:x*scale,y:y*scale,z:z*scale});
+  };
+  async function legacyMotion() {
+    if (!motion || !window.DeviceMotionEvent) return fail("unavailable");
+    if (typeof DeviceMotionEvent.requestPermission==="function" &&
+        await DeviceMotionEvent.requestPermission()!=="granted") return fail("denied");
+    if (signal.aborted) return;
+    let last=-Infinity;
+    window.addEventListener("devicemotion",e=>{
+      if (e.timeStamp-last<32) return;
+      last=e.timeStamp;
+      const a=e.accelerationIncludingGravity, r=e.rotationRate;
+      if (key==="accelerometer" && a) vector(a.x,a.y,a.z);
+      if (key==="gyroscope" && r) vector(r.beta,r.gamma,r.alpha,Math.PI/180);
+    },{signal});
+  }
+  const Sensor = window[sensorTypes[key][2]];
+  if (!Sensor) return legacyMotion();
+  const sensor = new Sensor({frequency:motion ? 30 : 5});
+  cleanup(()=>sensor.stop());
+  sensor.addEventListener("reading",()=>{
+    if (key==="light" || key==="barometer") {
+      const prop = key==="light" ? "illuminance" : "pressure";
+      if (Number.isFinite(sensor[prop])) emit({[prop]:sensor[prop]});
+    } else vector(sensor.x,sensor.y,sensor.z);
+  },{signal});
+  sensor.addEventListener("error",e=>{
+    if (motion && e.error?.name==="NotReadableError") {
+      sensor.stop();
+      legacyMotion().catch(()=>fail("unavailable"));
+    } else fail(e.error?.name==="NotAllowedError" ? "denied" : "unavailable");
+  },{signal,once:true});
+  sensor.start();
+}
+
+function sensorBridge(frame, port, id, name) {
+  const sessions = new Map();
+  return function handle(key, value, requestId, foreground, reply) {
+    const currentSession = sessions.get(key);
+    if (value?.action==="stop") {
+      currentSession?.("stopped");
+      return reply({value:true});
+    }
+    if (value?.action!=="start") return reply({error:"invalid_value"});
+    if (currentSession || document.querySelector("dialog[open]")) return reply({error:"busy"});
+    const controller = new AbortController(), {signal}=controller;
+    const label = L(...sensorTypes[key]);
+    const ask = document.createElement("dialog");
+    const stop = document.createElement("button");
+    stop.className="soft sensorStop";
+    stop.textContent=L("停止共享 · ","Stop sharing · ")+label;
+    let started=false, timer;
+    function finish(reason) {
+      if (signal.aborted) return;
+      sessions.delete(key);
+      clearTimeout(timer);
+      controller.abort();
+      ask.close(); ask.remove(); stop.remove();
+      if (started) port.postMessage({type:"sensorEnd",key,requestId,reason});
+      else reply({error:reason});
+    }
+    function emit(value, transfer=[]) {
+      if (signal.aborted || foreground.aborted || frame.hidden || document.hidden) return;
+      if (!started) {
+        clearTimeout(timer);
+        started=true;
+        reply({value:true});
+      }
+      port.postMessage({type:"sensor",key,requestId,value},transfer);
+    }
+    sessions.set(key,finish);
+    foreground.addEventListener("abort",()=>finish("inactive"),{signal,once:true});
+    const timeout = ms=>{clearTimeout(timer);timer=setTimeout(()=>finish("timeout"),ms);};
+    timeout(60000);
+    ask.innerHTML='<h3></h3><p dir="auto"></p><p></p><div class="row"><button class="soft" autofocus></button><button class="primary"></button></div>';
+    ask.querySelector("h3").textContent=L("允许本次共享？","Allow sharing this time?")+" · "+label;
+    ask.querySelector("p").textContent=name+" ("+id+")";
+    ask.querySelectorAll("p")[1].textContent=L("插件将收到实时原始数据。切换标签或离开页面会停止共享。","The plugin will receive live raw data. Sharing stops when you switch tabs or leave the page.");
+    const [deny,allow]=ask.querySelectorAll("button");
+    deny.textContent=L("拒绝","Deny");
+    allow.textContent=L("允许本次","Allow once");
+    deny.onclick=()=>finish("denied");
+    ask.onkeydown=e=>e.stopPropagation();
+    ask.oncancel=()=>finish("denied");
+    allow.onclick=e=>{
+      if (!e.isTrusted || signal.aborted || foreground.aborted || document.hidden || frame.hidden) return;
+      ask.close(); ask.remove();
+      frame.before(stop);
+      stop.onclick=()=>finish("stopped");
+      timeout(30000);
+      captureSensor(key,signal,emit,finish,value.facing==="environment").catch(err=>{
+        finish(["NotAllowedError","SecurityError"].includes(err.name) ? "denied" : "unavailable");
+      });
+    };
+    document.body.append(ask);
+    ask.showModal();
+  };
 }
 
 // Host-only entry point. The caller supplies a verified installation identity,
@@ -64,6 +252,8 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
   // Never assign legacy, unscoped data to an unverified new source.
   const prefix = slot + ":guest:" + JSON.stringify([source,id]) + ":";
   const { port1: port, port2 } = new MessageChannel();
+  const sensors = new Set(capabilities.filter(k=>!allowed.has(k) && sensorAvailable(k)));
+  const handleSensor = sensorBridge(frame,port,id,name);
   const lifetime = new AbortController();
   let foreground, lastEnvironment, connected = false, closed = false;
   function environment() {
@@ -113,7 +303,7 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
     const env = environment();
     lastEnvironment = JSON.stringify(env);
     frame.contentWindow.postMessage({
-      type: "init", version: 1, capabilities: [...allowed.keys()], declared:[...declared],
+      type: "init", version: 1, capabilities: [...allowed.keys(), ...sensors], declared:[...declared],
       resources:[...files.keys()], ...env,
     }, "*", [port2]);
     if (env.active) foreground = new AbortController();
@@ -148,6 +338,7 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
           return reply({ value: true });
         case "capability": {
           if (!declared.has(key)) return reply({ error:"denied" });
+          if (sensors.has(key)) return foreground ? handleSensor(key,value,requestId,foreground.signal,reply) : reply({error:"inactive"});
           if (!allowed.has(key)) return reply({ error:"unsupported" });
           if (!foreground) return reply({ error: "inactive" });
           const { signal } = foreground;
