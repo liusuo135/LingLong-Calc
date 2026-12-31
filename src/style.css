@@ -602,9 +602,5 @@ a {
   100% {transform:scale(1)}
 }
 @media (prefers-reduced-motion:reduce) { #calcIntro {display:none} }
-output { position:relative }
-output span, output i { display:inline-block; transform-origin:right center }
-output i { position:absolute; top:0; pointer-events:none; user-select:none; font-style:normal }
-output i::before { content:attr(data-glyph) }
 #feed { margin:8px 0 12px }
 #feed + .bar { flex-wrap:wrap }

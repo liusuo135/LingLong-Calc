@@ -1,5 +1,6 @@
 """Run after node tools/build.mjs with Playwright and Chromium installed."""
 import os
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -17,7 +18,9 @@ def exercise(browser, width, height, locale, scheme):
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("request", lambda req: network.append(req.url) if req.url.startswith("http") else None)
     source = "https://raw.githubusercontent.com/liusuo135/LingLong-Calc/rebuild/market/"
-    for filename in ("categories.json", "icons.json", "capabilities.json", "index.json"):
+    items = json.loads((HTML.parents[1] / "market/index.json").read_text())["items"]
+    files = ["categories.json", "icons.json", "capabilities.json", "index.json", *(item["manifest"] for item in items)]
+    for filename in files:
         page.route(source + filename, lambda route, request, file=filename: route.fulfill(
             path=HTML.parents[1] / "market" / file, content_type="application/json",
             headers={"Access-Control-Allow-Origin": "*"}))
@@ -177,7 +180,7 @@ def exercise(browser, width, height, locale, scheme):
     assert loc("html").get_attribute("data-density") == "compact"
     assert loc("html").get_attribute("lang") == ("en" if zh else "zh-CN")
     assert not errors, errors
-    assert set(network) == {source+f for f in ("categories.json", "icons.json", "capabilities.json", "index.json")}, network
+    assert set(network) == {source+f for f in files}, network
     print("PASS", width, height, locale, scheme)
     page.close()
 

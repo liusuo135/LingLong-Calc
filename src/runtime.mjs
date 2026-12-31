@@ -246,7 +246,7 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
     (declared.has("network") ? "connect-src https:; " : "") +
     "img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
   frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy + '">' +
-    '<script>('+guestProbe.toString()+')()<\/script>' + html;
+    '<script>window.LingLong={numberFlow:('+createNumberFlow.toString()+')()};('+guestProbe.toString()+')()<\/script>' + html;
 
   const row = { key: String(++serial), name, packageId:id, plugin: { sync, dispose } };
   // Never assign legacy, unscoped data to an unverified new source.

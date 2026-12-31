@@ -145,6 +145,23 @@ def check(browser, width):
     click("openPackage",parent=".products")
     page.frame_locator("iframe").locator("output").wait_for()
     assert page.frame_locator("iframe").locator("output").inner_text() == "ready"
+    result = page.frame_locator("iframe").locator("output")
+    page.emulate_media(reduced_motion="no-preference")
+    assert result.evaluate("""el=>{
+      const show = window.LingLong.numberFlow;
+      for (const v of [999,"1,000.00",999,-1,100,"-258.78"]) {
+        show(el,v);
+        if (el.textContent!==String(v) || el.querySelector('i[data-glyph="-"]')) return false;
+      }
+      return el.getAnimations({subtree:true}).length>0;
+    }""")
+    page.wait_for_timeout(350)
+    assert result.inner_text() == "-258.78" and not result.locator("i").count()
+    page.emulate_media(reduced_motion="reduce")
+    assert result.evaluate("""el=>{
+      window.LingLong.numberFlow(el,"1.00");
+      return el.textContent==="1.00" && !el.getAnimations({subtree:true}).length;
+    }""")
     offline = True
     page.reload()
     page.frame_locator("iframe").locator("output").wait_for()
