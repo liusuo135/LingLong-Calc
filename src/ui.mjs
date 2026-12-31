@@ -156,15 +156,16 @@ function home() {
     "</div></div>";
   display();
 }
+function startupLogo() {
+  return '<div class="logo" aria-hidden="true">' + "<i></i>".repeat(9) + "</div>";
+}
 function playStartup() {
   if (!state.startupMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const splash = document.createElement("div");
   splash.id = "calcIntro";
   splash.setAttribute("aria-hidden", "true");
   splash.innerHTML =
-    '<div class="logo">' +
-    "<i></i>".repeat(9) +
-    "</div><strong>LingLong Calc</strong><span>" +
+    startupLogo() + "<strong>LingLong Calc</strong><span>" +
     L("小小计算器，计算万物。", "Small Calculator. Calculate Everything.") +
     "</span>";
   const events = new AbortController();

@@ -267,9 +267,47 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
   // Keep layout measurable during startup without exposing an unthemed frame.
   frame.style.cssText = "border:0;width:100%;flex:1;min-height:0;background:var(--bg);color-scheme:inherit;opacity:0;pointer-events:none";
   const initialTheme=document.documentElement.dataset.theme==="dark" ? "dark" : "light";
-  let revealTimer;
+  const stage = document.createElement("div");
+  stage.className = "pluginStage";
+  stage.hidden = true;
+  const loading = document.createElement("div");
+  loading.className = "pluginLoading";
+  loading.hidden = true;
+  loading.setAttribute("role","status");
+  loading.innerHTML = startupLogo() + "<span></span>";
+  const label = loading.lastElementChild;
+  const retry = document.createElement("button");
+  let revealTimer, finished = false, failed = false;
+  function localizeLoading() {
+    label.textContent = failed ? L("插件加载超时","Plugin loading timed out") : L("正在加载插件…","Loading plugin…");
+    retry.textContent = L("重试","Retry");
+  }
+  const delay = setTimeout(() => { loading.hidden = false; }, 200);
+  const timeout = setTimeout(() => {
+    failed = true;
+    localizeLoading();
+    loading.replaceChildren(label,retry);
+    retry.onclick = () => {
+      const index = desk.indexOf(row);
+      if (closed || index < 0 || current !== row) return;
+      const next = openPlugin({id,name:row.name,html,source,files,capabilities},grants);
+      desk.pop();
+      dispose();
+      desk[index] = next;
+      activate(next);
+    };
+  }, 30000);
   function reveal() {
+    if (finished || closed) return;
     clearTimeout(revealTimer);
+    finished = true;
+    clearTimeout(delay);
+    clearTimeout(timeout);
+    if (loading.hidden || pluginMotion.matches) loading.remove();
+    else {
+      loading.classList.add("done");
+      revealTimer = setTimeout(() => loading.remove(), 180);
+    }
     frame.style.removeProperty("opacity");
     frame.style.removeProperty("pointer-events");
   }
@@ -308,6 +346,8 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
   }
   function sync() {
     frame.hidden = current !== row || route !== "plugin";
+    stage.hidden = frame.hidden;
+    if (!finished) localizeLoading();
     frame.title = row.name;
     if (!connected || closed) return;
     const env = environment();
@@ -324,12 +364,14 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
     closed = true;
     foreground?.abort();
     clearTimeout(revealTimer);
+    clearTimeout(delay);
+    clearTimeout(timeout);
     lifetime.abort();
     if (connected) port.postMessage({ type: "dispose" });
     port.close();
     port2.close();
     // Removal is authoritative even when the guest ignores dispose.
-    frame.remove();
+    stage.remove();
   }
 
   // The port belongs to this frame alone. No global window message dispatcher.
@@ -399,7 +441,8 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
     }
   };
   desk.push(row);
-  page.after(frame);
+  stage.append(frame,loading);
+  page.after(stage);
   return row;
 }
 

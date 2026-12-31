@@ -589,9 +589,9 @@ a {
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   background:var(--bg); color:var(--text); animation:calcReveal 3s ease both;
 }
-#calcIntro .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
-#calcIntro .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
-#calcIntro .logo i:nth-child(5) {
+:is(#calcIntro,.pluginLoading) .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
+:is(#calcIntro,.pluginLoading) .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
+:is(#calcIntro,.pluginLoading) .logo i:nth-child(5) {
   z-index:1; background:#22c55e; animation:calcOrbit .88s linear both;
 }
 #calcIntro strong { font-size:clamp(25px,7vw,32px); letter-spacing:-.045em; animation:calcTile .36s ease-out .32s both }
@@ -611,6 +611,20 @@ a {
 @media (prefers-reduced-motion:reduce) { #calcIntro {display:none} }
 #feed { margin:8px 0 12px }
 #feed + .bar { flex-wrap:wrap }
+
+.pluginStage:not([hidden]) { position:relative; display:flex; flex-direction:column; flex:1; min-height:0; min-width:0 }
+.pluginLoading:not([hidden]) {
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; background:var(--bg); color:var(--sub); font-size:14px;
+  transition:opacity .16s ease;
+}
+.pluginLoading .logo i:nth-child(5) { animation-iteration-count:infinite }
+.pluginLoading.done { opacity:0; pointer-events:none }
+.pluginLoading button { margin-top:14px; padding:10px 20px; border-radius:10px; background:var(--text); color:var(--bg) }
+@media (prefers-reduced-motion:reduce) {
+  .pluginLoading .logo i { animation:none !important }
+  .pluginLoading { transition:none }
+}
 
 aside {
   width: 278px;
@@ -1557,15 +1571,16 @@ function home() {
     "</div></div>";
   display();
 }
+function startupLogo() {
+  return '<div class="logo" aria-hidden="true">' + "<i></i>".repeat(9) + "</div>";
+}
 function playStartup() {
   if (!state.startupMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const splash = document.createElement("div");
   splash.id = "calcIntro";
   splash.setAttribute("aria-hidden", "true");
   splash.innerHTML =
-    '<div class="logo">' +
-    "<i></i>".repeat(9) +
-    "</div><strong>LingLong Calc</strong><span>" +
+    startupLogo() + "<strong>LingLong Calc</strong><span>" +
     L("小小计算器，计算万物。", "Small Calculator. Calculate Everything.") +
     "</span>";
   const events = new AbortController();
@@ -2048,9 +2063,47 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
   // Keep layout measurable during startup without exposing an unthemed frame.
   frame.style.cssText = "border:0;width:100%;flex:1;min-height:0;background:var(--bg);color-scheme:inherit;opacity:0;pointer-events:none";
   const initialTheme=document.documentElement.dataset.theme==="dark" ? "dark" : "light";
-  let revealTimer;
+  const stage = document.createElement("div");
+  stage.className = "pluginStage";
+  stage.hidden = true;
+  const loading = document.createElement("div");
+  loading.className = "pluginLoading";
+  loading.hidden = true;
+  loading.setAttribute("role","status");
+  loading.innerHTML = startupLogo() + "<span></span>";
+  const label = loading.lastElementChild;
+  const retry = document.createElement("button");
+  let revealTimer, finished = false, failed = false;
+  function localizeLoading() {
+    label.textContent = failed ? L("插件加载超时","Plugin loading timed out") : L("正在加载插件…","Loading plugin…");
+    retry.textContent = L("重试","Retry");
+  }
+  const delay = setTimeout(() => { loading.hidden = false; }, 200);
+  const timeout = setTimeout(() => {
+    failed = true;
+    localizeLoading();
+    loading.replaceChildren(label,retry);
+    retry.onclick = () => {
+      const index = desk.indexOf(row);
+      if (closed || index < 0 || current !== row) return;
+      const next = openPlugin({id,name:row.name,html,source,files,capabilities},grants);
+      desk.pop();
+      dispose();
+      desk[index] = next;
+      activate(next);
+    };
+  }, 30000);
   function reveal() {
+    if (finished || closed) return;
     clearTimeout(revealTimer);
+    finished = true;
+    clearTimeout(delay);
+    clearTimeout(timeout);
+    if (loading.hidden || pluginMotion.matches) loading.remove();
+    else {
+      loading.classList.add("done");
+      revealTimer = setTimeout(() => loading.remove(), 180);
+    }
     frame.style.removeProperty("opacity");
     frame.style.removeProperty("pointer-events");
   }
@@ -2089,6 +2142,8 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
   }
   function sync() {
     frame.hidden = current !== row || route !== "plugin";
+    stage.hidden = frame.hidden;
+    if (!finished) localizeLoading();
     frame.title = row.name;
     if (!connected || closed) return;
     const env = environment();
@@ -2105,12 +2160,14 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
     closed = true;
     foreground?.abort();
     clearTimeout(revealTimer);
+    clearTimeout(delay);
+    clearTimeout(timeout);
     lifetime.abort();
     if (connected) port.postMessage({ type: "dispose" });
     port.close();
     port2.close();
     // Removal is authoritative even when the guest ignores dispose.
-    frame.remove();
+    stage.remove();
   }
 
   // The port belongs to this frame alone. No global window message dispatcher.
@@ -2180,7 +2237,8 @@ function openPlugin({ id, name, html, source = officialBase, files = new Map(), 
     }
   };
   desk.push(row);
-  page.after(frame);
+  stage.append(frame,loading);
+  page.after(stage);
   return row;
 }
 

@@ -582,9 +582,9 @@ a {
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   background:var(--bg); color:var(--text); animation:calcReveal 3s ease both;
 }
-#calcIntro .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
-#calcIntro .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
-#calcIntro .logo i:nth-child(5) {
+:is(#calcIntro,.pluginLoading) .logo { grid-template-columns:repeat(3,18px); gap:5px; margin-bottom:22px }
+:is(#calcIntro,.pluginLoading) .logo i { height:18px; border-radius:5px; animation:calcTile .32s ease-out both }
+:is(#calcIntro,.pluginLoading) .logo i:nth-child(5) {
   z-index:1; background:#22c55e; animation:calcOrbit .88s linear both;
 }
 #calcIntro strong { font-size:clamp(25px,7vw,32px); letter-spacing:-.045em; animation:calcTile .36s ease-out .32s both }
@@ -604,3 +604,17 @@ a {
 @media (prefers-reduced-motion:reduce) { #calcIntro {display:none} }
 #feed { margin:8px 0 12px }
 #feed + .bar { flex-wrap:wrap }
+
+.pluginStage:not([hidden]) { position:relative; display:flex; flex-direction:column; flex:1; min-height:0; min-width:0 }
+.pluginLoading:not([hidden]) {
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; background:var(--bg); color:var(--sub); font-size:14px;
+  transition:opacity .16s ease;
+}
+.pluginLoading .logo i:nth-child(5) { animation-iteration-count:infinite }
+.pluginLoading.done { opacity:0; pointer-events:none }
+.pluginLoading button { margin-top:14px; padding:10px 20px; border-radius:10px; background:var(--text); color:var(--bg) }
+@media (prefers-reduced-motion:reduce) {
+  .pluginLoading .logo i { animation:none !important }
+  .pluginLoading { transition:none }
+}
