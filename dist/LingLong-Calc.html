@@ -1593,6 +1593,7 @@ function historyList() {
 // Serialized into the sandbox too. Keep the renderer independent of host state.
 function createNumberFlow() {
   let styled = false;
+  const updates = new WeakMap();
   // Index from the decimal point so carry, grouping and fractional digits stay aligned.
   function digitSlots(out) {
     const slots = new Map();
@@ -1625,26 +1626,49 @@ function createNumberFlow() {
       document.head.append(style);
       styled = true;
     }
-    const before = digitSlots(out);
-    const left = out.offsetLeft;
-    out.textContent = text;
-    if (!/^-?[\d,]+\.?\d*$/.test(text)) return;
+    const last = updates.get(out), time = performance.now();
+    const rapid = !!last && time - last.time < 120;
+    const numeric = /^-?[\d,]+\.?\d*$/.test(text);
+    const motion = numeric && out.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    updates.set(out,{time,rapid:rapid && motion});
+    if (!numeric) {
+      out.textContent = text;
+      return;
+    }
+    const direction = Number(text.replaceAll(",","")) < Number(previous.replaceAll(",","")) ? -1 : 1;
+    const timing = {duration:rapid ? 90 : 220, easing:"cubic-bezier(.2,.7,.25,1)"};
+    // A stream of pointer events must not restart a full roll on every sample.
+    if (motion && rapid && last.rapid && out.firstElementChild &&
+        previous.replace(/\d/g,"0") === text.replace(/\d/g,"0")) {
+      for (let i=0; i<text.length; i++) {
+        const digit = out.children[i];
+        if (previous[i] === text[i]) continue;
+        digit.textContent = text[i];
+        if (!digit.getAnimations().length)
+          digit.animate([{transform:"translateY("+direction*9+"%)"},{transform:"none"}],timing);
+      }
+      return;
+    }
+    const before = motion ? digitSlots(out) : new Map();
+    const left = motion ? out.offsetLeft : 0;
     out.replaceChildren(...Array.from(text, char => {
       const el = document.createElement("span");
       el.textContent = char;
       return el;
     }));
-    if (!before.size || !out.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!before.size) return;
     const after = digitSlots(out);
     // Keep the sign outside the moving digits, even during a rapid reversal.
     const shift = Math.max(left - out.offsetLeft,
       (after.get("-")?.el.offsetWidth || 0) - (before.get("-")?.width || 0));
     for (const old of before.values()) old.x += shift;
-    const direction = Number(text.replaceAll(",","")) < Number(previous.replaceAll(",","")) ? -1 : 1;
-    const timing = {duration:220, easing:"cubic-bezier(.2,.7,.25,1)"};
     for (const [key, now] of after) {
       if (key === "-") continue;
       const old = before.get(key), changed = now.char !== old?.char;
+      if (rapid) {
+        if (changed) now.el.animate([{transform:"translateY("+direction*9+"%)"},{transform:"none"}],timing);
+        continue;
+      }
       if (!changed && now.x === old.x) continue;
       now.el.animate([{
         transform:`translate(${old ? old.x-now.x : 0}px,${changed ? direction*95 : 0}%) scaleX(${old ? 1 : .2})`,
@@ -1653,14 +1677,14 @@ function createNumberFlow() {
     }
     for (const [key, old] of before) {
       const now = after.get(key);
-      if (now?.char === old.char || key === "-") continue;
+      if (now?.char === old.char || key === "-" || (rapid && now)) continue;
       // Generated text keeps outgoing digits out of selection and the live result.
       const ghost = document.createElement("i");
       ghost.dataset.glyph = old.char;
       ghost.setAttribute("aria-hidden","true");
       ghost.style.left = old.x+"px";
       out.append(ghost);
-      ghost.animate([{transform:"none", opacity:1}, {
+      ghost.animate([{transform:"none", opacity:rapid ? .25 : 1}, {
         transform:`translate(${now ? now.x-old.x : 0}px,${-direction*95}%) scaleX(${now ? 1 : .2})`,
         opacity:0
       }],timing).onfinish = () => ghost.remove();

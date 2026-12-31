@@ -157,6 +157,21 @@ def check(browser, width):
     }""")
     page.wait_for_timeout(350)
     assert result.inner_text() == "-258.78" and not result.locator("i").count()
+    assert result.evaluate("""async el=>{
+      const show = window.LingLong.numberFlow;
+      show(el,"40.01");
+      show(el,"40.02");
+      show(el,"40.03");
+      const digit = el.querySelector(".ll-number-flow > span");
+      for(let i=0;i<40;i++){
+        const v=(40+i/100).toFixed(2);
+        show(el,v);
+        if(el.textContent!==v || digit!==el.querySelector(".ll-number-flow > span")) return false;
+        if([...el.querySelectorAll(".ll-number-flow > span")].some(n=>+getComputedStyle(n).opacity<.95)) return false;
+        await new Promise(requestAnimationFrame);
+      }
+      return el.getAnimations({subtree:true}).length<=5 && !el.querySelector("i");
+    }""")
     page.emulate_media(reduced_motion="reduce")
     assert result.evaluate("""el=>{
       window.LingLong.numberFlow(el,"1.00");
